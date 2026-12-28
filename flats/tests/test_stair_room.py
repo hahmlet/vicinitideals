@@ -90,6 +90,42 @@ def test_a_unit_past_the_lot_line_and_onto_a_lane() -> None:
 BESIDE = [[0.0, -43.0], [36.0, -43.0], [36.0, 0.0], [0.0, 0.0], [0.0, -43.0]]
 
 
+def test_a_door_level_with_the_ground_keeps_its_landing_on_the_lot() -> None:
+    """36 in outside every door (ORSC R311.3), with no step: read against the
+    lot line alone, for it is paving (FOLLOWUPS 562, 1S2E10BA  -03901)."""
+    doors = [_door("front", 20.0, 0), _door("back", 20.0, 0)]
+    # The rear door opens on the court: paving on paving.
+    assert _room(doors, lot=shapely.box(-10, -3, 100, 90), standoff=0.0)["hits"] == []
+    (hit,) = _room(doors, lot=shapely.box(-10, -1, 100, 90))["hits"]
+    assert (hit["door"], hit["hits"], hit["risers"]) == ("front door 1", fc.LOT_LINE, 0)
+    assert hit["by_ft"] == pytest.approx(2.0, abs=0.2)
+    room = _room(doors, lot=shapely.box(-10, -1, 100, 90))
+    assert room["need"]["lot_ft"] == 3.0
+
+
+def test_a_level_landing_without_room_is_yellow_never_red(green) -> None:
+    hit = {"door": "front door 1", "risers": 0, "run_ft": 3.0, "hits": fc.LOT_LINE, "by_ft": 2.4}
+    held = fc.no_room(_with_hits(green, hits=[hit]))
+    assert held.signed.colour.value == "yellow" and not held.signed.binds
+    assert "needs no step" in held.foundation["stair_room"]["words"]
+    # A step within its half foot beside it changes nothing; one past it does.
+    near = {"door": "back door 1", "risers": 2, "run_ft": 4.4, "hits": fc.YARD, "by_ft": 0.3}
+    assert fc.no_room(_with_hits(green, hits=[hit, near])).signed.colour.value == "yellow"
+    assert fc.no_room(_with_hits(green, hits=[hit, {**near, "by_ft": 1.3}])).signed.colour.value == "red"
+
+
+def test_a_plan_held_on_a_level_door_is_not_traded_for_a_red_one(green) -> None:
+    """1S2E16CA  -12100: the floor set lower had two level doors at the
+    sidewalk; stood again, four doors' steps crossed the lot line and the lot
+    read RED on that plan."""
+    level = {"door": "front door 1", "risers": 0, "run_ft": 3.0, "hits": fc.LOT_LINE, "by_ft": 2.4}
+    steps = {"door": "front door 1", "risers": 2, "run_ft": 4.4, "hits": fc.LOT_LINE, "by_ft": 3.5}
+    first, worse = _with_hits(green, hits=[level]), fc.no_room(_with_hits(green, hits=[steps]))
+    assert fc.reconciled(first, worse).signed.colour.value == "yellow"
+    assert fc.reconciled(_with_hits(green, hits=[steps]), worse) is worse
+    assert not fc.blocked(first) and fc.blocked(worse)
+
+
 def test_steps_in_the_clear_strip_of_a_court_beside_the_building_have_room() -> None:
     """FOLLOWUPS 333 (1N2E35BB  -05300, 1N1W01DD  -08300): the band a court
     beside the building is drawn as opens with the same clear strip the court

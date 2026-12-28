@@ -116,7 +116,7 @@ def beside(s: Any) -> bool:
 def passes(s: Any) -> bool:
     """Whether ``s``, the plan stood behind, fails nothing on either reading,
     its steps with room."""
-    return not fc.stair_hits(s) and not any(fc._red(x) or x.binds for x in (s.screening, s.signed))
+    return not fc.blocked(s) and not any(fc._red(x) or x.binds for x in (s.screening, s.signed))
 
 
 def frontage(s: Any) -> Line | None:

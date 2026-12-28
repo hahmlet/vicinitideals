@@ -71,7 +71,7 @@ def stands(s: Any, first: Any, lot: Any) -> Any | None:
     way in and its walls read as every plan stood elsewhere has them read
     (:func:`flats.ingest.court_spot.sound`, :func:`flats.ingest.all_holds.
     walls_near`)."""
-    if s is None or not held_plan.rank(s) or not (s.drawing or {}).get("fits") or fc.stair_hits(s):
+    if s is None or not held_plan.rank(s) or not (s.drawing or {}).get("fits") or fc.blocked(s):
         return None
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return None

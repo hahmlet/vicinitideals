@@ -313,7 +313,7 @@ def opens(s: Any, first: Any, lot: Any) -> bool:
     a street, and holds something for a look: a YELLOW. A plan whose colour is
     GREEN but which :func:`flats.ingest.all_holds.passes` refuses is not
     one."""
-    if fc.stair_hits(s) or not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
+    if fc.blocked(s) or not (s.drawing or {}).get("fits") or s.signed.colour is not Colour.yellow:
         return False
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False

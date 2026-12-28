@@ -508,12 +508,14 @@ def court_opens(s: Any, first: Any, lot: Any, by: drive_elsewhere.DriveTry) -> b
     """Whether ``s``, that lot with its court opened straight on the front, is
     the plan to show: failing nothing, and where it is GREEN its drive standing
     on every reading, its way in sound and its walls near enough."""
-    if fc.stair_hits(s) or not (s.drawing or {}).get("fits"):
+    if fc.blocked(s) or not (s.drawing or {}).get("fits"):
         return False
     if any(fc._red(x) or x.binds for x in (s.screening, s.signed)):
         return False
     if s.signed.colour is not Colour.green:
         return s.signed.colour is Colour.yellow
+    if fc.stair_hits(s):
+        return False
     from shapely.geometry import MultiLineString
 
     read = [s.screened_on or lot, *drive_elsewhere._readings(lot)]
