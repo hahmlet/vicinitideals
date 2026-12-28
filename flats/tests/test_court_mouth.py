@@ -125,7 +125,7 @@ def test_a_court_well_past_its_row_needs_no_widening_but_a_place_found_to_serve(
     s = plan(parking_max_per_unit=1.0, court=shapely.box(10, 60, 95, 110))
     ledger((key, [(WIDENED, True)]))
     need = sd.Site(s).mouth
-    assert need.runs_on(85.0)
+    assert need.runs_on(85.0, 50.0)
     asked = need.openings(85.0, 50.0, 12.0)
     assert asked and all(at.flare_ft == 0.0 for at in asked)
     # None drawn: the ledger's own answer, aisle-wide past the row, stands.

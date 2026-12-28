@@ -160,7 +160,7 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool, legs_only: bool = False)
     from flats.fit.drive_bend import car_fits, joins_court
     from flats.ingest import quadfit as q
     from flats.ingest import side_drive
-    from flats.score.paper import court_across
+    from flats.score.paper import court_across, side_court
 
     held = kept_plan.read(s.drawing)
     if held is not None and (s.drawing.get(q.STRIP_ROUTE_KEY) or {}).get(SQUARE) and joins_court(held, run):
@@ -170,8 +170,13 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool, legs_only: bool = False)
         ok = kept(lot, "end bend", key, lambda: end_bend.fits(run, held.court, held.building, lines, rows, stands, legs_only))
         if ok or held.lane is None:
             return ok
-    across = court_across(s.design, s.rules, lot.facts.alley, corner=lot.facts.corner, fix=q._fix(s.fit))
-    shape = across.turn_shape
+    at, fix = lot.facts, q._fix(s.fit)
+    across = (
+        side_court(s.design, s.rules, at.alley, corner=at.corner, frontage_ft=at.cap_frontage_ft, fix=fix)
+        if s.fit.beside
+        else court_across(s.design, s.rules, at.alley, corner=at.corner, fix=fix)
+    )
+    shape = None if across is None else across.turn_shape
     if shape is None or not hasattr(shape, "aisle_ft") or lot.lot_geom is None:
         return None
     court = shape.court(across.fix)
@@ -190,7 +195,7 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool, legs_only: bool = False)
 def _rows(s: Any, plan: Any) -> tuple[Any, ...]:
     """Each way ``plan``'s court may hold its cars
     (:meth:`flats.ingest.court_mouth.Needs.rows`); empty where it is not the
-    row behind the building."""
+    row behind the building, or beside it."""
     from flats.ingest import court_mouth, side_drive
 
     needs = court_mouth.needs(s, side_drive._aisle_reads(s)[0])

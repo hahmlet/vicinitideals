@@ -246,54 +246,6 @@ lots:
   "1S2E15DD  -02000": {item: 578, why: "the steps at all four front doors would stand about 2 and a half feet out on SE Carlton St, a private road that runs across the front of this lot"}
   "1S2E15DD  -02100": {item: 578, why: "the street end has too few windows unless home 1's front door is there, and the step at that door would stand about 2 and a half feet out on SE Carlton St, a private road that runs across the front of this lot"}
   "1S2E21CC  -03400": {item: 578, why: "the steps at three front doors would stand 2 to 3 feet out on the only driveway of the neighbour behind"}
-  # Parking beside the building, never put through the turning test (ruling 2026-10-02-three-point-turn). 573 tests it; screened again in rel38.
-  "1S2E01DC  -03000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "1S2E08DB  -04800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "1S3E07AC  -04000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "21E01DB08600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "21E11DA02200": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "21E11DA02400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "21E11DA02500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "21E11DA02600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "21E11DA02802": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "21E11DD04300": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "21E12CA02400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E05CD04800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E05CD05000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E05CD05400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E05CD06600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E06DA00900": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC07700": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC07800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC07900": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC08000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC08500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC08600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC08700": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC08800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC08900": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC09000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC09100": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BC09200": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BD06600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BD06800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BD07500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BD07700": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BD07800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BD08400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BD08500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07BD08600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07CA06000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07CA06200": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07CA06300": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07CA06400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07CA06500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07CA10200": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07CA10300": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07DD00241": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07DD00243": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E07DD00244": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
-  "22E19BD03800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
   # The rest of 576's sharper suspects, read 2026-12-28: a neighbour's way on the lot, not measured (ruling 2026-12-23-others-way-off-the-lot).
   "1N1E13DC  -04400": {item: 576, why: "one driveway sits across the line with the home next door and is the way to both rear garages; this plan's drive is drawn on it"}
   "1N1E14DB  -16000": {item: 576, why: "the paved driveway to the garage next door runs about 3 ft onto this lot, and the parking is drawn over about a foot and a half of it"}

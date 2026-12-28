@@ -404,6 +404,7 @@ from flats.score.paper import (
     side_yard_mode,
     side_yard_stated_mode,
     side_court,
+    side_courts,
     side_yard_court_overlap_ft,
     side_yard_lane_overlap_ft,
     strip_reaches_lane,
@@ -477,7 +478,7 @@ from flats.score.screen import (
     setback_doubts,
 )
 from flats.score.slack import SlackPolicy, Verdict as CheckVerdict
-from flats.score.turns import Fix
+from flats.score.turns import AS_DRAWN, Fix
 
 #: quadfit's per-lot stage record after the envelope was cut and carved
 #: (s5o): the same columns as s4 plus the envelope, the strips s5 cut it
@@ -8595,10 +8596,9 @@ def _aisle_on(
             street_edges=streets,
         )
 
-    offered = court_across(design, got, base.alley, corner=base.corner).fixes
     facts, result, shadow = screened(fit)
     fit, facts, result, shadow = _other_fixes(
-        fit, facts, result, shadow, screened, refit_on(fitter, False), offered
+        fit, facts, result, shadow, screened, refit_on(fitter, False), _fixes_offered(design, got, base, fit)
     )
     chosen = reading(fit, facts, result, shadow)
     if (
@@ -8613,7 +8613,7 @@ def _aisle_on(
         # better -- the facing one where they tie, since it carries no hold.
         facing = _facing_reading(
             here, design, got, env, base, fitter, screened,
-            refit_on(fitter.only(here.front_bearings), True), offered, reading,
+            refit_on(fitter.only(here.front_bearings), True), reading,
         )
         if facing is not None and _shown(facing) <= _shown(chosen):
             chosen = facing
@@ -8634,7 +8634,7 @@ def _aisle_on(
         for bearing in here.front_bearings:
             turned = _facing_reading(
                 here, design, got, env, base, fitter, screened,
-                refit_on(fitter.only((bearing,)), False), offered, reading,
+                refit_on(fitter.only((bearing,)), False), reading,
                 angles=(bearing,), face_street=False,
             )
             if turned is not None and _shown(turned) < _shown(chosen):
@@ -8675,7 +8675,6 @@ def _facing_reading(
     fitter: Fitter,
     screened: Callable[[Fit], tuple[LotFacts, Screening, Screening]],
     refit: Callable[[Sequence[Fix] | None], Fit],
-    offered: Sequence[Fix],
     reading: Callable[[Fit, LotFacts, Screening, Screening], Screened],
     *,
     angles: Sequence[float] | None = None,
@@ -8705,7 +8704,7 @@ def _facing_reading(
         return None
     facts, result, shadow = screened(fit)
     fit, facts, result, shadow = _other_fixes(
-        fit, facts, result, shadow, screened, refit, offered
+        fit, facts, result, shadow, screened, refit, _fixes_offered(design, got, base, fit)
     )
     return reading(fit, facts, result, shadow)
 
@@ -8726,7 +8725,7 @@ def _other_fixes(
     signed is taken, else the one taken first stands. Every fix tried is
     one the car was seen to use, so a fix taken here is never a court
     nobody drove (Steph 2026-10-03: the least paving the lot holds)."""
-    if fit.court_fix is None or fit.beside or fit.column or shadow.triage is Triage.green:
+    if fit.court_fix is None or fit.column or shadow.triage is Triage.green:
         return fit, facts, result, shadow
     failing = {c.check for c in shadow.checks if c.verdict is CheckVerdict.fails}
     # An L court's other rows are other Ls, which :func:`l_court_next` tries.
@@ -8741,7 +8740,7 @@ def _other_fixes(
     held: tuple[Fit, LotFacts, Screening, Screening] | None = None
     for option in offered[offered.index(taken) + 1 :]:
         other = refit((option,))
-        if other.beside or other.court_fix != tuple(option):
+        if other.beside is not fit.beside or other.court_fix != tuple(option):
             continue
         got = screened(other)
         if got[2].triage is Triage.green:
@@ -16141,15 +16140,24 @@ def _stair_red(x: Screened) -> bool:
     )
 
 
+def _fixes_offered(design: Design, rules: ZoneResolution, facts: LotFacts, fit: Fit) -> tuple[Fix, ...]:
+    """Every room to turn that serves the court ``fit`` stands, in the order
+    they are tried: the row behind the building, or the one beside it."""
+    if not fit.beside:
+        return court_across(design, rules, facts.alley, corner=facts.corner).fixes
+    courts = side_courts(design, rules, facts.alley, corner=facts.corner, frontage_ft=facts.cap_frontage_ft)
+    return tuple(c.fix for c in courts if c.fix != AS_DRAWN)
+
+
 def _fix_taken(s: Screened) -> Fix | None:
     """The court turn fix ``s``'s re-placement took, where the ledger offers
-    its court another one after it; None where it took none (a court beside
-    the building, a column, a court that needs no fix) or none is left
+    its court another one after it; None where it took none (a column, a
+    court that needs no fix) or none is left
     (FOLLOWUPS 225)."""
-    if s.fit is None or s.fit.court_fix is None or s.fit.beside or s.fit.column or s.facts is None:
+    if s.fit is None or s.fit.court_fix is None or s.fit.column or s.facts is None:
         return None
     taken = Fix(*s.fit.court_fix)
-    left = court_across(s.design, s.rules, s.facts.alley, corner=s.facts.corner).fixes
+    left = _fixes_offered(s.design, s.rules, s.facts, s.fit)
     return taken if any(f != taken for f in left) else None
 
 
@@ -19540,6 +19548,7 @@ def fire_checked(
                     alley,
                     corner=corner,
                     frontage_ft=s.lot.facts.cap_frontage_ft,
+                    fix=_fix(s.fit),
                 )
                 if beside is None:
                     return building_distance, 0.0, index
@@ -20413,7 +20422,7 @@ def _beside_drawn(
         return None
     facts = here.facts
     beside = side_court(
-        design, got, facts.alley, corner=facts.corner, frontage_ft=facts.cap_frontage_ft
+        design, got, facts.alley, corner=facts.corner, frontage_ft=facts.cap_frontage_ft, fix=_fix(fit)
     )
     beyond = None if beside is None else _beside_beyond(
         beside, fit.required_ft, got, env.rear_cut_ft, lot_width_ft=facts.lot_width_ft
@@ -21973,7 +21982,7 @@ def _drawn_how(
     short = _tight_ft(s)
     if s.fit.beside:
         beside = side_court(
-            s.design, s.rules, alley, corner=corner, frontage_ft=s.lot.facts.cap_frontage_ft
+            s.design, s.rules, alley, corner=corner, frontage_ft=s.lot.facts.cap_frontage_ft, fix=_fix(s.fit)
         )
         beyond = None if beside is None else _beside_beyond(
             beside, s.fit.required_ft, s.rules, rear, lot_width_ft=s.lot.facts.lot_width_ft
