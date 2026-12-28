@@ -12,6 +12,7 @@ Kept short by the agent. Last updated 2026-12-27, 7 PM PT. Phone copy (update it
 ## Waiting on your answer
 
 1. **Build a check that proves a second building of four fits?** It would lower the price per home on bigger lots, such as 5206-5266 E Burnside St. A rough trial says 8 homes might fit on 400 to 900 green lots in Portland's apartment and commercial zones, but that could be off by 200 or more. Most other lots are limited to four homes unless the land is divided. Pick: yes, Portland only, after the next release.
+2. **A school or preschool that only rents rooms in someone else's building, most often a church:** does that make the land red? Pick: keep it yellow.
 
 ## For you to do, when you like
 
@@ -23,7 +24,7 @@ Kept short by the agent. Last updated 2026-12-27, 7 PM PT. Phone copy (update it
 
 ## Decided 2026-12-27
 
-- Price per home uses the most homes shown to fit on the lot. That is four today; proving more on bigger lots is being looked into.
+- Price per home shows two numbers: the best estimate (over the homes shown to fit, four today) and the theoretical maximum. The $100,000 filter uses the best estimate.
 - A former gas station that is now a food shop stays yellow.
 - A preschool or day care counts as a school: red.
 - One more upstairs window in the side-door wall, and five windows in the far end wall (corner lots only, only where nothing else works): yes.
