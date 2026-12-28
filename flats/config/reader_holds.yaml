@@ -224,11 +224,88 @@ lots:
   "1S114AC00201": {item: 536, why: "Kids Campus, a preschool, is on the map here; whether it has the whole building is not shown. A preschool or day care counts as a school, and a school's land is ruled out; where a school only rents rooms in someone else's building, the lot is yellow"}
   "1S1E15CA  -05400": {item: 536, why: "L'Etoile French Immersion School, a preschool, works here; whether it has the whole building is not shown. A preschool or day care counts as a school, and a school's land is ruled out; where a school only rents rooms in someone else's building, the lot is yellow"}
   "34E20DD00201": {item: 536, why: "Mama Bear, a day care, works here in a building a church owns. A preschool or day care counts as a school, and a school's land is ruled out; where a school only rents rooms in someone else's building, the lot is yellow"}
-  # The front may be on the wrong line where a private lane serves the lot, read 2026-12-28 (FOLLOWUPS 570).
   # `cite` is the stored code text the reading rests on, kept apart from the words the lot page shows.
+  # The front may be on the wrong line where a private lane serves the lot, read 2026-12-28 (FOLLOWUPS 570).
   "21E01DC08803": {item: 570, why: "a second paved drive, the only paved way to the lot behind, crosses this lot. The screen did not set that ground aside, and the drawn building stands about 3 ft from it", cite: ["or/clackamas/_unincorporated/zdo.1007.txt#L121-L125", "or/clackamas/_unincorporated/zdo.202.definitions.txt#L95", "or/clackamas/_unincorporated/zdo.202.definitions.txt#L285"]}
   "21E01DC08804": {item: 570, why: "cars really enter from the north, so the north line may be the front. The building would then be too close to the back line: 8.7 ft from it, where 20 ft is asked", cite: ["or/clackamas/_unincorporated/zdo.202.definitions.txt#L285", "or/clackamas/_unincorporated/zdo.202.definitions.txt#L303", "or/clackamas/_unincorporated/315/315.04.txt#L1206"]}
   "1S111DC01400": {item: 570, why: "SW 90th Avenue lies partly on this lot. The screen did not set that ground aside, and the front yard has only half a foot to spare", cite: ["or/washington/_unincorporated/302/302-7.txt#L11", "or/washington/_unincorporated/302/302-7.txt#L13-L14"]}
-  # The 60 lots held here for a narrow public strip or a short street piece came off when the screen learned to
-  # count them (FOLLOWUPS 572). On 1S2E10AB  -07400 it counts nothing: what lies beside it is a gap in the tax map,
+  # The 60 lots held here for a narrow public strip or a short street piece, and two beside a public footpath, came off when the
+  # screen learned to count them (FOLLOWUPS 572). On 1S2E10AB  -07400 it counts nothing: what lies beside it is a gap in the tax map,
   # shut in by private lots and touching no street, so neither an alley nor a street (coordinator 2026-12-28).
+  # A neighbour's driveway on the lot that nobody has measured: YELLOW by ruling 2026-12-23-others-way-off-the-lot. 576 measures them.
+  "1S127CC04900": {item: 576, why: "a paved driveway shared with the homes next door runs along the south edge of this lot and is the only way seen to their rear parking; nobody has measured how much of the lot it takes, and the building and parking are drawn partly on it"}
+  "1S1E01DA  -07000": {item: 576, why: "the parking behind the house next door is reached only across this lot, as far as a photo shows, and the drawn parking and building stand on the way in. One owner may hold both lots, which nobody has checked"}
+  "1S2E08DD  -11900": {item: 576, why: "the home next door has only about 5 ft beside its house, and its concrete driveway runs about 4 to 5 ft onto this lot. The drawn building clears it by 2 to 3 ft, which is about as fine as the photo can show"}
+  "1N1W01CA  -09700": {item: 576, why: "one concrete driveway sits across the line with the home next door and is the way to both rear garages; the building is drawn on this lot's half"}
+  "1S2E18AD  -02100": {item: 576, why: "one driveway sits across the line with the home next door, which has no other driveway seen; this plan's drive and parking are drawn on it"}
+  "1N2E33DC  -03500": {item: 576, why: "the home next door appears to reach its back yard with vehicles across this lot's gravel, where the parking and building are drawn; not settled"}
+  # Front steps on a private road, or on a neighbour's only drive: that ground comes off the lot (ruling 2026-12-23-others-way-off-the-lot). 578 measures them.
+  "1S2E15BB  -08100": {item: 578, why: "the step at the street-end front door would stand about 2 and a half feet out on SE Liebe St, a private road that runs across the front of this lot"}
+  "1S2E15BB  -09200": {item: 578, why: "the steps at the street-end front door would stand about 3 ft out on SE Liebe St, a private road that runs across the front of this lot"}
+  "1S2E15DD  -01700": {item: 578, why: "the steps at all four front doors would stand about 2 and a half feet out on SE Carlton St, a private road that runs across the front of this lot"}
+  "1S2E15DD  -02000": {item: 578, why: "the steps at all four front doors would stand about 2 and a half feet out on SE Carlton St, a private road that runs across the front of this lot"}
+  "1S2E21CC  -03400": {item: 578, why: "the steps at three front doors would stand 2 to 3 feet out on the only driveway of the neighbour behind"}
+  # Parking beside the building, never put through the turning test (ruling 2026-10-02-three-point-turn). 573 tests it; screened again in rel38.
+  "1S2E01DC  -03000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "1S2E08DB  -04800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "1S3E07AC  -04000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "21E01DB08600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "21E11DA02200": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "21E11DA02400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "21E11DA02500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "21E11DA02600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "21E11DA02802": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "21E11DD04300": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "21E12CA02400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E05CD04800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E05CD05000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E05CD05400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E05CD06600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E06DA00900": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC07700": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC07800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC07900": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC08000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC08500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC08600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC08700": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC08800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC08900": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC09000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC09100": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BC09200": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BD06600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BD06800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BD07500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BD07700": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BD07800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BD08400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BD08500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07BD08600": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07CA06000": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07CA06200": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07CA06300": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07CA06400": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07CA06500": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07CA10200": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07CA10300": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07DD00241": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07DD00243": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E07DD00244": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  "22E19BD03800": {item: 573, why: "the four parking spaces beside the building have not been shown to work: as drawn, a car cannot get in and out of every space within a three-point turn"}
+  # The rest of 576's sharper suspects, read 2026-12-28: a neighbour's way on the lot, not measured (ruling 2026-12-23-others-way-off-the-lot).
+  "1N1E13DC  -04400": {item: 576, why: "one driveway sits across the line with the home next door and is the way to both rear garages; this plan's drive is drawn on it"}
+  "1N1E14DB  -16000": {item: 576, why: "the paved driveway to the garage next door runs about 3 ft onto this lot, and the parking is drawn over about a foot and a half of it"}
+  "1N1W01CD  -13600": {item: 576, why: "the driveway to the rear garage next door uses a strip about 3 to 4 ft wide inside this lot, up to the fence, and the parking and drive are drawn on part of it"}
+  "1N2E32DA  -06800": {item: 576, why: "the home next door appears to reach its paved back yard across this lot's parking lot, where the parking and building are drawn; not settled"}
+  "1S2E07DB  -14500": {item: 576, why: "the home next door has no driveway of its own seen, and a garage roof that sits across the line opens onto this lot's driveway, where the drive and parking are drawn; not settled"}
+  "1S2E19DA  -08900": {item: 576, why: "the only way seen to the shop and rear yard next door is a driveway across the line, about 4 to 5 ft of it on this lot, and this plan's drive is drawn on it"}
+  "1N2E22DD  -04000": {item: 576, why: "one driveway sits across the line with the apartments next door and is the way to their rear parking; this plan's drive is drawn on it"}
+  "1S1E19BB  -04700": {item: 576, why: "the map draws the driveway next door about 6 ft inside this lot, close against the drawn building, and trees hide the ground in every photo; not settled"}
+  "1N1E06DD  -04700": {item: 576, why: "a fenced back lane behind several homes runs through the rear of this lot to the street, and the building and parking are drawn on it"}
+  "1N1E35DB  -05200": {item: 576, why: "the parking behind the house next door is reached only across this lot's parking lot, as far as a photo shows, and the building and parking are drawn on the way in; one owner may hold both lots, which nobody has checked"}
+  "1N2E32DA  -06900": {item: 576, why: "a row of the church's parking spaces next door sits across the line and is reached from this lot's pavement, where the parking is drawn; the church has another entrance, so this is not settled"}
+  "1N2E35DA  -05300": {item: 576, why: "the paved driveway to the house behind sits across the line and bends about 10 ft onto the rear of this lot, where the parking is drawn"}
+  "1N2E36DA  -04500": {item: 576, why: "a driveway from the street crosses this lot into the back of the lot next door, and the building and parking are drawn on it; whether next door needs it is not settled"}
+  "1S2E15DA  -00600": {item: 576, why: "the front driveway of the building next door runs on across this lot to the street, and the building and parking are drawn on it; the other building may be the same property; not settled"}
+  "22E17DA01200": {item: 576, why: "the only driveway seen to the house on the southwest side crosses the rear of this lot, and the corner of the parking is drawn right at its edge; nobody has measured how wide a strip it takes"}
