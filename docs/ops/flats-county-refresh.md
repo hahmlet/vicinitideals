@@ -177,11 +177,44 @@ as `scripts/flats_weekly_chain.py` (§4, under the step table).
 | R1 | Re-run what changed | 137 | rules: `normalize` + `assign` (steps 7, 9) into a fresh `/root/assign_<date>_<tag>`; a quadfit drawing only: nothing -- export reads `lots_results.csv` from the quadfit dir the assign dir's `meta.json` names | a fresh assign dir, or the same one with new quadfit columns |
 | R2 | Export as a NEW run | 137 | `python scripts/flats_load_bridge.py export --run-dir /root/assign_<date>_<tag> --out /root/bundle_<date>_<tag>` -- **without** `--source-id`, so `run.json` carries a new source id, and without `--code-version` / `--rules-version` (the bundle names the checkout it was screened on; the exporter also stamps `screen_version`, a hash of the screen's own files) | `run.json` with `status: candidate` and a `screen_version` |
 | R3 | Copy to 114 | 137 | as step 11, into `data/flats/bridge/<date>_<tag>` | files under `/app/data/flats/bridge/…` |
-| R4 | Load onto the current copy | 114 | `flats_load_bridge.py load --bundle /app/data/flats/bridge/<date>_<tag> --snapshot <current id> --dry-run`, then real; VACUUM as step 15 **before promoting or opening a Lots page** -- until ANALYZE runs, the Lots counts take 30+ min, and VACUUM FULL queues behind them and locks every FLATS page (2026-09-28, run 35: pages down ~30 min until the stuck page queries were cancelled with `pg_cancel_backend`) | a new `flats.runs` row, `candidate`, on the current snapshot (`flats_promote.py status` shows "re-screen waiting: run N"); the lot rows are upserted in place -- the copy's lot table is one table, so the re-screen's facts overwrite the older measurement on each lot |
-| R5 | Drift | 114 | `flats_promote.py drift --from-run <run in use> --to-run N --out /app/data/flats/reports/<date>/drift_run<N>.md` | `report.drift` on the copy names `to_run: N` (the copy's own promotion report moves to `drift_earlier`); "Both runs read the same copy" in the report: the ground explains nothing, every move is `rules`, `code` (the screen's files changed) or `unexplained` |
+| R4 | Load onto the current copy, once | PC | `HOST=<server> TAG=<tag> OLD=<run in use> COLOURS=green=N,yellow=N,red=N bash scripts/flats_release_load.sh <folder with the release's files>` -- disk, checksums, one load with every check inside it, vacuum (see "One load" below the table). By hand, on 114: `docker compose run --rm --name flats-load-once -T api python scripts/flats_load_once.py --help`, then `VACUUM (ANALYZE) flats.lot_results` | `ALL PASSED: run N may be promoted`; run N is a `candidate` on the current snapshot (`flats_promote.py status` shows "re-screen waiting: run N"). `NOTHING LOADED` with the reasons: the database is as it was. The lot rows are upserted in place -- the copy's lot table is one table, so once saved the re-screen's facts show on each lot at once, before the promote |
+| R5 | Drift | -- | made inside R4 and stored on the copy; the page is `<folder>/<tag>.ship/drift.md` (on 114 `data/flats/reports/<tag>/`) | `report.drift` on the copy names `to_run: N` (the copy's own promotion report moves to `drift_earlier`); "Both runs read the same copy" in the report: the ground explains nothing, every move is `rules`, `code` (the screen's files changed) or `unexplained` |
 | R6 | Read the gate | 114 / browser | `flats_promote.py status`, or the "A re-screen is waiting" section on the copy's card at `/flats/refresh` | eight rows (the six loader checks, `no_drift`, `verdict_drift`; no delta row -- the delta is the copy's) all `ok` → agent promotes; a `??` (warn only, a zone code nobody has ruled on) still lets the agent promote; any `!!` → Steph |
 | R7 | Promote the run | 114 or browser | `flats_promote.py promote --run N --by "agent, standing word 2026-09-19"` (clean) / the **Promote — make run N what the Lots pages show** button, or `--by Steph --override "…"` (warned) | run N `complete` and the Lots pages' default; the run it replaced stays `complete`, reachable by `?run=`, and the card offers **Put run M back** |
 | R8 | Prune superseded runs | 114 | `flats_promote.py prune-runs` (a dry run by default), then `prune-runs --write`, then VACUUM as step 15, `VACUUM (ANALYZE) flats.lot_works_as` and `VACUUM (ANALYZE) flats.lot_best` | the newest three complete runs keep their results (Steph, 2026-10-01: "keep the last 3" -- a run is ~0.9 GB and 21 of them filled VM 114's disk); older runs are `retired`, gone from `?run=`, their drift reports kept on the copy; the lookup rows ("Works as" and best colours) of every dropped run are cleared in batches |
+
+**One load (FOLLOWUPS 574, 2026-12-28).** `scripts/flats_load_once.py` writes
+the bundle in one transaction and asks everything of the unsaved rows; any miss
+undoes all of it. Where each check is made:
+
+| Check | Before | Now |
+|---|---|---|
+| Disk, bundle checksums | release chain, before the load | same, `flats_release_load.sh` |
+| The run in use is the one the moves were counted against | read by a person in `status` | before writing, and again before saving |
+| This bundle is not loaded already; no other load is running | nowhere ("never start it twice") | before writing |
+| The run is a candidate, the copy the one in use | read by a person | before writing |
+| Rows, lots, verdicts and colours equal the export's counts; no result without a lot; outlines sound | both loads | in the transaction |
+| Gate: blocks AND warnings empty | release chain, on both loads' reports | in the transaction |
+| Fresh statistics on the Lots page's tables | second load | in the transaction, `lot_results` too |
+| Drift: unexplained 0 | after the second load was saved | in the transaction |
+| Moves: number and fingerprint | after the second load was saved | in the transaction |
+| GREEN / YELLOW / RED totals | read by a person after the promote | in the transaction (from the bundle's own count before writing, when it has one design) |
+| Hold list: every lot there, none GREEN | after the second load was saved | in the transaction |
+
+- Pages keep working: they read the old rows until the load is saved. It holds
+  its own rows of `lots` and `lot_prices` until then, so nothing else may write
+  those, and vacuum waits; no reader does. Do not deploy, migrate or prune beside it.
+- Killed, or its connection gone: undone within seconds (`docker kill
+  flats-load-once` cancels one). The space it wrote is dead until the next
+  vacuum, as after a dry run.
+- After a miss the rows are gone; `report.json`, `drift.md` and `moves.csv` in
+  the reports folder say what they held. To look at such a run in the database,
+  use the old way.
+- The old way: `flats_load_bridge.py load --bundle ... --snapshot N --dry-run`,
+  the same without `--dry-run`, VACUUM as step 15 **before opening a Lots page**
+  (2026-09-28, run 35: pages down ~30 min), then `flats_promote.py drift
+  --from-run <run in use> --to-run N`, then the fingerprint and the hold list by
+  hand. A new county copy (step 14) is always loaded this way.
 
 First run under this section: run 12, 2026-09-22 (the neighbour-zone
 measurement 4b25df09 + the envelope-carve fix cfc8c033, screened over
