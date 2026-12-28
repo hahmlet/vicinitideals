@@ -40,8 +40,8 @@ stand square in the lane at all.
 
 True is a path every pose of which was tested; False is no path found by any
 of the searches, which errs toward refusing (:mod:`flats.fit.turning`). None
-where the plan cannot be laid out to ask: a court not in the ledger or not
-fed by a lane behind the building, a drive that joins it at its far end with the
+where the plan cannot be laid out to ask: a court of two facing rows, one not in
+the ledger or not fed by a lane behind the building, a drive that joins it at its far end with the
 court not all paved, or one that meets no street line.
 """
 
@@ -72,6 +72,7 @@ from flats.fit.turning import (
     parked_in,
     parked_pose,
 )
+from flats.fit.two_rows import TwoRowCourt
 
 Line = tuple[float, float, float, float]
 #: From the rear axle to the nose.
@@ -220,13 +221,19 @@ def ways(
     run: Any,
     lot: Any,
     streets: Sequence[Line],
-    court: Court,
+    court: Court | TwoRowCourt,
     *,
     square_only: bool = False,
     court_paved: bool = False,
 ) -> list[Way]:
     """``run``, the drive ``drawing`` paves from a street to its parking, laid
-    out with each approach it may have; empty where it cannot be."""
+    out with each approach it may have; empty where it cannot be.
+
+    Two facing rows (:class:`flats.fit.two_rows.TwoRowCourt`) never can: the
+    ledger holds one row, and :func:`_stall_used` parks every car nose away
+    from the building, as the near row's do not (FOLLOWUPS 569)."""
+    if not isinstance(court, Court):
+        return []
     plan = kept_plan.read(drawing)
     if plan is None or plan.lane_up is None or court.end_fed or run is None or run.is_empty or lot is None:
         return []
@@ -363,7 +370,7 @@ def car_fits(
     run: Any,
     lot: Any,
     streets: Sequence[Line],
-    court: Court,
+    court: Court | TwoRowCourt,
     *,
     square_only: bool = False,
     court_paved: bool = False,
