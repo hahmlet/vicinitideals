@@ -29,7 +29,7 @@ The page for all of this is **County copy** (`/flats/refresh`).
 | The banner turns red or amber | Read §7; a refresh is usually the fix. |
 | A rules change that needs re-screening anyway | Refresh on that rules commit, so data and rules move together and the drift report can tell them apart. |
 | Steph asks | — |
-| 3rd of every month, 09:00 (Celery beat) | The probe only. It writes one `flats.probes` row; it downloads nothing and changes nothing. |
+| 3rd of every month, 09:00 (Celery beat); any later morning if that one did not complete | The probe only. It writes one `flats.probes` row; it downloads nothing and changes nothing. |
 | The probe says `new_release` on a `transit_*` layer | Re-measure the distance to transit (§4d). TriMet's stops change a few times a year. |
 
 A copy older than 120 days turns the banner red on its own.

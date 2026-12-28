@@ -214,6 +214,29 @@ async def attach_report(session: AsyncSession, snapshot_id: int, section: str, d
 # --- the monthly probe ------------------------------------------------------------
 
 
+#: The day of the month the source check falls due.
+PROBE_DAY = 3
+
+
+async def probe_due(session: AsyncSession, today: dt.date) -> bool:
+    """Whether this month's source check is still owed: none completed since the
+    last 3rd. Asked every morning, so a check that died, or met a restart, is
+    made up the next day and not a month later. One that ran and could not
+    complete (a ``failed`` row) is still owed."""
+    since = today.replace(day=PROBE_DAY)
+    if today < since:
+        since = (today.replace(day=1) - dt.timedelta(days=1)).replace(day=PROBE_DAY)
+    done = await session.execute(
+        select(FlatsProbe.id)
+        .where(
+            FlatsProbe.status != "failed",
+            FlatsProbe.ran_at >= dt.datetime.combine(since, dt.time(), tzinfo=dt.UTC),
+        )
+        .limit(1)
+    )
+    return done.first() is None
+
+
 async def run_probe(
     session: AsyncSession,
     *,

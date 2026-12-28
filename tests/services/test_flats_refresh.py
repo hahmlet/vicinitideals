@@ -55,6 +55,7 @@ from app.services.flats_refresh import (
     facts_moved,
     gate,
     lookup_leftovers,
+    probe_due,
     promote,
     promote_run,
     prune,
@@ -1176,6 +1177,23 @@ async def test_a_dropped_runs_works_as_rows_go_in_batches_and_no_other_runs_do(
     assert await flats_promote.main(["--db-url", _test_db_url, "prune-runs", "--write"]) == 0
     assert f"run 2: {each:,} 'Works as' rows cleared" in capsys.readouterr().out
     assert await held() == {r: each for r in (3, 4, 6, 8, 10, 11)}
+
+
+async def test_a_missed_source_check_is_owed_until_one_completes(session: AsyncSession) -> None:
+    """FOLLOWUPS 581: the check of 3 Oct, 3 Nov and 3 Dec 2026 left no row."""
+    def ran(when: str, status: str = "ok") -> FlatsProbe:
+        return FlatsProbe(ran_at=dt.datetime.fromisoformat(when), status=status, findings=[])
+
+    session.add(ran("2026-09-20T11:31:00+00:00"))
+    await session.flush()
+    assert not await probe_due(session, dt.date(2026, 10, 2))
+    assert await probe_due(session, dt.date(2026, 10, 3)) and await probe_due(session, dt.date(2026, 12, 28))
+    session.add(ran("2026-12-29T09:00:00+00:00", "failed"))
+    await session.flush()
+    assert await probe_due(session, dt.date(2026, 12, 30)), "a check that could not complete is still owed"
+    session.add(ran("2026-12-30T09:01:00+00:00"))
+    await session.flush()
+    assert not await probe_due(session, dt.date(2027, 1, 2)) and await probe_due(session, dt.date(2027, 1, 3))
 
 
 async def test_a_dropped_runs_best_colours_go_with_its_results_and_the_kept_runs_stay(
