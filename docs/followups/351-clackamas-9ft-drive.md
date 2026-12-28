@@ -7,3 +7,5 @@
    - **Asked Steph 12-23:** accept at 2 ft, at 3 ft, or keep YELLOW (recommended). Report: ../vicinitideals-worktrees/clackamas-approach-350.report.md (outside git); documents stored on flats/rel29. Section 5.
 
 **STEPH 2026-12-27 (start-here page):** "Yes": a drive in the silent side yard is allowed. Coordinator: at least 2 ft off the line (the county's own drawings), widest gap that fits; needs a re-screen, rel37. Building: flats/clackamas-drive-351.
+
+**BUILT 12-27** (flats/clackamas-drive-351 996cedc08, for rel37): about 500 YELLOW lots to GREEN (350 to 650 from a sample of 26), about 130 of them on Steph's yes with a note, about 400 with the drive clear of the side yard. 1,707 lots to re-screen; 194 need a photo look for a neighbour's way. ../vicinitideals-worktrees/clackamas-drive-351.handoff.md
