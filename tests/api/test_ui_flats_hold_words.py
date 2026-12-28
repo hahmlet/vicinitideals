@@ -82,6 +82,23 @@ def test_a_lot_drawn_larger_or_redrawn_shows_its_own_words_too() -> None:
     assert row["what"].endswith(f". Here: {cut}")
 
 
+@pytest.mark.unit
+def test_a_footpath_beside_the_lot_reads_in_words() -> None:
+    """A GREEN beside a public footpath says so as a note, and a lot the path
+    takes out of GREEN names a footpath too (Steph 2026-12-28, FOLLOWUPS 572)."""
+    from flats.ingest import missed_streets as ms
+
+    said = ui._said_reason(ms.PATH_REASON, "green")
+    assert said.startswith("a public footpath runs along one side of the lot")
+    assert "no car comes in off it" in said and "keeps its colour" in said
+    assert "footpath" in ui._said_reason(ms.MISSED_REASON, "yellow")
+    stored = {"code": ms.PATH_FLAG, "key": "lot", "by": ms.PATH_REASON, "source": f"a public footpath -- {ms.PATH_RULING}"}
+    [row] = ui._flag_rows({"flags": [stored]})
+    shown = plain(row["what"])
+    assert shown.startswith("A public footpath runs along one side of the lot") and not row["counts"]
+    assert not leftover_codes(shown) and not _OURS.findall(shown), shown
+
+
 def _named() -> dict[str, list[str]]:
     """Each kind the records or the map rule out, with the notes its lots carry."""
     tiers = yaml.safe_load(roll.CONFIG.read_text(encoding="utf-8"))["tiers"]
