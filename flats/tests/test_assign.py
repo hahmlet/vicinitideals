@@ -465,12 +465,19 @@ def test_a_lot_on_a_blocked_alley_goes_out_red(world, monkeypatch):
     """FOLLOWUPS 545: Steph, 2026-12-27, "Red"."""
     from flats.ingest import blocked_alley
 
-    monkeypatch.setattr(blocked_alley, "load", lambda: {MEASURED: "trees fill it"})
+    listed = {"lots": {MEASURED: "trees fill it"}, "notes": {}}
+    monkeypatch.setattr(blocked_alley, "load", lambda part="lots": listed[part])
     meta = assign(world["normalized"], world["bridge"], world["out"])
     ours = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
     assert set(ours["colour"]) == {"red"} and all("ALLEY_BLOCKED" in r for r in ours["reasons"])
     assert meta["assign"]["blocked_alley_lots"] == [MEASURED]
     assert "ALLEY_BLOCKED (RED" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+    # One whose alley is only grass keeps its colour, and says so.
+    listed.update(lots={}, notes={MEASURED: "open, but not paved: mown grass"})
+    meta = assign(world["normalized"], world["bridge"], world["out"])
+    ours = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+    assert "red" not in set(ours["colour"]) and all(blocked_alley.FLAG in f for f in ours["flags"])
+    assert meta["assign"]["alley_noted_lots"] == [MEASURED] and not meta["assign"]["blocked_alley_lots"]
 
 
 def test_a_street_end_green_cannot_go_out_with_its_windows_unasked(world: dict[str, Path]) -> None:
