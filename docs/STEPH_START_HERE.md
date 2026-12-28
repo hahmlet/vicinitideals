@@ -1,18 +1,18 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-27, 7 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-27, 10:30 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
 - **Live now (December 27, evening):** 14,971 green lots, 29,832 yellow, 543,012 red. This morning there were 6,995 green. The side-door building added about 8,630.
 - **How sure are we?** 615 of the new green lots were read by eye: 588 right, 10 wrong, 17 doubtful. The causes were searched for across all the new ones and those lots held.
-- **Next release:** driveways in side yards in Clackamas County (about 500 more green lots, 350 to 650), better placement for lots held tonight, and a check of car turns in five cities that may take some green away.
+- **Tonight, about 12:15 AM:** a small release with the two prices per home and today's answers on preschools and alleys. Green goes from 14,971 to 14,921.
+- **Next big release:** driveways in side yards in Clackamas County (about 500 more green lots, 350 to 650), better placement for lots held tonight, and a check of car turns that turns about 11 green lots yellow, mostly in Beaverton.
 - **Also running:** the suburb street-parking count (due by December 29, information only).
 
 ## Waiting on your answer
 
-1. **Build a check that proves a second building of four fits?** It would lower the price per home on bigger lots, such as 5206-5266 E Burnside St. A rough trial says 8 homes might fit on 400 to 900 green lots in Portland's apartment and commercial zones, but that could be off by 200 or more. Most other lots are limited to four homes unless the land is divided. Pick: yes, Portland only, after the next release.
-2. **A school or preschool that only rents rooms in someone else's building, most often a church:** does that make the land red? Pick: keep it yellow.
+Nothing right now.
 
 ## For you to do, when you like
 
@@ -24,6 +24,8 @@ Kept short by the agent. Last updated 2026-12-27, 7 PM PT. Phone copy (update it
 
 ## Decided 2026-12-27
 
+- A second building of four: build the check that proves it fits, in Portland's apartment and commercial zones only. It ships after the next big release, and changes no colours.
+- A school or preschool that only rents rooms in someone else's building: stays yellow.
 - Price per home shows two numbers: the best estimate (over the homes shown to fit, four today) and the theoretical maximum. The $100,000 filter uses the best estimate.
 - A former gas station that is now a food shop stays yellow.
 - A preschool or day care counts as a school: red.
