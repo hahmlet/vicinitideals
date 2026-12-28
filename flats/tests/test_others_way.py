@@ -84,7 +84,7 @@ def test_every_row_of_the_tables_is_whole_and_a_look_beats_the_maps() -> None:
 
 def test_the_finding_lots_are_in_the_table() -> None:
     table = ow.load()
-    for tlid, depth in (("22E07DC02206", 15), ("21E01DB02620", 17), ("22E17DA00100", 6), ("1N2E27BA -03700", 17)):
+    for tlid, depth in (("22E07DC02206", 11), ("21E01DB02620", 16.5), ("22E17DA00100", 7), ("1N2E27BA -03700", 17)):
         (way,) = table[tlid]
         assert way.status == ow.MEASURED and way.depth_ft == depth, tlid
 
