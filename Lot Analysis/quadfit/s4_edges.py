@@ -1838,8 +1838,9 @@ def _what_ground(a: float, b: float, at, along: tuple[float, float],
     where no built street is seen on it: ``unbuilt``, a street's land for all
     the records say; ``jog``, more of the street the lot already fronts;
     ``alley``, a strip of an alley's or a walkway's width (`ALLEY_STRIP_MAX_FT`);
-    ``either``, such a strip that lines up with a named street, so an alley or a
-    part of that street, the records silent on which (FOLLOWUPS 572);
+    ``either``, such a strip that lines up with a named street or widens at one
+    end, so an alley or a street's part, the records silent on which (FOLLOWUPS
+    572);
     None, a railroad's or a trail's land, no street and no way in.
 
     ``at(t, d)`` is the point ``t`` along the line and ``d`` out of it,
@@ -1855,6 +1856,11 @@ def _what_ground(a: float, b: float, at, along: tuple[float, float],
     lined = known.in_line(mid.x, mid.y, *along, ln / 2)
     if most <= ALLEY_STRIP_MAX_FT and most - least <= 2.0 and ln >= 2 * most:
         return "unbuilt" if tlid.rstrip() in known.street else "either" if lined else "alley"
+    # Even but at one end, where it widens into the street it opens on: the next
+    # lot's alley is this one's too (1S2E04BA -00500 beside -00400).
+    if (wide <= ALLEY_STRIP_MAX_FT and ln >= 2 * wide and tlid.rstrip() not in known.street
+            and sum(abs(d - wide) <= 1.0 for d in depths) >= len(depths) - 1):
+        return "either"
     lined = known.in_line(mid.x, mid.y, *along, ln / 2, RAIL_LINE_REACH_FT)
     if not lined and _track_in(a, b, at, depths, known):
         return "unbuilt" if tlid.rstrip() in known.street else None

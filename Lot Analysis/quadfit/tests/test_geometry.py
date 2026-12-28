@@ -2675,6 +2675,14 @@ def test_a_narrow_strip_the_county_draws_as_street_is_counted(wide):
     assert len(r["front_bearings"]) == 1
 
 
+def test_a_strip_that_widens_at_one_end_may_be_an_alley_all_the_same():
+    """1S2E04BA -00500: the strip behind its neighbour, opening on the avenue."""
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 310, 82, 600), shapely.box(130, 310, 400, 600)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, [_ROW, shapely.box(-300, 300, 400, 310), shapely.box(82, 310, 130, 600)],
+                         unbuilt=True, known=_known())
+    assert _ground_kinds(r) == {("F", "either")}
+
+
 def test_a_sliver_or_a_narrow_gap_between_two_lots_is_not():
     assert _ground_kinds(_strip_behind(4.0)) == set()
     assert _ground_kinds(_strip_behind(10.0, drawn=False)) == set()
