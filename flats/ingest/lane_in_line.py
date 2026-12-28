@@ -14,17 +14,34 @@ with its drive, and 150 GREENs rested on a turn nobody had asked.
 Now the car is asked the court as drawn (:attr:`flats.score.turns.Shape.inset_ft`),
 and a lot that is not GREEN with the drive all the way over is screened again,
 the whole way, with it brought back toward the parking: in line, then as little
-over as :data:`OVER_FT`. All of them are plans the same code lets stand; each
+over as each of :data:`OVER_FT`. All of them are plans the same code lets stand; each
 asks the lot for that much more width, and a smaller court. The first GREEN is
 taken; else the lot keeps its colour, or a YELLOW where it was RED. A lot GREEN
 as it is keeps its plan.
 
 A RED is asked only where all it misses is what the parking's shape or place
-could change (:data:`MOVES`)."""
+could change (:func:`_moves`), or what the lot read as townhouses on lots of their
+own, or the steps' room, could (FOLLOWUPS 575: five Fairview lots missed the depth
+to width ratio by 0.007 besides, and were not asked).
+
+A RED means no plan works. The turn with the drive far over is known only for the
+deepest courts, so a lot can miss the paving cap on a court 58 ft deep where one 51 ft
+deep, whose turn nobody could show, keeps every other rule (20 Fairview lots of rel37).
+So a RED lot is first screened with the turn answered as if the drive were level
+(:class:`AsLevel`), all the way over: every place of the drive needs at least that
+court and that width, so a building and court that do not fit there fit nowhere, and
+the lot is RED with no more looks. Where all of the looks leave a lot RED that this
+one does not, its plan is shown, YELLOW, with the turn as what is not shown
+(:func:`flats.ingest.held_plan.held_over`), never GREEN.
+
+A plan any of the looks found RED on its steps alone is told to
+:mod:`flats.ingest.lower_floor`, whatever is kept over it: that lot is then asked
+all of this with its floor set lower (six of the 20 stood that way until rel36)."""
 
 from __future__ import annotations
 
 import dataclasses
+import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -34,9 +51,10 @@ from flats.score.paper import drive_width, lane_inset_ft
 from flats.score.side_lane import OVER_FT, readings
 
 def _moves() -> frozenset[str]:
-    from flats.ingest.quadfit import STRIP_MOVES
+    from flats.ingest.foundation_cap import STAIR_CHECK
+    from flats.ingest.quadfit import FRONTAGE_CAPS, STRIP_MOVES
 
-    return STRIP_MOVES | {"court_turns"}
+    return STRIP_MOVES | FRONTAGE_CAPS | {"court_turns", STAIR_CHECK, "max_lot_depth_ratio"}
 
 
 class Over:
@@ -52,6 +70,23 @@ class Over:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._rules, name)
+
+
+class AsLevel(Over):
+    """``rules`` with the drive where the code lets it, and the turn into its
+    court answered as if the two were level (:attr:`flats.rules.resolver.
+    ZoneResolution.turn_as_level`). Nobody drove that turn: a plan found on these
+    is held YELLOW at best."""
+
+    def __init__(self, rules: Any) -> None:
+        super().__init__(rules, math.inf)  # as far as the code lets it
+
+    def resolve(self, *args: Any, **kwargs: Any) -> Any:
+        return dataclasses.replace(self._rules.resolve(*args, **kwargs), turn_as_level=True)
+
+
+#: What a lot kept YELLOW on such a plan waits for.
+UNSHOWN = "no car has been shown to turn in and out with the drive up to {over:g} ft past the parking"
 
 
 def over_ft(s: Any, rules: Any) -> float:
@@ -73,10 +108,14 @@ def over_ft(s: Any, rules: Any) -> float:
     return most
 
 
-def _again(lot: Any, past_ft: float) -> Any:
-    """``lot``, in each of its readings, with a share of the searching of its own."""
-    work = Work()
+def _fits_nowhere(s: Any) -> bool:
+    """Whether what ``s`` misses is the ground for the building and its court."""
+    return any(b.check in ("fit_ft", "fit_across_ft") for b in s.signed.binds)
 
+
+def _again(lot: Any, past_ft: float | str, work: Work) -> Any:
+    """``lot``, in each of its readings, with a share of the searching of its
+    own, counted on ``work``."""
     def one(x: Any) -> Any:
         return dataclasses.replace(x, searches=x.searches.afresh("lane past court", past_ft, work=work))
 
@@ -102,18 +141,31 @@ def checked(
         if not rank and not {b.check for b in s.signed.binds} <= _moves():
             return s
         design = next((d for d in designs if d.key == s.design.key), s.design)
+
+        def look(name: float | str, on: Any) -> Any | None:
+            work = Work()
+            found = again(_again(lot, name, work), design, on)
+            for key, ways in work.on_steps.items():
+                lot.searches.work.on_steps.setdefault(key, set()).update(ways)
+            return found
+
+        level = None
+        if not rank:
+            level = look("as level", AsLevel(rules))
+            if level is not None and not held_plan.rank(level) and _fits_nowhere(level):
+                return s
         kept = s
         for past in (p for p in OVER_FT if p < most):
-            found = again(_again(lot, past), design, Over(rules, past))
+            found = look(past, Over(rules, past))
             if found is None:
                 continue
             if held_plan.rank(found) == held_plan.GREEN:
                 return found
             if held_plan.rank(found) > held_plan.rank(kept):
                 kept = found
-        return kept
+        return kept if level is None else held_plan.held_over(level, kept, UNSHOWN.format(over=most))
 
     return [one(s) for s in got]
 
 
-__all__ = ["OVER_FT", "Over", "checked", "over_ft", "readings"]
+__all__ = ["AsLevel", "OVER_FT", "Over", "checked", "over_ft", "readings"]

@@ -12528,7 +12528,9 @@ def screen_lot(
     side line (:func:`flats.ingest.silent_drive.checked`, FOLLOWUPS 351); and,
     where a code lets the drive further into the side yard than the parking and
     no plan is GREEN with it there, with the two nearer in line
-    (:func:`flats.ingest.lane_in_line.checked`, FOLLOWUPS 563)."""
+    (:func:`flats.ingest.lane_in_line.checked`, FOLLOWUPS 563). A lot RED through
+    that is once more with the turn answered as if they were in line, and is then
+    YELLOW at best (FOLLOWUPS 575)."""
 
     def screened(here: QuadfitLot, some: Sequence[Design], held: Any = rules) -> list[Screened]:
         return _screen_lot_at(
