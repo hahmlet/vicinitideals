@@ -2035,6 +2035,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_COURT_END]
+  PARKING-REAR-YARD-SHARE:
+    description: "The drawn parking and drive take more than half of the deep rear setback of Portland's Eastern Pattern Area or West Portland's Subdistrict C (PCC 33.120.220.B.2.a, 33.595.270.B.2), with the court cut to the four stalls it is charged and at every other spot the fit lists (FOLLOWUPS 562)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the parking drawn so stalls, aisle and drive cover no more than half of the rear setback; a building nearer the street or a shared outdoor area 30 ft each way on a tenth of the site may answer it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_REAR_YARD_SHARE]
   ACCESS-COURT-MOUTH:
     description: "The parking court is reached straight off a street by a driveway narrower than its aisle, the court is no longer than its row of stalls, and at no place the driveway can meet it, widened as the yard and the code allow, was a car found to get in and out of every stall in four moves (FOLLOWUPS 385)"
     kind: categorical

@@ -311,6 +311,7 @@ from flats.ingest import (
     pdx_behind,
     pdx_lane_past,
     porch,
+    rear_half,
     shared_drive,
     side_door_steps,
     side_drive,
@@ -12712,6 +12713,9 @@ def _finished(
         # hold (FOLLOWUPS 521).
         final = [drive_spot_checked(s, s.screened_on or lot) for s in final]
         final = [_vehicle_area_checked(s, s.screened_on or lot) if _shown_green(s) else s for s in final]
+        # The court cut to the stalls it is charged where it takes over half of a
+        # deep rear setback, or the plan held (FOLLOWUPS 562).
+        final = [rear_half.checked(s, lambda at: _mouth_open(at, lot)) for s in final]
         final = [climb.checked(s, lot, terrain, roads, tried=looked.none_gentler) for s in final]
         final = [ground_close.noted(s, lot, terrain, roads) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
@@ -15293,6 +15297,12 @@ def _screen_lot_once(
         )
         # The front yard's paving, the same way.
         won = paving_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+        # The share of a deep rear setback the cars take (Portland's Eastern
+        # Pattern Area, PCC 33.120.220.B.2.a), the same way (FOLLOWUPS 562).
+        won = rear_half_placed(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
@@ -21120,6 +21130,41 @@ def paving_placed(
             s, lot, fitter, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
         )
     return dataclasses.replace(moved, slid=True)
+
+
+def rear_half_placed(
+    s: Screened,
+    lot: QuadfitLot,
+    fitter: Fitter | None,
+    terrain: Any,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+) -> Screened:
+    """``s`` stood elsewhere where its parking takes over half of a deep rear
+    setback even cut to the stalls it is charged
+    (:func:`flats.ingest.rear_half.clear`), and another placement the fit lists
+    does not. Colours nothing: :func:`flats.ingest.rear_half.checked` cuts the
+    court, or holds the plan, last."""
+    if (
+        fitter is None
+        or rear_half.share_cap(s) is None
+        or not _STRIP_PLACING.get()
+        or not _green_once_bounded(s)
+        or rear_half.clear(s, s.drawing)
+    ):
+        return s
+    from flats.ingest.passing_plan import KEEP_MAX
+    from flats.ingest.wall_openings import stood_elsewhere
+
+    moved = stood_elsewhere(
+        s, lot, fitter, terrain, rear_half.clear, rules=rules, policy=policy, relief=relief,
+        step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
+    )
+    return s if moved is None else dataclasses.replace(moved, slid=True)
 
 
 #: What :func:`fire_checked` measures from the roads it is given.

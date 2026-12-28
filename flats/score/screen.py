@@ -507,6 +507,10 @@ CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
 #: in and out of every stall (:func:`flats.ingest.quadfit.court_mouth_checked`,
 #: FOLLOWUPS 385). Never GREEN on it.
 CLOSER_LOOK_COURT_MOUTH = "CLOSER_LOOK_COURT_MOUTH"
+#: The drawn parking and drive take more of a deep rear setback than the code
+#: lets vehicles (Portland 33.120.220.B.2.a), cut to four stalls and at every
+#: other spot too (:mod:`flats.ingest.rear_half`, FOLLOWUPS 562). Never GREEN.
+CLOSER_LOOK_REAR_YARD_SHARE = "CLOSER_LOOK_REAR_YARD_SHARE"
 #: No drive as wide as the plan's runs from the drawn parking to a street
 #: line (a street, an alley or a private road a car may come in from) over
 #: the lot, clear of the building: neither the lane run on straight nor any
@@ -8073,6 +8077,7 @@ __all__ = [
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_COURT_END",
     "CLOSER_LOOK_COURT_MOUTH",
+    "CLOSER_LOOK_REAR_YARD_SHARE",
     "CLOSER_LOOK_DRIVE_NO_STREET",
     "CLOSER_LOOK_DRIVE_UNDRAWN",
     "CLOSER_LOOK_DRIVE_BEND",

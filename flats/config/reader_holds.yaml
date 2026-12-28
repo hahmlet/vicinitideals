@@ -112,35 +112,6 @@ lots:
   "1S3E07AB  -08300": {item: 536, why: "Pixie Child Care, a day care from 6 weeks to 12 years, works here. Steph ruled schools RED; whether a preschool or kindergarten counts as one is not answered"}
   "1N1W12AB  -10400": {item: 536, why: "The Montessori House of St Johns, a preschool and kindergarten, works here. Steph ruled schools RED; whether a preschool or kindergarten counts as one is not answered"}
   "1S1E24AD  -11600": {item: 536, why: "Holy Family parish's office, beside its school's playground; whether the school uses the lot is not shown. A school's land is RED, so this must be known first"}
-  "1N2E36CA  -10800": {item: 562, why: "the drawn parking and lane take 25 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E10CA  -03000": {item: 562, why: "the drawn parking and lane take 25 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E12BA  -03900": {item: 562, why: "the drawn parking and lane take 54.3 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E36DA  -00200": {item: 562, why: "the drawn parking and lane take 51.8 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E09CA  -04300": {item: 562, why: "the drawn parking and lane take 51.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E09BC  -10600": {item: 562, why: "the drawn parking and lane take 51.3 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E36CB  -07000": {item: 562, why: "the drawn parking and lane take 58.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E11BC  -01700": {item: 562, why: "the drawn parking and lane take 52.0 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E21CB  -00600": {item: 562, why: "the drawn parking and lane take 55.6 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E09BC  -10700": {item: 562, why: "the drawn parking and lane take 51.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E10CD  -05300": {item: 562, why: "the drawn parking and lane take 50.1 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E10AD  -06400": {item: 562, why: "the drawn parking and lane take 59.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E20DA  -04500": {item: 562, why: "the drawn parking and lane take 50.2 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E03DA  -00400": {item: 562, why: "the drawn parking and lane take 51.4 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E02DC  -07100": {item: 562, why: "the drawn parking and lane take 51.7 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E34AC  -10300": {item: 562, why: "the drawn parking and lane take 55.8 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E36DA  -04200": {item: 562, why: "the drawn parking and lane take 53.5 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E09BC  -10800": {item: 562, why: "the drawn parking and lane take 51.4 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E22AC  -02700": {item: 562, why: "the drawn parking and lane take 52.9 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E09BC  -10900": {item: 562, why: "the drawn parking and lane take 52.5 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E22BC  -09100": {item: 562, why: "the drawn parking and lane take 54.0 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E10CD  -05500": {item: 562, why: "the drawn parking and lane take 50.8 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E12BD  -08500": {item: 562, why: "the drawn parking and lane take 50.7 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E35DB  -00200": {item: 562, why: "the drawn parking and lane take 58.0 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E22BC  -09200": {item: 562, why: "the drawn parking and lane take 51.8 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E19BA  -00300": {item: 562, why: "the drawn parking and lane take 56.0 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E10AD  -09200": {item: 562, why: "the drawn parking and lane take 58.1 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1S2E02CB  -09600": {item: 562, why: "the drawn parking and lane take 52.4 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
-  "1N2E22DD  -04000": {item: 562, why: "the drawn parking and lane take 57.4 percent of the rear yard; Portland allows half here (33.120.220.txt#L25-L33)"}
   # A neighbour's only way to a street runs on these, and nobody has measured it (rulings.yaml
   # 2026-12-23-others-way-off-the-lot). Read on the aerials 2026-12-27 (rel36.wayout.holds.tsv, outside git).
   "1N2E22BC  -10300": {item: 562, why: "the only way to a street for 1N2E22BC  -09400 runs on this lot and is not measured: about 18 ft inside the south line (pavement about 13 ft). drive to 4553 NE 105th; the drawn court and drive lie on it"}
