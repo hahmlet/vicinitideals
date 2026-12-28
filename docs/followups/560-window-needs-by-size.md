@@ -11,3 +11,5 @@
 **Test:** the 5,956 judged lots answer exactly as before; table cites match window_rules.yaml.
 
 **12-27:** table BUILT for the factory's 31 sizes (flats/window-needs-560 229e924af, not merged): one set per size meets every place judged but Gresham. Open: ground-floor heights and sill heights from the factory; Steph: should the back wall be good enough to face a street (36 of 5,956 lots)? Pick: no.
+
+**STEPH 2026-12-27:** "No to back wall windows." The back wall stays; the 35 GREENs whose back faces a street and misses go YELLOW (9 miss on the back alone).

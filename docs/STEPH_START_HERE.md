@@ -1,17 +1,18 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-27, 1:30 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-27, 5 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
 - **Live now:** 6,995 green lots, 37,870 yellow, 542,950 red.
-- **Next release:** the side-door building, plus your answers of December 27. About 6,570 more lots turn green on the side door so far, with 70% of the recheck back. Later checks, windows included, will hold some of them, and a share is read by eye before it goes live.
+- **Next release:** the side-door building, plus your answers of December 27. It would take green lots to 15,123 with the five-window end wall, fewer without it. The new ones are being checked and a share read by eye before it goes live.
 - **The release after:** driveways in side yards in Clackamas County (about 286 lots; they need a recheck).
 - **Also running:** the search for published parking studies, and the suburb street-parking count (due December 28, information only).
 
 ## Waiting on your answer
 
-1. **Should every building's back wall have enough windows to face a street?** It would mean about three large windows a home in back instead of one small one. Only 36 of 5,956 green lots checked need it. Pick: no; leave the back as it is and let those lots turn yellow.
+1. **Should the price per home count only the one building we've shown fits?** Today the Lots page divides the land price by how many homes the lot's size could hold, so a 15,000 sq ft lot is priced over 8 homes. We've only shown that one building of 4 fits. Of the 8,820 new green lots coming, 5,169 are at or under $100,000 a home that way, but only 1,240 with one building. Pick: yes, one building, with the other figure beside it. No colour changes.
+2. **A former gas station that is now a food shop:** does the ground clean-up risk still keep it yellow? Three Portland lots look like this in photos. Pick: yes, keep yellow.
 
 ## For you to do, when you like
 
@@ -26,6 +27,7 @@ Kept short by the agent. Last updated 2026-12-27, 1:30 PM PT. Phone copy (update
 - One more upstairs window in the side-door wall, and five windows in the far end wall (corner lots only, only where nothing else works): yes.
 - Where a place doesn't say how to count windows (Washington County, Clackamas County, Beaverton): use the State rule, glass only.
 - A lot that misses on windows turns yellow.
+- The back wall stays as it is. A lot where the back faces a street and misses on windows turns yellow (about 35 lots).
 - Street parking: no colour changes. The evidence is too weak until real parking studies back it up.
 - Car businesses: not green, because of possible ground contamination. Held yellow.
 - Small shops: green only where the value is in the land, not the business. My test: the county values the land at least as much as the building.
