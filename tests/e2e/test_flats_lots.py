@@ -387,3 +387,23 @@ def test_the_state_waiver_filter_finds_red_lots_that_say_the_city_must_waive_the
         pytest.skip("this run was assigned before the state's waiver was read")
     page.locator("#lot-table tbody tr td a").first.click()
     expect(page.locator("[data-flag='STATE-WAIVER']").first).to_contain_text("must waive it on request")
+
+
+def test_no_green_lot_says_it_seats_no_cars(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 583: a GREEN's plan seats every car it was charged for; the list,
+    the lot page and the lot report each said 0."""
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots?colour=green")
+    if page.get_by_text("No completed run has been loaded").count():
+        pytest.skip("no run loaded on this instance")
+    assert " 0 cars" not in " ".join(page.locator("#lot-table").inner_text().split())
+
+    # A Portland GREEN whose court the screen's own count did not know; 0 on run 170 and rel38.
+    lot = "multnomah/1S1E18CD%20%20-00800"
+    report = page.request.get(f"{base_url}/api/flats/lot/{lot}").json()
+    if report.get("colour") != "green":
+        pytest.skip(f"{lot} is not green on the run shown")
+    page.goto(f"{base_url}/flats/lots/{lot}")
+    said = page.locator("[id^='design-'] tr", has_text="cars charged").first
+    expect(said).to_contain_text("4 cars charged, 4 seated")
+    assert [d["stalls_seated"] for d in report["designs"] if d["colour"] == "green"] == [4]

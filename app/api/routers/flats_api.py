@@ -93,7 +93,7 @@ def _design(result: dict[str, Any]) -> dict[str, Any]:
         "design", "screened", "verdict", "verdict_words", "colour", "colour_words", "reasons",
         "colour_reasons", "ruled", "binds", "flags", "colour_today", "why", "failing", "unchecked",
         "binding", "slack_ft", "fits", "tight", "warnings", "fire_route_ft", "slope",
-        "stalls_charged", "stalls_seated", "band", "ask", "unknown_facts", "assumed_facts",
+        "stalls_charged", "stalls_seated", "stalls_tight", "band", "ask", "unknown_facts", "assumed_facts",
         "forms",
     )
     out = {k: result[k] for k in keep}
