@@ -291,8 +291,11 @@ UNSEARCHED = Unsearched()
 
 def shut(shape: Shape) -> bool:
     """Whether what is left of the lane where it meets the aisle is narrower
-    than the car: no fix serves it, and the ledger needs no row."""
-    return bool(shape.inset_ft) and shape.lane_ft - shape.inset_ft < CAR_WIDTH_FT
+    than the car: no fix serves it, and the ledger needs no row. A two-row
+    court (:class:`flats.score.two_rows.TwoShape`), which the narrower drive's
+    look asks about here too, has no lane outside it."""
+    inset_ft = getattr(shape, "inset_ft", 0.0)
+    return bool(inset_ft) and shape.lane_ft - inset_ft < CAR_WIDTH_FT
 
 
 def fixes(shape: Shape) -> tuple[Fix, ...] | Unsearched:
