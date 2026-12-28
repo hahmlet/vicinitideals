@@ -22722,6 +22722,15 @@ def terrain_at(raw: Path) -> Any:
     return inputs_held.stand_in(Terrain(dem, coarse, state=state), dem, coarse, state)
 
 
+def _known_by_reading(known: functools.partial[Any], one: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
+    """``known`` (:func:`flats.ingest.known_plan.screened`) asked of each
+    reading of a lot beside a footpath by itself, ``one`` its whole screen: the
+    plan that stood with the path not counted need not keep a street's yards
+    from it, nor need one that does stand where that one stood
+    (1S2E21CD  -00100; FOLLOWUPS 572). The worse of the two is kept as ever."""
+    return functools.partial(strip_lines.screened, screen=functools.partial(known, run=one), worse=_strip_worse)
+
+
 @flag_plan.read_once()
 def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
@@ -22741,15 +22750,17 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             terrain=_WORKER.get("terrain"),
         )
 
-        def read_with(run: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
+        def one_reading(run: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
             # A plan a search moved is put beside the one found without it
             # (FOLLOWUPS 371), then one held on its drawn doors is read once
             # more (FOLLOWUPS 367).
             settled = functools.partial(moved_plan.settled, screen=run)
-            whole = functools.partial(far_doors.screened, run=settled)
+            return functools.partial(far_doors.screened, run=settled)
+
+        def read_with(run: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
             # A lot behind another owner's strip is all of that twice, the strip
             # closed and as street, the worse kept (FOLLOWUPS 331).
-            return functools.partial(strip_lines.screened, screen=whole, worse=_strip_worse)
+            return functools.partial(strip_lines.screened, screen=one_reading(run), worse=_strip_worse)
 
         strips = read_with(run)
         # One whose missed street could not be read beside a second reading of
@@ -22794,6 +22805,8 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         known = functools.partial(
             known_plan.screened, run=strips, plans=known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
         )
+        if lot.strip_reading == missed_streets.FOOTPATH:
+            known = _known_by_reading(known, one_reading(run))
         # One RED on its steps alone after all of that is read with its floor
         # set lower into the slope (FOLLOWUPS 528).
         with asked_once():

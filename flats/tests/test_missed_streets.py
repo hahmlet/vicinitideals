@@ -287,3 +287,28 @@ def test_a_driveway_standard_is_not_asked_of_a_footpaths_line():
     assert [e[4] for e in json.loads(qf._car_lines(row))] == ["F", "S"]
     row["street_kind_json"] = '["street","street"]'
     assert qf._car_lines(row) == row["edges_json"]
+
+
+def test_each_reading_beside_a_footpath_may_stand_its_own_past_plan(green):  # noqa: F811
+    """1S2E21CD  -00100: GREEN with the path's yards kept, GREEN without them
+    only where a past release's plan stood, where those yards are not kept."""
+    import functools
+
+    green = dataclasses.replace(green, envelope=None)
+    seen = []
+
+    def one(lot, designs):
+        """The whole screen of one reading: with the path GREEN, without it YELLOW."""
+        return [dataclasses.replace(green if lot.strip_reading == ms.FOOTPATH else _as(green, "yellow"), lot=lot)]
+
+    def known(lot, designs, run):
+        """The past plan's place, GREEN with the path not counted alone."""
+        (s,) = run(lot, designs)
+        seen.append(lot.strip_reading)
+        return [s if s.signed.colour is Colour.green or lot.strip_reading == ms.FOOTPATH
+                else dataclasses.replace(green, lot=lot)]
+
+    pair = sl.two_readings(green.lot, dataclasses.replace(green.lot), ms.FOOTPATH)
+    (out,) = qf._known_by_reading(functools.partial(known, run=None), one)(pair, [None])
+    assert seen == [ms.FOOTPATH, "open"]
+    assert out.signed.colour is Colour.green and ms.PATH_FLAG in {f.code for f in out.signed.flags}
