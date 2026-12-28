@@ -11,7 +11,7 @@ Kept short by the agent. Last updated 2026-12-27, 7 PM PT. Phone copy (update it
 
 ## Waiting on your answer
 
-Nothing right now.
+1. **Build a check that proves a second building of four fits?** It would lower the price per home on bigger lots, such as 5206-5266 E Burnside St. A rough trial says 8 homes might fit on 400 to 900 green lots in Portland's apartment and commercial zones, but that could be off by 200 or more. Most other lots are limited to four homes unless the land is divided. Pick: yes, Portland only, after the next release.
 
 ## For you to do, when you like
 

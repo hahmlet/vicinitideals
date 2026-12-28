@@ -7,3 +7,7 @@ Found 2026-12-27 while making rel36's reading lists. The Lots page divides the l
 **Ask Steph:** price on the one building we have shown fits, with the bigger number as a second figure? Pick: yes. If yes: `flats/config/price*.yaml`, `flats/score/price.py`, `app/services/flats_price.py` (the two must agree, tests/api/test_ui_flats_price.py), the lot page and the filter's words. Colour never moves.
 
 **STEPH 2026-12-27:** "Price per home should show the largest unit count that fits pernlot as green." So: over the homes PROVEN to fit. Slice 1, building (flats/price-homes-561): four homes, the only count FLATS has ever placed. Slice 2, being scoped: proving 8 or more on lots whose code allows it (11,760 greens are 9,000 sq ft or more).
+
+**Slice 1 BUILT 12-27** (3de6d89b6): GREENs at or under $100k a home 8,201 to 1,461, YELLOW 15,338 to 2,914. No colour moves.
+
+**Slice 2 SCOPED, asked Steph 12-27: build it?** 1,835 of 11,760 GREENs of 9,000 sq ft and up may hold more than four homes on one lot by the code we hold; 1,740 are in Portland's apartment and commercial zones. Rough trial of 60, geometry only: 8 homes fit on about 400 to 900, 12 on about 200 to 365, each could be off by 200 or more; car turning, slope, trees, easements not tested. Main limit: hose reach to the rear building, so often a 20 ft fire driveway. Three pieces: rules at 5+ homes, placing the second building, storing and pricing the count. Pick: yes, Portland only. ../vicinitideals-worktrees/price-homes-561.handoff.md
