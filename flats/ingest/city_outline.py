@@ -45,7 +45,9 @@ SAME_SQFT = 2.0
 #: The fewest unchanged lots the shift between the two grids is measured on.
 FIT_LOTS = 20
 
-FIELDS = (*COLUMNS, "read")
+FIELDS = (*COLUMNS, "our_sqft", "city_sqft", "read")
+#: A lot measured again on the outline the city now shows has the city's area this closely.
+AGAIN_SQFT = 10.0
 HEADER = """\
 # Lots whose outline on the city's current map is not the one we measured (FOLLOWUPS 562).
 # Written whole by `python -m flats.ingest.city_outline`, never by hand. The assign step holds
@@ -99,7 +101,12 @@ def moved(ours: Any, city: Mapping[str, Any]) -> Any:
     there = fitted(dict(zip(ours["TLID"], ours["geom"])), city)
     county = dict(zip(ours["TLID"], ours["county"]))
     new = pd.DataFrame([(county.get(t, "multnomah"), t, g) for t, g in there.items()], columns=["county", "TLID", "geom"])
-    return compare(ours, new)
+    got = compare(ours, new)
+    was, now = dict(zip(ours["TLID"], ours["geom"])), there
+    return got.assign(
+        our_sqft=[round(was[t].area) for t in got["TLID"]],
+        city_sqft=[round(now[t].area) if t in now else None for t in got["TLID"]],
+    ).astype({"city_sqft": "Int64"})
 
 
 def rows(path: Path = CONFIG) -> list[dict[str, str]]:
@@ -111,6 +118,21 @@ def load(path: Path = CONFIG) -> tuple[dict[tuple[str, str], dict[str, str]], st
     """The list as :func:`flats.ingest.lot_map.held` reads it, and the day the city's map was read."""
     got = rows(path)
     return {(r["county"], r["TLID"].rstrip()): r for r in got}, max((r["read"] for r in got), default="")
+
+
+def still_old(readings: Mapping[tuple[str, str], dict[str, str]], frame: Any) -> dict[tuple[str, str], dict[str, str]]:
+    """The ``readings`` but for a lot the scan behind ``frame`` measured again since, on
+    the outline the city now shows: its answer is true of the lot as it is."""
+    again = {str(t).rstrip(): float(a) for t, a in zip(frame["TLID"], frame["lot_sqft"]) if a is not None and a == a} if "lot_sqft" in frame else {}
+
+    def measured(r: Mapping[str, str]) -> bool:
+        area = again.get(r["TLID"].rstrip())
+        if area is None or not r.get("city_sqft"):
+            return False
+        city = float(r["city_sqft"])
+        return abs(area - city) <= AGAIN_SQFT < abs(float(r["our_sqft"]) - city)
+
+    return {k: r for k, r in readings.items() if not measured(r)}
 
 
 def dump(found: Any, read: str) -> str:

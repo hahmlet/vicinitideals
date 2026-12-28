@@ -856,6 +856,7 @@ def assign(
     from flats.ingest.lot_map import held as hold_on_map
 
     city_moved, city_read = city_outline.load()
+    city_moved = city_outline.still_old(city_moved, frame)
     frame, city_held = hold_on_map(
         frame, city_moved, {t: str(rows[0].get("county")) for t, rows in by_tlid.items() if len(rows) == 1}, city_read
     )

@@ -88,6 +88,17 @@ def test_the_list_holds_a_cut_lot_and_never_a_red(tmp_path) -> None:
     assert flag["code"] == FLAG and "2026-12-27" in flag["source"]
 
 
+def test_a_lot_measured_again_on_the_new_outline_is_let_go(tmp_path) -> None:
+    now = fabric()
+    now["L001"] = box(100, 10, 150, 100)
+    now["L002"] = box(200, 10, 250, 100)
+    path = tmp_path / "c.csv"
+    path.write_text(co.dump(moved(fabric(), now), "2026-12-27"), encoding="utf-8")
+    readings, _ = co.load(path)
+    frame = pd.DataFrame({"TLID": ["L001", "L002"], "lot_sqft": [4500.4, 5000.0]})
+    assert [t for _, t in co.still_old(readings, frame)] == ["L002"]
+
+
 def test_the_four_lots_a_person_found_are_on_the_list() -> None:
     cut = {t for (_, t), r in co.load()[0].items() if r["kind"] == "cut"}
     assert {"1S2E08DB  -04800", "1S2E08DB  -04900", "1S2E17CB  -17100", "1S3E07AC  -04000"} <= cut
