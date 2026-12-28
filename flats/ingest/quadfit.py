@@ -278,6 +278,7 @@ from flats.ingest.flatter import (
 )
 from flats.ingest import (
     all_holds,
+    alley_apron,
     busier_street,
     clear_of_utility,
     cap_layouts,
@@ -9765,6 +9766,10 @@ def drive_drawn(s: Screened, lot: QuadfitLot) -> Screened | None:
     none and none is proven (FOLLOWUPS 355)."""
     from flats.fit.front_drive import straight
 
+    # Cars that back into an alley come in over the ground behind their whole
+    # row, and no narrower a drive (FOLLOWUPS 579).
+    if (apron := alley_apron.drawn(s, lot)) is not None:
+        return apron
     plan = s.drawing or {}
     if (
         plan.get(side_drive.KEY)
@@ -9855,6 +9860,11 @@ def _way_in_drawn(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Scre
     plan = s.drawing
     if not plan or not plan.get("fits") or not _shown_green(s):
         return s
+    backed = alley_apron.drawn(
+        s, lot, lambda at: not alley_apron.ground_kept(at, lot), *((lambda at: _shown_green(reads(at)),) if reads else ())
+    )
+    if backed is not None:
+        return backed
     drawn = drive_drawn(s, lot)
     # A drive to the court's end, where the car cannot use every stall off
     # the one drawn, or off any narrower than the aisle where none is: drawn
@@ -12825,6 +12835,9 @@ def _finished(
         # The court cut to the stalls it is charged where it takes over half of a
         # deep rear setback, or the plan held (FOLLOWUPS 562).
         final = [rear_half.checked(s, lambda at: _mouth_open(at, lot)) for s in final]
+        # The ground cars back over from their stalls to the alley, paved the
+        # whole width of the row (FOLLOWUPS 579).
+        final = [alley_apron.checked(s, lot) for s in final]
         final = [climb.checked(s, lot, terrain, roads, tried=looked.none_gentler) for s in final]
         final = [ground_close.noted(s, lot, terrain, roads) for s in final]
     return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
@@ -15628,6 +15641,8 @@ def _steps_route_shown(s: Screened) -> Screened:
         return s
     room = {k: v for k, v in room.items() if k != foundation_cap.DRIVE_RING}
     route = {"building": s.drawing.get("building"), "drive": [list(p) for p in ring]}
+    if alley_apron.held(s.drawing) is not None:
+        route |= {OFF_COURT: True, alley_apron.APRON: True}
     s = drive_spot_checked(
         dataclasses.replace(
             s, foundation={**s.foundation, "stair_room": room}, drawing={**s.drawing, STRIP_ROUTE_KEY: route}
@@ -17160,7 +17175,16 @@ def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
             return () if ring is None or misses((ring,)) else (_ring_of_shape(shape),)
 
         if kept(drives) and misses(drives):
-            return outside(drives), wide, *shown(drives[0])
+            return outside(drives), wide, *(() if alley_apron.held(plan) is not None else shown(drives[0]))
+        if (behind := alley_apron.places(s, lot)):
+            # Every car of the row backs over it: no narrower way will do.
+            shown_way = alley_apron.held(plan)
+            if shown_way is not None and misses((shown_way,)):
+                return outside((shown_way,)), wide
+            clear = next((ring for ring in behind if misses((_ring_poly(ring),))), None)
+            if clear is not None:
+                return outside((_ring_poly(clear),)), wide, clear
+            return outside((shown_way or _ring_poly(behind[0]),)), wide
         clear = ground_barred.routed_clear(plan, lot, keep_ft=strip, avoid=avoid.buffer(1.0), **how)
         if clear is not None and kept((clear,)) and misses((clear,)):
             return outside((clear,)), wide, *shown(clear)
@@ -20381,7 +20405,7 @@ def slope_checked(
             site_grade_source=None if got is None else got.source,
             site_grade_tried=True,
         )
-        lane = drawing.get("lane") or drawing.get("drive") or _wide_drive(s)
+        lane = drawing.get("lane") or drawing.get("drive") or _wide_drive(s) or next(iter(alley_apron.places(s, lot) or ()), None)
         if lane and len(lane) >= 4:
             # The drive that runs to the street, where the lane does not
             # (:func:`drive_drawn`, FOLLOWUPS 355).
