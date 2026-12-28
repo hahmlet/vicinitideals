@@ -851,6 +851,16 @@ def assign(
     else:
         say("newest lot map: NONE GIVEN -- no GREEN was checked against a lot map newer than the one it was measured on")
 
+    # Portland's own map is ahead of the region's: the lots it has moved since.
+    from flats.ingest import city_outline
+    from flats.ingest.lot_map import held as hold_on_map
+
+    city_moved, city_read = city_outline.load()
+    frame, city_held = hold_on_map(
+        frame, city_moved, {t: str(rows[0].get("county")) for t, rows in by_tlid.items() if len(rows) == 1}, city_read
+    )
+    say(f"the city's own lot map ({city_read}): {len(city_held):,} more GREEN lots held, their outline has changed")
+
     # Measured lots only: a lot no scan has measured is not GREEN, and once
     # it is measured this reads it on the same run.
     unsold = {
@@ -997,6 +1007,8 @@ def assign(
             "lot_map_date": lot_map_meta.get("map_date"),
             "lot_map_held": dict(sorted(Counter(outline_held.values()).items())),
             "lot_map_held_lots": sorted(outline_held),
+            "city_map_date": city_read,
+            "city_map_held_lots": sorted(city_held),
             "pocket_zone_disagrees": len(disagree),
             "measured_not_in_lots": len(measured_not_in_lots),
             "measured_not_in_lots_examples": measured_not_in_lots[:20],
@@ -1088,6 +1100,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
             if a["lot_map_date"]
             else "- GREEN lots NOT checked against a newer county lot map (no --lot-map given)"
         )
+    if a.get("city_map_held_lots"):
+        out.append(f"- GREEN lots held on Portland's own lot map ({a['city_map_date']}): {len(a['city_map_held_lots']):,}")
     if a["measured_not_in_lots"]:
         out.append(f"- measured but not in the snapshot's lot table (kept from quadfit's record): {a['measured_not_in_lots']:,}")
     if meta.get("new_zones"):
