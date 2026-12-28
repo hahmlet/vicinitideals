@@ -11624,12 +11624,13 @@ def _strip_worse(first: Screened, second: Screened) -> Screened:
             kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
         )
     if (
-        first.lot.strip_reading == missed_streets.ALLEY
+        first.lot.strip_reading in missed_streets.HOLDS_ACCESS
         and _shown_green(kept)
         and kept.rules.get("parking_alley_access_required") is True
     ):
         # A drive off the street is held already (busier_street.to_alley). One
-        # off the strip opens on an alley nothing shows built (FOLLOWUPS 537).
+        # off the strip opens on an alley nothing shows built (FOLLOWUPS 537),
+        # and one that may be an alley or a street's part settles neither (572).
         kept = dataclasses.replace(
             kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
         )

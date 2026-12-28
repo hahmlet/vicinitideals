@@ -147,7 +147,7 @@ def test_the_flag_is_for_unbuilt_ground_on_a_yellow_lot_alone(green):  # noqa: F
         assert ms.flagged(s) is s
 
 
-@pytest.mark.parametrize("kind", [ms.STREET, ms.ALLEY, ms.JOG])
+@pytest.mark.parametrize("kind", [ms.STREET, ms.ALLEY, ms.EITHER, ms.JOG])
 def test_any_kind_that_costs_a_lot_its_green_says_so(green, kind):  # noqa: F811
     """1S2E11AC  -01300 and 1S2E23BA  -01500 (FOLLOWUPS 534): YELLOW in rel32
     with an empty reasons column."""
@@ -174,7 +174,7 @@ def test_a_drive_onto_a_strip_nothing_shows_built_is_not_green(green, required):
     for kind in ms.DOUBTS:
         both = dataclasses.replace(green, lot=dataclasses.replace(green.lot, strip_reading=kind))
         out = qf._strip_worse(both, green)
-        if kind == ms.ALLEY and required:
+        if kind in (ms.ALLEY, ms.EITHER) and required:
             assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
             assert {STREET_UNCONFIRMED, ms.MISSED_REASON} <= set(out.signed.reasons)
         else:
@@ -182,4 +182,29 @@ def test_a_drive_onto_a_strip_nothing_shows_built_is_not_green(green, required):
 
 
 def test_every_kind_has_its_place_in_the_order():
-    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.JOG}
+    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.EITHER, ms.JOG}
+
+
+#: The lots a person held YELLOW for a narrow public strip or a short street piece (FOLLOWUPS 572).
+HELD_BY_HAND = (
+    "1N2E34BA  -07300", "1S1E19DC  -05500", "1N1E08CD  -16000", "1N1E08CD  -17100", "1N1W01DC  -04900",
+    "1N1W01DC  -05200", "1N2E21AA  -00600", "1N2E21AA  -00700", "1N2E32DA  -02600", "1N2E33CA  -06501",
+    "1N2E33CA  -09900", "1N2E33DB  -04200", "1S1E24AA  -05800", "1S2E03CA  -09100", "1S2E04BA  -00200",
+    "1S2E04BA  -00300", "1S2E04BA  -00400", "1S2E04BA  -00500", "1S2E04BA  -14900", "1S2E04BA  -15800",
+    "1S2E04BA  -17800", "1S2E04BB  -01700", "1S2E04CD  -01900", "1S2E16BD  -05900", "1S2E16CB  -02200",
+    "1S2E16CB  -02300", "1S2E19BB  -07400", "1N2E27DA  -03900", "1N2E27DA  -05200", "1N2E27DA  -05300",
+    "1S2E02BB  -04800", "1S2E08AB  -06600", "1S2E11BB  -04400", "1S3E06CA  -00800", "11E26AB00900",
+    "1N1E07AB  -07300", "1N1E08AC  -00200", "1N1E08AD  -04500", "1N1E08AD  -13600", "1N2E27DA  -04000",
+    "1N2E34BC  -07600", "1N2E34BC  -09500", "1S2E01CC  -05600", "1S2E02BA  -09500", "1S2E02BB  -06400",
+    "1S2E02BD  -08100", "1S2E15BD  -00500", "1S2E19DC  -01600", "1S2E19DC  -02100", "1S3E06CA  -00900",
+    "1N231BC02000", "1N336DA05400", "1S2E15BC  -07900", "1S2E17AC  -00800", "1S2E02BC  -03900",
+    "1S2E02CA  -08900", "1S2E15BC  -15000", "1S2E15BC  -17100", "1S2E19AB  -06200",
+)
+
+
+def test_the_lots_a_hand_hold_came_off_are_read_with_their_strip():
+    """Their holds were lifted because the screen now reads the ground; a file
+    rebuilt without them would make GREENs of them again."""
+    got = ms.load()
+    assert len(HELD_BY_HAND) == 59
+    assert [t for t in HELD_BY_HAND if got.get(t, {}).get("columns") is None] == []

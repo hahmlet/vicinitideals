@@ -81,7 +81,7 @@ def test_a_hold_that_cites_the_code_names_lines_we_hold() -> None:
     docs = reader_holds.CONFIG.parents[1] / "provenance" / "docs"
     rows = yaml.safe_load(reader_holds.CONFIG.read_text(encoding="utf-8"))["lots"]
     cited = {t: r["cite"] for t, r in rows.items() if "cite" in r}
-    assert {"21E01DC08803", "21E01DC08804", "1S111DC01400", "1N2E34BA  -07300", "1S1E19DC  -05500"} <= set(cited)
+    assert {"21E01DC08803", "21E01DC08804", "1S111DC01400", "1S2E10AB  -07400"} <= set(cited)
     for tlid, cites in cited.items():
         for cite in cites:
             path, _, lines = cite.partition("#")

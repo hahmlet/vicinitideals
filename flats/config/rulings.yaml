@@ -12823,7 +12823,9 @@
     (2026-12-24-unbuilt-street-strip-is-a-street).
   effect: >-
     Lot Analysis/quadfit/s4_edges.py _what_ground sorts the ground,
-    flats/config/ground_read.csv names the railroad strips read by hand, and the
+    flats/config/ground_read.csv names the railroad strips read by hand, the
+    narrow strips the city's own street map calls a path or a street with no road
+    on it (no alley, so an unbuilt street), and the short street pieces, and the
     lots are still read both ways, the worse answer kept, so letting a strip go
     never makes a GREEN of a lot that is not GREEN on the map's own lines. In
     Cornelius an alley line owes the 5 ft side yard, not the 10 ft of a street
@@ -13238,6 +13240,9 @@
     STREET_UNCONFIRMED. Cornelius asks no such thing: access is "primarily from
     local streets or alleyways when the alleyway is developed to current public
     works standards" (or/washington/cornelius/18.20/18.20.060.txt#L28). FOLLOWUPS 537.
+    A strip 5.5 to 15 ft wide along a whole line is found and read the same way,
+    and so is one that lines up with a street but may be an alley (s4_edges.py
+    kind `either`). FOLLOWUPS 572.
   source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 537)
   encoded_in:
     - flats/ingest/busier_street.py
