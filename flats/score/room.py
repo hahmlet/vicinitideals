@@ -111,7 +111,7 @@ def _plan(
     """``fit``'s plan, charged as :func:`flats.score.screen.fit_for` and the
     fit check charge it."""
     if fit.beside:
-        court = side_court(design, rules, alley, corner=corner, frontage_ft=frontage_ft)
+        court = side_court(design, rules, alley, corner=corner, frontage_ft=frontage_ft, fix=_fix(fit))
         if court is None or not street_deg:
             return None
         return _Plan(

@@ -91,6 +91,7 @@ from flats.ingest import foundation_exposure as exposure_rules
 from flats.ingest import low_wall
 from flats.score import flags as flag_plan
 from flats.score.paper import side_court
+from flats.score.turns import Fix
 
 CHECK = "foundation_steps_cap"
 #: RED: every method open to the lot needs more than six steps at a door.
@@ -1043,7 +1044,10 @@ def standoff_of(s: Any) -> float:
     one the rules offer."""
     if getattr(s.fit, "beside", False):
         lot = s.lot.facts
-        court = side_court(s.design, s.rules, lot.alley, corner=lot.corner, frontage_ft=lot.cap_frontage_ft)
+        fix = None if s.fit.court_fix is None else Fix(*s.fit.court_fix)
+        court = side_court(
+            s.design, s.rules, lot.alley, corner=lot.corner, frontage_ft=lot.cap_frontage_ft, fix=fix
+        )
         return 0.0 if court is None else court.steps_ft
     gap = float(s.design.parking.building_gap_ft)
     stated = s.rules.get("parking_building_buffer_ft") if s.rules is not None else None

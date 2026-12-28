@@ -40,7 +40,7 @@ from flats.fit.turning import END_RUN_FT
 from flats.geom import lot_line_buffer
 from flats.geom.edges import EdgeClass
 from flats.score import drive_mouth
-from flats.score.paper import court_across, lot_line_buffer_ft
+from flats.score.paper import court_across, lot_line_buffer_ft, side_court
 from flats.score.turns import Fix, Shape, Unsearched, fixes
 
 Line = tuple[float, float, float, float]
@@ -140,11 +140,13 @@ class Needs:
                 )
         return tuple(found)
 
-    def runs_on(self, length_ft: float) -> bool:
-        """Whether a court ``length_ft`` along its row runs on past it as far
-        as the turning ledger's own court does."""
+    def runs_on(self, length_ft: float, depth_ft: float) -> bool:
+        """Whether a court ``length_ft`` along its row and ``depth_ft`` deep
+        runs on past the row as far as the turning ledger's own court does,
+        given room to turn it is deep enough for."""
         return any(
-            length_ft - self.shape.stalls * (self.pitch_ft + fix.stall_ft) - fix.dead_end_ft - self.ends_ft / 2 >= END_RUN_FT
+            self.gap_ft + self.shape.stall_d_ft + self.shape.aisle_ft + fix.aisle_ft <= depth_ft + TOL_FT
+            and length_ft - self.shape.stalls * (self.pitch_ft + fix.stall_ft) - fix.dead_end_ft - self.ends_ft / 2 >= END_RUN_FT
             for fix in self.fixes
         )
 
@@ -231,12 +233,27 @@ def _number(value: Any) -> float | None:
 
 def needs(s: Any, gap_ft: float) -> Needs | None:
     """What ``s``'s court asks of a drive to its end; None where it is not the
-    one row behind the building. A lane beside the building is no part of the
+    one row behind the building, or beside it (FOLLOWUPS 573: its aisle is fed
+    at the end nearest the street). A lane beside the building is no part of the
     court as this drive meets it, and is left out. A court the car was never
     asked about, or cannot use, has no fix and so no place for a drive."""
     facts = s.lot.facts
-    if s.lot.edges is None or s.fit is None or s.fit.beside or s.fit.column or not s.design.parking.parks:
+    if s.lot.edges is None or s.fit is None or s.fit.column or not s.design.parking.parks:
         return None
+    if s.fit.beside:
+        fix = None if s.fit.court_fix is None else Fix(*s.fit.court_fix)
+        court = side_court(
+            s.design, s.rules, facts.alley, corner=facts.corner, frontage_ft=facts.cap_frontage_ft, fix=fix
+        )
+        if court is None or court.turn_shape is None:
+            return None
+        ends_ft = court_across(s.design, s.rules, facts.alley, corner=facts.corner, turning=False).island_ends_ft
+        return Needs(
+            shape=court.turn_shape, pitch_ft=court.stall_ft - court.fix.stall_ft, ends_ft=ends_ft,
+            fixes=court.fixes, gap_ft=court.gap_ft, caps_pct=_caps(s),
+            side_lines=frozenset(_line(e) for e in s.lot.edges.of_class(EdgeClass.street_side) if not e.alley),
+            spare_sqft=_spare_sqft(s),
+        )
     across = court_across(s.design, s.rules, facts.alley, corner=facts.corner)
     if not across.stalls or not isinstance(across.turn_shape, Shape):
         return None
