@@ -9,3 +9,5 @@
 **STEPH 2026-12-27:** "Preschool day care school": a preschool or day care counts as a school, so RED. Building on flats/answers-1227b. Still open: a school renting rooms in someone else's building (held YELLOW).
 
 **BUILT 12-27** (flats/answers-1227b acc9f9798): 72 lots to RED (6 from GREEN), 35 GREEN to YELLOW. Asked Steph again: a school renting rooms, RED or YELLOW? Pick: YELLOW.
+
+**STEPH 2026-12-27:** a school or preschool only renting rooms in someone else's building stays YELLOW. Already how it is built; the register entry is updated in rel37.
