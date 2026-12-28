@@ -75,3 +75,25 @@ def test_the_committed_lists_are_portlands_and_a_blocked_lot_is_not_also_held() 
     # The strip whose fence panel is gone in summer 2025: near the street open, then held, then RED.
     assert "1N2E32BC  -05200" in notes and "1N2E32BC  -05300" in holds and "1N2E32BC  -05400" in lots
     assert "1S2E18AD  -03800" in holds  # open, but 5 to 6 ft clear is not a car's width
+
+
+def test_a_green_on_an_alley_nobody_read_is_listed_and_no_other() -> None:
+    """The 577 GREENs a new plan opened in rel36 were never read: 66 were blocked (FOLLOWUPS 562)."""
+    on, off = json.dumps({"abuts_alley": True}), json.dumps({"abuts_alley": False})
+    frame = pd.DataFrame([
+        {"TLID": "1N1E01AA  -00100 ", "colour": "green", "observed": on},
+        {"TLID": "1N1E01AA  -00100", "colour": "green", "observed": on},
+        {"TLID": "1N1E01AA  -00200", "colour": "green", "observed": off},
+        {"TLID": "1N1E01AA  -00300", "colour": "yellow", "observed": on},
+        {"TLID": "1N1E01AA  -00400", "colour": "green", "observed": on},
+        {"TLID": "1N1E01AA  -00500", "colour": "green", "observed": None},
+    ])
+    assert blocked_alley.unread(frame, {"1N1E01AA  -00400"}) == ["1N1E01AA  -00100", "1N1E01AA  -00500"]
+    assert blocked_alley.unread(frame.iloc[:0], set()) == []
+
+
+def test_every_alley_in_a_list_counts_as_read_and_an_open_one_is_nowhere_else() -> None:
+    seen = blocked_alley.seen()
+    blocked, notes, held = blocked_alley.load(), blocked_alley.load(part="notes"), reader_holds.load()
+    empty = blocked_alley.seen(opened=blocked_alley.OPEN) - set(blocked) - set(notes) - {t.rstrip() for t in held}
+    assert len(empty) > 400 and set(blocked) | set(notes) <= seen

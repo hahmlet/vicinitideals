@@ -11357,12 +11357,17 @@
     leave too little lot, which is RED like any other miss. But a lot RED only
     because its homes may not drive on the neighbour's driveway is YELLOW until
     Steph answers C17 (LOT-READING-UNSETTLED; coordinator call 2026-12-23, lane
-    falls-fix-29), and is never GREEN on it.
+    falls-fix-29), and is never GREEN on it. Beside a way through the middle of
+    the lot the ground keeps the yard of the lot line beyond the way, and lot
+    area loses the way alone. A lot RED once its line moved is YELLOW, never
+    GREEN, where its plan on the lot as mapped stands clear of the way and that
+    yard (coordinator call 2026-12-28, FOLLOWUPS 568).
   source: coordinator call 2026-12-23 (lane drive-on-lot-336, FOLLOWUPS 336)
   encoded_in:
     - flats/geom/others_way.py
     - flats/ingest/quadfit.py
     - flats/ingest/shared_drive.py
+    - flats/ingest/moved_line.py
     - flats/config/others_ways.csv
     - flats/config/others_ways_likely.csv
     - flats/config/others_ways.yaml
@@ -12818,7 +12823,11 @@
     (2026-12-24-unbuilt-street-strip-is-a-street).
   effect: >-
     Lot Analysis/quadfit/s4_edges.py _what_ground sorts the ground,
-    flats/config/ground_read.csv names the railroad strips read by hand, and the
+    flats/config/ground_read.csv names the railroad strips read by hand, the
+    narrow strips the city's own street map calls a street with no road on it (no
+    alley, so an unbuilt street), the ones it calls a public footpath (answered by
+    2026-12-28-footpath-is-nothing: neither an alley nor an unbuilt street), and
+    the short street pieces, and the
     lots are still read both ways, the worse answer kept, so letting a strip go
     never makes a GREEN of a lot that is not GREEN on the map's own lines. In
     Cornelius an alley line owes the 5 ft side yard, not the 10 ft of a street
@@ -13233,6 +13242,9 @@
     STREET_UNCONFIRMED. Cornelius asks no such thing: access is "primarily from
     local streets or alleyways when the alleyway is developed to current public
     works standards" (or/washington/cornelius/18.20/18.20.060.txt#L28). FOLLOWUPS 537.
+    A strip 5.5 to 15 ft wide along a whole line is found and read the same way,
+    and so is one that lines up with a street but may be an alley (s4_edges.py
+    kind `either`). FOLLOWUPS 572.
   source: coordinator call 2026-12-25 (lane past-plans-rel33, FOLLOWUPS 537)
   encoded_in:
     - flats/ingest/busier_street.py
@@ -13553,6 +13565,9 @@
     ruling has them. Built apart, on branch flats/clackamas-drive-351, which adds
     encoded_in; it needs lots screened again. FOLLOWUPS 351.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 351)
+  encoded_in:
+    - flats/config/side_yard_silent.yaml
+    - flats/ingest/silent_drive.py
 
 - id: 2026-12-27-parking-count-moves-no-colour
   kind: ruling
@@ -13884,15 +13899,19 @@
   scope: {}
   question: >-
     Does a preschool or day care count as a school, so that its land is RED like a school's?
+    And does a school or preschool that only rents rooms in someone else's building, often a
+    church, make that lot RED too?
   ruling: >-
     "Preschool day care school". A preschool, a kindergarten or a day care counts as a
     school, and a school's land is RED (2026-10-06-institutional-land-red); a church's own
-    preschool is a school too (2026-10-06-church-school-is-school). COORDINATOR READINGS of
-    2026-12-27, not Steph's words; she may overrule. (1) A licensed day care run in
-    somebody's home is a house, not a school, and is left as it is. (2) One that rents rooms
-    in someone else's building stays YELLOW, because Steph has not answered whether a school
-    that rents makes the ground a school's; where it plainly has the whole building, RED.
-    (3) A car park or side lot beside one, and one not shown to be open, stays YELLOW.
+    preschool is a school too (2026-10-06-church-school-is-school).
+    A school or preschool that only rents rooms in someone else's building, often a church,
+    stays YELLOW: Steph's answer to our second question, the same day. A school in its own
+    building stays RED. COORDINATOR READINGS of 2026-12-27, not Steph's words; she may
+    overrule. (1) A licensed day care run in somebody's home is a house, not a school, and is
+    left as it is. (2) One that rents but plainly has the whole building is not renting
+    rooms: RED. (3) A car park or side lot beside one, and one not shown to be open, stays
+    YELLOW.
   effect: >-
     Read lot by lot, never by a map mark alone: roll_red.yaml preschool (RED) and
     reader_holds.yaml (YELLOW, FOLLOWUPS 536). The lots with one on OpenStreetMap, on the
@@ -13943,3 +13962,54 @@
     - app/services/flats_price.py
     - flats/config/second_building.yaml
     - flats/ingest/second_building.py
+
+- id: 2026-12-28-footpath-is-nothing
+  kind: ruling
+  date: 2026-12-28
+  scope: {}
+  question: >-
+    A strip beside the lot is known to be a public footpath: the city's own street
+    map says so, and nobody drives on it. Is it a street, an alley, or nothing?
+  ruling: >-
+    Steph: "footpaths aren't anything from a zoning law so I think we just treat
+    them as nothing?" COORDINATOR CALL 2026-12-28, not a Steph ruling; Steph may
+    overrule. It narrows his answer: a footpath never makes a lot YELLOW by itself, and is never
+    an alley or a car's way in. But where the city's code counts a way for walkers
+    as a street, the plan keeps the yards the code asks from a street there,
+    building and parking alike, and another plan is looked for where the drawn one
+    does not. All kept: GREEN with a short note. Not kept by any plan found:
+    YELLOW, saying so, never RED for the path alone. Where a city's code does not
+    count one as a street it is ignored. A strip whose use nobody has read stays
+    as it was.
+  effect: >-
+    Portland counts one: a street is "A right-of-way that is intended for motor
+    vehicle, pedestrian or bicycle travel" (or/multnomah/portland/33.910/33.910.030.txt#L998),
+    and its right-of-way includes a pedestrian connection (#L835-L836). So the line
+    is a street lot line (#L553-L557) and is screened as one beside the reading
+    without it: the street side or front yard (33.110.220, 33.120.220, 33.130.215),
+    no parking or drive between the building and that street or in its yard
+    (33.266/33.266.120.txt#L13-L27), 15 percent windows on each wall facing it
+    (33.110/33.110.235.txt#L14, 33.120/33.120.232.txt#L17), a corner lot and its
+    front, the shorter street line (#L494-L498, #L535-L539). The main entrance may
+    face either street, the owner's choice (33.110/33.110.230.txt#L11,
+    33.130/33.130.250.txt#L14-L17), but the transit street in the multi-dwelling
+    zones where there is one (33.120/33.120.231.txt#L12-L19): so on some of these
+    lots the doors of the plan shown face the path. The lot's own street is its maintained frontage.
+    No car comes in over it: the drive goes to the street of the lowest TRAFFIC
+    class, and only "streets that allow motor vehicles" have one
+    (tsp-traffic-classifications.txt#L175-L177), so the lot's real street is the
+    only one compared. A lot is on the list only where Portland's street map (type
+    3100, Path) draws the footpath along the whole of every such strip beside it.
+    flats/config/missed_streets.yaml holds each city's answer; one not named is
+    read as counting it. FOLLOWUPS 572.
+  source: Steph 2026-12-28 (chat, via the coordinator), narrowed by the coordinator the same day
+  encoded_in:
+    - Lot Analysis/quadfit/s4_edges.py
+    - flats/config/ground_read.csv
+    - flats/config/missed_streets.yaml
+    - flats/config/missed_streets.jsonl
+    - flats/ingest/missed_streets.py
+    - flats/geom/edges.py
+    - flats/geom/street_class.py
+    - flats/ingest/busier_street.py
+    - flats/ingest/quadfit.py

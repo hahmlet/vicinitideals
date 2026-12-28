@@ -7,11 +7,19 @@ item that will settle it; the assign step holds them YELLOW
 (:func:`flats.ingest.holds.held`), so a RED row is left alone and no lot ever
 gains a colour here. A lot Steph ruled YELLOW names the ruling instead of an item:
 it is settled, and stays.
+
+A hold taken off because the screen has learned the answer is safe only once the
+new screen has read that lot: until then its stored answer is the old GREEN.
+:func:`unscreened` names the lots that would slip out that way, and the command
+stops a release on them::
+
+    python -m flats.ingest.reader_holds --before <live reader_holds.yaml> --screened <list> [<list> ...]
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import argparse
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -42,3 +50,28 @@ def held(frame: Any, holds: Mapping[str, str]) -> tuple[Any, list[str]]:
     """The assign ``frame`` with every listed lot that is not RED held, and
     those lots."""
     return hold_rows(frame, holds, FLAG, READER_HOLD)
+
+
+def unscreened(before: Iterable[str], after: Iterable[str], screened: Iterable[str]) -> list[str]:
+    """The lots held ``before`` and not ``after`` that are not on the ``screened`` lists."""
+    return sorted({t.rstrip() for t in before} - {t.rstrip() for t in after} - {t.rstrip() for t in screened})
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Stop where a hold came off a lot nobody screens again.")
+    ap.add_argument("--before", type=Path, required=True, help="the hold list of the release that is live")
+    ap.add_argument("--after", type=Path, default=CONFIG, help="the hold list of this release")
+    ap.add_argument("--screened", type=Path, nargs="+", required=True, help="lots screened on this release's code, one a line")
+    args = ap.parse_args(argv)
+    before, after = load(args.before), load(args.after)
+    seen = [t for p in args.screened for t in p.read_text(encoding="utf-8").splitlines() if t.strip()]
+    lost = unscreened(before, after, seen)
+    lifted = len(before.keys() - after.keys())
+    print(f"holds {len(before)} before, {len(after)} now; {lifted} lifted, {len(lost)} of them on no screened list")
+    for tlid in lost:
+        print(f"  NOT SCREENED: {tlid!r}")
+    return 1 if lost else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

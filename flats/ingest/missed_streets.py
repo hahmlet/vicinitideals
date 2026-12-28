@@ -36,7 +36,15 @@ in the line of the very street the lot fronts: street line, and no second
 street. ``alley`` is a strip of an alley's or a walkway's width that lines up
 with no street: an alley line, with the yard an alley line owes. Nothing shows
 an alley built on it, so where the code sends a lot on an alley to it for all
-its access the lot is never GREEN (FOLLOWUPS 537). Ground that is
+its access the lot is never GREEN (FOLLOWUPS 537). ``either`` is such a strip that
+lines up with a named street, or widens at one end: an alley, or part of a
+street. It is read as a street line, and held where an alley would be
+(FOLLOWUPS 572). ``path`` is a public footpath by the city's own street map: its
+use is known, so it is no doubt and no alley, and no car comes in over it. Where
+the city's code calls a way for walkers a street (:data:`PATH_AS`), the lot is
+screened with the line a street line for its yards and without it, and is GREEN
+with a note where both are; elsewhere the line stays an ordinary one (Steph
+2026-12-28, :data:`PATH_RULING`). Ground that is
 a railroad's, a freeway's or a trail's, or a piece of somebody's parcel the lot
 file dropped, is no kind at all: the line stays the ordinary lot line s4 made
 it. Where the records settle none of these it is ``unbuilt``. A lot any kind
@@ -64,6 +72,8 @@ STREET = "street"
 UNBUILT = "unbuilt"
 JOG = "jog"
 ALLEY = "alley"
+EITHER = "either"
+FOOTPATH = "path"
 #: :data:`SWITCH`'s answers for ``unbuilt`` ground: read both ways as a street
 #: is (Steph's rule), or no street at all (its lots are then screened on s4's lines alone).
 BOTH = "yellow"
@@ -80,10 +90,18 @@ DOUBTS = {
     UNBUILT: "an unbuilt public street strip runs along another of the lot's lines and counts as a street",
     ALLEY: "a strip as narrow as an alley or a walkway runs along another of the lot's lines, which its map lines do "
     "not show",
+    EITHER: "a strip as narrow as an alley runs along another of the lot's lines, and no record says whether it is an "
+    "alley or part of a street",
+    FOOTPATH: "a public footpath runs along another of the lot's lines: nobody drives in off it, but the city's code calls "
+    "a way for walkers a street, so the yards of a street are owed there",
     JOG: "the lot's own street runs along one more of its lines than its map lines show",
 }
-#: Which kind a lot with several is filed under, first come first.
-ORDER = (STREET, UNBUILT, ALLEY, JOG)
+#: Which kind a lot with several is filed under, first come first: the ones that
+#: hold a plan (:data:`HOLDS_ACCESS`) before any other.
+ORDER = (EITHER, ALLEY, STREET, UNBUILT, FOOTPATH, JOG)
+#: The kinds that may be an alley, so no plan is GREEN beside one where the code
+#: sends a lot on an alley to it for all its access.
+HOLDS_ACCESS = frozenset({ALLEY, EITHER})
 RULING = "rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call"
 
 
@@ -95,6 +113,15 @@ UNBUILT_RULING = "rulings.yaml 2026-12-24-unbuilt-street-strip-is-a-street"
 MISSED_FLAG = "ACCESS-STREET-MISSED"
 MISSED_REASON = "STREET_MISSED_COUNTED"
 KINDS_RULING = "rulings.yaml 2026-12-25-what-is-no-unbuilt-street-coordinator-call"
+PATH_RULING = "rulings.yaml 2026-12-28-footpath-is-nothing"
+#: What a GREEN beside a footpath says (:func:`noted`): a note, no colour.
+PATH_FLAG = "SITE-FOOTPATH-BESIDE"
+PATH_REASON = "PUBLIC_FOOTPATH_BESIDE_THE_LOT"
+#: :data:`SWITCH`'s answers for a ``path`` by city: its code calls a way for
+#: walkers a street, or does not and nothing is asked. A city it does not name
+#: is read as the first, the cautious way.
+PATH_AS = "path"
+IS_STREET = "street"
 
 
 def flagged(s: Any, kind: str = UNBUILT) -> Any:
@@ -111,7 +138,8 @@ def flagged(s: Any, kind: str = UNBUILT) -> Any:
         )
     else:
         code, reason, source = MISSED_FLAG, MISSED_REASON, (
-            f"{DOUBTS[kind]}; GREEN on the map's lines alone -- {RULING if kind == STREET else KINDS_RULING}"
+            f"{DOUBTS[kind]}; GREEN on the map's lines alone -- "
+            f"{RULING if kind == STREET else PATH_RULING if kind == FOOTPATH else KINDS_RULING}"
         )
     flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=source)
 
@@ -121,6 +149,37 @@ def flagged(s: Any, kind: str = UNBUILT) -> Any:
         )
 
     return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
+
+
+def noted(s: Any) -> Any:
+    """``s`` with :data:`PATH_FLAG` on each GREEN view: a note, no colour."""
+    from flats.score import flags as flag_plan
+
+    flag = flag_plan.Flag(
+        PATH_FLAG, flag_plan.LOT, PATH_REASON,
+        source=(
+            "a public footpath runs along one side of the lot; the plan keeps the yards of a street there and brings "
+            "no car in off it, its front doors may face it, and the lot has a plan with the path not counted too -- "
+            f"{PATH_RULING}"
+        ),
+    )
+
+    def note(x: Any) -> Any:
+        return dataclasses.replace(x, flags=(*x.flags, flag)) if flag_plan.view_green(x) else x
+
+    return dataclasses.replace(s, screening=note(s.screening), signed=note(s.signed))
+
+
+@lru_cache(maxsize=4)
+def paths_as(path: Path = SWITCH) -> Mapping[str, str]:
+    """City -> :data:`IS_STREET` or :data:`IGNORE` (:data:`PATH_AS`)."""
+    import yaml
+
+    held = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get(PATH_AS) or {}
+    out = {str(k): v["as"] for k, v in held.items()}
+    if bad := {k: v for k, v in out.items() if v not in (IS_STREET, IGNORE)}:
+        raise ValueError(f"{path}: a path is {IS_STREET} or {IGNORE}, not {bad}")
+    return out
 
 
 def unbuilt_as(path: Path = SWITCH) -> str:
@@ -146,6 +205,8 @@ def _held(path: Path, unbuilt: str) -> Mapping[str, Mapping[str, Any]]:
             if got["tlid"] in out:
                 raise ValueError(f"{path}: {got['tlid']} is read twice")
             if got["kind"] == UNBUILT and unbuilt == IGNORE:
+                continue
+            if got["kind"] == FOOTPATH and paths_as().get(got.get("place", "")) == IGNORE:
                 continue
             out[got["tlid"]] = {"was": None, "columns": None, **got}
     return out

@@ -105,6 +105,39 @@ def test_where_a_drive_may_land(case) -> None:
     assert _why(lots, ways, address) == want
 
 
+def _bare(ways, share=False, road=None) -> list[str]:
+    """Nothing on the tax lot map north of the lot."""
+    g = _ground((), (MAIN, *ways))
+    if road is not None:
+        g = dataclasses.replace(g, road_tree=shapely.STRtree([road]))
+    return [b[4] for b in dg.barred([SOUTH, NORTH, *SIDES], None, LOT, "", g, share)]
+
+
+def test_a_private_lane_on_no_tax_lot_is_no_street() -> None:
+    """1N2E22CC  -02801: the lane is Tract A of the plat next door, which no tax
+    lot map we hold draws (FOLLOWUPS 562)."""
+    lane = ("", "", 1800, 112.0)
+    assert _bare([lane]) == ["lane"]
+    # 1N2E22CA  -10200: the roll gives it a share of the tract.
+    assert _bare([lane], share=True) == []
+    # 22E08AD02100: the county draws the ground as road.
+    assert _bare([lane], road=BEHIND) == []
+    # A public street as near as a street's half width: its right-of-way.
+    assert _bare([lane, ("CENTER", "ST", 1500, 122.0)]) == []
+    assert _bare([lane, ("CENTER", "ST", 1500, 140.0)]) == ["lane"]
+    assert _bare([("88TH", "AVE", 1700, 112.0)]) == []
+
+
+def test_the_roll_says_who_owns_a_share_of_a_tract() -> None:
+    from flats.ingest import tract_shares as ts
+
+    assert ts.owns("GOODALE PARK, LOT 1, INC UND 1/7 INT TRACT A&B")
+    assert ts.owns("BLUE POINTE, LOT 13, UND INT IN TRACT C")
+    assert not ts.owns("CULP ESTATES, LOT 1") and not ts.owns("D W ESTATES, TRACT A") and not ts.owns(None)
+    held = ts.load()
+    assert {"1N2E22CA  -10200", "1S3E07BA  -04900"} <= held and "1N2E22CC  -03200" not in held
+
+
 def test_a_lot_with_no_other_street_keeps_its_way_in() -> None:
     """Steph 2026-12-05, "Assume the right exists"; an alley is no other street."""
     lots, ways = [(BEHIND, False)], [("", "", 1800, 110.0)]
@@ -150,7 +183,7 @@ def test_the_ground_is_read_off_the_scans_own_files(tmp_path) -> None:
 
 def test_the_scan_marks_every_row(monkeypatch) -> None:
     ground = _ground([(BEHIND, False)], (MAIN, ("", "", 1800, 129.5)), {"L1": "1 MAIN ST"})
-    monkeypatch.setattr(dg, "load", lambda fabric, roads: ground)
+    monkeypatch.setattr(dg, "load", lambda *_: ground)
     row = {"TLID": "L1 ", "lot_wkb": LOT.wkb, "edges_json": json.dumps([SOUTH, NORTH]), "street_kind_json": None}
     rows = [dict(row), {**row, sh.ROW_KEY: ((FRONT, "hwy"),)}, {**row, "edges_json": json.dumps([SOUTH])}, {**row, "lot_wkb": None}]
     counts = og.mark(rows, None, None)

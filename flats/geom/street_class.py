@@ -100,7 +100,7 @@ from flats.geom.corridor import (
     fronted_each,
     fronts_of,
 )
-from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, LotEdges, bearing_deg, bearing_delta
+from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, FOOT_RANK, EdgeClass, LotEdges, bearing_deg, bearing_delta
 
 if TYPE_CHECKING:
     from flats.rules.resolver import ZoneResolution
@@ -1663,6 +1663,30 @@ def through_ranks(
 FRONT_ACCESS = "front"
 
 
+def corner_ranks(edges: LotEdges, front: float) -> tuple[list[int | None], list[int | None]]:
+    """The class ranks of a corner lot's lines on the named ``front`` and on
+    its side street, as the lowest-class rule compares them.
+
+    A line only a public footpath makes a street line (:attr:`flats.geom.edges.
+    Edge.foot`) has no traffic class and takes no car: beside a real street on
+    the same side it is left out, and where one side is all footpath the other
+    is the quieter whatever its class, read or not (its unread lines take the
+    lowest)."""
+    here = [
+        e.street_rank
+        for e in edges.edges
+        if e.cls is EdgeClass.front and bearing_delta(e.bearing_deg, front) <= BEARING_CLUSTER_TOL_DEG
+    ]
+    side = [e.street_rank for e in edges.edges if e.cls is EdgeClass.street_side]
+    here, side = ([r for r in got if r != FOOT_RANK] or got for got in (here, side))
+    foot = [bool(got) and got[0] == FOOT_RANK for got in (here, side)]
+    if foot[1] and not foot[0]:
+        here = [0 if r is None else r for r in here]
+    if foot[0] and not foot[1]:
+        side = [0 if r is None else r for r in side]
+    return here, side
+
+
 def measured_access(
     rules: "ZoneResolution", edges: LotEdges | None, front: float | None
 ) -> "ZoneResolution":
@@ -1682,12 +1706,7 @@ def measured_access(
     held = rules.values.get("corner_access_street")
     if front is None or edges is None or held is None or held.value != "lowest_class":
         return rules
-    here = [
-        e.street_rank
-        for e in edges.edges
-        if e.cls is EdgeClass.front and bearing_delta(e.bearing_deg, front) <= BEARING_CLUSTER_TOL_DEG
-    ]
-    side = [e.street_rank for e in edges.edges if e.cls is EdgeClass.street_side]
+    here, side = corner_ranks(edges, front)
     if not here or not side or None in here or None in side:
         return rules
     if max(here) >= min(side):  # type: ignore[type-var]
@@ -1714,12 +1733,7 @@ def unknown_access(
     held = rules.values.get("corner_access_street")
     if front is None or edges is None or held is None or held.value != "lowest_class":
         return None
-    here = [
-        e.street_rank
-        for e in edges.edges
-        if e.cls is EdgeClass.front and bearing_delta(e.bearing_deg, front) <= BEARING_CLUSTER_TOL_DEG
-    ]
-    side = [e.street_rank for e in edges.edges if e.cls is EdgeClass.street_side]
+    here, side = corner_ranks(edges, front)
     if not here or not side or (None not in here and None not in side):
         return None
     values = dict(rules.values)
@@ -1734,14 +1748,7 @@ def access_settled(edges: LotEdges, front: float) -> bool:
     only raise the front's highest and lower the side's lowest, which is all
     :func:`measured_access` compares, so :func:`unknown_access`'s reading
     cannot come true (six-step-302b)."""
-    here = [
-        e.street_rank
-        for e in edges.edges
-        if e.cls is EdgeClass.front
-        and e.street_rank is not None
-        and bearing_delta(e.bearing_deg, front) <= BEARING_CLUSTER_TOL_DEG
-    ]
-    side = [e.street_rank for e in edges.edges if e.cls is EdgeClass.street_side and e.street_rank is not None]
+    here, side = ([r for r in got if r is not None] for got in corner_ranks(edges, front))
     return bool(here) and bool(side) and max(here) >= min(side)
 
 
@@ -1771,13 +1778,14 @@ def access_record(
         ]
     if edges is not None:
         side = [e.street_rank for e in edges.edges if e.cls is EdgeClass.street_side]
+    told = corner_ranks(edges, front) if edges is not None and front is not None else (here, side)
     if rule != "lowest_class":
         why = "code_names_street" if rule is not None else "unread"
     elif front is None:
         why = "no_front_named"
     elif not here or not side:
         why = "no_street_line"
-    elif None in here or None in side:
+    elif None in told[0] or None in told[1]:
         why = "rank_missing"
     elif served == "front":
         why = "front_quieter"
@@ -1839,6 +1847,7 @@ __all__ = [
     "build",
     "class_kind",
     "class_rank",
+    "corner_ranks",
     "edge_class",
     "edge_rank",
     "forget_maps",

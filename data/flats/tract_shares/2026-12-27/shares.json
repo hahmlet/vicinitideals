@@ -1,0 +1,7 @@
+{
+  "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0",
+  "where": "LEGAL_DESC LIKE '%UND%TR%'",
+  "fetched_at": "2026-12-28T01:59:21+00:00",
+  "read": 5327,
+  "kept": 5199
+}

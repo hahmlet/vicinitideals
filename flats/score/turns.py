@@ -73,22 +73,43 @@ given room the same three ways, each alone (never the mixed fix,
 :func:`mixed_wanted`). Until then nobody asked, and an end-on court exactly
 the row's width read GREEN on that silence.
 
+**A court beside the building** (FOLLOWUPS 573, 2026-12-28) is one more of
+these: its aisle runs in from the street and ends blind at the row's far end.
+Until then nobody asked it either. Its shape is drawn by
+:func:`flats.score.paper.side_courts`, and the drive it is given is held to
+the same places along the aisle (:mod:`flats.score.drive_mouth`).
+
+**A lane outboard of its court** (``inset_ft``; FOLLOWUPS 351). Where a place
+lets the drive alone into the side yard, the row and the aisle begin at the
+setback line and the lane's outer edge stands that far outside them
+(:attr:`flats.fit.turning.Court.inset_ft`): the car turns in across what is
+left of the lane, and a fix that serves the flush court may not serve this
+one. It is a shape of its own, asked the three levers alone. So it is where a
+code keeps the parking spaces, and not the drive, off the lot line (FOLLOWUPS
+563: until then those places read the flush court's answer).
+``inset_ft`` is the most the lane can stand outside, in whole feet, up: a
+court wider than the building and its lane leaves less of it out, or none. So
+a fix is one that serves the court with the lane that far outside, every whole
+foot less, and flush (:func:`insets`). A lane so far outside that what meets
+the aisle is narrower than the car serves none, and needs no search.
+
 **What it does not ask.** A court fed from an alley behind it (the row backs
-into it, or meets it along the row), a court beside the building (its aisle
-runs straight to the street), the column along a side alley, and the seats
-past the charged floor that the screen reports beside the colour
+into it, or meets it along the row), the column along a side alley (its cars
+back straight into the alley), and the seats past the charged floor that the screen reports beside the colour
 (:attr:`flats.score.screen.Screening.stalls_seated`).
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
-from flats.fit.turning import TURN_FT, Court, usable, usable_deeper
+from flats.fit.turning import CAR_WIDTH_FT, TURN_FT, Court, usable, usable_deeper
 
 LEDGER = Path(__file__).resolve().parents[1] / "config" / "court_turns.json"
 CARRY_RULE = (
@@ -128,10 +149,12 @@ class Shape(NamedTuple):
     aisle_ft: float
     lane_ft: float
     gap_ft: float
+    #: How far the lane's outer edge stands outside the row's near end.
+    inset_ft: float = 0.0
 
     @property
     def key(self) -> str:
-        return "|".join(f"{v:g}" for v in self)
+        return "|".join(f"{v:g}" for v in (self if self.inset_ft else self[:-1]))
 
     def court(self, fix: Fix = AS_DRAWN) -> Court:
         return Court(
@@ -142,6 +165,7 @@ class Shape(NamedTuple):
             gap_ft=self.gap_ft,
             lane_ft=self.lane_ft,
             extra_ft=fix.dead_end_ft,
+            inset_ft=self.inset_ft,
         )
 
 
@@ -154,11 +178,20 @@ def paving(shape: Shape, fix: Fix) -> float:
     return row * shape.stall_d_ft + aisle * max(row + fix.dead_end_ft, shape.lane_ft)
 
 
+def insets(shape: Shape) -> tuple[float, ...]:
+    """Every distance the lane is asked at outside its court's near end: the
+    shape's own, each whole foot less, and none; the one 0 for a flush court."""
+    return tuple(float(i) for i in range(math.ceil(shape.inset_ft), -1, -1))
+
+
 def every_stall(shape: Shape, fix: Fix = AS_DRAWN) -> bool:
-    """Whether every stall of ``shape`` given ``fix`` is usable. The far
-    end's stalls first: the first to fail."""
-    court = shape.court(fix)
-    return all(usable(court, i) for i in reversed(range(shape.stalls)))
+    """Whether every stall of ``shape`` given ``fix`` is usable, the lane at
+    each of its :func:`insets`. The far end's stalls first: the first to fail."""
+    return all(
+        usable(court, i)
+        for court in (shape._replace(inset_ft=off).court(fix) for off in insets(shape))
+        for i in reversed(range(shape.stalls))
+    )
 
 
 #: Each way of giving a court room: the :class:`Fix` field it sets, then
@@ -212,10 +245,11 @@ def mixed_wanted(held: dict[str, object], shape: Shape | None = None) -> list[in
     the mixed rows are some thirty of them a shape (2026-11-30). Not asked,
     not offered (:func:`fixes`): a lot that would hold only a part-deeper
     aisle with a dead end reads as one neither alone saves -- a yellow or
-    red too many, never a green too many."""
+    red too many, never a green too many. Nor, for the same reason, for a lane
+    outboard of its court (``inset_ft``)."""
     if shape is None and isinstance(key := held.get("shape"), str):
         shape = parse(key)
-    if shape is not None and not shape.lane_ft:
+    if shape is not None and (not shape.lane_ft or shape.inset_ft):
         return []
     aisle, dead = held.get("aisle_ft"), held.get("dead_end_ft")
     if not isinstance(aisle, float) or not isinstance(dead, float) or not aisle or not dead:
@@ -260,6 +294,15 @@ class Unsearched:
 UNSEARCHED = Unsearched()
 
 
+def shut(shape: Shape) -> bool:
+    """Whether what is left of the lane where it meets the aisle is narrower
+    than the car: no fix serves it, and the ledger needs no row. A two-row
+    court (:class:`flats.score.two_rows.TwoShape`), which the narrower drive's
+    look asks about here too, has no lane outside it."""
+    inset_ft = getattr(shape, "inset_ft", 0.0)
+    return bool(inset_ft) and shape.lane_ft - inset_ft < CAR_WIDTH_FT
+
+
 def fixes(shape: Shape) -> tuple[Fix, ...] | Unsearched:
     """Every fix that lets a car use every stall of ``shape``, least paving
     first (see the module docstring): ``(AS_DRAWN,)`` where the court needs
@@ -274,6 +317,8 @@ def fixes(shape: Shape) -> tuple[Fix, ...] | Unsearched:
         from flats.score import parallel_court
 
         return parallel_court.fixes(shape)
+    if shut(shape):
+        return ()
     held = _LEDGER.get(shape.key)
     if held is None:
         return UNSEARCHED
@@ -321,7 +366,7 @@ def measured(shape: Shape) -> Shape | None:
         if "carried" in held:
             continue
         other = parse(key)
-        if other[:5] != shape[:5] or not other.gap_ft < shape.gap_ft:
+        if other._replace(gap_ft=shape.gap_ft) != shape or not other.gap_ft < shape.gap_ft:
             continue
         found = fixes(other)
         if isinstance(found, Unsearched) or not found:
@@ -335,13 +380,14 @@ def carry(standard: Shape, deeper: list[Shape], fix: Fix) -> list[bool]:
     """For each of ``deeper``, whether ``fix`` lets the car use every stall
     by the standard court's own paths, carried (the module docstring). The
     far end's stalls first, as :func:`every_stall`."""
-    court = standard.court(fix)
     alive = list(range(len(deeper)))
-    for i in reversed(range(standard.stalls)):
-        ok = usable_deeper(court, [deeper[j].court(fix) for j in alive], i)
-        alive = [j for j, k in zip(alive, ok) if k]
-        if not alive:
-            break
+    for off in insets(standard):
+        court = standard._replace(inset_ft=off).court(fix)
+        for i in reversed(range(standard.stalls)):
+            if not alive:
+                break
+            ok = usable_deeper(court, [deeper[j]._replace(inset_ft=off).court(fix) for j in alive], i)
+            alive = [j for j, k in zip(alive, ok) if k]
     return [j in alive for j in range(len(deeper))]
 
 
@@ -361,7 +407,8 @@ def corpus_shapes() -> set[Shape]:
     from flats.designs.model import load_catalog
     from flats.rules.loader import load_rules
     from flats.rules.resolver import RuleSet
-    from flats.score.paper import court_shape, narrow_lane_rungs
+    from flats.score.paper import court_shape, lot_line_buffer_ft, narrow_lane_rungs, side_yard_gaps
+    from flats.score.side_lane import OVER_FT, LaneAt, readings
 
     layers = load_rules()
     rules = RuleSet(layers)
@@ -377,6 +424,27 @@ def corpus_shapes() -> set[Shape]:
                 if (shape := court_shape(design, resolved)) is not None:
                     out.add(shape)
                 out |= end_fed_shapes(design, resolved)
+                # The drive further into the side yard than the parking, and
+                # brought nearer in line with it; and so for townhouses on lots
+                # of their own, where only they have it (FOLLOWUPS 563).
+                own = _own_lots(rules, layer_id, zone)
+                for held in (r for z in (resolved, own) if z is not None for r in readings(z)):
+                    shape = court_shape(design, held)
+                    if shape is None or not shape.inset_ft or isinstance(fixes(shape._replace(inset_ft=0.0)), Unsearched):
+                        continue  # flush, or a court never asked with its lane flush either
+                    out.add(shape)
+                    for past in OVER_FT:
+                        if past < shape.inset_ft:
+                            nearer = court_shape(design, dataclasses.replace(held, lane_past_court_ft=past))
+                            if nearer is not None:
+                                out.add(nearer)
+                # The drive stood off the side line in a side yard its code is
+                # silent on, where a ruling lets it (FOLLOWUPS 351).
+                if layer_id in side_yard_gaps() and not lot_line_buffer_ft(resolved):
+                    for gap_ft in side_yard_gaps()[layer_id][0]:
+                        held = LaneAt(rules, gap_ft).resolve(layer_id, zone)
+                        if (shape := court_shape(design, held)) is not None:
+                            out.add(shape)
                 # The narrower drives a ruling lets the second screen try
                 # (Portland's 9 ft, rulings.yaml 2026-11-10-portland-driveway-9ft),
                 # narrowest first, up to the first the car is known to use or
@@ -388,21 +456,34 @@ def corpus_shapes() -> set[Shape]:
                     found = fixes(shape)
                     if isinstance(found, Unsearched) or found:
                         break
-    return out
+    return {shape for shape in out if not shut(shape)}
+
+
+def _own_lots(rules: Any, layer_id: str, zone: str) -> Any:
+    """The zone read for townhouses each on a lot of its own; None where it
+    does not resolve so."""
+    try:
+        return rules.resolve(layer_id, zone, ("unit_lots",))
+    except Exception:  # noqa: BLE001 -- a zone that does not resolve so draws no court of its own
+        return None
 
 
 def end_fed_shapes(design: object, rules: object) -> set[Shape]:
     """The courts fed at their end this design draws in this zone: off the
     side street of a corner lot, and into a side alley, wherever the code
     sends the driveway that way (:func:`flats.score.paper.side_street_fed`,
-    :func:`flats.score.paper.alley_fed`)."""
-    from flats.score.paper import Alley, court_across
+    :func:`flats.score.paper.alley_fed`), and beside the building
+    (:func:`flats.score.paper.side_court`)."""
+    from flats.score.paper import Alley, court_across, side_courts
 
     out: set[Shape] = set()
     for alley, corner in ((None, True), (Alley(at_rear=False, at_side=True), False)):
         got = court_across(design, rules, alley, corner=corner, turning=False)  # type: ignore[arg-type]
         if got.turn_shape is not None and not got.turn_shape.lane_ft:
             out.add(got.turn_shape)
+    for corner in (False, True):
+        beside = side_courts(design, rules, None, corner=corner, frontage_ft=math.inf)  # type: ignore[arg-type]
+        out |= {court.turn_shape for court in beside if court.turn_shape is not None}
     return out
 
 

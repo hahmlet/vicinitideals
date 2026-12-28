@@ -2568,7 +2568,7 @@ def test_an_alley_wide_strip_is_an_alley_line_unless_it_lines_up_with_a_street()
     assert len(r["front_bearings"]) == 1
     ahead = LineString([(900, 312), (1200, 312)])
     r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(streets=[ahead]))
-    assert _ground_kinds(r) == {("F", "unbuilt")}
+    assert _ground_kinds(r) == {("F", "either")}  # an alley or half that street: no record says (FOLLOWUPS 572)
     aside = LineString([(900, 380), (1200, 380)])
     r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(streets=[aside]))
     assert _ground_kinds(r) == {("A", "alley")}
@@ -2580,6 +2580,28 @@ def test_a_wider_strip_is_still_an_unbuilt_street(wide):
     rows = [_ROW, shapely.box(-300, 300, 400, 300 + wide)]
     r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known())
     assert _ground_kinds(r) == {("F", "unbuilt")}
+
+
+@pytest.mark.parametrize("wide", [10, 20, 50])
+def test_a_public_footpaths_strip_is_a_street_line_of_its_own_kind(wide):
+    """1S2E02BB -04800: an alley's width, but the city's street map draws a
+    footpath along it. A street line for the yards; `path` says no car uses it."""
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 300 + wide, 400, 500)]
+    rows = [_ROW, shapely.box(-300, 300, 400, 300 + wide)]
+    known = _known(path=frozenset({"X"}))
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=known, tlid="X  ")
+    assert _ground_kinds(r) == {("F", "path")}
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=known, tlid="Y")
+    assert ("F", "path") not in _ground_kinds(r)
+
+
+def test_a_footpath_behind_another_owners_strip_is_not_beside_the_lot():
+    """1S2E15AA -04400: a tax lot 3 ft wide stands between the lot and the path."""
+    strip = shapely.box(-300, 300, 400, 303)
+    lots = [shapely.box(100, 0, 400, 300), _WEST, strip, shapely.box(-300, 320, 400, 500)]
+    rows = [_ROW, shapely.box(-300, 303, 400, 320)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(path=frozenset({"X"})), tlid="X")
+    assert _ground_kinds(r) == set()
 
 
 def test_a_railroads_or_a_trails_land_is_no_street_and_its_line_an_ordinary_one():
@@ -2654,11 +2676,92 @@ def test_a_track_in_a_streets_own_right_of_way_leaves_it_a_street():
         assert _ground_kinds(r) == want
 
 
+# ---------------------------------------------------------------------------
+# s4 -- narrow strips the county draws as street land (FOLLOWUPS 572)
+# ---------------------------------------------------------------------------
+
+
+def _strip_behind(wide, drawn=True, read=None, **kw):
+    """Public ground ``wide`` ft deep along the whole rear line of `_DEEP`."""
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 300 + wide, 400, 600)]
+    rows = [_ROW, *([shapely.box(-300, 300, 400, 300 + wide)] if drawn else [])]
+    return _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(**(read or {})), **kw)
+
+
+@pytest.mark.parametrize("wide", [6.0, 7.1, 9.8, 12.0, 14.99, 15.0])
+def test_a_narrow_strip_the_county_draws_as_street_is_counted(wide):
+    """1S2E04BA -00200: 9.8 ft of public land along the whole rear line."""
+    r = _strip_behind(wide)
+    assert _ground_kinds(r) == {("A", "alley")}
+    assert r["alley_width_ft"] == pytest.approx(wide, abs=0.1)
+    assert len(r["front_bearings"]) == 1
+
+
+def test_a_strip_that_widens_at_one_end_may_be_an_alley_all_the_same():
+    """1S2E04BA -00500: the strip behind its neighbour, opening on the avenue."""
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 310, 82, 600), shapely.box(130, 310, 400, 600)]
+    r = _classify_ground(_DEEP, [_SOUTH], lots, [_ROW, shapely.box(-300, 300, 400, 310), shapely.box(82, 310, 130, 600)],
+                         unbuilt=True, known=_known())
+    assert _ground_kinds(r) == {("F", "either")}
+
+
+def test_a_sliver_or_a_narrow_gap_between_two_lots_is_not():
+    assert _ground_kinds(_strip_behind(4.0)) == set()
+    assert _ground_kinds(_strip_behind(10.0, drawn=False)) == set()
+
+
+@pytest.mark.parametrize("wide, counted", [(14.4, False), (14.7, True), (14.99, True), (15.0, True)])
+def test_a_gap_of_fifteen_feet_is_not_missed_by_rounding(wide, counted):
+    """1N2E33CA -06501: 15.0 ft on the map, 14.99 on the ray."""
+    assert bool(_ground_kinds(_strip_behind(wide, drawn=False))) is counted
+
+
+def test_a_narrow_strip_the_city_records_as_a_footpath_is_a_street_and_no_alley():
+    """1S3E06CA -00800: the city's sidewalk record covers the strip beside it."""
+    r = _strip_behind(10.0, tlid="1S3E06CA  -00800", read={"street": frozenset({"1S3E06CA  -00800"})})
+    assert _ground_kinds(r) == {("F", "unbuilt")}
+
+
+def _lane_lot(plain, run=9.0, **read):
+    """A lot whose street line is on one road (public where ``plain``), with
+    ``run`` ft of its rear line on a public street's land behind it."""
+    from s4_edges import classify_lot
+
+    behind = LineString([(95.0, 600), (95.0, 330)])
+    sg = np.array([_SOUTH, behind], dtype=object)
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 300, 100 - run, 500), shapely.box(130, 300, 400, 500)]
+    rows = [_ROW, shapely.box(100 - run, 300, 130, 500)]
+    lg = np.array([_DEEP, *lots, *rows], dtype=object)
+    private = np.array([True] * 5 + [False] * 2)
+    return classify_lot(
+        _DEEP, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL,
+        lot_tree=STRtree(lg), lot_geoms=lg, lot_private=private, way_tree=STRtree(sg[1:]), way_geoms=sg[1:],
+        lot_barrier=np.zeros(len(lg), dtype=bool), street_plain=np.array([plain, True]),
+        ground_tree=STRtree(sg), ground_geoms=sg, unbuilt=True, known=_known(names=("LANE", "107TH PL"), **read), tlid="L",
+    )
+
+
+def test_a_short_piece_of_street_counts_where_a_private_lane_is_all_the_lot_has():
+    """1N2E34BA -07300: 9 ft of the line on 107th Pl, every other street line a
+    private lane's. Where the lot has a public street, a piece that short is a
+    corner the street behind touches, as it always was."""
+    assert _ground_kinds(_lane_lot(plain=False)) == {("F", "street")}
+    assert _ground_kinds(_lane_lot(plain=True)) == set()
+    assert _ground_kinds(_lane_lot(plain=False, run=2.0)) == set()
+
+
+def test_a_short_piece_read_by_hand_counts_beside_a_public_street():
+    """1S2E15BC -07900: 8 ft of the back line on a street, a front line of a
+    lot whose other street is public. By name only: 800 such corners are not."""
+    assert _ground_kinds(_lane_lot(plain=True, piece=frozenset({"L"}))) == {("F", "street")}
+    assert _ground_kinds(_lane_lot(plain=True, piece=frozenset({"M"}))) == set()
+
+
 def test_the_strips_read_by_hand_say_what_and_why():
     import csv
 
     from s4_edges import GROUND_READ_PATH
 
     rows = list(csv.DictReader(GROUND_READ_PATH.open(encoding="utf-8", newline="")))
-    assert rows and all(r["is"] in ("rail", "unbuilt") and "read 20" in r["why"] for r in rows)
+    assert rows and all(r["is"] in ("rail", "unbuilt", "piece", "path") and "read 20" in r["why"] for r in rows)
     assert len({r["tlid"] for r in rows}) == len(rows)

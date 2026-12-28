@@ -240,6 +240,16 @@ defaults:
     url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
     retrieved: '2026-12-09'
     quote: "or/washington/forest-grove/17.8/17.8.710.txt#L151-L153"
+  # "of the street frontage", with no front named: read on every street the
+  # lot has (Steph 2026-10-14, rulings.yaml 2026-10-14-frontage-cap-any-street).
+  # Left out until FOLLOWUPS 562, so a corner lot's side street was never
+  # measured (1N436BC12200, a court over 55 percent of it).
+  parking_area_frontage_any_street:
+    value: true
+    cite: "Forest Grove FGDC 17.8.710 F.5.c, garages and outdoor on-site parking and maneuvering area at most 50% of the street frontage (any street frontage: front, side and rear streets)"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.710.txt#L151-L153"
   # PARKING COUNT. Table 8-4: Quadplexes, "None" in Parking Zone A, "1.0/DU"
   # in Parking Zone B, no maximum (17.8.515 L61). Zone A is the two Town
   # Center zones and every property within a half-mile walk of a transit

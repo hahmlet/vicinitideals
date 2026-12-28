@@ -285,7 +285,9 @@ def corpus_shapes(*, rungs: bool = True) -> set[Shape]:
     """Every parallel court the active designs draw, read as the parallel
     court reads each encoded zone (:func:`parallel_rules`): lane-fed, fed at
     its end, and at each narrower drive a ruling lets the second screen try
-    -- :func:`flats.score.turns.corpus_shapes` for the parallel row.
+    -- :func:`flats.score.turns.corpus_shapes` for the parallel row. Not one
+    whose lane stands outside its near end: that court is never asked, and is
+    drawn with the two in line or not at all (FOLLOWUPS 563).
     ``rungs=False`` leaves out the narrower drives' courts."""
     from flats.designs.model import load_catalog
     from flats.rules.loader import load_rules
@@ -314,7 +316,7 @@ def corpus_shapes(*, rungs: bool = True) -> set[Shape]:
                     found = fixes(shape)
                     if isinstance(found, Unsearched) or found:
                         break
-    return {s for s in out if is_parallel(s.stall_w_ft, s.stall_d_ft) and s.stalls <= MAX_STALLS}
+    return {s for s in out if is_parallel(s.stall_w_ft, s.stall_d_ft) and s.stalls <= MAX_STALLS and not s.inset_ft}
 
 
 def _write(rows: dict[str, dict[str, Any]]) -> None:

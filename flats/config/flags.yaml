@@ -2035,6 +2035,81 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_COURT_END]
+  WINDOWS-COMMERCIAL-LINE:
+    description: "A long wall holding the windows of homes with none on a street stands under 5 ft from a lot line that abuts a C, E, I or CI lot in Portland's commercial zones (PCC 33.130.215.B.2.c), at every plan found with that strip closed to the building (FOLLOWUPS 562)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the windows drawn 5 ft or more from that line in a clear area 12 ft wide, or a 10 ft deep open space dedicated in front of them"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_WINDOWS_LINE]
+  FRONT-DOOR-WALK:
+    description: "The hard walk Portland asks from the front doors to the street (3 ft wide for four homes on one lot, 6 ft in the EX and EG zones and Columbia South Shore) has no clear ground past the precast steps on the drawn plan, nor at any other placement found (PCC 33.130.240, 33.120.255, 33.140.240; FOLLOWUPS 562); or Beaverton's 5 ft way from one front door (BDC 60.55.25.10.A) or Wilsonville's 5 ft walk (4.154) has none; or the zone asks a walk nobody measures yet (Beaverton's commercial, mixed-use and multi-dwelling zones, BDC 60.05.20.7.A and 60.55.25.10.B; Clackamas County zones under ZDO 1005.02(D); FOLLOWUPS 567)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the site plan drawn with the walk on it: steps turned to the side, or the building moved to leave the steps' depth and the walk's width clear"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_FRONT_WALK]
+  FRONT-WALK-IN-DRIVE:
+    description: "The walk Portland asks from the front doors to the street has room on the drawn plan only over the drive. The code lets it cross where it is marked by other paving or raised, and run along the drive where 16 stalls or fewer are reached and the whole drive is paved in blocks or bricks (PCC 33.130.240.B.2.b and B.2.d, 33.120.255.B.2.b and B.2.d; FOLLOWUPS 562). A note only: the colour does not move."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Price the drive in paving blocks, or the crossing in other paving, or draw the walk beside it"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FRONT_WALK_IN_DRIVE]
+  PARKING-FRONTAGE-LANE:
+    description: "The drawn plan's drive runs straight off the court's end and its stalls, with the lane beside the building where that stays paved, take more of a street frontage than the zone lets parking and maneuvering area take (FOLLOWUPS 562)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw a plan whose parking, maneuvering area and lane keep to the zone's share of the frontage"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_FRONTAGE_LANE]
+  PARKING-REAR-YARD-SHARE:
+    description: "The drawn parking and drive take more than half of the deep rear setback of Portland's Eastern Pattern Area or West Portland's Subdistrict C (PCC 33.120.220.B.2.a, 33.595.270.B.2), with the court cut to the four stalls it is charged and at every other spot the fit lists (FOLLOWUPS 562)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Have the parking drawn so stalls, aisle and drive cover no more than half of the rear setback; a building nearer the street or a shared outdoor area 30 ft each way on a tenth of the site may answer it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_REAR_YARD_SHARE]
   ACCESS-COURT-MOUTH:
     description: "The parking court is reached straight off a street by a driveway narrower than its aisle, the court is no longer than its row of stalls, and at no place the driveway can meet it, widened as the yard and the code allow, was a car found to get in and out of every stall in four moves (FOLLOWUPS 385)"
     kind: categorical
@@ -2624,6 +2699,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PIPE_MAP_NOT_HELD]
+  DRIVE-IN-SIDE-YARD:
+    description: "The driveway stands in the side yard, where the code says nothing about a driveway either way. Steph 2026-12-27 allowed it in unincorporated Clackamas County (FOLLOWUPS 351), no nearer the side lot line than the 2 ft the county prints for a driveway and with the parking out of the side yard. A note only: the colour does not move"
+    kind: categorical
+    risk: possible
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Confirm with Clackamas County at permit that the driveway may stand in the side yard at the distance drawn"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_IN_SIDE_YARD]
   DOORS-AT-STREET-END:
     description: "In Hillsboro, the only street line the drawn building's front doors face is the end of a dead-end street, which the city does not count as frontage (CDC 12.50.110 D.4), and no plan with its doors on another street was found GREEN. Lots like this would probably take several of our buildings, so the single-building plan is not the final word. Steph 2026-12-24 (rulings.yaml 2026-12-24-hillsboro-doors-at-a-street-end, FOLLOWUPS 517): yellow, never green and never red on this alone"
     kind: categorical
@@ -2655,7 +2745,7 @@ types:
     approved_on: null
     raised_from: [STREET_UNBUILT_STRIP]
   ACCESS-STREET-MISSED:
-    description: "A street, a jog of the lot's own street or an alley runs along a side of the lot the map lines do not show as one. The lot is GREEN without it and not with it: its yards change, or its drive would have to open elsewhere. The map cannot settle which lines are right, so the worse of the two is kept. Coordinator 2026-12-25 (rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call and 2026-12-25-what-is-no-unbuilt-street-coordinator-call, FOLLOWUPS 520 and 534): yellow, never green"
+    description: "A street, a jog of the lot's own street, an alley or a public footpath runs along a side of the lot the map lines do not show as one. The lot is GREEN without it and not with it: its yards change, or its drive would have to open elsewhere. The map cannot settle which lines are right, so the worse of the two is kept. Coordinator 2026-12-25 (rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call and 2026-12-25-what-is-no-unbuilt-street-coordinator-call, FOLLOWUPS 520 and 534): yellow, never green"
     kind: categorical
     risk: possible
     severity: 4
@@ -2669,6 +2759,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_MISSED_COUNTED]
+  SITE-FOOTPATH-BESIDE:
+    description: "A public footpath runs along one side of the lot, on the city's own street map. Portland's code calls a way for walkers a street (33.910.030), so the drawn plan keeps the yards of a street on that side, and no car comes in over it. Its front doors may face the path: the code lets the owner choose the street they face, but for a transit street in the multi-dwelling zones. The lot also has a plan with the path not counted. A note only, the colour is not moved. Steph 2026-12-28 (rulings.yaml 2026-12-28-footpath-is-nothing, FOLLOWUPS 572)"
+    kind: categorical
+    risk: unlikely
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Keep the building and the parking back from that side as from a street, and bring no drive in over the path"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PUBLIC_FOOTPATH_BESIDE_THE_LOT]
   ACCESS-STREET-NOT-ON-RECORD:
     description: "The drive opens onto a mapped street, or the front doors face one, that the city's own record of its street pavement does not show beside the lot, or calls impassable (\"mapped, but no passable road surface exists\"). The map draws streets nobody built. A street missing from the record may still be there -- gravel, or not kept up by the city -- so whether it is built is a fact nobody has read. Asked only in Portland and Wilsonville, which keep such a record. Coordinator 2026-12-25 (rulings.yaml 2026-12-25-street-not-on-the-paving-record-coordinator-call, FOLLOWUPS 532 and 540): yellow, never green"
     kind: categorical

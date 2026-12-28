@@ -28,7 +28,7 @@ Lake Oswego (switched off, red), Maywood Park (no zones), Rivergrove (the use li
 | height_transition | 18 | Height steps and transitions to lower zones |
 | other | 100 | Any other rule about how the building looks |
 
-Kinds: must 589, menu 76, option 48. Pod as drawn today: meets 282, fails 98, open 333.
+Kinds: must 589, menu 76, option 48. Pod as drawn today: meets 281, fails 98, open 334.
 
 ## Could one generous window package meet every city?
 
@@ -198,7 +198,7 @@ Columns: **Kind** must / menu (pick N of M) / option; **Pod** how pod80x25 as dr
 | glazing | Within 200 ft of a main street or the streetcar alignment (Map 562-7), windows on 15 percent of the street facade above the ground floor wall area (above 9 ft). | 15 percent; 200 feet; 9 feet | must | street | Northwest plan district: CM3, RM4 | open | 23 |  | PCC 33.562.240.B, C | `or/multnomah/portland/33.562/33.562.240.txt#L5,L7-L9` |
 | glazing | (reach unclear) Walls within 10 ft of a required outdoor common area: 15 percent windows or doors, plus a path to one entrance. | 15 percent; 10 feet | must | open_space | West Portland Multicultural plan district: RM1, RM2 | meets |  |  | PCC 33.595.275.E | `or/multnomah/portland/33.595/33.595.275.txt#L22,L24` |
 | window_detail | Inner Pattern Area corridor sites built to a zero side/rear setback: dwelling windows must stand at least 5 ft from the lot line, in a clear area at least 12 ft (or the window) wide. | 5 feet; 12 feet | must | side | RM2, RM3, RM4 | meets |  |  | PCC 33.120.220.D.2.j | `or/multnomah/portland/33.120/33.120.220.txt#L69,L71` |
-| window_detail | Dwelling windows at least 5 ft from a lot line abutting a C, E, I or CI lot, in a clear area at least 12 ft (or the window) wide, unless the unit also has windows facing the street or a 10 ft open space. | 5 feet; 12 feet; 10 feet | must | side | CR, CM1, CM2, CM3, CE, CX | meets |  |  | PCC 33.130.215.B.2.c | `or/multnomah/portland/33.130/33.130.215.txt#L54-L56` |
+| window_detail | Dwelling windows at least 5 ft from a lot line abutting a C, E, I or CI lot, in a clear area at least 12 ft (or the window) wide, unless the unit also has windows facing the street or a 10 ft open space. | 5 feet; 12 feet; 10 feet | must | side | CR, CM1, CM2, CM3, CE, CX | open |  |  | PCC 33.130.215.B.2.c | `or/multnomah/portland/33.130/33.130.215.txt#L54-L56` |
 | window_detail | Trim at least 3-1/2 in wide around all roof lines, porches, windows and doors on all elevations (stucco/masonry exempt). | 3-1/2 inches | must | every | Conservation districts (33.218 community design standards): RF, R20, R10, R7, R5, R2.5 | open | 0 |  | PCC 33.218.100.K | `or/multnomah/portland/33.218.txt#L232-L234` |
 | window_detail | Street-facing windows square or vertical (or grouped verticals / a band of vertical lites); St. Johns also 15 percent windows. | 15 percent | must | street | Conservation districts (33.218 community design standards): RM1, RM2, RMP | open | 0 |  | PCC 33.218.110.K | `or/multnomah/portland/33.218.txt#L502,L504,L519` |
 | window_detail | Trim at least 3-1/2 in on all roof lines, porches, windows and doors (stucco/masonry exempt). | 3-1/2 inches | must | every | Conservation districts (33.218 community design standards): RM1, RM2, RMP | open | 0 |  | PCC 33.218.110.L | `or/multnomah/portland/33.218.txt#L526-L528` |

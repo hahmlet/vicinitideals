@@ -47,7 +47,7 @@ from flats.fit.searches import exact, kept
 from flats.geom.pdx_plan_parking import SIDE_SLIVER_FT
 from flats.geom.street_class import FRONT_ACCESS
 from flats.ingest import pdx_behind, side_drive
-from flats.score.paper import alley_fed, court_across, court_depth
+from flats.score.paper import alley_fed, court_across, court_depth, lane_inset_ft
 from flats.score.turns import AS_DRAWN
 
 Line = tuple[float, float, float, float]
@@ -153,6 +153,8 @@ def courts(s: Any) -> list[Court]:
         base = court_across(s.design, rules, alley, corner=corner)
         if base.turns is not True or not base.stalls or bool(base.lane_ft) is corner:
             continue
+        if lane_inset_ft(rules, base.lane_ft, corner=corner) > 0:
+            continue  # laid flush with its lane here, which is not the court the car was asked (FOLLOWUPS 351, 563)
         got: dict[tuple[float, float], Court] = {}
         for fix in base.fixes or (AS_DRAWN,):
             across = court_across(s.design, rules, alley, corner=corner, fix=fix)

@@ -594,11 +594,12 @@ readings:
     queue: nofield
     outcome: design
     note: >-
-      new-cards (2026-12-04): Wilsonville 4.154, on-site pedestrian access. A primary pathway at
-      least five feet wide of a durable surface must connect building entrances to parking and the
-      public right-of-way. The path runs through yard ground the pod leaves open (front doors on
-      the 80 ft face toward the street), so it sets no building or lot dimension. Ruling
-      2026-10-14-unchecked-design-details. or/clackamas/wilsonville/4/4.154.txt#L8,L17
+      Wilsonville 4.154, on-site pedestrian access: a hard pathway at least five feet wide joins
+      every main entrance to the parking and the street, off the drive but for a marked crossing.
+      CORRECTED 2026-12-27 (FOLLOWUPS 567): it takes ground past the front steps, so it is laid on
+      the drawn plan and a GREEN with none is stood elsewhere or held YELLOW
+      (flats/ingest/front_walk.py). Both live GREENs have it.
+      or/clackamas/wilsonville/4/4.154.txt#L8-L17
     fingerprint: ae6617dc57ce946d
   "4.180.txt#4.180":
     queue: nofield

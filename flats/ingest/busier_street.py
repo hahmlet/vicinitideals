@@ -22,6 +22,8 @@ higher than another of the lot's streets, or any street where the code sends
 the lot to its alley. A line of no class refuses nothing here: an unread class
 is the hold of the readings above (rulings.yaml
 ``2026-10-09-unranked-corner-yellow``), which this neither repeats nor lifts.
+It refuses a public footpath in every place, whatever the code says of
+streets: nobody drives in off one (:attr:`flats.geom.edges.Edge.foot`).
 
 :func:`unranked` is the same question of a lot on two streets, one of them of
 no class, and no named front. A corner with a named front is screened with its
@@ -43,7 +45,7 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from flats.geom.edges import EdgeClass
+from flats.geom.edges import FOOT_RANK, EdgeClass
 from flats.score import flags as flag_plan
 from flats.score.screen import DRIVE_BUSIER_STREET, Screening, Triage
 
@@ -85,9 +87,9 @@ def lets(s: Any, lot: Any) -> Callable[[Any], bool] | None:
     if to_alley(s, lot):
         return _off(lot.edges, lambda rank: True)
     if _code_access(s.rules) != "lowest_class":
-        return None
-    low = min((e.street_rank for e in _streets(lot.edges) if e.street_rank is not None), default=None)
-    return _off(lot.edges, lambda rank: rank is not None and low is not None and rank > low)
+        return _off(lot.edges, lambda rank: rank == FOOT_RANK) if any(e.foot for e in _streets(lot.edges)) else None
+    low = min((e.street_rank for e in _streets(lot.edges) if e.street_rank is not None and not e.foot), default=None)
+    return _off(lot.edges, lambda rank: rank is not None and (rank == FOOT_RANK or (low is not None and rank > low)))
 
 
 def unranked(s: Any) -> Callable[[Any], bool] | None:

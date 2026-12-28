@@ -3044,6 +3044,11 @@ _REASON_WORDS = {
     "CLOSER_LOOK_L_COURT_UNDRAWN": "closer look: the parking court fits only as an L behind the building, set against the driveway's side, and the plan drawn for this lot does not show that court standing on it, so nothing measured it",
     "CLOSER_LOOK_COURT_END": "closer look: the parking court is reached straight off the side street (or an alley) with no driveway from the front, but the court as drawn does not reach that street's or alley's lot line along a driveway's width, so the cars would have no way in",
     "CLOSER_LOOK_COURT_MOUTH": "closer look: the driveway into the end of the parking court is narrower than the space cars need to turn in the parking court, and no spot was found for it where a car can get in and out of every stall",
+    "CLOSER_LOOK_WINDOWS_LINE": "closer look: a long wall of the building, with windows of homes that have none on a street, stands less than 5 feet from the line of a commercial, employment or industrial neighbour, where Portland wants 5 feet; no other spot was found that keeps it, so the windows would have to move or a 10 foot open space be set aside",
+    "CLOSER_LOOK_FRONT_WALK": "closer look: the code wants a hard walk 3 to 6 feet wide from the front doors to the street, and it is not shown to fit: either there is no clear ground for it beside the front steps as drawn, nor at any other spot found for the building, so the steps would have to turn or the plan be drawn another way, or this zone asks for walks we do not measure yet",
+    "FRONT_WALK_IN_DRIVE": "note: the walk Portland wants from the front doors to the street only has room over the driveway: crossing it takes a marked strip of different paving, and running along it takes the whole driveway paved in blocks or bricks, so count on that paving",
+    "CLOSER_LOOK_FRONTAGE_LANE": "closer look: the drawn parking, with the strip of paving beside the building that cars turn on, takes more of the street front than the code lets parking take, so the plan would have to be drawn another way",
+    "CLOSER_LOOK_REAR_YARD_SHARE": "closer look: the parking and driveway as drawn cover more of the deep back yard Portland asks for here than the half the code lets cars use, even with only four stalls drawn, and no other spot for the building was found that keeps to it",
     "CLOSER_LOOK_DRIVE_NO_STREET": "closer look: as the plan is drawn, no driveway as wide as the lane can get from the street to the parking without crossing a neighbour's lot or the building, so the cars would have no way in; another placement of the building may leave room",
     "CLOSER_LOOK_DRIVE_UNDRAWN": "closer look: the plan as drawn shows no driveway from the street to the parking (the drawn one runs into a neighbour's line or past the lot's corner); a bent one might be found, but nobody has drawn it or checked it, and other spots for the building were tried first",
     "CLOSER_LOOK_DRIVE_BEND": "closer look: the driveway drawn for this lot bends on its way to the parking, and an ordinary car driven over it on paper does not get through (or could not be tested); a wider bend may work where the lot has room, and other spots for the building were tried first",
@@ -3170,9 +3175,11 @@ _REASON_WORDS = {
     "POWER_LINE_APPROVAL": "the driveway or the parking would stand under Bonneville Power's high-voltage line or on its right-of-way, and no other spot on the lot keeps clear of it: Bonneville requires its own approval, so it is yellow until that is given",
     "POWER_OVER_PAVING_NOTED": "the driveway or the parking stands under or within 10 ft of a high-voltage power line, which is allowed (a note; the colour does not move)",
     "PIPE_MAP_NOT_HELD": "we hold no map of the water, storm or sewer pipes here, so nothing checked the building against them; ask the utility before placing the building (a note; the colour does not move)",
+    "DRIVE_IN_SIDE_YARD": "the driveway stands in the side yard, close to the side lot line, and the county's code does not say whether it may; Steph allowed it 2026-12-27, no nearer than the 2 ft the county prints for a driveway and with the parking kept out of that yard, so confirm it with the county at permit (a note; the colour does not move)",
     "DOORS_AT_STREET_END": "front doors: the building's doors would face only the end of a dead-end street, which Hillsboro does not count as street frontage, so it is yellow; a lot like this would probably take several of our buildings, so this one-building plan is not the final word",
     "STREET_UNBUILT_STRIP": "a strip of public street land with no street built on it runs along another side of the lot and counts as a second street, so it is yellow; a lot like this would probably take several of our buildings, so this one-building plan is not the final word",
-    "STREET_MISSED_COUNTED": "another side of the lot also lies on a street or an alley that the lot map does not show: a street that runs along it or ends at it, a jog in the lot's own street, or a strip as narrow as an alley; the plan works without counting it and not with it, so it is yellow until someone checks that side",
+    "STREET_MISSED_COUNTED": "another side of the lot also lies on a street or an alley that the lot map does not show: a street that runs along it or ends at it, a jog in the lot's own street, a strip as narrow as an alley, or a public footpath where the code counts one as a street; the plan works without counting it and not with it, so it is yellow until someone checks that side",
+    "PUBLIC_FOOTPATH_BESIDE_THE_LOT": "a public footpath runs along one side of the lot: the plan keeps a street's yards on that side and no car comes in off it — a note, the lot keeps its colour",
     "DRIVE_ONTO_GRAVEL_STREET": "gravel street: the driveway opens onto a street the city's own records call gravel, though it may have been paved since, so look at the street before buying — a note, the lot keeps its colour",
     "TOWNHOUSE_DOOR_OFF_STREET": "the lot works only as four townhouses, and as drawn at least one home's front door does not have the street in front of it, which this zone asks of every townhouse",
     "STREET_NOT_ON_PAVING_RECORD": "the drive opens onto a mapped street, or the front doors face one, that the city's own record of its paved streets does not show beside the lot, or calls impassable: it may never have been built, so it is yellow until someone looks",
@@ -3812,14 +3819,46 @@ def _cite_resolver(lot: FlatsLot, run: FlatsRun | None) -> CiteOf:
         out["same_as_run"] = today.key == stored
         out["note"] = None
         if not out["same_as_run"]:
-            which = f"run {run.id}" + (f" (code {run.code_version[:8]})" if run and run.code_version else "") if run else "the run"
-            out["note"] = (
-                f"shown as today's rules read it; {which} cited this reason differently "
-                f"(its citation key {stored})"
-            )
+            # Both keys stay in the JSON report; the page says it in words (FOLLOWUPS 571).
+            out["note"] = "this reference has been updated since the lot was last screened"
         return out
 
     return view
+
+
+#: The rulings behind each thing the records or the map can say a lot is
+#: (``words`` in flats/config/roll_red.yaml). The stored citation is one for all
+#: of them and names the tract and condominium rulings (FOLLOWUPS 571).
+_INSTITUTIONAL_RULING = "2026-10-06-institutional-land-red"
+_TRACT_RULING = "2026-10-09-tracts-and-zero-value-red"
+_RULED_OUT_BY: dict[str, tuple[str, ...]] = {
+    "a neighbourhood's common area": (_TRACT_RULING,),
+    "a power substation": (_INSTITUTIONAL_RULING,),
+    "a public water tank": (_INSTITUTIONAL_RULING, "2026-12-24-public-building-in-use-red"),
+    "a school": (_INSTITUTIONAL_RULING, "2026-10-06-church-school-is-school"),
+    "a school, preschool or day care": ("2026-12-27-preschool-and-day-care-is-a-school", _INSTITUTIONAL_RULING),
+    "a mall or shopping center": (_INSTITUTIONAL_RULING,),
+    "a public body's building or ground, in use": ("2026-12-24-public-building-in-use-red", _INSTITUTIONAL_RULING),
+    "public land": (_INSTITUTIONAL_RULING,),
+    "a tract or common parcel the county values at $0": (_TRACT_RULING,),
+    "a condominium's shared (common-element) ground, owned by the unit owners": ("2026-11-18-condo-common-ground-red",),
+    "recreation or open space the county values at $0": (_TRACT_RULING,),
+    "a parcel the county values at $0 with no street address": (_TRACT_RULING,),
+}
+
+
+def _ruled_out_cite(cite: dict[str, Any], what: str, source: Any) -> dict[str, Any]:
+    """The citation of a lot the records or the map rule out, saying what was
+    read for this lot and which ruling answers it. A note with no words of ours
+    keeps the stored citation."""
+    said = flats_plain.rolled_measure(source)
+    if not said:
+        return cite
+    out = {**cite, "measure": said}
+    if ids := _RULED_OUT_BY.get(what):
+        words = _ruling_words()
+        out["ruling"] = [{"id": r, "ruling": words.get(r, "")} for r in ids]
+    return out
 
 
 def _bind_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list[dict[str, Any]]:
@@ -3830,6 +3869,9 @@ def _bind_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
         check = str(b.get("check") or "")
         relief = b.get("relief")
         what, source = flats_plain.ruled_out(b.get("source")) if check == "roll_red" else ("", b.get("source") or "")
+        cite = cite_of(b) if cite_of else _cite_view(b.get("cite"))
+        if check == "roll_red" and cite:
+            cite = _ruled_out_cite(cite, what, b.get("source"))
         out.append(
             {
                 "check": check,
@@ -3842,7 +3884,7 @@ def _bind_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
                 "source": source,
                 "relief": relief.replace("_", " ").replace("+", " and ") if relief else None,
                 "relief_tier": b.get("relief_tier"),
-                "cite": cite_of(b) if cite_of else _cite_view(b.get("cite")),
+                "cite": cite,
             }
         )
     return out
@@ -3876,6 +3918,21 @@ def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
             # own passage, in brackets at the end, is shown below them.
             said = str(f["source"]).rpartition(" (flats/")[0] or str(f["source"])
             what = said[:1].upper() + said[1:]
+        if code == _SIDE_DRIVE_FLAG and f.get("source"):
+            # How far off the line this lot's driveway stands (FOLLOWUPS 351).
+            said = str(f["source"]).partition(" -- ")[0]
+            what = said[:1].upper() + said[1:]
+        cite = cite_of(f) if cite_of else _cite_view(f.get("cite"))
+        if code == _READER_HOLD_FLAG and f.get("source"):
+            # What the person found on this lot (FOLLOWUPS 571).
+            what = f"A person read this lot's plan and held it: {flats_plain.held_because(f['source'])}"
+            if cite:
+                cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
+        if code == _UNPROVEN_GROUND_FLAG and f.get("source"):
+            said = str(f["source"])
+            what = said[:1].upper() + said[1:]
+        if code == _OUTLINE_CHANGED_FLAG and f.get("source"):
+            what = f"{what}. Here: {f['source']}"
         out.append(
             {
                 "code": code,
@@ -3885,7 +3942,7 @@ def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list
                 "counts": line is not None and severity is not None and severity >= line,
                 "bounds": f.get("bounds"),
                 "source": f.get("source") or "",
-                "cite": cite_of(f) if cite_of else _cite_view(f.get("cite")),
+                "cite": cite,
             }
         )
     out.sort(key=lambda r: (-(r["severity"] or 0), r["code"]))
@@ -4713,7 +4770,12 @@ def _run_card(run: FlatsRun) -> dict[str, Any]:
 #: The windows flag, and the lots page's choices by what would fix it
 #: (:mod:`flats.ingest.window_check`, FOLLOWUPS 187): a filter, never a colour.
 _WINDOWS_FLAGS = ("WINDOWS-SHORT", "WINDOWS-HELD")  # a note on the lot, and a hold
+_SIDE_DRIVE_FLAG = "DRIVE-IN-SIDE-YARD"  # a note: the driveway in a side yard the code is silent on
 _WINDOWS_NEAR = "WINDOWS-NEAR"  # enough or not, by a margin inside the glass estimate
+#: Holds whose own note says what was found on this lot (FOLLOWUPS 571).
+_READER_HOLD_FLAG = "READER-HOLD"
+_UNPROVEN_GROUND_FLAG = "PLAN-ON-UNPROVEN-GROUND"
+_OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),
     "side-door": ("The side-door building fixes it", "WINDOWS_SIDE_DOOR"),
@@ -5644,6 +5706,12 @@ def _quadfit_words(quadfit: Mapping[str, Any]) -> dict[str, Any]:
     for key in ("binding_constraint", "policy_exclusion", "layout_method"):
         if out.get(key):
             out[key] = _check_words(str(out[key]))
+    # The county map gives a lot it stopped on before the parking step -1 cars, "not_evaluated".
+    cars = out.get("stalls_provided")
+    if out.get("parking_tier") == "not_evaluated" or (isinstance(cars, (int, float)) and cars < 0):
+        out.update(stalls_provided=None, parking_tier=None, parking_unread=True)
+        if str(quadfit.get("layout_method") or "") in ("", "none", "not_evaluated"):
+            out["layout_method"] = None
     return out
 
 

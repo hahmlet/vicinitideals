@@ -104,21 +104,33 @@ def test_a_drive_down_the_middle_of_an_eight_stall_court_needs_no_widening() -> 
     assert (20.0, 0.0) not in {d[:2] for d in plain}
 
 
-@pytest.mark.parametrize(
-    ("beside", "column", "shape", "asked"),
-    [(False, False, "8|9|18|22|20|5", True), (True, False, "8|9|18|22|20|5", False), (False, True, "8|9|18|22|20|5", False), (False, False, None, False)],
-)
-def test_a_car_park_nobody_drove_a_car_in_proves_nothing(monkeypatch, beside, column, shape, asked) -> None:
-    """The trial's 1N1W01BC -06100: eight stalls beside the building off a 22 ft
-    aisle read as working, and the same court fed at its end needs 26."""
+@pytest.mark.parametrize(("column", "shape", "asked"), [(False, "8|9|18|22|20|5", True), (True, "8|9|18|22|20|5", False), (False, None, False)])
+def test_a_car_park_nobody_drove_a_car_in_proves_nothing(monkeypatch, column, shape, asked) -> None:
     from types import SimpleNamespace as NS
 
     from flats.score import paper, turns
 
     monkeypatch.setattr(paper, "court_across", lambda *_, **__: NS(turn_shape=shape and turns.parse(shape)))
-    a = NS(fit=NS(beside=beside, column=column), lot=NS(facts=NS(alley=None, corner=False)), design=None, rules=None)
+    a = NS(fit=NS(beside=False, column=column), lot=NS(facts=NS(alley=None, corner=False)), design=None, rules=None)
     assert sb.turns_asked(a) is asked
-    assert turns.AS_DRAWN not in turns.fixes(turns.parse("8|9|18|22|0|0"))
+
+
+@pytest.mark.parametrize(("turns_ok", "asked"), [(True, True), (False, False), (None, False)])
+def test_a_court_beside_the_building_counts_where_the_car_was_asked_and_can_turn(monkeypatch, turns_ok, asked) -> None:
+    """The trial's 1N1W01BC -06100: eight stalls beside the building off a 22 ft
+    aisle read as working, and the same court fed at its end needs 26. It is
+    asked since FOLLOWUPS 573."""
+    from types import SimpleNamespace as NS
+
+    from flats.score import paper, turns
+
+    took = []
+    shape = turns.parse("8|9|18|22|0|0")
+    monkeypatch.setattr(paper, "side_court", lambda *_, fix, **__: took.append(fix) or NS(turn_shape=shape, turns=turns_ok))
+    facts = NS(alley=None, corner=False, cap_frontage_ft=90.0)
+    a = NS(fit=NS(beside=True, column=False, court_fix=(4.0, 0.0, 0.0)), lot=NS(facts=facts), design=None, rules=None)
+    assert sb.turns_asked(a) is asked and took == [turns.Fix(4.0, 0.0, 0.0)]
+    assert turns.AS_DRAWN not in turns.fixes(shape)
 
 
 def test_a_ledger_for_another_car_is_not_read(tmp_path: Path) -> None:

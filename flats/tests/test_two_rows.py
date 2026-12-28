@@ -119,6 +119,18 @@ def test_a_shape_key_reads_back() -> None:
     assert shape.key == CANBY_SHAPE and shape.stalls == 8
 
 
+def test_the_narrower_drives_look_takes_two_rows_too(corpus) -> None:  # noqa: F811
+    """Portland's 9 ft drive is tried on the two-row court as on the one-row court. The check for a
+    lane standing outside its court (FOLLOWUPS 351, 563) read a figure a two-row court has not, and
+    stopped the whole lot's screen."""
+    from flats.score import turns
+    from flats.score.paper import narrow_lane_rules
+
+    assert isinstance(turns.fixes(two_rows.parse(CANBY_SHAPE)), turns.Unsearched)
+    rules = corpus.resolve("or/multnomah/portland", "R2.5")
+    assert narrow_lane_rules(two_rows.two_row_design(_pod()), rules) is not None
+
+
 def test_two_rows_stand_half_as_wide_and_a_stall_deeper(corpus) -> None:  # noqa: F811
     pod = _pod()
     rules = corpus.resolve(CANBY, "R-2")

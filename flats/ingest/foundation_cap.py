@@ -86,11 +86,12 @@ from flats.foundation import cap as caps
 from flats.foundation import doors as door_face
 from flats.foundation import lowered, measure, model, place, support
 from flats.foundation import settings as foundation_settings
-from flats.ingest import end_door, entrance_grade
+from flats.ingest import end_door, entrance_grade, front_walk
 from flats.ingest import foundation_exposure as exposure_rules
 from flats.ingest import low_wall
 from flats.score import flags as flag_plan
 from flats.score.paper import side_court
+from flats.score.turns import Fix
 
 CHECK = "foundation_steps_cap"
 #: RED: every method open to the lot needs more than six steps at a door.
@@ -398,6 +399,10 @@ def stair_room_of(
     half foot) only on it is listed under :data:`STREET_ENTRANCE` and its
     landing measured off it. No judgement row is read for it.
 
+    A door level with the ground takes no unit: its landing, 36 in out (ORSC
+    R311.3), is read against the lot line alone (FOLLOWUPS 562: four GREENs
+    whose street-end door opened over the sidewalk).
+
     Where every landing is within :data:`STAIR_TIGHT_FT` of clear there is
     no hit: the landings are listed under ``tight`` and noted. A unit that
     close to the lot line is still read against its yard: the half foot is
@@ -443,39 +448,24 @@ def stair_room_of(
         off = run_ft if ground.is_empty else max(float(shapely.Point(tuple(p)).distance(ground)) for p in corners)
         return max(off, STAIR_TOL_FT)
 
-    half = UNIT_WIDTH_FT / 2
-    units: list[tuple[str, int, bool, float, Any, Any, Any, Any]] = []
-    asked = [(d.face, d.x_ft, model.door_name(d, r.doors), int(d.units), model.unit_run_in(d.units, s) / 12.0, False)
-             for d in r.doors if d.units]
-    asked += [(u.face, u.x_ft, model.up_door_name(u, r.doors), int(u.risers), u.run_in / 12.0, True)
-              for u in (low.low.doors if low is not None else ())]
-    for face, x_ft, name, risers, run_ft, up in asked:
-        (x0, y0), (ox, oy) = measure.door_at(face, x_ft, s), measure.door_out(face)
-        across = (-half, half, 0.0)
-        at = [(x0 + abs(oy) * k + ox * run, y0 + abs(ox) * k + oy * run) for run in (0.0, run_ft) for k in across]
-        pts = fr.world([p[0] for p in at], [p[1] for p in at], s.length_ft, s.width_ft, s.box_ft)
-        wall, foot = pts[:3], pts[3:]
-        # The frame stretches the pod's plan onto the drawn ring; the unit
-        # runs its own length out of the wall, in feet on the ground.
-        foot = [w + (f - w) * (run_ft / max(float(((f - w) ** 2).sum()) ** 0.5, 1e-9)) for w, f in zip(wall, foot)]
-        box = shapely.Polygon([tuple(wall[0]), tuple(wall[1]), tuple(foot[1]), tuple(foot[0])])
-        units.append((name, risers, up, run_ft, wall, foot, box,
-                      [shapely.LineString([tuple(wall[i]), tuple(foot[i])]) for i in range(3)]))
+    units = _units(fr, r, s, low)
     dug = low_wall.strip_of(fr, low, s) if low is not None else None
     drive_wide = 0.0
     drive_ring: Any = None
-    if drive is not None and (units or dug is not None):
-        got_drive = drive(shapely.union_all([*(u[6] for u in units), *(() if dug is None else (dug,))]))
+    stepped = [u[6] for u in units if u[1]]
+    if drive is not None and (stepped or dug is not None):
+        got_drive = drive(shapely.union_all([*stepped, *(() if dug is None else (dug,))]))
         if got_drive is not None:
             shape, drive_wide, *rest = got_drive
             drive_ring = rest[0] if rest else None
             paving.append((DRIVE, shape if shape is not None and not shape.is_empty else None, 0.0))
     for name, risers, up, run_ft, wall, foot, box, lines in units:
+        level = not risers
         got: list[tuple[str, float]] = []
         facing = street_yards is not None and faces_a_street(
             (*map(float, wall[0]), *map(float, wall[1])), tuple(map(float, foot[2] - wall[2])), street_lines)
         for kind, shape, allowed in paving:
-            if shape is None or not box.intersects(shape):
+            if level or shape is None or not box.intersects(shape):
                 continue
             into = max(float(line.intersection(shape).length) for line in lines)
             if into - allowed > STAIR_TOL_FT:
@@ -487,7 +477,7 @@ def stair_room_of(
             past = max(max(float(shapely.Point(tuple(p)).distance(lot)) for p in foot), STAIR_TOL_FT)
             got.append((LOT_LINE, past))
             need["lot_ft"] = max(need["lot_ft"], run_ft)
-        ground = None if yards is None or past > STAIR_TIGHT_FT else yards.get(risers, yards.get(0))
+        ground = None if yards is None or level or past > STAIR_TIGHT_FT else yards.get(risers, yards.get(0))
         if ground is not None:
             seen = {"door": name, "risers": risers, "run_ft": round(run_ft, 2)}
             corners = (*wall, *foot)
@@ -563,6 +553,55 @@ def stair_room_of(
     if low is not None:
         room[LOWER] = low_wall.facts_of(fr, low, r, s, paving=paving)
     return room
+
+
+def _units(
+    fr: Any, r: model.MethodResult, s: Any, low: low_wall.Low | None,
+) -> list[tuple[str, int, bool, float, Any, Any, Any, Any]]:
+    """Each door's step unit where it stands on the ground: the door's name,
+    its risers, whether it goes up from dug ground, how far it runs out, its
+    two corners and its middle at the wall, the same at its foot, the unit's
+    outline and the three lines out."""
+    import shapely
+
+    half = UNIT_WIDTH_FT / 2
+    units: list[tuple[str, int, bool, float, Any, Any, Any, Any]] = []
+    asked = [(d.face, d.x_ft, model.door_name(d, r.doors), int(d.units), model.unit_run_in(d.units, s) / 12.0, False)
+             for d in r.doors if d.units]
+    # A door level with the ground outside takes no unit, and still a landing
+    # 36 in deep (ORSC R311.3): paving, so only another's ground stops it.
+    asked += [(d.face, d.x_ft, model.door_name(d, r.doors), 0, s.lower_landing_in / 12.0, False)
+              for d in r.doors if d.units == 0]
+    asked += [(u.face, u.x_ft, model.up_door_name(u, r.doors), int(u.risers), u.run_in / 12.0, True)
+              for u in (low.low.doors if low is not None else ())]
+    for face, x_ft, name, risers, run_ft, up in asked:
+        (x0, y0), (ox, oy) = measure.door_at(face, x_ft, s), measure.door_out(face)
+        across = (-half, half, 0.0)
+        at = [(x0 + abs(oy) * k + ox * run, y0 + abs(ox) * k + oy * run) for run in (0.0, run_ft) for k in across]
+        pts = fr.world([p[0] for p in at], [p[1] for p in at], s.length_ft, s.width_ft, s.box_ft)
+        wall, foot = pts[:3], pts[3:]
+        # The frame stretches the pod's plan onto the drawn ring; the unit
+        # runs its own length out of the wall, in feet on the ground.
+        foot = [w + (f - w) * (run_ft / max(float(((f - w) ** 2).sum()) ** 0.5, 1e-9)) for w, f in zip(wall, foot)]
+        box = shapely.Polygon([tuple(wall[0]), tuple(wall[1]), tuple(foot[1]), tuple(foot[0])])
+        units.append((name, risers, up, run_ft, wall, foot, box,
+                      [shapely.LineString([tuple(wall[i]), tuple(foot[i])]) for i in range(3)]))
+    return units
+
+
+#: The fact that holds each door's steps where they stand (:func:`steps_of`).
+STEPS = "steps"
+
+
+def steps_of(fr: Any, r: model.MethodResult, s: Any, low: low_wall.Low | None) -> list[dict[str, Any]]:
+    """Each door's step unit as plain facts, for a walk laid from its foot
+    (:mod:`flats.ingest.front_walk`): two corners at the wall, then the two at
+    the foot, a hundredth of a foot."""
+    return [
+        {"door": name, "risers": risers, "run_ft": round(run_ft, 2), **({"up": True} if up else {}),
+         "ring": [[round(float(p[0]), 2), round(float(p[1]), 2)] for p in (wall[0], wall[1], foot[1], foot[0])]}
+        for name, risers, up, run_ft, wall, foot, _box, _lines in _units(fr, r, s, low)
+    ]
 
 
 def _terrain_key(terrain: Any) -> Any:
@@ -648,6 +687,7 @@ def facts_for(
     paved_miss_ft: float = 0.0,
     wall_ground: low_wall.WallGround | None = None,
     end: tuple[float, float] | None = None,
+    steps: bool = False,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the
@@ -671,7 +711,8 @@ def facts_for(
     (:data:`flats.foundation.lowered.ACTIVE`). ``end`` is the way the
     building's street end looks where home 1's front door stands on it
     (:func:`flats.ingest.end_door.looks`): its steps, and the main entrance's
-    height, are then read at that wall."""
+    height, are then read at that wall. ``steps`` keeps where each door's
+    unit stands (:data:`STEPS`)."""
     ring = _ring_of(drawing)
     if ring is None or terrain is None:
         return None
@@ -684,7 +725,7 @@ def facts_for(
            None if street_yards is None else tuple(street_lines),
            round(fit_miss_ft, 3), round(paved_miss_ft, 3),
            lower_in := lowered.ACTIVE.get(), None if wall_ground is None or not lower_in else wall_ground.key,
-           end)
+           end, steps)
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load() if end is None else foundation_settings.end_door()
@@ -725,6 +766,8 @@ def facts_for(
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}
+        if steps:
+            facts[STEPS] = steps_of(placed.frame, methods[c.best], s, low)
         if as_group != group:
             facts["piles"] = piles_of(m, c, group, as_group, s)
         if low is not None:
@@ -978,7 +1021,10 @@ def standoff_of(s: Any) -> float:
     one the rules offer."""
     if getattr(s.fit, "beside", False):
         lot = s.lot.facts
-        court = side_court(s.design, s.rules, lot.alley, corner=lot.corner, frontage_ft=lot.cap_frontage_ft)
+        fix = None if s.fit.court_fix is None else Fix(*s.fit.court_fix)
+        court = side_court(
+            s.design, s.rules, lot.alley, corner=lot.corner, frontage_ft=lot.cap_frontage_ft, fix=fix
+        )
         return 0.0 if court is None else court.steps_ft
     gap = float(s.design.parking.building_gap_ft)
     stated = s.rules.get("parking_building_buffer_ft") if s.rules is not None else None
@@ -1121,6 +1167,7 @@ def facts_of(
         paved_miss_ft=paved_miss_of(s),
         wall_ground=wall_ground,
         end=end_door.looks(s),
+        steps=front_walk.asked(s),
     )
 
 
@@ -1310,6 +1357,9 @@ def _hit_words(hits: Sequence[Mapping[str, Any]]) -> str:
             said.append(f"{h['door']}'s {h['risers']} steps up from the dug ground run {h['run_ft']:.1f} ft out and land "
                         f"{h['by_ft']:.1f} ft {where}")
             continue
+        if _level(h):
+            said.append(f"{h['door']} needs no step, and its {h['run_ft']:.0f} ft landing lies {h['by_ft']:.1f} ft {where}")
+            continue
         said.append(f"{h['door']}'s {h['risers']}-riser unit runs {h['run_ft']:.1f} ft out and lands "
                     f"{h['by_ft']:.1f} ft {where}")
     return "; ".join(said)
@@ -1326,13 +1376,40 @@ def shared_only(s: Any) -> bool:
     return bool(room.get("hits")) and bool(room.get("shared_ft"))
 
 
+def level_only(s: Any) -> bool:
+    """Whether ``s``'s landings have no room only at doors level with the
+    ground (:func:`stair_room_of`): any other hit is within the half foot its
+    steps are allowed. Such a door opens onto paving, and a sidewalk may be
+    that paving, so the plan is held and never RED (FOLLOWUPS 562)."""
+    room = (getattr(s, "foundation", None) or {}).get("stair_room") or {}
+    hits = room.get("hits") or ()
+    return any(_level(h) for h in hits) and all(
+        _level(h) or (not h.get("wall") and not room.get("shared_ft") and h["by_ft"] <= STAIR_TIGHT_FT + 1e-9)
+        for h in hits
+    )
+
+
+def blocked(s: Any) -> bool:
+    """Whether ``s``'s steps have no room, but for a level door's landing
+    alone (:func:`level_only`): such a plan is held YELLOW, so it may still
+    stand in for a RED, and never for a GREEN."""
+    return bool(stair_hits(s)) and not level_only(s)
+
+
+def _level(h: Mapping[str, Any]) -> bool:
+    """Whether a hit is the landing of a door that takes no step."""
+    return h.get("risers") == 0 and not h.get("wall")
+
+
 def no_room(s: Any, *, tried: str | None = None) -> Any:
     """``s`` RED on its steps' room: a bind on :data:`STAIR_CHECK` and
     :data:`STAIR_ROOM_FLAG` naming each door, what it lands on and by how
     much (Steph 2026-11-20, rulings.yaml 2026-11-20-stair-no-room-red-flag).
     Held YELLOW, with no bind, where the steps would pass alone
-    (:func:`shared_only`) and where the yard they land in is unsettled
-    (:func:`yard_unsettled`). A colour already red is left alone, so it is not attributed."""
+    (:func:`shared_only`), where the yard they land in is unsettled
+    (:func:`yard_unsettled`), and where the one landing without room is at a
+    door level with the ground (:func:`level_only`). A colour already red is
+    left alone, so it is not attributed."""
     hits = stair_hits(s)
     if not hits:
         return s
@@ -1350,6 +1427,9 @@ def no_room(s: Any, *, tried: str | None = None) -> Any:
         words += (f"; held YELLOW, not RED: the yard the steps land in rests on a figure the code leaves "
                   f"open here ({', '.join(unsettled)}: two readings tied), and an unanswered rule binds "
                   f"nothing (rel19-fix, Wilsonville 31W24DB00800)")
+    level = level_only(s)
+    if level:
+        words += "; held YELLOW, not RED: the door needs no step, and paving next door may serve as its landing"
     reason, flag = STAIR_ROOM, STAIR_ROOM_FLAG
     shared = not unsettled and shared_only(s)
     if shared:
@@ -1363,7 +1443,7 @@ def no_room(s: Any, *, tried: str | None = None) -> Any:
 
         if _red(x) or any(b.check == STAIR_CHECK for b in x.binds):
             return x
-        if unsettled or shared:
+        if unsettled or shared or level:
             reasons = x.reasons if reason in x.reasons else (*x.reasons, reason)
             flags = x.flags if any(f.code == flag for f in x.flags) else (*x.flags, _flag(flag, reason, words))
             triage = Triage.yellow if x.triage is Triage.green else x.triage
@@ -1479,7 +1559,8 @@ def reconciled(first: Any, alt: Any) -> Any:
     for the steps, through the whole screen -- is back.
 
     * ``alt`` red, and ``first``'s steps short only by what its fit misses by
-      on the same ground (:func:`shared_only`): ``first``, held YELLOW.
+      on the same ground (:func:`shared_only`), or only at a door that needs no
+      step (:func:`level_only`): ``first``, held YELLOW.
     * ``alt`` red on its own steps' room: it, with its own flag.
     * ``alt`` red for anything else: ``first`` RED on its steps' room (the plan
       that leaves them room does not pass), the other reasons named -- unless
@@ -1512,7 +1593,7 @@ def reconciled(first: Any, alt: Any) -> Any:
     whose GREEN then stood).
     """
     if red_anew(alt, first):
-        if not shared_only(first) and (
+        if not (shared_only(first) or level_only(first)) and (
             STAIR_ROOM in alt.signed.reasons or STAIR_ROOM in alt.screening.reasons
         ):
             return alt
@@ -1608,6 +1689,8 @@ __all__ = [
     "near_room",
     "next_room",
     "red_anew",
+    "blocked",
+    "level_only",
     "no_room",
     "reconciled",
     "shared_only",

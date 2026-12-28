@@ -811,6 +811,9 @@ readings:
       (33.120.255.txt#L43), so it never forces width beside the 4-stall court. L33-L34 are for 5
       or more units, and L42 is bollard spacing. Same reading as precedent
       portland.yaml#L200-L209.
+      Superseded 2026-12-27 (FOLLOWUPS 562): the 3 ft walk past the precast steps does take ground
+      on some plans, so it is laid on the drawn plan and a plan with no room for it is stood
+      elsewhere or held YELLOW (flats/ingest/front_walk.py).
     fingerprint: 1962d27908c40be5
   "33.120.240.txt#33.120.240":
     queue: nofield
@@ -1052,6 +1055,9 @@ readings:
       entrances within 10 ft of a public sidewalk may use the sidewalk instead of an internal path
       (L29), and a path may run in the drive lane where it serves 16 or fewer stalls (L39). The
       rest is how a path is routed (L13-L26) or built (L38). Matches portland.yaml#L1298-L1309.
+      Superseded 2026-12-27 (FOLLOWUPS 562): the 3 ft walk past the precast steps does take ground
+      on some plans, so it is laid on the drawn plan and a plan with no room for it is stood
+      elsewhere or held YELLOW (flats/ingest/front_walk.py).
     fingerprint: 4bb44c76dae8c3c9
   "33.130.050.txt#33.130.050":
     queue: nofield
@@ -1274,6 +1280,9 @@ readings:
       around a kept tree (L21), no second connection where half the facade is within 10 ft of the
       street (L27), and bollards 5 ft apart (L37). None takes ground the 6 ft walk does not
       already take.
+      Superseded 2026-12-27 (FOLLOWUPS 562): the 3 ft walk past the precast steps does take ground
+      on some plans, so it is laid on the drawn plan and a plan with no room for it is stood
+      elsewhere or held YELLOW (flats/ingest/front_walk.py).
     fingerprint: e4453cbc4789b8c8
   "33.140.242.txt#33.140.242":
     queue: nofield
@@ -4608,6 +4617,9 @@ readings:
       does not already leave.
       (flats/provenance/docs/or/multnomah/portland/33.130/33.130.240.txt#L29 "Pedestrian
       connections to public sidewalks may substitute for internal connections")
+      Superseded 2026-12-27 (FOLLOWUPS 562): the 3 ft walk past the precast steps does take ground
+      on some plans, so it is laid on the drawn plan and a plan with no room for it is stood
+      elsewhere or held YELLOW (flats/ingest/front_walk.py).
     fingerprint: eecb9133f4c835a2
   "33.130.242.txt#33.130.242~prose":
     queue: nofield

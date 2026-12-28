@@ -61,7 +61,7 @@ def _stands(alt: Any, way: Any) -> bool:
     has room for its steps."""
     if not held_plan.rank(alt) or alt.fit is None or alt.fit.orientation is not way:
         return False
-    if not (alt.drawing or {}).get("fits") or fc.stair_hits(alt):
+    if not (alt.drawing or {}).get("fits") or fc.blocked(alt):
         return False
     return not any(fc._red(x) or x.binds for x in (alt.screening, alt.signed))
 

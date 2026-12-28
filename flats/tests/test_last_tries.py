@@ -148,6 +148,7 @@ def test_a_green_found_later_wins_over_the_yellow_spare(green, monkeypatch) -> N
     there = dataclasses.replace(green, drawing=THERE)
     monkeypatch.setattr(q.climb, "read", lambda *a, **k: q.climb.Climb(0.0, 0.0, 0.0))  # a stand-in lot, no ground
     monkeypatch.setattr(q.ground_close, "noted", lambda s, *a: s)
+    monkeypatch.setattr(q.lane_in_line, "checked", lambda lot, designs, got, **k: got)  # no rules to read a drive from
     for alt, want in ((there, there), (_red(green, "fire_access_ft"), yellow)):
         _turned_to(monkeypatch, alt)
         monkeypatch.setattr(

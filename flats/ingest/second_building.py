@@ -759,14 +759,20 @@ def tried(row: Mapping[str, Any], worker: Mapping[str, Any]) -> Answer:
 
 def turns_asked(a: Any) -> bool:
     """Whether a car was asked to use every stall of the first building's car
-    park. The screen asks it of a row behind the building and of two facing
-    rows; never of a court beside it, a column along an alley or a row that
-    backs into one (:mod:`flats.score.turns`, "What it does not ask")."""
-    from flats.score.paper import court_across
+    park. The screen asks it of a row behind the building, of two facing rows
+    and of a court beside it (FOLLOWUPS 573); never of a column along an alley
+    or a row that backs into one (:mod:`flats.score.turns`, "What it does not
+    ask")."""
+    from flats.score.paper import court_across, side_court
+    from flats.score.turns import Fix
 
-    if a.fit is None or a.fit.beside or a.fit.column:
+    if a.fit is None or a.fit.column:
         return False
     facts = a.lot.facts
+    if a.fit.beside:
+        fix = None if a.fit.court_fix is None else Fix(*a.fit.court_fix)
+        court = side_court(a.design, a.rules, facts.alley, corner=facts.corner, frontage_ft=facts.cap_frontage_ft, fix=fix)
+        return court is not None and court.turn_shape is not None and court.turns is True
     return court_across(a.design, a.rules, facts.alley, corner=facts.corner).turn_shape is not None
 
 

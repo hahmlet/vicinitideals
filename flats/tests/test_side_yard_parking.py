@@ -122,7 +122,8 @@ def test_every_answer_names_a_ruling_in_the_register() -> None:
 
     held = yaml.safe_load(paper.SIDE_YARD_SILENT.read_text("utf-8"))["places"]
     register = (paper.SIDE_YARD_SILENT.parent / "rulings.yaml").read_text("utf-8")
-    assert set(paper.side_yard_answers()) == set(held)
+    assert set(paper.side_yard_answers()) | set(paper.side_yard_gaps()) == set(held)
+    assert not set(paper.side_yard_answers()) & set(paper.side_yard_gaps())
     layers = load_rules()
     for place, body in held.items():
         assert place in layers

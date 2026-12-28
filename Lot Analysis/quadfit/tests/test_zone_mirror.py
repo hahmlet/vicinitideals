@@ -1415,7 +1415,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     "type_i_max_buildable_sqft": 11,
     "type_i_density_escape_du_per_acre": 8,
     "type_i_standard_plat_required": 8,
-    "parking_area_frontage_any_street": 4,
+    # 2026-12-27 (FOLLOWUPS 562) 4 -> 6: Forest Grove states it, Canby and Tigard state it does not.
+    "parking_area_frontage_any_street": 6,
     #: 2026-11-09 (FOLLOWUPS 52 extra 2, flats/dropped-lots-fairview): new, Fairview TCC
     #: states its own side-parking answer (FMC 19.65.100(A)(2), behind or beside the building).
     "parking_side_prohibited": 1,

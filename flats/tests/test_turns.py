@@ -124,7 +124,8 @@ def test_the_corpus_courts_are_offered_the_ledger_s_fixes_least_paving_first() -
         cost = [turns.paving(shape, fix) for fix in found]
         assert cost == sorted(cost)
         if shape.lane_ft == 12:
-            assert found and AS_DRAWN not in found
+            # A lane that stands outside its court may leave no fix (FOLLOWUPS 563).
+            assert (found or shape.inset_ft) and AS_DRAWN not in found
 
 
 def test_the_design_s_own_court_is_not_given_the_dead_end_first() -> None:
@@ -316,7 +317,7 @@ def test_the_shape_is_what_the_car_drives() -> None:
     )
     shape = court_shape(pod(), rules)
     assert shape is not None
-    assert shape[1:] == (9.0, 18.5, 22.0, 30.0, 5.0)
+    assert shape[1:] == (9.0, 18.5, 22.0, 30.0, 5.0, 0.0)
     assert shape.stalls == court_across(pod(), rules, turning=False).stalls
 
 

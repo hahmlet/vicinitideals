@@ -119,6 +119,7 @@ from flats.score.paper import (
     paper_fit,
     side_column,
     side_court,
+    side_courts,
     turns_on_the_street,
     yards_kept_clear,
     side_yard_court_overlap_ft,
@@ -507,6 +508,25 @@ CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
 #: in and out of every stall (:func:`flats.ingest.quadfit.court_mouth_checked`,
 #: FOLLOWUPS 385). Never GREEN on it.
 CLOSER_LOOK_COURT_MOUTH = "CLOSER_LOOK_COURT_MOUTH"
+#: The drawn parking and drive take more of a deep rear setback than the code
+#: lets vehicles (Portland 33.120.220.B.2.a), cut to four stalls and at every
+#: other spot too (:mod:`flats.ingest.rear_half`, FOLLOWUPS 562). Never GREEN.
+CLOSER_LOOK_REAR_YARD_SHARE = "CLOSER_LOOK_REAR_YARD_SHARE"
+#: The parking, with the lane its drive leaves over, takes more of a street
+#: frontage than the code lets it (:mod:`flats.ingest.unused_lane`, FOLLOWUPS
+#: 562). Never GREEN.
+CLOSER_LOOK_FRONTAGE_LANE = "CLOSER_LOOK_FRONTAGE_LANE"
+#: A wall with homes' windows stands under 5 ft from a commercial neighbour's
+#: line at every plan found (Portland 33.130.215.B.2.c,
+#: :mod:`flats.ingest.home_windows`, FOLLOWUPS 562). Never GREEN.
+CLOSER_LOOK_WINDOWS_LINE = "CLOSER_LOOK_WINDOWS_LINE"
+#: The walk Portland asks from the front doors to the street has no clear
+#: ground at any plan found (33.130.240, 33.120.255,
+#: :mod:`flats.ingest.front_walk`, FOLLOWUPS 562). Never GREEN.
+CLOSER_LOOK_FRONT_WALK = "CLOSER_LOOK_FRONT_WALK"
+#: That walk has room only in the drive, which must then be paved in blocks. A
+#: note: the colour does not move.
+FRONT_WALK_IN_DRIVE = "FRONT_WALK_IN_DRIVE"
 #: No drive as wide as the plan's runs from the drawn parking to a street
 #: line (a street, an alley or a private road a car may come in from) over
 #: the lot, clear of the building: neither the lane run on straight nor any
@@ -559,6 +579,10 @@ POWER_OVER_PAVING_NOTED = "POWER_OVER_PAVING_NOTED"
 #: building -- none is held for its place, or the lot is past its edge
 #: (FOLLOWUPS 533; :func:`flats.ingest.clear_of_utility.unmapped`).
 PIPE_MAP_NOT_HELD = "PIPE_MAP_NOT_HELD"
+#: A note, not a hold: the drive stands in a side yard its code says nothing
+#: about, at a distance off the line a ruling allows (Steph 2026-12-27,
+#: FOLLOWUPS 351; :mod:`flats.ingest.silent_drive`).
+DRIVE_IN_SIDE_YARD = "DRIVE_IN_SIDE_YARD"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -3134,7 +3158,7 @@ def _checks(
     #
     # A court BESIDE the building (`fit.beside`, FOLLOWUPS 4(a)) asks past
     # the rear wall only what its row runs beyond it (`_beside_beyond`).
-    beside = _beside_for(design, rules, lot) if fit.beside else None
+    beside = _beside_for(design, rules, lot, fit) if fit.beside else None
     fit_needs = fit.required_ft + (
         _beside_beyond(
             beside, fit.required_ft, rules, lot.envelope_rear_ft, lot_width_ft=lot.lot_width_ft
@@ -3747,10 +3771,11 @@ def _checks(
     # (`court_across`, `flats.score.turns`, the one taken in `fit_for`);
     # where none of them does, the court parks nobody it can be held to and
     # the lot fails on it. A shape the ledger
-    # does not hold was never driven: unchecked, and never a pass. Courts
-    # beside the building and columns along a side alley are not driven here.
-    if not fit.column and not fit.beside:
-        court = court_across(design, rules, lot.alley, corner=lot.corner)
+    # does not hold was never driven: unchecked, and never a pass. A court
+    # beside the building is asked the same, on its own shape (FOLLOWUPS 573).
+    # A column along a side alley is not driven: its cars back straight into it.
+    if not fit.column:
+        court = beside if beside is not None else court_across(design, rules, lot.alley, corner=lot.corner)
         if court.turns is None:
             unchecked.append("court_turns")
             unmeasured.add(COURT_UNDRIVEN)
@@ -4287,6 +4312,8 @@ def _outdoor_shape(
                 # less the paved row (or the lane reaching it, if wider), as
                 # deep as the window runs past the building's rear wall.
                 paved_w = max(across.width_ft, across.lane_ft) if parks else 0.0
+                if fit.beside:
+                    paved_w = max(paved_w, _beside_for(design, rules, lot, fit).band_ft)
                 regions.append(
                     (fit.across_ft - paved_w, max(0.0, fit.best_depth_ft - fit.required_ft))
                 )
@@ -4758,9 +4785,11 @@ def _fix(fit: Fit) -> Fix | None:
     return None if fit.court_fix is None else Fix(*fit.court_fix)
 
 
-def _beside_for(design: Design, rules: ZoneResolution, lot: LotFacts) -> Beside:
+def _beside_for(design: Design, rules: ZoneResolution, lot: LotFacts, fit: Fit) -> Beside:
     """The court beside the building that :func:`fit_for` searched for this lot."""
-    got = side_court(design, rules, lot.alley, corner=lot.corner, frontage_ft=lot.cap_frontage_ft)
+    got = side_court(
+        design, rules, lot.alley, corner=lot.corner, frontage_ft=lot.cap_frontage_ft, fix=_fix(fit)
+    )
     assert got is not None, "a court beside the building was charged where none is offered"
     return got
 
@@ -4849,7 +4878,7 @@ def _parking_setback_doubt_fails(
 
     if fit.beside:
         doubt_beyond = _beside_beyond(
-            _beside_for(design, rules, lot),
+            _beside_for(design, rules, lot, fit),
             fit.required_ft,
             rules,
             lot.envelope_rear_ft,
@@ -5104,7 +5133,7 @@ def _searched_narrower_than(
     # (:func:`flats.score.paper.side_column`), so that plan asks no more.
     # A court beside the building asks its band beside it, and no lane.
     if fit.beside:
-        got = side_court(design, rules, alley, corner=corner, frontage_ft=frontage_ft)
+        got = side_court(design, rules, alley, corner=corner, frontage_ft=frontage_ft, fix=_fix(fit))
         if got is None:
             return True
         asked = side + got.band_ft - side_yard_court_overlap_ft(
@@ -5358,7 +5387,8 @@ def fit_for(
     (:attr:`flats.fit.rectangle.Fit.beside`). A lot the row already fits
     keeps the row: the drawing every code here describes, and the one this
     screen has always charged; so does a lot neither arrangement fits, whose
-    near miss was always measured on the row.
+    near miss was always measured on the row. It is searched once for each
+    room to turn that serves it, the first that clears taken (FOLLOWUPS 573).
 
     ROOM TO TURN (FOLLOWUPS 36(2)). A row a car cannot use as drawn is
     given room (:mod:`flats.score.turns`) -- a deeper aisle, wider stalls,
@@ -5458,24 +5488,28 @@ def fit_for(
         fix=_fix(fit),
         lot_width_ft=lot_width_ft,
     )
-    court = (
-        side_court(design, rules, alley, corner=corner, frontage_ft=frontage_ft)
+    courts = (
+        side_courts(design, rules, alley, corner=corner, frontage_ft=frontage_ft)
         if room < 0
-        else None
+        else ()
     )
-    if court is not None:
+    if menu is not None:
+        courts = tuple(c for c in courts if c.fix in menu) or courts
+    for court in courts:
+        if court.turns is False:
+            break  # no room lets a car use it: the other plans are looked at instead
         overlap = side_yard_court_overlap_ft(rules, court.band_ft, corner=corner)
         got = fitter.fit_beside(
             design.footprint.width_ft,
             design.footprint.depth_ft,
             band_ft=court.band_ft - overlap + design.flank_reserve_ft,
-            beyond=lambda deep: _beside_beyond(
+            beyond=lambda deep, court=court: _beside_beyond(
                 court, deep, rules, carved_rear_ft, lot_width_ft=lot_width_ft
             ),
             angles=street_deg,
             allow_flip=not axis_required,
             placement=placement,
-            over=lambda deep: _beside_over(
+            over=lambda deep, court=court: _beside_over(
                 court, deep, rules, carved_rear_ft, lot_width_ft=lot_width_ft
             ),
         )
@@ -5488,7 +5522,8 @@ def fit_for(
             )
             >= 0
         ):
-            fit = got
+            fit = dataclasses.replace(got, court_fix=court.fix if any(court.fix) else None)
+            break
     # THE L (FOLLOWUPS 4(a), Steph 2026-11-30): only where every arrangement
     # above misses outright, so a lot any of them passes keeps that plan.
     l_fit = (
@@ -8073,6 +8108,11 @@ __all__ = [
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_COURT_END",
     "CLOSER_LOOK_COURT_MOUTH",
+    "CLOSER_LOOK_REAR_YARD_SHARE",
+    "CLOSER_LOOK_WINDOWS_LINE",
+    "CLOSER_LOOK_FRONT_WALK",
+    "FRONT_WALK_IN_DRIVE",
+    "CLOSER_LOOK_FRONTAGE_LANE",
     "CLOSER_LOOK_DRIVE_NO_STREET",
     "CLOSER_LOOK_DRIVE_UNDRAWN",
     "CLOSER_LOOK_DRIVE_BEND",
@@ -8085,6 +8125,7 @@ __all__ = [
     "GROUND_CLOSE_NOTED",
     "POWER_OVER_PAVING_NOTED",
     "PIPE_MAP_NOT_HELD",
+    "DRIVE_IN_SIDE_YARD",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",

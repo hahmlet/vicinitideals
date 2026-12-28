@@ -77,8 +77,8 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from flats.geom import driveway_spacing
-from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
-from flats.geom.street_class import FRONT_ACCESS
+from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, FOOT_RANK, EdgeClass, bearing_delta
+from flats.geom.street_class import FRONT_ACCESS, corner_ranks
 from flats.ingest import foundation_cap as fc
 from flats.ingest import busier_street, others_ground, passing_plan, place_read, side_drive, spot_rank, state_highway
 from flats.score import flags as flag_plan
@@ -233,6 +233,7 @@ def _streets(s: Any, by: DriveTry) -> list[tuple[tuple[Any, ...], bool]]:
             lets = [ok or all(e.cls is EdgeClass.front for e in c) for ok, c in zip(lets, chains)]
     else:
         lets = [False] * len(chains)
+    lets = [ok and not all(e.foot for e in c) for ok, c in zip(lets, chains)]
     return [(tuple((e.x1, e.y1, e.x2, e.y2) for e in c), ok) for c, ok in zip(chains, lets)]
 
 
@@ -278,14 +279,11 @@ def fronted(rules: Any, edges: Any, front: float | None) -> Any | None:
     held = rules.values.get("corner_access_street")
     if front is None or edges is None or held is None or held.value not in ("any", "lowest_class"):
         return None
-    here = [
-        e.street_rank
-        for e in edges.edges
-        if e.cls is EdgeClass.front and bearing_delta(e.bearing_deg, front) <= BEARING_CLUSTER_TOL_DEG
-    ]
-    side = [e.street_rank for e in edges.edges if e.cls is EdgeClass.street_side]
+    here, side = corner_ranks(edges, front)
     if not here or not side:
         return None
+    if here[0] == FOOT_RANK:
+        return None  # no car comes in off a footpath
     if held.value == "lowest_class" and (None in here or None in side or max(here) > min(side)):
         return None
     values = dict(rules.values)

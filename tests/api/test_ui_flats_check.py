@@ -114,6 +114,45 @@ async def test_the_index_counts_each_jurisdictions_lots_by_colour(client, sessio
     check._COLOUR_COUNTS.clear()
 
 
+async def test_the_colour_counts_are_the_same_off_the_stored_table(client, session):
+    # FOLLOWUPS 571: the first opening grouped every result of the run; the stored
+    # best-per-lot table answers the same.
+    from tests.api.test_ui_flats_lot_best_table import _fill
+    from tests.api.test_ui_flats_lots import _seed
+
+    run = await _seed(session)
+    check._COLOUR_COUNTS.clear()
+    before = await check._colours_by_layer(session)
+    check._COLOUR_COUNTS.clear()
+    await _fill(session, run.id)
+    assert await check._colours_by_layer(session) == before and before[1]
+    check._COLOUR_COUNTS.clear()
+
+
+async def test_no_document_s_notes_are_read_twice(monkeypatch):
+    # FOLLOWUPS 571: the index asks about 700 documents in turn, and a cache of 512
+    # had dropped each one by the time it was asked for again -- over 30 s an opening.
+    read: list[str] = []
+    monkeypatch.setattr(check.sheet, "lines_of", lambda _store, document: read.append(document) or ["1. a note"])
+    names = [f"or/nowhere/{n}.txt" for n in range(1500)]
+    try:
+        for _ in range(2):
+            for name in names:
+                check._note_blocks(name)
+        assert read == names
+    finally:
+        check._note_blocks.cache_clear()
+
+
+async def test_the_start_up_warming_reads_the_index_s_rows(monkeypatch):
+    rows: list[str] = []
+    monkeypatch.setattr(check, "_layers", lambda: {"a": "layer a", "b": "layer b"})
+    monkeypatch.setattr(check, "_rows", lambda layer, signed: rows.append(layer) or [])
+    monkeypatch.setattr(check, "_by_document", lambda: {})
+    check.warm()
+    assert rows == ["layer a", "layer b"]
+
+
 async def test_a_card_shows_the_page_with_the_box_and_asks_one_question(client, session):
     await _login(client, session)
 

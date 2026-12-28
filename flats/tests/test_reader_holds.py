@@ -72,3 +72,36 @@ def test_no_lot_is_both_red_by_name_and_held() -> None:
 
     red = {t for tier in roll.load_rules().tiers for _, t in tier.lots}
     assert red and not red & set(reader_holds.load())
+
+
+def test_a_hold_that_cites_the_code_names_lines_we_hold() -> None:
+    """The citation is a field of its own, so the words on the lot page stay plain (FOLLOWUPS 570, 572)."""
+    import yaml
+
+    docs = reader_holds.CONFIG.parents[1] / "provenance" / "docs"
+    rows = yaml.safe_load(reader_holds.CONFIG.read_text(encoding="utf-8"))["lots"]
+    cited = {t: r["cite"] for t, r in rows.items() if "cite" in r}
+    assert {"21E01DC08803", "21E01DC08804", "1S111DC01400"} <= set(cited)
+    for tlid, cites in cited.items():
+        for cite in cites:
+            path, _, lines = cite.partition("#")
+            text = (docs / path).read_text(encoding="utf-8").splitlines()
+            first, *last = (int(n.removeprefix("L")) for n in lines.split("-"))
+            assert 0 < first <= (last or [first])[0] <= len(text) and text[first - 1].strip(), (tlid, cite)
+        assert "#L" not in rows[tlid]["why"] and tlid.rstrip() in reader_holds.load()
+
+
+def test_a_hold_lifted_on_a_lot_nobody_screens_again_stops_the_release(tmp_path: Path, capsys) -> None:
+    """Without a new screen the lot would go out on its old GREEN (FOLLOWUPS 572)."""
+    said = '{item: 572, why: "a narrow strip"}'
+    before = _list(tmp_path, f'lots:\n  "1N1E01AA  -00100": {said}\n  "21E01DC08803": {said}\n  "1N1E01AA  -00300": {said}\n')
+    after, screened = tmp_path / "after.yaml", tmp_path / "scan.txt"
+    after.write_text(f'lots:\n  "1N1E01AA  -00300": {said}\n', encoding="utf-8")
+    ask = ["--before", str(before), "--after", str(after), "--screened", str(screened)]
+    screened.write_text("1N1E01AA  -00100\n", encoding="utf-8")
+    assert reader_holds.main(ask) == 1 and "'21E01DC08803'" in capsys.readouterr().out
+    screened.write_text("1N1E01AA  -00100\n21E01DC08803  \n", encoding="utf-8")
+    assert reader_holds.main(ask) == 0
+    # A misspelt lot is a lot nobody screens.
+    screened.write_text("1N1E01AA -00100\n21E01DC08803\n", encoding="utf-8")
+    assert reader_holds.main(ask) == 1

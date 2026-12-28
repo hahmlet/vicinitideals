@@ -510,6 +510,10 @@ readings:
       lane reread-gaps answered L36 -- the 7 ft walkway bordering the stalls is held as
       parking_building_buffer_ft 7 on every zone Table 1001-1 sends to Section 1005; the 5 ft
       with bumpers is a relief not taken. The (D)(1)-(2) entrance walks remain the open item.]
+      [FOLLOWUPS 567, 2026-12-27: Table 1001-1 (1001/1001.03.txt#L66-L88) leaves Section 1005 blank
+      for middle housing in R-5 to R-30 and VR-4/5 to VR-5/7, where all 707 live GREENs stand, and
+      ticks it for four homes in every other district. No GREEN stands there, and until the walks
+      are measured none can: the plan is held (flats/ingest/front_walk.py).]
     fingerprint: a9c7d3850cba2eb6
   "1005.03.txt#1005.03":
     queue: condition

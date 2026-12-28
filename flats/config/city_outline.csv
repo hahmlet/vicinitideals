@@ -1,0 +1,25 @@
+# Lots whose outline on the city's current map is not the one we measured (FOLLOWUPS 562).
+# Written whole by `python -m flats.ingest.city_outline`, never by hand. The assign step holds
+# the `gone` and `cut` ones YELLOW (flats/ingest/lot_map.py says what each kind is).
+county,TLID,kind,lost_sqft,lost_ft,gained_sqft,gained_ft,now,said,our_sqft,city_sqft,read
+multnomah,1N1E16AC  -11101,gone,12668,98.2,0,0.0,,"the lot's number is no longer on the map, and its ground is not one lot under a new number",12668,,2026-12-28
+multnomah,1N2E18CB  -08300,grew,0,0.0,57,1.5,,the lot took in 57 sq ft and lost none,8777,8834,2026-12-28
+multnomah,1N2E28CB  -19200,cut,1324,7.3,0,0.0,,"1,324 sq ft of the ground measured is no longer in the lot, a piece 7.3 ft across at its widest",46430,45106,2026-12-28
+multnomah,1S1E18BB  -04400,moved,26,0.2,7,0.1,,"the same outline, drawn elsewhere",13195,13176,2026-12-28
+multnomah,1S1E18BC  -02400,moved,24,0.2,5,0.1,,"the same outline, drawn elsewhere",12393,12375,2026-12-28
+multnomah,1S1E31BB  -14900,moved,1,0.0,2,0.0,,"the same outline, drawn elsewhere",10158,10160,2026-12-28
+multnomah,1S1E31BB  -15000,moved,1,0.0,2,0.0,,"the same outline, drawn elsewhere",10158,10160,2026-12-28
+multnomah,1S1E31BB  -15300,moved,1,0.0,2,0.0,,"the same outline, drawn elsewhere",10158,10160,2026-12-28
+multnomah,1S1E31BB  -15600,moved,5,0.0,14,0.1,,"the same outline, drawn elsewhere",50774,50783,2026-12-28
+multnomah,1S1E32DA  -03200,grew,90,0.7,99,0.8,,the lot took in 99 sq ft and lost none,10525,10534,2026-12-28
+multnomah,1S1E32DA  -03300,grew,76,0.7,85,0.8,,the lot took in 85 sq ft and lost none,10462,10471,2026-12-28
+multnomah,1S1E32DA  -03400,grew,72,0.6,81,0.8,,the lot took in 81 sq ft and lost none,10285,10294,2026-12-28
+multnomah,1S1E32DD  -01000,grew,104,0.7,114,0.9,,the lot took in 114 sq ft and lost none,11556,11566,2026-12-28
+multnomah,1S1E33CC  -00801,moved,6,0.1,13,0.1,,"the same outline, drawn elsewhere",12457,12465,2026-12-28
+multnomah,1S2E07AA  -07000,gone,18640,87.0,0,0.0,,"the lot's number is no longer on the map, and its ground is not one lot under a new number",20950,,2026-12-28
+multnomah,1S2E08DB  -04800,cut,1549,20.0,0,0.0,,"1,549 sq ft of the ground measured is no longer in the lot, a piece 20 ft across at its widest",9944,8395,2026-12-28
+multnomah,1S2E08DB  -04900,cut,1099,20.0,0,0.0,,"1,099 sq ft of the ground measured is no longer in the lot, a piece 20 ft across at its widest",8507,7408,2026-12-28
+multnomah,1S2E17CB  -17100,cut,4802,40.0,0,0.0,,"4,802 sq ft of the ground measured is no longer in the lot, a piece 40 ft across at its widest",9605,4803,2026-12-28
+multnomah,1S2E20BC  -17400,cut,400,4.0,0,0.0,,"400 sq ft of the ground measured is no longer in the lot, a piece 4 ft across at its widest",10026,9626,2026-12-28
+multnomah,1S3E07AC  -04000,cut,749,10.0,0,0.0,,"749 sq ft of the ground measured is no longer in the lot, a piece 10 ft across at its widest",10414,9666,2026-12-28
+multnomah,1S3E07DB  -05500,cut,779,10.0,0,0.0,,"779 sq ft of the ground measured is no longer in the lot, a piece 10 ft across at its widest",11385,10605,2026-12-28

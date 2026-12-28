@@ -147,7 +147,7 @@ def test_the_flag_is_for_unbuilt_ground_on_a_yellow_lot_alone(green):  # noqa: F
         assert ms.flagged(s) is s
 
 
-@pytest.mark.parametrize("kind", [ms.STREET, ms.ALLEY, ms.JOG])
+@pytest.mark.parametrize("kind", [ms.STREET, ms.ALLEY, ms.EITHER, ms.FOOTPATH, ms.JOG])
 def test_any_kind_that_costs_a_lot_its_green_says_so(green, kind):  # noqa: F811
     """1S2E11AC  -01300 and 1S2E23BA  -01500 (FOLLOWUPS 534): YELLOW in rel32
     with an empty reasons column."""
@@ -174,7 +174,7 @@ def test_a_drive_onto_a_strip_nothing_shows_built_is_not_green(green, required):
     for kind in ms.DOUBTS:
         both = dataclasses.replace(green, lot=dataclasses.replace(green.lot, strip_reading=kind))
         out = qf._strip_worse(both, green)
-        if kind == ms.ALLEY and required:
+        if kind in (ms.ALLEY, ms.EITHER) and required:
             assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
             assert {STREET_UNCONFIRMED, ms.MISSED_REASON} <= set(out.signed.reasons)
         else:
@@ -182,4 +182,133 @@ def test_a_drive_onto_a_strip_nothing_shows_built_is_not_green(green, required):
 
 
 def test_every_kind_has_its_place_in_the_order():
-    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.JOG}
+    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.EITHER, ms.FOOTPATH, ms.JOG}
+
+
+#: The lots a person held YELLOW for a narrow public strip or a short street piece (FOLLOWUPS 572).
+HELD_BY_HAND = (
+    "1N2E34BA  -07300", "1S1E19DC  -05500", "1N1E08CD  -16000", "1N1E08CD  -17100", "1N1W01DC  -04900",
+    "1N1W01DC  -05200", "1N2E21AA  -00600", "1N2E21AA  -00700", "1N2E32DA  -02600", "1N2E33CA  -06501",
+    "1N2E33CA  -09900", "1N2E33DB  -04200", "1S1E24AA  -05800", "1S2E03CA  -09100", "1S2E04BA  -00200",
+    "1S2E04BA  -00300", "1S2E04BA  -00400", "1S2E04BA  -00500", "1S2E04BA  -14900", "1S2E04BA  -15800",
+    "1S2E04BA  -17800", "1S2E04BB  -01700", "1S2E04CD  -01900", "1S2E16BD  -05900", "1S2E16CB  -02200",
+    "1S2E16CB  -02300", "1S2E19BB  -07400", "1N2E27DA  -03900", "1N2E27DA  -05200", "1N2E27DA  -05300",
+    "1S2E02BB  -04800", "1S2E08AB  -06600", "1S2E11BB  -04400", "1S3E06CA  -00800", "11E26AB00900",
+    "1N1E07AB  -07300", "1N1E08AC  -00200", "1N1E08AD  -04500", "1N1E08AD  -13600", "1N2E27DA  -04000",
+    "1N2E34BC  -07600", "1N2E34BC  -09500", "1S2E01CC  -05600", "1S2E02BA  -09500", "1S2E02BB  -06400",
+    "1S2E02BD  -08100", "1S2E15BD  -00500", "1S2E19DC  -01600", "1S2E19DC  -02100", "1S3E06CA  -00900",
+    "1N231BC02000", "1N336DA05400", "1S2E15BC  -07900", "1S2E17AC  -00800", "1S2E02BC  -03900",
+    "1S2E02CA  -08900", "1S2E15BC  -15000", "1S2E15BC  -17100", "1S2E19AB  -06200",
+)
+
+
+def test_the_lots_a_hand_hold_came_off_are_read_with_their_strip():
+    """Their holds were lifted because the screen now reads the ground; a file
+    rebuilt without them would make GREENs of them again."""
+    got = ms.load()
+    assert len(HELD_BY_HAND) == 59
+    assert [t for t in HELD_BY_HAND if got.get(t, {}).get("columns") is None] == []
+
+
+def _beside_path(s):
+    return dataclasses.replace(s, lot=dataclasses.replace(s.lot, strip_reading=ms.FOOTPATH))
+
+
+def test_a_footpath_the_plan_keeps_its_yards_from_leaves_the_lot_green_with_a_note(green):  # noqa: F811
+    """Steph, 2026-12-28: "treat them as nothing"; the yards of a street are
+    still kept where the city's code calls a way for walkers one."""
+    green = dataclasses.replace(green, envelope=None)
+    out = qf._strip_worse(_beside_path(green), green)
+    for x in (out.screening, out.signed):
+        assert x.colour is Colour.green
+        (flag,) = [f for f in x.flags if f.code == ms.PATH_FLAG]
+        assert "no car in off it" in flag.source and ms.PATH_RULING in flag.source
+        assert ms.MISSED_REASON not in x.reasons
+    assert registry()[ms.PATH_FLAG].severity == 1  # the least there is: a note
+
+
+@pytest.mark.parametrize("colour", ["yellow", "red"])
+def test_a_footpath_whose_yards_cannot_be_kept_is_yellow_and_never_red(green, colour):  # noqa: F811
+    out = qf._strip_worse(_beside_path(_as(green, colour)), green)
+    assert out.signed.colour is Colour.yellow and out.screening.colour is Colour.yellow
+    assert ms.PATH_FLAG not in {f.code for f in out.signed.flags}
+    if colour == "yellow":
+        assert ms.MISSED_REASON in out.signed.reasons
+
+
+def test_a_drive_in_off_a_footpath_is_held(green, monkeypatch):  # noqa: F811
+    from flats.ingest import busier_street as bs
+
+    monkeypatch.setattr(bs, "lets", lambda s, lot: lambda seg: False)
+    monkeypatch.setattr(qf, "drive_spot_missed", lambda *a, **k: (bs.WRONG,))
+    green = dataclasses.replace(green, envelope=None)
+    out = qf._strip_worse(_beside_path(green), green)
+    assert out.signed.colour is Colour.yellow and out.screening.colour is Colour.yellow
+    assert ms.PATH_FLAG not in {f.code for f in out.signed.flags}
+
+
+def test_a_city_whose_code_calls_no_footpath_a_street_asks_nothing(tmp_path, monkeypatch):
+    path = tmp_path / "missed.jsonl"
+    path.write_text(
+        '{"tlid":"X","kind":"path","place":"a"}\n{"tlid":"Y","kind":"path","place":"b"}\n{"tlid":"Z","kind":"path"}\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(ms, "paths_as", lambda: {"a": ms.IGNORE, "b": ms.IS_STREET})
+    ms._held.cache_clear()
+    assert sorted(ms.load(path, ms.BOTH)) == ["Y", "Z"]  # a city nobody read is asked, the cautious way
+    ms._held.cache_clear()
+    monkeypatch.undo()
+    assert ms.paths_as()["or/multnomah/portland"] == ms.IS_STREET
+    odd = tmp_path / "missed.yaml"
+    odd.write_text("path:\n  a: {as: green}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="a path is street or ignore"):
+        ms.paths_as(odd)
+
+
+def test_every_footpath_row_is_one_a_person_read_and_no_car_uses_it():
+    import csv
+    from pathlib import Path
+
+    with (Path(ms.__file__).parents[1] / "config" / "ground_read.csv").open(encoding="utf-8") as f:
+        read = {r["tlid"] for r in csv.DictReader(f) if r["is"] == "path"}
+    rows = {t: r for t, r in ms.load().items() if r["kind"] == ms.FOOTPATH}
+    assert set(rows) == read and len(read) == 47
+    for t, r in rows.items():
+        assert r["place"] in ms.paths_as(), t
+        kinds = json.loads(r["columns"]["street_kind_json"])
+        lines = json.loads(r["columns"]["edges_json"])
+        assert [e[4] for e, k in zip(lines, kinds) if k == qf.PATH_KIND] and all(
+            e[4] == "F" for e, k in zip(lines, kinds) if k == qf.PATH_KIND
+        ), t
+
+
+def test_a_driveway_standard_is_not_asked_of_a_footpaths_line():
+    row = {"edges_json": '[[0,0,9,0,"F"],[9,0,9,9,"F"]]', "street_kind_json": '["street","path"]'}
+    assert [e[4] for e in json.loads(qf._car_lines(row))] == ["F", "S"]
+    row["street_kind_json"] = '["street","street"]'
+    assert qf._car_lines(row) == row["edges_json"]
+
+
+def test_each_reading_beside_a_footpath_may_stand_its_own_past_plan(green):  # noqa: F811
+    """1S2E21CD  -00100: GREEN with the path's yards kept, GREEN without them
+    only where a past release's plan stood, where those yards are not kept."""
+    import functools
+
+    green = dataclasses.replace(green, envelope=None)
+    seen = []
+
+    def one(lot, designs):
+        """The whole screen of one reading: with the path GREEN, without it YELLOW."""
+        return [dataclasses.replace(green if lot.strip_reading == ms.FOOTPATH else _as(green, "yellow"), lot=lot)]
+
+    def known(lot, designs, run):
+        """The past plan's place, GREEN with the path not counted alone."""
+        (s,) = run(lot, designs)
+        seen.append(lot.strip_reading)
+        return [s if s.signed.colour is Colour.green or lot.strip_reading == ms.FOOTPATH
+                else dataclasses.replace(green, lot=lot)]
+
+    pair = sl.two_readings(green.lot, dataclasses.replace(green.lot), ms.FOOTPATH)
+    (out,) = qf._known_by_reading(functools.partial(known, run=None), one)(pair, [None])
+    assert seen == [ms.FOOTPATH, "open"]
+    assert out.signed.colour is Colour.green and ms.PATH_FLAG in {f.code for f in out.signed.flags}
