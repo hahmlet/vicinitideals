@@ -147,7 +147,7 @@ def test_the_flag_is_for_unbuilt_ground_on_a_yellow_lot_alone(green):  # noqa: F
         assert ms.flagged(s) is s
 
 
-@pytest.mark.parametrize("kind", [ms.STREET, ms.ALLEY, ms.JOG])
+@pytest.mark.parametrize("kind", [ms.STREET, ms.ALLEY, ms.EITHER, ms.JOG])
 def test_any_kind_that_costs_a_lot_its_green_says_so(green, kind):  # noqa: F811
     """1S2E11AC  -01300 and 1S2E23BA  -01500 (FOLLOWUPS 534): YELLOW in rel32
     with an empty reasons column."""
@@ -174,7 +174,7 @@ def test_a_drive_onto_a_strip_nothing_shows_built_is_not_green(green, required):
     for kind in ms.DOUBTS:
         both = dataclasses.replace(green, lot=dataclasses.replace(green.lot, strip_reading=kind))
         out = qf._strip_worse(both, green)
-        if kind == ms.ALLEY and required:
+        if kind in (ms.ALLEY, ms.EITHER) and required:
             assert out.signed.colour is Colour.yellow and out.screening.colour is not Colour.green
             assert {STREET_UNCONFIRMED, ms.MISSED_REASON} <= set(out.signed.reasons)
         else:
@@ -182,4 +182,4 @@ def test_a_drive_onto_a_strip_nothing_shows_built_is_not_green(green, required):
 
 
 def test_every_kind_has_its_place_in_the_order():
-    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.JOG}
+    assert set(ms.ORDER) == set(ms.DOUBTS) == {ms.STREET, ms.UNBUILT, ms.ALLEY, ms.EITHER, ms.JOG}

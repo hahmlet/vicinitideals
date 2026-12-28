@@ -36,7 +36,10 @@ in the line of the very street the lot fronts: street line, and no second
 street. ``alley`` is a strip of an alley's or a walkway's width that lines up
 with no street: an alley line, with the yard an alley line owes. Nothing shows
 an alley built on it, so where the code sends a lot on an alley to it for all
-its access the lot is never GREEN (FOLLOWUPS 537). Ground that is
+its access the lot is never GREEN (FOLLOWUPS 537). ``either`` is such a strip that
+lines up with a named street: an alley, or the part of that street this side of
+its middle. It is read as a street line, and held where an alley would be
+(FOLLOWUPS 572). Ground that is
 a railroad's, a freeway's or a trail's, or a piece of somebody's parcel the lot
 file dropped, is no kind at all: the line stays the ordinary lot line s4 made
 it. Where the records settle none of these it is ``unbuilt``. A lot any kind
@@ -64,6 +67,7 @@ STREET = "street"
 UNBUILT = "unbuilt"
 JOG = "jog"
 ALLEY = "alley"
+EITHER = "either"
 #: :data:`SWITCH`'s answers for ``unbuilt`` ground: read both ways as a street
 #: is (Steph's rule), or no street at all (its lots are then screened on s4's lines alone).
 BOTH = "yellow"
@@ -80,10 +84,16 @@ DOUBTS = {
     UNBUILT: "an unbuilt public street strip runs along another of the lot's lines and counts as a street",
     ALLEY: "a strip as narrow as an alley or a walkway runs along another of the lot's lines, which its map lines do "
     "not show",
+    EITHER: "a strip as narrow as an alley runs along another of the lot's lines and lines up with a street, and no "
+    "record says whether it is an alley or part of that street",
     JOG: "the lot's own street runs along one more of its lines than its map lines show",
 }
-#: Which kind a lot with several is filed under, first come first.
-ORDER = (STREET, UNBUILT, ALLEY, JOG)
+#: Which kind a lot with several is filed under, first come first: the ones that
+#: hold a plan (:data:`HOLDS_ACCESS`) before any other.
+ORDER = (EITHER, ALLEY, STREET, UNBUILT, JOG)
+#: The kinds that may be an alley, so no plan is GREEN beside one where the code
+#: sends a lot on an alley to it for all its access.
+HOLDS_ACCESS = frozenset({ALLEY, EITHER})
 RULING = "rulings.yaml 2026-12-24-missed-street-both-ways-coordinator-call"
 
 
