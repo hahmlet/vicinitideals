@@ -13,6 +13,7 @@ from shapely.geometry import Polygon, box
 
 from flats.designs.model import load_catalog
 from flats.encode.load import load_trusted
+from flats.fit import kept_plan
 from flats.ingest import alley_apron
 from flats.ingest import quadfit as q
 from flats.score.flags import Colour
@@ -74,6 +75,18 @@ def test_a_row_is_paved_to_the_alley_the_whole_width_of_its_stalls(row) -> None:
     x0, y0, x1, y1 = apron.bounds
     assert x1 - x0 == pytest.approx(36.0, abs=0.1)
     assert (y0, y1) == pytest.approx((court.bounds[3], Y0 + 100), abs=0.1)
+
+
+def test_a_plan_passed_tight_is_not_held_for_the_same_inches(row) -> None:
+    """1N1E24BC  -16000: its court was let 4 inches over the lot line."""
+    court = Polygon(row.drawing["court"])
+    land = shapely.box(court.bounds[0] - 5, Y0, court.bounds[0] + 35.55, Y0 + 100)
+    plan = {**row.drawing, "court": [list(p) for p in box(court.bounds[0], court.bounds[1], court.bounds[0] + 36, court.bounds[3]).exterior.coords]}
+    lot = dataclasses.replace(row.lot, lot_geom=land, searches=row.lot.searches.afresh("t"))
+    read = kept_plan.read(plan)
+    alley = [(land.bounds[0], Y0 + 100, land.bounds[2], Y0 + 100)]
+    assert alley_apron._places(dataclasses.replace(row, drawing=plan), lot, read, 36.0, alley, ()) == ()
+    assert alley_apron._places(dataclasses.replace(row, drawing={**plan, "tight": True}), lot, read, 36.0, alley, ())
 
 
 def test_a_court_on_the_alley_s_line_needs_none(row) -> None:

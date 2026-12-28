@@ -44,6 +44,10 @@ ON_LINE_FT = 1.0
 STEP_FT = 1.0
 #: The row's own edges are read this far inside it: a stored ring's rounding.
 INSET_FT = 0.3
+#: And this much further on a plan the screen passed tight, its court over the
+#: lot line by up to half a foot (rulings.yaml ``2026-09-25-tight-fit-green``):
+#: the ground behind the stalls misses by the same inches, counted once.
+TIGHT_FT = 0.5
 #: The most places along a court wider than its row that are tried.
 PLACES_MAX = 12
 #: The leftover standards, and whether each is a share of the lot.
@@ -76,7 +80,7 @@ def _gap_ft(s: Any) -> float:
     return side_drive._aisle_reads(s)[0]
 
 
-def _outs(court: Any, lot: Any, alley: Any, row_ft: float) -> Iterator[tuple[float, Ring]]:
+def _outs(court: Any, lot: Any, alley: Any, row_ft: float, inset: float = INSET_FT) -> Iterator[tuple[float, Ring]]:
     """``(area, ring)`` of the ground from ``court``'s far edge (the top) up to
     the alley, for each place its row may stand along it: an empty ring where
     it stands on the line. All in the court's own frame."""
@@ -96,7 +100,7 @@ def _outs(court: Any, lot: Any, alley: Any, row_ft: float) -> Iterator[tuple[flo
 
     for left in [x0 + i * STEP_FT for i in range(math.ceil(spare / STEP_FT))] + [x1 - wide]:
         n = max(2, math.ceil(wide / STEP_FT) + 1)
-        at = [round(left + INSET_FT + (wide - 2 * INSET_FT) * i / (n - 1), 3) for i in range(n)]
+        at = [round(left + inset + (wide - 2 * inset) * i / (n - 1), 3) for i in range(n)]
         ends = [top(x) for x in at]
         if any(end is None for end in ends):
             continue
@@ -122,7 +126,7 @@ def places(s: Any, lot: Any) -> tuple[Ring, ...] | None:
     edges = getattr(s, "street_edges", None) or lot.edges
     every = () if edges is None else tuple((e.x1, e.y1, e.x2, e.y2) for e in edges.edges)
     key = (exact(plan.building), exact(plan.court), row_ft, tuple(lines), every, exact(lot.lot_geom), exact(lot.carve),
-           bool(s.fit.column), _gap_ft(s))
+           bool(s.fit.column), _gap_ft(s), bool(s.drawing.get("tight")))
     return kept(lot, "alley apron", key, lambda: _places(s, lot, plan, row_ft, lines, every))
 
 
@@ -144,7 +148,7 @@ def _places(s: Any, lot: Any, plan: Any, row_ft: float, lines: Any, every: Any) 
             lo, hi = (x0, min(x1, wall[0] - gap)) if wall[0] + wall[2] > x0 + x1 else (max(x0, wall[2] + gap), x1)
             if hi - lo >= row_ft - ON_LINE_FT:
                 court = shapely.box(lo, y0, hi, y1)
-        for area, ring in _outs(court, up(land), up(alley), row_ft):
+        for area, ring in _outs(court, up(land), up(alley), row_ft, INSET_FT + (TIGHT_FT if s.drawing.get("tight") else 0.0)):
             if not ring:
                 return None
             back = affinity.rotate(LineString(ring), -turn, origin=(0.0, 0.0))
