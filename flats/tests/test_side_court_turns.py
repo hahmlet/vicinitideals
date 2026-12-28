@@ -4,6 +4,7 @@ room it needs, and never GREEN on silence (FOLLOWUPS 573)."""
 from __future__ import annotations
 
 import dataclasses
+from types import SimpleNamespace
 
 import pytest
 
@@ -92,6 +93,48 @@ def test_a_court_run_on_for_the_drive_is_not_the_wider_court_run_on() -> None:
     )
     assert not needs.runs_on(58.0, 43.0)
     assert needs.runs_on(58.0, 50.0) and needs.runs_on(70.0, 43.0)
+
+
+@pytest.mark.parametrize("off_ft", [0.0, 4.0])
+@pytest.mark.parametrize("along_ft", [0.0, 12.0])
+@pytest.mark.parametrize("tilt_deg", [0.0, 31.0])
+def test_a_court_standing_off_the_wall_or_further_along_is_asked_the_same(monkeypatch, off_ft, along_ft, tilt_deg) -> None:
+    """The plan draws the court a few feet off the wall, or starts it further
+    along, where the steps or the lot want it so (1N1E24DA -15300, 1S1E01BB
+    -03100). What is asked turns on the plan, never on where the court is
+    drawn: 65 GREENs stand so."""
+    from flats.ingest import side_drive
+
+    monkeypatch.setattr(dm, "passing", lambda key: (Drive(12.0, 4.0, 10.0),) if key == (4.0, 9.0, 18.0, 20.0, 14.0) else ())
+    needs = court_mouth.Needs(
+        shape=Shape(4, 9.0, 18.0, 20.0, 0.0, 0.0), pitch_ft=9.0, ends_ft=0.0, fixes=(WIDER, DEAD_END), gap_ft=5.0,
+        caps_pct=(None, None, None), side_lines=frozenset(), spare_sqft=9999.0,
+    )
+    clear = court_mouth.KeptOff(streets=(), lines=(), yard_ft=0.0)
+    monkeypatch.setattr(side_drive, "Site", lambda s: SimpleNamespace(mouth=needs, width=12.0, kept_off=clear))
+    monkeypatch.setattr(side_drive, "side_fed", lambda s: False)
+    plan = SimpleNamespace(fit=SimpleNamespace(beside=True))
+
+    def ring(points):
+        return [list(p) for p in shapely.affinity.rotate(shapely.Polygon(points), tilt_deg, origin=(0, 0)).exterior.coords[:-1]]
+
+    def open_(length, drive=None):
+        y, x = 25.0 + off_ft, along_ft
+        drawn = {
+            "fits": True, "building": ring([(0, 0), (80, 0), (80, 25), (0, 25)]),
+            "court": ring([(x, y), (x + length, y), (x + length, y + 43), (x, y + 43)]),
+        }
+        if drive:
+            # 5 ft and the stalls against the building, the aisle past them.
+            drawn[side_drive.KEY] = ring([(x + dx, y + dy) for dx, dy in drive])
+        return side_drive.mouth_open(plan, drawn)
+
+    straight = [(0, 27), (0, 39), (-10, 39), (-10, 27)]
+    widened = [(0, 23), (0, 43), (-10, 39), (-10, 27)]
+    assert open_(50.0, widened)
+    assert not open_(50.0, straight) and not open_(50.0)
+    # The court as it was, no longer than its row: no drive makes it work.
+    assert not open_(36.0) and not open_(36.0, widened)
 
 
 # --- the search ------------------------------------------------------------
