@@ -22618,6 +22618,7 @@ def _init_worker(
 def _pool_runner(
     address: str, slots: Mapping[str, int], parts_dir: Path, log: Any, *,
     initargs: tuple[Any, ...], inputs: Mapping[str, Path | None], hogs: Sequence[str] | None = None,
+    init: str = "flats.ingest.quadfit:_init_worker",
 ) -> Callable[..., Any]:
     """The ``pool`` hook :func:`batch.screen_rows` calls: the run's chunks
     screened on the Ray cluster at ``address`` (:mod:`flats.ingest.pool`).
@@ -22639,7 +22640,7 @@ def _pool_runner(
     def backend() -> Any:
         if not joined:
             joined.append(pool_mod.RayBackend(
-                address, "flats.ingest.quadfit:_init_worker", initargs, inputs,
+                address, init, initargs, inputs,
                 shipped=(6,) if initargs[6] is not None else (), slots_per_node=slots,
                 # Every slot imports the flats package this driver runs, mirrored
                 # to the same path on each machine (scripts/pool/sync.py --code);
@@ -23142,8 +23143,14 @@ def run(
     rows_only: bool = False,
     asleep: Path | None = None,
     pool_hogs: Sequence[str] | None = None,
+    second: bool = False,
 ) -> Path:
     """Screen every lot and write ``lots.parquet``, ``meta.json``, ``summary.md``.
+
+    With ``second`` no lot is screened for its colour: each is asked only
+    whether a second building of four fits beside the first
+    (:mod:`flats.ingest.second_building`), and ``second_building.parquet`` is
+    written in place of ``lots.parquet``. No answer is kept in ``cache``.
 
     ``rows.parquet`` is written before any lot is screened: a mark of every
     field of every row as the workers will receive it
@@ -23403,6 +23410,10 @@ def run(
     forget_maps()
     driveway_spacing.forget_lots()
     strip_lines.fold(rows, opened)
+    if second:
+        from flats.ingest import second_building
+
+        log(f"bridge: a second building: {second_building.mark_rows(rows, _layer_id, *second_building.maps_at(sources))}")
     batch.write_row_marks(rows, out / "rows.parquet")
     if recorder is not None:
         (out / trace.ROWS_FILE).write_text(json.dumps(recorder.rows_end()), encoding="utf-8")
@@ -23419,7 +23430,7 @@ def run(
     # cache already holds not screened again (FOLLOWUPS 46): the same
     # records in the same order as lot by lot in file order.
     answers = None
-    if cache is not None:
+    if cache is not None and not second:
         batch.prune(cache)
         answers = batch.AnswerCache(
             cache,
@@ -23445,6 +23456,7 @@ def run(
             initargs=(step_deg, sources, roads, dem, curbs, on.isoformat(), fire_roads),
             inputs={"sources": sources, "roads": roads, "dem": dem, "curbs": curbs},
             hogs=pool_hogs,
+            **({"init": "flats.ingest.second_building:start_worker"} if second else {}),
         )
     t0 = time.time()
     frame, timings, done = batch.screen_rows(
@@ -23452,7 +23464,7 @@ def run(
         parts_dir,
         processes=processes,
         chunk_size=chunk_size,
-        init=screened._init_worker,
+        init=second_building.start_worker if second else screened._init_worker,
         initargs=(step_deg, sources, roads, dem, curbs, on.isoformat(), fire_roads),
         cache=answers,
         step_deg=step_deg,
@@ -23460,7 +23472,7 @@ def run(
         # What each lot cost in any earlier run (FOLLOWUPS 286, 287): the order lots
         # are dealt in and the memory a chunk is admitted on; every lot timed
         # here is folded back in at the end.
-        lot_times=lot_times,
+        lot_times=None if second else lot_times,
         # The run lets go of each row once its lot is answered: on a 160k-lot
         # bound the rows were 10 GB the parent held to the end (FOLLOWUPS
         # 244). Nothing below reads them but their count.
@@ -23478,7 +23490,8 @@ def run(
         pool=pooled,
     )
     timings.to_parquet(out / "timings.parquet", index=False)
-    frame.to_parquet(out / "lots.parquet", index=False)
+    answered = second_building.OUT if second else "lots.parquet"
+    frame.to_parquet(out / answered, index=False)
     meta = {
         "lots": len(rows),
         "rows": len(frame),
@@ -23511,10 +23524,10 @@ def run(
         "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    if results is not None and results.exists() and len(frame):
+    if results is not None and results.exists() and len(frame) and not second:
         (out / "summary.md").write_text(compare(frame, results), encoding="utf-8")
-    log(f"bridge: wrote {len(frame):,} rows to {out / 'lots.parquet'} in {meta['seconds']}s")
-    return out / "lots.parquet"
+    log(f"bridge: wrote {len(frame):,} rows to {out / answered} in {meta['seconds']}s")
+    return out / answered
 
 
 def mixed_scope(jurisdictions: Iterable[str], zones: Iterable[str], tlids: Iterable[str]) -> str | None:
@@ -23645,6 +23658,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--rows-only", action="store_true",
         help="load the rows, write rows.parquet (what flats.ingest.reach compares) and screen nothing",
     )
+    ap.add_argument(
+        "--second-building", action="store_true",
+        help="ask only whether a second building of four fits on each listed Portland lot (FOLLOWUPS 561), into "
+        "second_building.parquet: no colour is read or written. Needs a list of lots",
+    )
     args = ap.parse_args(argv)
     # A log sent to a file is written a line at a time, not when its buffer
     # fills: the 2026-12-16 run's file showed nothing for two hours.
@@ -23654,6 +23672,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args.tlid_file = None
     if why := mixed_scope(args.jurisdiction, args.zone, args.tlid):
         ap.error(why)
+    if args.second_building and not args.tlid:
+        ap.error("--second-building needs a list of lots (--tlid-file)")
     # A run that dies resumes when it is launched again, by default: every
     # chunk it finished is in the cache (FOLLOWUPS 48, Steph 2026-10-07:
     # "Don't want to lose time to avoidable problems"). Beside --out, runs
@@ -23695,6 +23715,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             rows_only=args.rows_only,
             asleep=args.asleep,
             pool_hogs=None if args.pool_hogs is None else [h for h in args.pool_hogs if h != "any"],
+            second=args.second_building,
         )
     return 0
 

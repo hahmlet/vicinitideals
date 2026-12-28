@@ -71,6 +71,7 @@ from app.models.flats import (
     FlatsSoilMapUnit,
     FlatsLotPrice,
     FlatsLotResult,
+    FlatsLotHomes,
     FlatsLotVacant,
     FlatsLotWorksAs,
     FlatsReadingRuling,
@@ -135,6 +136,7 @@ from flats.rules.net_area import SHOWN as net_area_shown
 from flats.rules.ledger import CoverageRow, read_coverage
 from flats.ingest import vacant as vacant_check
 from flats.score import homes_per_lot
+from flats.score import second_building as second_rules
 from flats.score import price as price_calc
 from flats.rules.loader import MIN_RULING, law_on, load_rules
 from flats.rules.model import (
@@ -4323,6 +4325,7 @@ async def _lot_counts(
         stmt = (
             stmt.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id)
             .outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id)
+            .outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == best.c.lot_id)
             .where(
                 flats_price.within(flats_price.per_home_column(homes, amount), homes, price["ceiling"], amount)
             )
@@ -4541,16 +4544,17 @@ _MOST_HOMES_WORDS = {
 
 
 def _theoretical_maximum(
-    lot: FlatsLot, facts: Mapping[str, Any], zone: tuple[str, str], cfg: price_calc.PriceSettings, amount: Decimal | None
+    lot: FlatsLot, facts: Mapping[str, Any], zone: tuple[str, str], cfg: price_calc.PriceSettings,
+    amount: Decimal | None, shown: int,
 ) -> dict[str, Any] | None:
     """The most homes the lot might hold and the price over them (Steph
-    2026-12-27, FOLLOWUPS 561); ``None`` where that is no more than the homes
-    shown to fit. Shown beside the price per home; no filter or sort reads it."""
+    2026-12-27, FOLLOWUPS 561); ``None`` where that is no more than the ``shown``
+    homes, those shown to fit. Shown beside the price per home; no filter or sort reads it."""
     most = homes_per_lot.most_homes(
         lot.area_sqft, cfg, limit=_lot_limits().get(zone), cap=_zone_caps().get(zone),
         net_area_sqft=facts.get("net_area_sqft"),
     )
-    if most is None:
+    if most is None or most.homes <= shown:
         return None
     return {
         "homes": most.homes,
@@ -4559,6 +4563,24 @@ def _theoretical_maximum(
         "basis": most.basis,
         "cite": most.cite,
     }
+
+
+def _second_building(row: FlatsLotHomes | None, proven: int | None) -> dict[str, Any]:
+    """What was looked for beyond the first building, in plain words. ``proven``
+    is None where nobody looked, or the answer no longer stands."""
+    if row is None or proven is None:
+        return {"homes": None, "words": "Only one building has been tried here, however big the lot is."}
+    if proven > price_calc.settings().homes_shown:
+        words = (
+            f"Two buildings of four were placed here together, sharing one car park, and passed every check: "
+            f"{proven} homes on this one lot."
+        )
+        if (row.measured or {}).get("fire_truck_on_drive"):
+            words += " A fire truck would have to pull into the lot's own drive to reach the second building."
+    else:
+        tried = "was tried here and not shown to fit" if row.why in second_rules.TRIED else "was not tried here"
+        words = f"A second building {tried}: {second_rules.reason_words(row.why)}."
+    return {"homes": proven, "words": words}
 
 
 def _price_params(on: str, ceiling: str) -> dict[str, Any]:
@@ -4605,9 +4627,11 @@ def _price_label(
     cfg: price_calc.PriceSettings,
     as_of: str,
     vacant: FlatsLotVacant | None = None,
+    second: FlatsLotHomes | None = None,
 ) -> dict[str, Any]:
     """The lot's price per home and how it was reached, for the page. A vacant
-    parking lot is priced off nearby land sales where there are enough."""
+    parking lot is priced off nearby land sales where there are enough.
+    ``second``: what was found when a second building was looked for."""
     facts = lot.facts or {}
     near = _nearby_sales(vacant)
     sources = price_calc.PRICE_SOURCES
@@ -4617,8 +4641,10 @@ def _price_label(
         sources = (price_calc.NEARBY_LAND_SALES, *sources)
     zone = (_pocket_of(facts) or lot.jurisdiction, lot.zone or "")
     placed = colour <= 1
+    proven = flats_price.proven_homes(second, lot.area_sqft, green=colour == 0)
     got = price_calc.price_per_home(
-        lot.area_sqft, facts, cfg, cap=_zone_caps().get(zone), placed=placed, county_as_of=as_of, sources=sources
+        lot.area_sqft, facts, cfg, cap=_zone_caps().get(zone), placed=placed, proven=proven, county_as_of=as_of,
+        sources=sources,
     )
     if got.per_home is not None:
         text = f"${got.per_home:,.0f}"
@@ -4632,9 +4658,10 @@ def _price_label(
         "per_home": float(got.per_home) if got.per_home is not None else None,
         "homes": got.homes,
         # Only beside a building that was placed: a lot where none works has no maximum to offer.
-        "maximum": _theoretical_maximum(lot, facts, zone, cfg, got.quote.amount if got.quote else None)
+        "maximum": _theoretical_maximum(lot, facts, zone, cfg, got.quote.amount if got.quote else None, got.homes)
         if placed
         else None,
+        "second_building": _second_building(second, proven),
         "amount": float(got.quote.amount) if got.quote else None,
         "source": got.quote.source if got.quote else "",
         "basis": got.quote.basis if got.quote else "",
@@ -4663,6 +4690,7 @@ def _lot_row(
     results: list[dict[str, Any]],
     price: Mapping[str, Any] | None = None,
     vacant: FlatsLotVacant | None = None,
+    second: FlatsLotHomes | None = None,
 ) -> dict[str, Any]:
     facts = lot.facts or {}
     words = _RULE_COLOUR_WORDS if any(r.get("ruled") for r in results) else _COLOUR_WORDS
@@ -4689,7 +4717,7 @@ def _lot_row(
         "results": results,
         "quadfit": facts.get("quadfit") or {},
         "href": _lot_href(lot.county, lot.tlid),
-        "price": _price_label(lot, colour, price["cfg"], price["as_of"], vacant) if price is not None else None,
+        "price": _price_label(lot, colour, price["cfg"], price["as_of"], vacant, second) if price is not None else None,
     }
 
 
@@ -4723,7 +4751,7 @@ async def _lot_rows(
     if cheapest_first or ceiling is not None:
         base = base.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id).outerjoin(
             FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id
-        )
+        ).outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == best.c.lot_id)
     display_colour = _display_colour(best)
     if colour in _COLOURS:
         base = base.where(display_colour == _COLOURS.index(colour))
@@ -4772,10 +4800,14 @@ async def _lot_rows(
         row.lot_id: row
         for row in (await session.execute(select(FlatsLotVacant).where(FlatsLotVacant.lot_id.in_(ids)))).scalars()
     } if ids else {}
+    second = {
+        row.lot_id: row
+        for row in (await session.execute(select(FlatsLotHomes).where(FlatsLotHomes.lot_id.in_(ids)))).scalars()
+    } if ids else {}
     open_marks = await _tree_mark_rows(session, ids, open_only=True)
     cards = []
     for lot, verdict, colour_rank in lots:
-        card = _lot_row(lot, verdict, colour_rank, by_lot.get(lot.id, []), price, vacant.get(lot.id))
+        card = _lot_row(lot, verdict, colour_rank, by_lot.get(lot.id, []), price, vacant.get(lot.id), second.get(lot.id))
         card["vacancy"] = _vacancy(vacant[lot.id]) if lot.id in vacant else None
         _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
         card["price"]["homes_words"] = _price_homes_words(card)
@@ -5734,11 +5766,13 @@ async def _lot_view(
     verdicts = [_COLOURS.index(r["verdict"]) if r["verdict"] in _COLOURS else len(_COLOURS) for r in results]
     price = _price_params("", "")
     price["as_of"] = await _county_as_of(session, lot.snapshot_id)
+    open_marks = await _tree_mark_rows(session, [lot.id], open_only=True)
     card = _lot_row(
         lot, min(verdicts) if verdicts else 2, min(ranks) if ranks else 2, results, price,
         await session.get(FlatsLotVacant, lot.id),
+        # An open tree mark takes the lot out of GREEN, and a second building with it.
+        None if open_marks.get(lot.id) else await session.get(FlatsLotHomes, lot.id),
     )
-    open_marks = await _tree_mark_rows(session, [lot.id], open_only=True)
     _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
     card["price"]["homes_words"] = _price_homes_words(card)
     return lot, geojson, lat, lon, card
