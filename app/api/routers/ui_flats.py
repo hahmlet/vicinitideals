@@ -290,12 +290,9 @@ def warm_reading() -> None:
     page reads; cold, the hand-off took over 20 s on the server. The
     start-up thread logs a failure: the first open is then as slow as it was.
     """
-    try:
-        _reading_tally()
-        feed(store=_store(), ruled=True, layers=_read_layers())
-        word_orders(_read_layers())
-    except Exception:  # noqa: BLE001 — warming is best effort
-        pass
+    _reading_tally()
+    feed(store=_store(), ruled=True, layers=_read_layers())
+    word_orders(_read_layers())
 
 
 _LAYER_KIND_WORDS = {
@@ -2623,6 +2620,25 @@ async def _word_inbox(session: DBSession) -> dict[str, dict[str, Reading]]:
             fingerprint=r.fingerprint or "",
         )
     return out
+
+
+#: The last landing-page count of the words queues, and the decisions it was taken with.
+_WORD_TALLY: list[tuple[dict[str, dict[str, Reading]], dict[str, tuple[int, int]]]] = []
+
+
+def _word_tally(overrides: dict[str, dict[str, Reading]]) -> dict[str, tuple[int, int]]:
+    """Cards and numbers per standing, worked out again only after a new decision.
+
+    Everything else it reads -- the rules, the codes' own glossaries, the lot
+    coverage -- is baked into the image, and reading every city's glossary
+    took 7 to 12 s an opening.
+    """
+    for seen, counted in _WORD_TALLY:
+        if seen == overrides:
+            return counted
+    counted = word_tally(layers=_read_layers(), overrides=overrides)
+    _WORD_TALLY[:] = [(overrides, counted)]
+    return counted
 
 
 async def _word_pending(session: DBSession) -> int:

@@ -2917,6 +2917,29 @@ async def test_the_word_landing_names_a_standing_and_what_rests_on_it(
     assert "resting on them" in response.text
 
 
+async def test_the_words_page_counts_again_only_after_a_new_decision(monkeypatch: pytest.MonkeyPatch):
+    """It read every city's glossary on each opening, 7 to 12 s (FOLLOWUPS 581)."""
+    from app.api.routers import ui_flats
+    from flats.encode.words import tally
+    from flats.rules.model import Reading
+
+    runs: list[object] = []
+
+    def counted(**kwargs):
+        runs.append(kwargs["overrides"])
+        return tally(**kwargs)
+
+    monkeypatch.setattr(ui_flats, "_WORD_TALLY", [])
+    monkeypatch.setattr(ui_flats, "word_tally", counted)
+    first = ui_flats._word_tally({})
+    assert first == tally(overrides={}), "the count a fresh reading gives"
+    assert ui_flats._word_tally({}) == first and len(runs) == 1
+    card = ui_flats.word_feed("defined")[0]
+    ruled = {card.layer: {card.term: Reading(queue="defined", outcome="matches", note="read", fingerprint=card.fingerprint)}}
+    after = ui_flats._word_tally(ruled)
+    assert len(runs) == 2 and after == tally(overrides=ruled)
+
+
 async def test_each_standing_offers_only_its_own_answers(
     client: AsyncClient, session: AsyncSession
 ):
