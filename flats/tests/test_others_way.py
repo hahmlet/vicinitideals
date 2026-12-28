@@ -25,7 +25,7 @@ shapely = pytest.importorskip("shapely")
 
 from flats.geom import driveway_spacing  # noqa: E402
 from flats.geom import others_way as ow  # noqa: E402
-from flats.ingest import held_plan, shared_drive, state_highway  # noqa: E402
+from flats.ingest import held_plan, moved_line, shared_drive, state_highway  # noqa: E402
 from flats.ingest.quadfit import envelope_for, lot_from_row, screen_lot  # noqa: E402
 from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.screen import Triage  # noqa: E402
@@ -170,13 +170,71 @@ def test_a_private_road_is_not_shut_to_the_lots_own_drive(corpus) -> None:  # no
 
 
 def test_a_way_through_the_middle_comes_off_everywhere() -> None:
-    path = ((X0 + 40.0, Y0 - 5.0), (X0 + 40.0, Y0 + D + 5.0))
-    way = _way(line=None, depth_ft=None, path=path, width_ft=20.0)
-    row, _ = _bridged(PORTLAND, way)
+    row, _ = _bridged(PORTLAND, _middle())
     assert ow.of_row(row).off.equals(shapely.box(X0 + 30, Y0, X0 + 50, Y0 + D))
-    # The yard goes with it where the code runs one from the easement.
-    row, _ = _bridged(CLACKAMAS, way, env_setbacks_json=json.dumps({"F": 20, "R": 15, "S": 5}))
-    assert ow.of_row(row).off.equals(shapely.box(X0 + 10, Y0, X0 + 70, Y0 + D))
+    # The yard goes with it where the code runs one from the easement: a side
+    # line lies beyond it on both sides, so 5 ft and not the front's 20
+    # (FOLLOWUPS 568). The street and rear lines it runs across are on neither.
+    row, _ = _bridged(CLACKAMAS, _middle(), env_setbacks_json=YARDS)
+    assert _same(ow.of_row(row).off, shapely.box(X0 + 25, Y0, X0 + 55, Y0 + D))
+
+
+YARDS = json.dumps({"F": 20, "R": 15, "S": 5})
+
+
+def _middle(x: float = 40.0, **over) -> ow.Way:
+    path = ((X0 + x, Y0 - 5.0), (X0 + x, Y0 + D + 5.0))
+    return _way(**{**dict(line=None, depth_ft=None, path=path, width_ft=20.0), **over})
+
+
+def _same(a, b) -> bool:
+    return a.symmetric_difference(b).area < 0.5
+
+
+def test_each_side_of_a_way_keeps_the_yard_of_the_line_beyond_it() -> None:
+    edges = json.loads(big_row()["edges_json"])
+    edges[1][4] = "R"  # the east line a rear line, 15 ft
+    row, _ = _bridged(CLACKAMAS, _middle(), env_setbacks_json=YARDS)
+    row2 = big_row(jurisdiction="oregon_city", zone="R-6", env_setbacks_json=YARDS)
+    row2["edges_json"] = json.dumps(edges)
+    ow.with_ways([row2], lambda _r: CLACKAMAS, {TLID: (_middle(),)})
+    # The ground on the west keeps the east line's yard, and the other way about.
+    assert _same(ow.of_row(row2).off, shapely.box(X0 + 15, Y0, X0 + 55, Y0 + D))
+    assert not _same(ow.of_row(row2).off, ow.of_row(row).off)
+    # Drawn the other way along, the same.
+    back = _middle(path=tuple(reversed(_middle().path)))
+    row3 = {**big_row(jurisdiction="oregon_city", zone="R-6", env_setbacks_json=YARDS), "edges_json": json.dumps(edges)}
+    ow.with_ways([row3], lambda _r: CLACKAMAS, {TLID: (back,)})
+    assert _same(ow.of_row(row3).off, ow.of_row(row2).off)
+
+
+def test_a_way_across_a_corner_takes_the_front_yard() -> None:
+    path = ((X0 + W - 60.0, Y0 - 10.0), (X0 + W + 10.0, Y0 + 60.0))
+    row, _ = _bridged(CLACKAMAS, _middle(path=path), env_setbacks_json=YARDS)
+    ground = shapely.box(X0, Y0, X0 + W, Y0 + D)
+    assert _same(ow.of_row(row).off, shapely.LineString(path).buffer(30, cap_style="square").intersection(ground))
+
+
+def test_a_private_road_takes_at_least_the_front_yard() -> None:
+    row, _ = _bridged(CLACKAMAS, _middle(kind=ow.PRIVATE_ROAD, serves="Tracie Ln"), env_setbacks_json=YARDS)
+    assert _same(ow.of_row(row).off, shapely.box(X0 + 10, Y0, X0 + 70, Y0 + D))
+
+
+def test_a_way_with_no_line_beyond_it_or_no_two_sides_keeps_the_largest_yard() -> None:
+    row = big_row(jurisdiction="oregon_city", zone="R-6", env_setbacks_json=YARDS)
+    row["edges_json"] = "[]"
+    ow.with_ways([row], lambda _r: CLACKAMAS, {TLID: (_middle(),)})
+    assert _same(ow.of_row(row).off, shapely.box(X0 + 10, Y0, X0 + 70, Y0 + D))
+    # A path that comes back over itself.
+    knot = ((X0 + 40.0, Y0 + 10.0), (X0 + 40.0, Y0 + 90.0), (X0 + 60.0, Y0 + 90.0), (X0 + 60.0, Y0 + 50.0), (X0 + 20.0, Y0 + 50.0))
+    row, _ = _bridged(CLACKAMAS, _middle(path=knot), env_setbacks_json=YARDS)
+    assert ow.of_row(row).off.contains(shapely.box(X0 + 11, Y0 + 5, X0 + 69, Y0 + 90))
+
+
+def test_the_lots_area_loses_the_pavement_and_not_the_yards() -> None:
+    was = big_row(jurisdiction="oregon_city", zone="R-6")
+    row, _ = _bridged(CLACKAMAS, _middle(), env_setbacks_json=YARDS)
+    assert row["area_sqft"] == pytest.approx(was["area_sqft"] - 20 * D)
 
 
 def test_a_lot_whose_line_was_re_cut_is_held_not_guessed() -> None:
@@ -414,3 +472,113 @@ def test_only_a_neighbours_driveway_asks_the_question(green) -> None:
     for reading in (dict(no_drive=None), dict(off=None, no_drive=None), dict(hold=("x",))):
         was, got, asked = _shared(green, green, **reading)
         assert got is was and not asked
+
+
+# --- RED once the line moved, looked at on the lot the map draws (FOLLOWUPS 568)
+
+
+DESIGN_FIT = frozenset({"fit_ft"})
+#: The east line's way 12 ft wide, its yard 5 ft, or 20 off a private road: the
+#: homes clear of either, the court's last 8 ft on the way.
+OVER = dict(
+    building=_box(X0 + 10, Y0 + 20, X0 + 66, Y0 + 45),
+    lane=_box(X0, Y0, X0 + 10, Y0 + 60),
+    court=_box(X0 + 26, Y0 + 60, X0 + W - 4, Y0 + 100),
+)
+
+
+def _red(s, lot, short: float = 9.0, check: str = "fit_ft"):
+    """``s`` RED on ``check``, ``short`` ft of it."""
+    held = held_on_its_own(s, Triage.red, ow.HOLD, ow.REASON)
+    bind = flag_plan.Bind(check, 60.0 - short, 60.0, short)
+
+    def view(x):
+        fit = [c for c in x.checks if c.check == "fit_ft"]
+        assert fit
+        missed = dataclasses.replace(fit[0], observed=60.0 - short, threshold=60.0, slack=-short)
+        return dataclasses.replace(x, checks=(missed,), binding=(missed,), binds=(bind,), flags=(), fit_slack_ft=-short)
+
+    return dataclasses.replace(held, lot=lot, screening=view(held.screening), signed=view(held.signed))
+
+
+def _moved(corpus, green, drawing, *, kind=ow.NEIGHBOUR_DRIVE, drive=None, others=(), check="fit_ft"):  # noqa: F811
+    """A lot whose east line moved, RED 9 ft short, the lot the map draws
+    holding ``drawing``; ``others`` are the misses of its other screens."""
+    row, _ = _bridged(CLACKAMAS, _way(kind=kind), env_setbacks_json=YARDS)
+    lot = lot_from_row(row, corpus.layers)
+    whole, cut = (shapely.from_wkb(bytes(r["lot_wkb"])) for r in (row[ow.UNCUT_KEY], row))
+    red = _red(green, lot, check=check)
+    red = dataclasses.replace(red, envelope=dataclasses.replace(green.envelope, geom=cut.buffer(-5), ground=cut))
+    found = dataclasses.replace(
+        _with(green, **drawing), envelope=dataclasses.replace(green.envelope, geom=whole.buffer(-5), ground=whole)
+    )
+    left, asked = list(others), []
+
+    def again(here, design):
+        asked.append(here)
+        if here.lot_geom.equals(whole):
+            return dataclasses.replace(found, lot=here)
+        return _red(green, here, left.pop(0)) if left else None
+
+    got = moved_line.checked(red, lot, placed=DESIGN_FIT, again=again, drives=lambda s, p: () if drive is None else (drive,))
+    return red, got, asked
+
+
+def test_the_row_keeps_the_lot_the_map_draws_on_the_smaller_lots_sizes(corpus) -> None:  # noqa: F811
+    was = big_row(jurisdiction="oregon_city", zone="R-6")
+    row, _ = _bridged(CLACKAMAS, _way(), env_setbacks_json=YARDS)
+    lot = lot_from_row(row, corpus.layers)
+    assert lot.uncut.lot_geom.equals(shapely.from_wkb(bytes(was["lot_wkb"]))) and lot.uncut.uncut is None
+    assert lot.uncut.facts.lot_sqft == lot.facts.lot_sqft < was["area_sqft"]
+    assert lot.uncut.facts.lot_width_ft == lot.facts.lot_width_ft
+    (moved,) = lot.others_way.moved
+    assert _same(moved.strip, STRIP) and _same(moved.keep, shapely.box(X0 + W - 17, Y0, X0 + W, Y0 + D))
+    assert not moved.crossable and lot.others_way.off is None
+    # No line moves where the yards run from the lot line, and a held lot is held.
+    for layer, ways in ((PORTLAND, (_way(),)), (CLACKAMAS, (_way(), _way(status=ow.LIKELY)))):
+        assert ow.UNCUT_KEY not in _bridged(layer, *ways)[0]
+
+
+def test_parking_that_slides_clear_of_the_way_is_yellow_never_green(corpus, green) -> None:  # noqa: F811
+    red, got, _ = _moved(corpus, green, OVER)
+    for x in (got.screening, got.signed):
+        assert x.colour is flag_plan.Colour.yellow and x.triage is not Triage.green
+    (flag,) = [f for f in got.signed.flags if f.code == held_plan.UNSETTLED]
+    assert "the only driveway of 1S2E20AA -15200" in flag.source and "aerial" in flag.source
+    assert shapely.Polygon(got.drawing["court"]).bounds[2] == pytest.approx(X0 + W - 12)
+    assert got.lot is red.lot
+    # One that stood clear as drawn is no better than YELLOW either.
+    clear = {**OVER, "court": _box(X0 + 10, Y0 + 60, X0 + 80, Y0 + 100)}
+    assert _moved(corpus, green, clear)[1].signed.colour is flag_plan.Colour.yellow
+
+
+def test_the_drive_may_cross_a_private_road_and_never_a_neighbours_drive(corpus, green) -> None:  # noqa: F811
+    over = dict(drive=shapely.box(X0 + W - 11, Y0, X0 + W - 1, Y0 + 60))
+    assert _moved(corpus, green, OVER, **over)[1].signed.colour is flag_plan.Colour.red
+    assert _moved(corpus, green, OVER, kind=ow.PRIVATE_ROAD, **over)[1].signed.colour is flag_plan.Colour.yellow
+    lane = {**OVER, "lane": _box(X0 + W - 11, Y0, X0 + W - 1, Y0 + 60)}
+    assert _moved(corpus, green, lane)[1].signed.colour is flag_plan.Colour.red
+
+
+def test_homes_in_the_ways_yard_stay_red_and_say_how_far_in_they_stand(corpus, green) -> None:  # noqa: F811
+    near = {**OVER, "building": _box(X0 + 16, Y0 + 20, X0 + W - 14, Y0 + 45)}
+    red, got, _ = _moved(corpus, green, near)
+    assert got.signed.colour is flag_plan.Colour.red and got.drawing is red.drawing
+    (bind,) = got.signed.binds
+    assert (bind.check, bind.shortfall, bind.threshold) == ("fit_ft", pytest.approx(3.0), 60.0)
+    assert got.screening.fit_slack_ft == pytest.approx(-3.0)
+    # A private road is owed the front yard, 20 ft from its edge.
+    road = _moved(corpus, green, near, kind=ow.PRIVATE_ROAD)[1]
+    assert road.signed.binds[0].shortfall == 9.0
+
+
+def test_a_red_says_its_smallest_miss_over_every_reading_and_way_round(corpus, green) -> None:  # noqa: F811
+    far = {**OVER, "building": _box(X0 + 20, Y0 + 20, X0 + W - 1, Y0 + 45)}
+    red, got, asked = _moved(corpus, green, far, others=(12.0, 4.0))
+    assert got.signed.colour is flag_plan.Colour.red and got.signed.binds[0].shortfall == 4.0
+    assert got.lot is red.lot and [a.uncut for a in asked[1:]] == [None, None]
+
+
+def test_a_lot_too_small_without_the_way_stays_red_unasked(corpus, green) -> None:  # noqa: F811
+    red, got, asked = _moved(corpus, green, OVER, check="min_lot_area_sqft")
+    assert got is red and not asked
