@@ -140,11 +140,13 @@ class Needs:
                 )
         return tuple(found)
 
-    def runs_on(self, length_ft: float) -> bool:
-        """Whether a court ``length_ft`` along its row runs on past it as far
-        as the turning ledger's own court does."""
+    def runs_on(self, length_ft: float, depth_ft: float) -> bool:
+        """Whether a court ``length_ft`` along its row and ``depth_ft`` deep
+        runs on past the row as far as the turning ledger's own court does,
+        given room to turn it is deep enough for."""
         return any(
-            length_ft - self.shape.stalls * (self.pitch_ft + fix.stall_ft) - fix.dead_end_ft - self.ends_ft / 2 >= END_RUN_FT
+            self.gap_ft + self.shape.stall_d_ft + self.shape.aisle_ft + fix.aisle_ft <= depth_ft + TOL_FT
+            and length_ft - self.shape.stalls * (self.pitch_ft + fix.stall_ft) - fix.dead_end_ft - self.ends_ft / 2 >= END_RUN_FT
             for fix in self.fixes
         )
 

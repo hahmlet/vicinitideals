@@ -536,7 +536,7 @@ def mouth_open(s: Any, drawn: dict[str, Any] | None, drive: Any = None) -> bool:
     if asked is None:
         return True
     if not drive or len(drive) < 4:
-        return site.mouth.runs_on(x1 - x0)
+        return site.mouth.runs_on(x1 - x0, y1 - y0)
     out = affinity.rotate(Polygon(drive), turn, origin=(0.0, 0.0)).buffer(0)
     paved = shapely.union_all([out, box(x0, y0, x1, y1)]).buffer(TOL_FT)
     up = y0 + y1 >= b.bounds[1] + b.bounds[3]

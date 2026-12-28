@@ -11,6 +11,7 @@ shapely = pytest.importorskip("shapely")
 
 from flats.designs.model import ParkingConfig, load_catalog  # noqa: E402
 from flats.fit.rectangle import Fit, Fitter  # noqa: E402
+from flats.ingest import court_mouth  # noqa: E402
 from flats.score import drive_mouth as dm  # noqa: E402
 from flats.score import paper, relief, slack, turns  # noqa: E402
 from flats.score.drive_mouth import Drive  # noqa: E402
@@ -80,6 +81,17 @@ def test_the_caps_are_asked_of_the_aisle_the_car_needs(monkeypatch) -> None:
     monkeypatch.setattr(paper, "fixes", lambda shape: (WIDER, DEAD_END))
     assert [c.fix for c in side_courts(pod4(), rules(parking_area_max_width_ft=40.0))] == [DEAD_END]
     assert [c.fix for c in side_courts(pod4(), rules(parking_area_max_frontage_pct=50.0), frontage_ft=80.0)] == [DEAD_END]
+
+
+def test_a_court_run_on_for_the_drive_is_not_the_wider_court_run_on() -> None:
+    """8 ft past the row and its dead end (1N2E28CC -08600) is 22 ft past the
+    row alone, which would do for a court 7 ft deeper: this one is not."""
+    needs = court_mouth.Needs(
+        shape=Shape(4, 9.0, 18.0, 20.0, 0.0, 0.0), pitch_ft=9.0, ends_ft=0.0, fixes=(WIDER, DEAD_END), gap_ft=5.0,
+        caps_pct=(None, None, None), side_lines=frozenset(), spare_sqft=9999.0,
+    )
+    assert not needs.runs_on(58.0, 43.0)
+    assert needs.runs_on(58.0, 50.0) and needs.runs_on(70.0, 43.0)
 
 
 # --- the search ------------------------------------------------------------
