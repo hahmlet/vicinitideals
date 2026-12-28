@@ -162,6 +162,36 @@ def test_the_envelope_keeps_off_the_strip(corpus, policies) -> None:  # noqa: F8
     assert rules["strip"].intersection(strip).area < 0.01
 
 
+def test_the_ground_for_steps_and_the_room_kept_for_them_are_clear_of_the_strip(corpus, policies) -> None:  # noqa: F811
+    """FOLLOWUPS 578: the yard lets low steps to the lot line, and the strip is
+    inside it. The room the next placement keeps stands clear of it too."""
+    from flats.designs.model import StairRoom
+    from flats.ingest import quadfit
+
+    strip = shapely.box(X0 + W - 12, Y0, X0 + W, Y0 + D)
+    for ways, on in (((), True), ((_way(),), False)):
+        row, _ = _bridged(PORTLAND, *ways)
+        (s,) = screen_lot(lot_from_row(row, corpus.layers), [pod()], rules=corpus, policy=policies[0],
+                          relief=policies[1], step_deg=30.0)
+        grounds = [quadfit._stair_ground(s, s.lot, dataclasses.replace(s.envelope.setbacks, side_ft=0.0))]
+        grounds += quadfit.stair_yards_of(s).ground.values()
+        for risers in (0, 1):
+            kept = dataclasses.replace(s, design=s.design.reserving(StairRoom(lot_ft=3.0, yard_risers=risers, passes=1)))
+            grounds.append(quadfit.stair_lot_of(kept).lot)
+        assert any(g.intersection(strip).area > 1.0 for g in grounds) is on
+        got = quadfit.cap_inputs(s)["others"]
+        assert got is None if on else got.equals(s.lot.others_way.off)
+
+
+def test_a_ways_own_ground_off_the_table(monkeypatch) -> None:
+    lot = shapely.box(X0, Y0, X0 + W, Y0 + D)
+    held = {TLID: (_way(),), "A": (_middle(),), "B": (_way(status=ow.CLEAR),)}
+    monkeypatch.setattr(ow, "load", lambda *a: held)
+    assert _same(ow.own_ground(TLID.replace(" ", "  "), lot), shapely.box(X0 + W - 12, Y0, X0 + W, Y0 + D))
+    assert _same(ow.own_ground("A", lot), shapely.box(X0 + 30, Y0, X0 + 50, Y0 + D))
+    assert ow.own_ground("B", lot) is None and ow.own_ground("C", lot) is None
+
+
 def test_a_private_road_is_not_shut_to_the_lots_own_drive(corpus) -> None:  # noqa: F811
     row, _ = _bridged(PORTLAND, _way(kind=ow.PRIVATE_ROAD, serves="Tracie Ln"))
     got = lot_from_row(row, corpus.layers).others_way

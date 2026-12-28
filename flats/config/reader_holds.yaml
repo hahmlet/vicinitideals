@@ -239,13 +239,6 @@ lots:
   "1N1W01CA  -09700": {item: 576, why: "one concrete driveway sits across the line with the home next door and is the way to both rear garages; the building is drawn on this lot's half"}
   "1S2E18AD  -02100": {item: 576, why: "one driveway sits across the line with the home next door, which has no other driveway seen; this plan's drive and parking are drawn on it"}
   "1N2E33DC  -03500": {item: 576, why: "the home next door appears to reach its back yard with vehicles across this lot's gravel, where the parking and building are drawn; not settled"}
-  # Front steps on a private road, or on a neighbour's only drive: that ground comes off the lot (ruling 2026-12-23-others-way-off-the-lot). 578 measures them.
-  "1S2E15BB  -08100": {item: 578, why: "the step at the street-end front door would stand about 2 and a half feet out on SE Liebe St, a private road that runs across the front of this lot"}
-  "1S2E15BB  -09200": {item: 578, why: "the steps at the street-end front door would stand about 3 ft out on SE Liebe St, a private road that runs across the front of this lot"}
-  "1S2E15DD  -01700": {item: 578, why: "the steps at all four front doors would stand about 2 and a half feet out on SE Carlton St, a private road that runs across the front of this lot"}
-  "1S2E15DD  -02000": {item: 578, why: "the steps at all four front doors would stand about 2 and a half feet out on SE Carlton St, a private road that runs across the front of this lot"}
-  "1S2E15DD  -02100": {item: 578, why: "the street end has too few windows unless home 1's front door is there, and the step at that door would stand about 2 and a half feet out on SE Carlton St, a private road that runs across the front of this lot"}
-  "1S2E21CC  -03400": {item: 578, why: "the steps at three front doors would stand 2 to 3 feet out on the only driveway of the neighbour behind"}
   # The rest of 576's sharper suspects, read 2026-12-28: a neighbour's way on the lot, not measured (ruling 2026-12-23-others-way-off-the-lot).
   "1N1E13DC  -04400": {item: 576, why: "one driveway sits across the line with the home next door and is the way to both rear garages; this plan's drive is drawn on it"}
   "1N1E14DB  -16000": {item: 576, why: "the paved driveway to the garage next door runs about 3 ft onto this lot, and the parking is drawn over about a foot and a half of it"}

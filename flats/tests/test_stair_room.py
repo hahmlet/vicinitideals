@@ -1388,3 +1388,55 @@ def _reds(s, check):
 
     v = dataclasses.replace(s.signed, triage=Triage.red, binds=(flag_plan.Bind(check, 1.0, 0.0, 1.0),))
     return dataclasses.replace(s, signed=v, screening=v)
+
+
+# --- somebody else's road or only driveway across the lot (FOLLOWUPS 578) ----------
+
+
+def _on_way(doors, others, *, lot=shapely.box(-10, -15, 100, 90), yards=True):
+    """The front wall is y = 0, the street south of it; the whole lot less
+    ``others`` is ground for every count of steps, as Portland's low steps read."""
+    s = foundation_settings.load()
+    ground = lot if others is None else lot.difference(others)
+    return fc.stair_room_of(frame(RING, STREET), SimpleNamespace(doors=doors), s, lot=lot, court=None, lane=None,
+                            standoff_ft=5.0, beside=False, yards={0: ground} if yards else None, others=others)
+
+
+@pytest.mark.parametrize("yards", [True, False])
+def test_steps_do_not_stand_on_a_private_road_the_yard_would_let_them_into(yards) -> None:
+    """1S2E15BB  -09200 and four more, GREEN with steps 2 to 3.4 ft out on one."""
+    road = shapely.box(-10, -15, 100, -1)
+    run = model.unit_run_in(2, foundation_settings.load()) / 12
+    assert _on_way([_door("front", 20.0, 2)], None, yards=yards)["hits"] == []
+    got = _on_way([_door("front", 20.0, 2), _door("back", 20.0, 2)], road, yards=yards)
+    (hit,) = got["hits"]
+    assert (hit["door"], hit["hits"], hit[fc.OTHERS]) == ("front door 1", fc.YARD, True)
+    assert hit["by_ft"] == pytest.approx(run - 1.0, abs=0.2)
+    assert got["need"]["lot_ft"] == pytest.approx(run, abs=0.01) and got["need"][fc.YARD_RISERS] == 2
+    assert "somebody else's road" in fc._hit_words(got["hits"]) and "required yard" not in fc._hit_words(got["hits"])
+
+
+def test_a_landing_level_with_the_ground_keeps_off_it_too(green) -> None:
+    road = shapely.box(-10, -15, 100, -1)
+    got = _on_way([_door("front", 20.0, 0)], road)
+    (hit,) = got["hits"]
+    assert (hit["risers"], hit["hits"], hit["by_ft"]) == (0, fc.YARD, pytest.approx(2.0, abs=0.2))
+    # No step stands in a yard: only the way and the lot line are kept clear of.
+    assert got["need"]["lot_ft"] == 3.0 and fc.YARD_RISERS not in got["need"]
+    held = fc.no_room(_with_hits(green, hits=[hit]))
+    assert held.signed.colour.value == "yellow" and not held.signed.binds
+
+
+def test_steps_within_half_a_foot_of_it_are_noted_not_held() -> None:
+    """1S2E01DC  -03000: an inch is not a failure (Steph 2026-12-14)."""
+    run = model.unit_run_in(1, foundation_settings.load()) / 12
+    got = _on_way([_door("front", 20.0, 1)], shapely.box(-10, -15, 100, 0.3 - run))
+    assert got["hits"] == [] and [h["by_ft"] for h in got["tight"]] == [pytest.approx(0.3, abs=0.2)]
+    assert _on_way([_door("front", 20.0, 1)], shapely.box(-10, -15, 100, 0.9 - run))["hits"]
+
+
+def test_steps_right_across_a_narrow_way_are_not_near_its_far_side() -> None:
+    way = shapely.box(-10, -4.2, 100, -1)
+    run = model.unit_run_in(2, foundation_settings.load()) / 12
+    (hit,) = _on_way([_door("front", 20.0, 2)], way)["hits"]
+    assert run > 4.2 and hit["by_ft"] == pytest.approx(3.2, abs=0.05)
