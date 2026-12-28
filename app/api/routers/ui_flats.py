@@ -4337,11 +4337,48 @@ async def _lot_counts(
     return {"verdict": verdicts, "if_signed": colours, "lots": sum(colours.values())}
 
 
+def _cars_seated(checks: Mapping[str, Any]) -> tuple[int | None, bool]:
+    """How many cars the stored plan seats, and whether they sit only inside
+    the 6-inch survey margin (then the count is the one charged).
+
+    The screen's own count (``stalls.seated``) asks the lot for a row in the
+    plainest court, not in the longer or wider one the plan was drawn with, so
+    it wrote 0 beside 1,818 GREEN plans that seat every car (FOLLOWUPS 583).
+    Where it falls short of the charge the stored plan is asked instead: a
+    building and court drawn standing whole on the lot (``drawing.fits``) were
+    searched at the charged count, so that is the count they hold, once the
+    court was driven and passed. A plan never driven gives no count (None). A
+    lot whose plan does not stand, or whose court fails, keeps the 0.
+    """
+    stalls, fit = checks.get("stalls") or {}, checks.get("fit") or {}
+    charged, seated = stalls.get("charged"), stalls.get("seated")
+    if not charged or seated is None or seated >= charged:
+        return seated, False
+    drawing = checks.get("drawing") or {}
+    if not drawing:  # a run from before the plan was stored
+        return (charged, True) if fit.get("tight") else (seated, False)
+    missed = {b.get("check") for b in checks.get("binds") or []} | set(checks.get("failing") or [])
+    if missed & {"fit_ft", "steep_ground", "court_turns", "parking_stalls", "parking_cap"}:
+        return seated, False
+    if not (drawing.get("fits") and drawing.get("building") and drawing.get("court")):
+        return seated, False
+    if "court_turns" in (checks.get("unchecked") or []):
+        return None, False
+    # A tight fit (6 inches or less either way, Steph 2026-09-25) whose plan,
+    # building AND court, is the one inside the margin: said in words, not as
+    # a count the survey has yet to settle (FOLLOWUPS 222 green check).
+    slack = fit.get("slack_ft")
+    if drawing.get("tight") or (fit.get("tight") and slack is not None and slack < 0):
+        return charged, True
+    return charged, False
+
+
 def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None, tlid: str = "") -> dict[str, Any]:
     """One design's answer on one lot, flattened for the template. The verdict
     is the first key and the signed colour the second, on purpose."""
     checks = row.checks or {}
     stalls = checks.get("stalls") or {}
+    seated, seated_tight = _cars_seated(checks)
     leaning = checks.get("leaning") or {}
     colour = _colour_of(checks)
     ruled = bool(checks.get("colour"))
@@ -4412,18 +4449,8 @@ def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None, tlid: str =
         # the fall across the ground it stands on; absent before it was read.
         "slope": _slope_words(checks.get("slope")) if screened else None,
         "stalls_charged": stalls.get("charged"),
-        "stalls_seated": stalls.get("seated"),
-        # A tight fit (6 inches or less either way, Steph 2026-09-25) whose
-        # charged plan -- building AND parking court -- is the one inside the
-        # margin: the exact count stops short of the floor, so it reads 0
-        # seated though the colour was charged for every car. Said in words
-        # rather than as "0 seated" (FOLLOWUPS 222 green check).
-        "stalls_tight": bool(
-            fit.get("tight")
-            and stalls.get("charged")
-            and stalls.get("seated") is not None
-            and stalls["seated"] < stalls["charged"]
-        ),
+        "stalls_seated": seated,
+        "stalls_tight": seated_tight,
         "band": stalls.get("band"),
         "ask": checks.get("ask"),
         "ask_words": str(checks.get("ask") or "").replace("_", " "),
