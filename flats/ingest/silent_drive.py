@@ -1,5 +1,6 @@
 """A drive let into the side yard its code is silent on, at a set distance off
-the line (FOLLOWUPS 351; Steph 2026-12-27, unincorporated Clackamas County).
+the line (FOLLOWUPS 351; Steph 2026-12-27, unincorporated Clackamas County),
+and in every other silent code a plan clear of that yard (FOLLOWUPS 564).
 
 The county's zoning code says neither yes nor no to a driveway in a side
 setback, so a plan that needs one was YELLOW. Steph said yes to the drive. How
@@ -23,10 +24,20 @@ yes to the drive says nothing of a plan whose parking needs the yard as well. A
 plan RED at a distance is no reason to turn a lot RED, for it narrows what the
 screen already let the lot have.
 
-Not asked: a corner lot (no drive is let into its side yard); a zone whose code
-prints a planted strip along the lot line, which the drive must keep already;
-and a lot already RED, for keeping the drive further off gives it no room it
-did not have.
+Not asked in the county: a corner lot (no drive is let into its side yard), and
+a zone whose code prints a planted strip along the lot line, which the drive
+must keep already. Nor anywhere a lot already RED, for keeping the drive further
+off gives it no room it did not have.
+
+**Everywhere else a code is silent** (FOLLOWUPS 564) nobody has said yes, and a
+lot that fits only with its drive or parking in the side yard stays YELLOW. That
+is asked early, of one fit: a lot held then is never tried with the building
+turned, its street door at the end, or stood elsewhere, which may keep out of
+the yard. So a lot held for the silence is screened again the whole way with the
+drive and the parking both kept out of the side yard -- the first of the
+county's distances and no other -- and takes that plan where it is GREEN, or
+where the silence was all it answers. The drive is measured as drawn, all the way to
+the street (:func:`drive_clear`), so it leans on nothing the code does not say.
 
 Every plan left standing its drive in the side yard says how far off the line
 it is, for the county to confirm at permit (:data:`FLAG`; the colour does not
@@ -44,8 +55,10 @@ from flats.score import flags as flag_plan
 from flats.score.paper import lot_line_buffer_ft, side_yard_gaps, side_yard_mode
 
 FLAG = "DRIVE-IN-SIDE-YARD"
+#: What a lot that fits only by the side yard its code is silent on is held for.
+SILENT = "SIDE-YARD-PARKING-SILENT"
 #: What asks for the drive to be stood further off.
-ASKED = frozenset({"SIDE-YARD-PARKING-SILENT", "ACCESS-DRIVEWAY-LOT-LINE"})
+ASKED = frozenset({SILENT, "ACCESS-DRIVEWAY-LOT-LINE"})
 #: How far a drawn court may come inside the setback line, feet: the drawing's
 #: own rounding.
 TOL_FT = 0.1
@@ -74,8 +87,11 @@ class LaneAt:
 
         got = self._rules.resolve(*args, **kwargs)
         side = _side_ft(got)
-        if str(got.jurisdiction) not in side_yard_gaps() or side is None:
+        if side is None:
             return got
+        if str(got.jurisdiction) not in side_yard_gaps():
+            # Nobody's yes: out of the yard, or as the code is read.
+            return screen._with_side_yard_mode(got, "none") if self._gap_ft >= side else got
         clear = self._gap_ft >= side or side_yard_mode(got) == "none" or lot_line_buffer_ft(got) > 0
         got = screen._with_side_yard_mode(got, "none" if clear else "lane")
         return dataclasses.replace(got, lane_gap_ft=min(self._gap_ft, side))
@@ -144,6 +160,13 @@ def court_clear(s: Any) -> bool:
     return side is not None and off is not None and off + TOL_FT >= side
 
 
+def drive_clear(s: Any) -> bool:
+    """Whether the drive ``s`` draws stands out of the side yard all the way to
+    the street; no where nothing drawn measures it."""
+    side, off = _side_ft(s.rules), drawn_off_ft(s)
+    return side is not None and off is not None and off + TOL_FT >= side
+
+
 def noted(s: Any) -> Any:
     """``s`` with a note of how far off the side line its drive stands, where
     that is inside the side yard. The colour does not move."""
@@ -167,15 +190,18 @@ def noted(s: Any) -> Any:
     return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
 
 
+def _answered(s: Any) -> bool:
+    """Whether a ruling lets the drive into the side yard of ``s``'s place."""
+    return str(getattr(s.rules, "jurisdiction", "")) in side_yard_gaps()
+
+
 def _asks(s: Any, in_yard: Callable[[Any], bool]) -> bool:
     """Whether ``s`` is an answer another distance may better."""
-    if (
-        str(getattr(s.rules, "jurisdiction", "")) not in side_yard_gaps()
-        or not held_plan.rank(s)
-        or s.lot.facts.corner
-        or _side_ft(s.rules) is None
-        or lot_line_buffer_ft(s.rules) > 0
-    ):
+    if not held_plan.rank(s) or _side_ft(s.rules) is None:
+        return False
+    if not _answered(s):
+        return held_plan.rank(s) != held_plan.GREEN and SILENT in _holds(s)
+    if s.lot.facts.corner or lot_line_buffer_ft(s.rules) > 0:
         return False
     if held_plan.rank(s) == held_plan.GREEN:
         return in_yard(s)
@@ -199,24 +225,28 @@ def checked(
     def one(s: Any) -> Any:
         if not _asks(s, in_yard):
             return s
-        green = held_plan.rank(s) == held_plan.GREEN
+        green, answered = held_plan.rank(s) == held_plan.GREEN, _answered(s)
         design = next((d for d in designs if d.key == s.design.key), s.design)
         side = _side_ft(s.rules)
         kept, holds = None, _holds(s)
-        for gap in (side, *(g for g in side_yard_gaps()[str(s.rules.jurisdiction)][0] if g < side)):
+        gaps = side_yard_gaps()[str(s.rules.jurisdiction)][0] if answered else ()
+        for gap in (side, *(g for g in gaps if g < side)):
             found = again(_again(lot, gap), design, gap)
             if found is None or not held_plan.rank(found) or not court_clear(found):
                 continue
+            if not answered and not drive_clear(found):
+                continue
             if held_plan.rank(found) == held_plan.GREEN:
-                return noted(found)
+                return noted(found) if answered else found
             # Held for something else alone: the silence is answered.
-            if not green and kept is None and _holds(found) < holds and not ASKED & _holds(found):
+            asked = ASKED if answered else {SILENT}
+            if not green and kept is None and _holds(found) < holds and not asked & _holds(found):
                 kept = found
         if kept is not None:
-            return noted(kept)
+            return noted(kept) if answered else kept
         return noted(s) if green else s
 
     return [one(s) for s in got]
 
 
-__all__ = ["ASKED", "FLAG", "LaneAt", "checked", "court_clear", "drawn_off_ft", "noted"]
+__all__ = ["ASKED", "FLAG", "LaneAt", "checked", "court_clear", "drawn_off_ft", "drive_clear", "noted"]
