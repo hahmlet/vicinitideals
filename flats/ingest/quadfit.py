@@ -402,6 +402,7 @@ from flats.score.paper import (
     side_column,
     side_column_across,
     side_yard_mode,
+    yards_kept_clear,
     side_yard_stated_mode,
     side_court,
     side_yard_court_overlap_ft,
@@ -21531,13 +21532,20 @@ CAP_DOORS_MAX = 60
 CAP_SCREENED_MAX = 8
 
 
-def _cap_streets(s: Screened) -> tuple[cap_layouts.Street, ...]:
+def _cap_streets(s: Screened, *, ruled: bool = True) -> tuple[cap_layouts.Street, ...]:
     """The lot's streets, each with what the zone binds parking to along it
-    (:class:`flats.ingest.cap_layouts.Street`)."""
+    (:class:`flats.ingest.cap_layouts.Street`). ``ruled`` off leaves out the
+    front yard only the ruling on a silent code keeps parking behind
+    (2026-11-08-no-front-yard-parking-silent-codes): a court there is held out
+    of GREEN, not a miss."""
     edges = getattr(s, "street_edges", None) or s.lot.edges
     if edges is None:
         return ()
-    kept_behind = {*court_behind_lines(s), *court_yard_lines(s)}
+    if ruled or (s.rules.get(PARKING_FRONT_BAN) is True and PARKING_FRONT_BAN not in set(s.rules.exempted)):
+        kept_behind = {*court_behind_lines(s), *court_yard_lines(s)}
+    else:
+        stated = () if s.rules.get(PARKING_BEHIND_STREET) == BEHIND_FRONT else court_behind_lines(s)
+        kept_behind = {*stated, *busy_fronts.townhouse_lines(s)}
     share, run = (
         None if s.rules.get(name) is None else float(s.rules.get(name))
         for name in ("parking_area_max_frontage_pct", "parking_area_max_width_ft")
@@ -21604,6 +21612,8 @@ def cap_layout_placed(
         or {b.check for b in s.signed.binds} - FRONTAGE_CAPS
     ):
         return s
+    from shapely.geometry import Polygon
+
     from flats.ingest.flatter import FRONT_TOL_FT, _max_front_ft
     from flats.ingest.wall_openings import restood
 
@@ -21686,8 +21696,9 @@ def cap_layout_placed(
     # a drawing cannot take yet: one that keeps every cap on paper leaves the
     # lot a question (FOLLOWUPS 577).
     whole = whole and not (frontage and cap_layouts.loose_keeps(
-        s, _cap_streets(s), front_max, ground,
+        s, _cap_streets(s, ruled=False), front_max, ground,
         lambda building, court: _paper_clear(s, building, court),
+        side_yards=_side_yard_open(s.rules), off=_taken(s.lot, Polygon()),
     ))
     if held is not None:
         return held if whole else dataclasses.replace(held, cap_untried=True)
@@ -21695,6 +21706,15 @@ def cap_layout_placed(
         dataclasses.replace(s, cap_untried=True), dataclasses.replace(s.facts, cap_layout_untried=True),
         policy=policy, relief=relief,
     )
+
+
+def _side_yard_open(rules: Any) -> bool:
+    """Whether nothing read keeps parking out of a side yard: the code lets it
+    in, is silent (:func:`flats.score.paper.side_yard_mode`'s field with the
+    silence held out of GREEN) or was never read for it."""
+    if rules.get("parking_side_prohibited") is True or yards_kept_clear(rules):
+        return False
+    return rules.get("parking_side_yard_allowed") in (None, "lane_and_court")
 
 
 def _drive_past_cap(s: Screened, lot: QuadfitLot) -> bool:

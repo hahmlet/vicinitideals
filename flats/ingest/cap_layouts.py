@@ -81,6 +81,9 @@ BESIDE_DEG = 25.0
 LOOSE_TURN_DEG = 15.0
 LOOSE_STEP_FT = 5.0
 LOOSE_BEND_DEG = 60.0
+#: How far off a neighbour's line a court in a street yard stands at the most
+#: asked of it, feet.
+YARD_OFF_FT = 5.0
 #: Pairs :func:`loose_keeps` measures exactly before it calls the rest untried.
 LOOSE_MAX = 200
 #: Placements whose drive is looked for, at most, per screen of a lot.
@@ -212,6 +215,44 @@ def _past(corners: tuple[np.ndarray, np.ndarray], line: Line) -> tuple[Line, np.
     return line, way, (out * way[:, None]).max(-1)
 
 
+def _pieces(lines: Sequence[Line], corners: tuple[np.ndarray, np.ndarray]) -> tuple[list[tuple[Any, ...]], np.ndarray]:
+    """Each of a street's ``lines`` with how long it is, which way off it each
+    building given by its ``corners`` stands and the building's :func:`_span`;
+    and how far each building's farthest corner is from the street: what
+    :func:`_faced` reads."""
+    xs, ys = corners
+    out = []
+    off = np.full(xs.shape, np.inf)
+    for x1, y1, x2, y2 in lines:
+        long = math.hypot(x2 - x1, y2 - y1)
+        if long < 0.1:
+            continue
+        across = ((ys - y1) * (x2 - x1) - (xs - x1) * (y2 - y1)) / long
+        run = ((xs - x1) * (x2 - x1) + (ys - y1) * (y2 - y1)) / long
+        off = np.minimum(off, np.hypot(across, run - np.clip(run, 0.0, long)))
+        way = np.where(across.mean(-1) < 0, -1.0, 1.0)
+        line = (x1, y1, x2, y2)
+        out.append((line, long, way, _span(xs, ys, line, way)))
+    return out, off.max(-1)
+
+
+def _faced(
+    pieces: Sequence[tuple[Any, ...]], far: np.ndarray, xs: np.ndarray, ys: np.ndarray, at: np.ndarray
+) -> np.ndarray:
+    """The feet of a street each court faces past the buildings ``at``, square
+    to each of its lines in turn, none where the court stands farther from the
+    street than all of the building: as
+    :func:`flats.fit.frontage.street_runs_bounded` looks, where a street that
+    bends is no one line."""
+    out = np.zeros(len(at))
+    for line, long, way, (b_out, b_lo, b_hi) in pieces:
+        c_out, c_lo, c_hi = _span(xs, ys, line, way[at])
+        c_lo, c_hi = np.clip(c_lo, 0.0, long), np.clip(c_hi, 0.0, long)
+        hid = np.clip(np.minimum(c_hi, b_hi[at]) - np.maximum(c_lo, b_lo[at]), 0.0, None)
+        out += np.where(c_out >= far[at], 0.0, c_hi - c_lo - np.where(c_out < b_out[at] - AHEAD_FT, 0.0, hid))
+    return out
+
+
 def _heads(named: Sequence[Line], turn: float) -> tuple[bool, bool]:
     """Whether a drive along x, and one along y, of a frame turned ``turn``
     degrees could cross a line of ``named``: one it does not run beside."""
@@ -244,13 +285,24 @@ def trimmed(s: Any) -> list[Spot]:
 
 
 def loose_keeps(
-    s: Any, streets: Sequence[Street], front_max_ft: float | None, ground: Any, clear: Callable[[Any, Any], bool]
+    s: Any,
+    streets: Sequence[Street],
+    front_max_ft: float | None,
+    ground: Any,
+    clear: Callable[[Any, Any], bool],
+    *,
+    side_yards: bool = False,
+    off: Any = None,
 ) -> bool:
     """Whether the building and the smallest court a car was seen to use could
     stand anywhere on the lot, each at its own angle, with every cap kept
     (``clear``, asked of the two), a straight strip as wide as a drive from an
     end of the court's aisle to a street the code lets the drive use, and the
-    ground the zone keeps left. An estimate for a question, not a plan: the
+    ground the zone keeps left. The court is its paving alone, the strip kept
+    between it and the building's wall left out, and stands as far as that off
+    the building at any side. The yard along a street of ``streets`` not
+    ``behind`` is ground for it, and with ``side_yards`` every yard, less
+    ``off``. An estimate for a question, not a plan: the
     strip is not driven, and where there are more pairs than were measured, or
     none could be laid out, the answer is True."""
     env = None if s.envelope is None else s.envelope.geom
@@ -261,16 +313,21 @@ def loose_keeps(
         return True
     env, lot = env.buffer(0), s.lot.lot_geom.buffer(0)
     drawn = (s.drawing or {}).get("court")
+    yards = _yards(env, lot, streets, side_yards)
+    if off is not None and not off.is_empty:
+        yards = [yard.difference(off) for yard in yards]
     pave = shapely.union_all([
-        env, *([] if ground is None else [ground.buffer(0)]),
+        env, *yards, *([] if ground is None else [ground.buffer(0)]),
         *([Polygon(drawn).buffer(0)] if drawn and len(drawn) >= 4 else []),
     ]).intersection(lot)
-    court = min(found, key=lambda c: (c.along, c.deep))
+    gap = side_drive._aisle_reads(s)[0]
+    sizes = {(c.along, c.deep - gap) for c in found if c.deep > gap}
+    least = tuple(sorted(a for a in sizes if not any(b != a and b[0] <= a[0] and b[1] <= a[1] for b in sizes)))
     turns = tuple(pdx_behind._bearings(s, [ln for st in streets for ln in st.lines]))
-    key = (exact(env), exact(pave), exact(lot), tuple(map(tuple, ring)), tuple(streets), front_max_ft, tuple(named), turns, court)
+    key = (exact(env), exact(pave), exact(lot), tuple(map(tuple, ring)), tuple(streets), front_max_ft, tuple(named), turns, least, gap)
     pairs = kept(
         s.lot, "cap loose", key,
-        lambda: _loose(env, pave, lot, ring, streets, front_max_ft, named, turns, court, side_drive._width(s)),
+        lambda: _loose(env, pave, lot, ring, streets, front_max_ft, named, turns, least, gap, side_drive._width(s)),
     )
     for n, (building, parked, strip) in enumerate(pairs):
         if n >= LOOSE_MAX:
@@ -278,6 +335,22 @@ def loose_keeps(
         if clear(building, parked) and pdx_behind.ground_left(s, building, parked.union(strip.intersection(lot))):
             return True
     return False
+
+
+def _yards(env: Any, lot: Any, streets: Sequence[Street], every: bool) -> list[Any]:
+    """The ground between the envelope and each street that does not keep
+    parking behind the building, or with ``every`` all the lot, as far off the
+    lot's other lines as the envelope is, or :data:`YARD_OFF_FT`."""
+    named = [MultiLineString([[ln[:2], ln[2:]] for ln in st.lines]) for st in streets]
+    other = lot.boundary.difference(shapely.union_all(named).buffer(1.0))
+    off = min(env.distance(other), YARD_OFF_FT) if not other.is_empty else 0.0
+    inside = lot.difference(other.buffer(off)) if off > 0 else lot
+    if every:
+        return [inside.buffer(0)]
+    return [
+        inside.intersection(lines.buffer(env.distance(lines) + 1.0)).buffer(0)
+        for st, lines in zip(streets, named) if not st.behind
+    ]
 
 
 def _loose(
@@ -289,11 +362,13 @@ def _loose(
     front_max_ft: float | None,
     named: Sequence[Line],
     turns: Sequence[float],
-    court: Court,
+    sizes: Sequence[tuple[float, float]],
+    gap_ft: float,
     drive_ft: float,
 ) -> tuple[tuple[Any, Any, Any], ...]:
-    """:func:`loose_keeps`' building, court and strip, of exactly these: no
-    more than one pair past :data:`LOOSE_MAX`."""
+    """:func:`loose_keeps`' building, court (one of ``sizes``, along its aisle
+    and across it) and strip, of exactly these: no more than one pair past
+    :data:`LOOSE_MAX`."""
     (ax, ay), (bx, by), (cx, cy) = (p[:2] for p in ring[:3])
     size = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
     angles = sorted({round(t % 180.0, 3) for turn in turns for t in (turn, turn + 90.0)}
@@ -321,7 +396,9 @@ def _loose(
     if front_max_ft is not None and len(buildings):
         front = MultiLineString([[ln[:2], ln[2:]] for st in streets for ln in st.lines])
         buildings = buildings[shapely.distance(front, buildings) <= front_max_ft]
-    parks, park_at = stood(court.along, court.deep, pave)
+    stands = [(along, *stood(along, deep, pave)) for along, deep in sizes]
+    parks, park_at = (np.concatenate([x[i] for x in stands]) if stands else np.array([]) for i in (1, 2))
+    longs = np.concatenate([np.full(len(x[1]), x[0]) for x in stands]) if stands else np.array([])
     if not len(buildings) or not len(parks):
         return ()
 
@@ -340,7 +417,7 @@ def _loose(
         side = (lot.representative_point().y - y1) * (x2 - x1) - (lot.representative_point().x - x1) * (y2 - y1)
         way = -1.0 if side < 0 else 1.0
         sees.append((
-            st, sum(math.hypot(q[2] - q[0], q[3] - q[1]) for q in st.lines),
+            st, sum(math.hypot(q[2] - q[0], q[3] - q[1]) for q in st.lines), _pieces(st.lines, (bxs, bys)),
             _span(bxs, bys, line, np.full(len(buildings), way)), _span(pxs, pys, line, np.full(len(parks), way)),
         ))
     mouths = np.array([
@@ -352,14 +429,15 @@ def _loose(
     ground = lot.union(kerb)
     shapely.prepare(ground)
     out: list[tuple[Any, Any, Any]] = []
+    all_ = np.arange(len(buildings))
     for i, parked in enumerate(parks):
         ok = np.ones(len(buildings), dtype=bool)
-        for st, length, (b_out, b_lo, b_hi), (c_out, c_lo, c_hi) in sees:
-            ahead = c_out[i] < b_out - AHEAD_FT
+        for st, length, pieces, (b_out, _, _), (c_out, _, _) in sees:
             if st.behind:
-                ok &= ~ahead
-            hid = np.clip(np.minimum(c_hi[i], b_hi) - np.maximum(c_lo[i], b_lo), 0.0, None)
-            faced = c_hi[i] - c_lo[i] - np.where(ahead, 0.0, hid)
+                ok &= c_out[i] >= b_out - AHEAD_FT
+            if st.share_pct is None and st.run_ft is None:
+                continue
+            faced = _faced(*pieces, pxs[i:i + 1], pys[i:i + 1], all_)
             if st.share_pct is not None:
                 ok &= faced <= st.share_pct / 100.0 * length
             if st.run_ft is not None:
@@ -367,10 +445,10 @@ def _loose(
         at = np.flatnonzero(ok)
         if not len(at):
             continue
-        at = at[shapely.distance(buildings[at], parked) > 0.0]
+        at = at[shapely.distance(buildings[at], parked) >= gap_ft - pdx_behind.TOL_FT]
         if not len(at):
             continue
-        for strip in _strips(parked, float(park_at[i]), court.along, mouths, drive_ft, ground):
+        for strip in _strips(parked, float(park_at[i]), float(longs[i]), mouths, drive_ft, ground):
             free = at[shapely.distance(buildings[at], strip) > 0.0]
             for k in free[:: max(1, len(free) // 3)][:3]:
                 out.append((buildings[k], parked, strip))
@@ -414,7 +492,8 @@ def candidates(
     street_off_ft: float = 0.0,
 ) -> Found:
     """The placements that could keep every cap, by an estimate that reads
-    each street as its longest line: best first, taken in turn from each way
+    each street as its longest line or line by line, whichever gives the
+    court less of it: best first, taken in turn from each way
     of standing the two (the frame, the building's turn, the wall, the way
     in). ``ground`` is where a court may stand past the envelope (the rear
     yard, :class:`flats.fit.rectangle.Fitter`'s), ``named`` the street lines a
@@ -516,7 +595,8 @@ def _placements(
                 x1, y1, x2, y2 = line
                 mid = (gy + deep / 2 - y1) * (x2 - x1) - (gx + wide / 2 - x1) * (y2 - y1)
                 way = np.where(mid < 0, -1.0, 1.0)
-                stands.append((st, line, length, way, _span(*corners, line, way)))
+                pieces = _pieces([seg(ln) for ln in st.lines], corners)
+                stands.append((st, line, length, way, _span(*corners, line, way), pieces))
             pasts = [_past(corners, seg(st.past)) for st in streets if st.past is not None]
 
             def keeps(x0: Any, y0: Any, x1: Any, y1: Any, at: np.ndarray) -> np.ndarray:
@@ -524,7 +604,7 @@ def _placements(
                 where they must and face no more of a street than its cap."""
                 cxs, cys = pdx_behind._corners(x0, y0, x1, y1)
                 ok = np.ones(len(at), dtype=bool)
-                for st, line, length, way, (b_out, b_lo, b_hi) in stands:  # noqa: B023
+                for st, line, length, way, (b_out, b_lo, b_hi), pieces in stands:  # noqa: B023
                     c_out, c_lo, c_hi = _span(cxs, cys, line, way[at])
                     ahead = c_out < b_out[at] - AHEAD_FT
                     if st.behind:
@@ -532,6 +612,8 @@ def _placements(
                     # What of the court the building does not stand in front of.
                     hid = np.clip(np.minimum(c_hi, b_hi[at]) - np.maximum(c_lo, b_lo[at]), 0.0, None)
                     faced = np.where(ahead, c_hi - c_lo, c_hi - c_lo - hid)
+                    if st.share_pct is not None or st.run_ft is not None:
+                        faced = np.minimum(faced, _faced(*pieces, cxs, cys, at))
                     if st.share_pct is not None:
                         ok &= faced <= st.share_pct / 100.0 * length * FACED_SPARE
                     if st.run_ft is not None:

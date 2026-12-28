@@ -195,11 +195,12 @@ def test_a_free_standing_court_is_off_the_building_with_a_way_out(over) -> None:
     clear = lambda b, c: asked.append((b, c)) or False  # noqa: E731
     got = cap_layouts.loose_keeps(over, q._cap_streets(over), None, None, clear)
     assert asked and got is (len(asked) >= cap_layouts.LOOSE_MAX)
-    court = min((c for c in cap_layouts.courts(over) if not c.lane_ft), key=lambda c: (c.along, c.deep))
+    gap = 5.0
+    sizes = [c.along * (c.deep - gap) for c in cap_layouts.courts(over) if not c.lane_ft]
     env = over.envelope.geom.buffer(0.5)
     for building, parked in asked:
-        assert env.covers(building) and env.covers(parked) and building.distance(parked) > 0
-        assert parked.area == pytest.approx(court.along * court.deep, abs=0.1)
+        assert env.covers(building) and env.covers(parked) and building.distance(parked) >= gap - 0.1
+        assert any(parked.area == pytest.approx(size, abs=0.1) for size in sizes)
         assert building.area == pytest.approx(shapely.Polygon(over.drawing["building"]).area, abs=0.5)
     # One that keeps the cap is a yes, and none that stands is a no.
     assert cap_layouts.loose_keeps(over, q._cap_streets(over), None, None, lambda b, c: True)
@@ -427,3 +428,37 @@ def test_a_yellow_layout_waits_for_the_court_fixes_left(monkeypatch, later) -> N
     asked.clear()
     plain = at((1.0, 0.0, 0.0), "yellow")
     assert q._other_stair_fixes(first, plain, plain, placed) is plain and not asked
+
+
+def test_a_street_that_bends_is_faced_line_by_line() -> None:
+    """1N436AC01800's 37 ft of street is two lines, 19 ft the longer: read as
+    one line, a court out of the far half of the bend faced all of it."""
+    import numpy as np
+
+    lines = [(0.0, 0.0, 20.0, 0.0), (20.0, 0.0, 20.0 + 14.0, -14.0)]
+    box = lambda x0, y0, x1, y1: (np.array([[x0, x1, x1, x0]]), np.array([[y0, y0, y1, y1]]))  # noqa: E731
+    pieces = cap_layouts._pieces(lines, box(0.0, 10.0, 20.0, 40.0))
+    at = np.array([0])
+    # Behind the building, off the lot's side, and in front of it.
+    assert cap_layouts._faced(*pieces, *box(0.0, 45.0, 20.0, 60.0), at)[0] == 0.0
+    assert cap_layouts._faced(*pieces, *box(-30.0, 12.0, -5.0, 30.0), at)[0] == 0.0
+    assert cap_layouts._faced(*pieces, *box(5.0, 2.0, 12.0, 8.0), at)[0] >= 7.0
+
+
+@pytest.mark.parametrize(
+    ("rules", "open_"),
+    [
+        ({}, True), ({"parking_side_yard_allowed": "lane_and_court"}, True),
+        ({"parking_side_yard_allowed": "lane"}, False), ({"parking_side_yard_allowed": "none"}, False),
+        ({"parking_side_prohibited": True}, False), ({"parking_required_yard_prohibited": True}, False),
+    ],
+)
+def test_a_side_yard_the_code_closes_is_no_ground_for_the_question(rules, open_) -> None:
+    assert q._side_yard_open(rules) is open_
+
+
+def test_a_silent_front_yard_is_ground_for_the_question_only(over) -> None:
+    ruled = q._cap_streets(over)
+    stated = q._cap_streets(over, ruled=False)
+    assert [st.lines for st in ruled] == [st.lines for st in stated]
+    assert all(b.behind or not a.behind for a, b in zip(stated, ruled))
