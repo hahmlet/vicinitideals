@@ -726,6 +726,20 @@ def test_a_line_nobody_has_settled_has_to_pass_both_ways(kind, colour, tmp_path,
     assert list(got["colour"]) == [colour]
 
 
+def test_a_street_behind_a_strip_is_asked_of_as_the_other_reading(tmp_path, monkeypatch):
+    # FOLLOWUPS 591, 1S2E15AB  -01600: windows toward SE 116th are no windows toward a street of the lot's.
+    was, readings = _read_again("strip", SOUTH)
+    two = _lot(SOUTH, EAST)
+    readings["A  -1"]["was"] = strip_lines.lines_key(two["edges_json"])
+    pd.DataFrame([two]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(strip_lines, "_all", lambda: readings)
+    table = w.street_table(tmp_path, ["A  -1"])
+    assert table["A  -1"]["edges_json"] == two["edges_json"]
+    assert table["A  -1"][w.AGAIN]["edges_json"] == readings["A  -1"]["columns"]["edges_json"]
+    got, _ = w.run(pd.DataFrame([_row()]), table, HELD, DESIGNS, _flat(), _stands)
+    assert list(got["colour"]) == ["yellow"]
+
+
 def test_a_reading_made_from_other_lines_is_not_laid_over_the_table(tmp_path, monkeypatch):
     was, readings = _read_again("jog", SOUTH, EAST)
     readings["A  -1"]["was"] = "another lot map"
