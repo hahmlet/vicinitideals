@@ -362,3 +362,22 @@ def test_its_screen_ends_as_every_lots_does() -> None:
     assert asked <= called(full)
     for name in ("moved_plan.settled", "far_doors.screened", "strip_lines.screened"):
         assert name in parts["read_with"] and name in full
+
+
+def test_the_eight_stall_courts_are_answered_in_the_pass_alone() -> None:
+    from flats.score import turns, two_rows
+
+    held = json.loads(sb.LEDGER.read_text(encoding="utf-8"))
+    assert held["turn_ft"] == turns.TURN_FT
+    assert not set(held["shapes"]) & set(turns._LEDGER) and not set(held["two_rows"]) & set(two_rows._LEDGER)
+    narrow = turns.parse("8|9|18|20|12|5")
+    assert turns.fixes(narrow) is turns.UNSEARCHED
+    with sb.car_turns():
+        assert turns.Fix(aisle_ft=3.0) in turns.fixes(narrow)
+        assert turns.Fix(aisle_ft=3.0) in turns.fixes(narrow._replace(gap_ft=9.0))
+        assert two_rows.fixes(two_rows.parse("5+3|9|18|20|12|5"))
+    for key, row in held["shapes"].items():
+        source = held["shapes"].get(row.get("from", key))
+        assert source is not None
+        for fix in row.get("carried", []):
+            assert any(fix == list(turns.Fix(**{k: v})) for k, v in source.items() if v)

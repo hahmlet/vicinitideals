@@ -1,0 +1,228 @@
+{
+ "rule": "Steph 2026-10-02: THREE POINT is acceptable for now",
+ "what": "Courts of eight stalls for two buildings (FOLLOWUPS 561), read only by flats/ingest/second_building.py. Same car, search and levers as court_turns.json (flats/score/turns.py solve and carry; flats/score/two_rows.py solve), run 2026-12-28. A lever left out was not asked. null: no room given that way serves every stall.",
+ "turn_ft": 24.0,
+ "shapes": {
+  "8|9|18|20|10|5": {
+   "aisle_ft": 8.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  },
+  "8|9|18|20|12|5": {
+   "aisle_ft": 3.0,
+   "stall_ft": null,
+   "dead_end_ft": 13.0
+  },
+  "8|9|18|20|11|5": {
+   "aisle_ft": 8.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  },
+  "8|9|18|20|0|0": {
+   "aisle_ft": 6.0,
+   "stall_ft": null
+  },
+  "8|9|18|20|10|5.33": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|10|6.25": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|10|7.17": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|10|8.08": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|10|9": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|5.33": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|6.25": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|7.17": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|8.08": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|9": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|5.33": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|6.25": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|7.17": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|8.08": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|9": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  }
+ },
+ "two_rows": {
+  "5+3|9|18|20|12|5": {
+   "aisle_ft": 8.0,
+   "stall_ft": null,
+   "dead_end_ft": 16.0
+  },
+  "5+3|9|18|20|10|5": {
+   "aisle_ft": 7.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  },
+  "5+3|9|18|20|11|5": {
+   "aisle_ft": 9.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  },
+  "4+4|9|18|20|12|5": {
+   "aisle_ft": 8.0,
+   "stall_ft": null,
+   "dead_end_ft": 21.0
+  },
+  "4+4|9|18|20|10|5": {
+   "aisle_ft": 9.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  }
+ }
+}
