@@ -1,6 +1,6 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-27, 6:30 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-27, 7 PM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
@@ -11,9 +11,7 @@ Kept short by the agent. Last updated 2026-12-27, 6:30 PM PT. Phone copy (update
 
 ## Waiting on your answer
 
-1. **Should the price per home count only the one building we've shown fits?** Today the Lots page divides the land price by how many homes the lot's size could hold, so a 15,000 sq ft lot is priced over 8 homes. We've only shown that one building of 4 fits. Of the 8,820 new green lots coming, 5,169 are at or under $100,000 a home that way, but only 1,240 with one building. Pick: yes, one building, with the other figure beside it. No colour changes.
-2. **A former gas station that is now a food shop:** does the ground clean-up risk still keep it yellow? Three Portland lots look like this in photos. Pick: yes, keep yellow.
-3. **Does a preschool or day care count as a school?** You ruled schools red. Two preschools are held yellow. Pick: keep them yellow.
+Nothing right now.
 
 ## For you to do, when you like
 
@@ -25,6 +23,9 @@ Kept short by the agent. Last updated 2026-12-27, 6:30 PM PT. Phone copy (update
 
 ## Decided 2026-12-27
 
+- Price per home uses the most homes shown to fit on the lot. That is four today; proving more on bigger lots is being looked into.
+- A former gas station that is now a food shop stays yellow.
+- A preschool or day care counts as a school: red.
 - One more upstairs window in the side-door wall, and five windows in the far end wall (corner lots only, only where nothing else works): yes.
 - Where a place doesn't say how to count windows (Washington County, Clackamas County, Beaverton): use the State rule, glass only.
 - A lot that misses on windows turns yellow.
