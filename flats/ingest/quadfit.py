@@ -325,6 +325,7 @@ from flats.ingest import (
     street_paved,
     strip_lines,
     turned_last,
+    unused_lane,
     washington_streams,
     widened_street,
 )
@@ -12723,6 +12724,9 @@ def _finished(
         # hold (FOLLOWUPS 521).
         final = [drive_spot_checked(s, s.screened_on or lot) for s in final]
         final = [_vehicle_area_checked(s, s.screened_on or lot) if _shown_green(s) else s for s in final]
+        # A lane drawn beside the building that the drive does not use comes off
+        # the plan, or is counted in the street frontage parking takes (562).
+        final = [unused_lane.settled(s, lambda at: _mouth_open(at, lot)) for s in final]
         # The court cut to the stalls it is charged where it takes over half of a
         # deep rear setback, or the plan held (FOLLOWUPS 562).
         final = [rear_half.checked(s, lambda at: _mouth_open(at, lot)) for s in final]

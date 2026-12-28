@@ -2050,6 +2050,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_WINDOWS_LINE]
+  PARKING-FRONTAGE-LANE:
+    description: "The drawn plan's drive runs straight off the court's end and its stalls, with the lane beside the building where that stays paved, take more of a street frontage than the zone lets parking and maneuvering area take (FOLLOWUPS 562)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw a plan whose parking, maneuvering area and lane keep to the zone's share of the frontage"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_FRONTAGE_LANE]
   PARKING-REAR-YARD-SHARE:
     description: "The drawn parking and drive take more than half of the deep rear setback of Portland's Eastern Pattern Area or West Portland's Subdistrict C (PCC 33.120.220.B.2.a, 33.595.270.B.2), with the court cut to the four stalls it is charged and at every other spot the fit lists (FOLLOWUPS 562)"
     kind: categorical
