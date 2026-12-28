@@ -84,9 +84,11 @@ def test_every_row_of_the_tables_is_whole_and_a_look_beats_the_maps() -> None:
 
 def test_the_finding_lots_are_in_the_table() -> None:
     table = ow.load()
-    for tlid, depth in (("22E07DC02206", 11), ("21E01DB02620", 16.5), ("22E17DA00100", 7), ("1N2E27BA -03700", 17)):
-        (way,) = table[tlid]
-        assert way.status == ow.MEASURED and way.depth_ft == depth, tlid
+    # 22E07DC02206 has two: its side of the road, and the road's round end past its south corner.
+    # 21E01DB02623 was read clear on a photo laid 3.6 ft off its lot line (FOLLOWUPS 586).
+    for tlid, *depths in (("22E07DC02206", 11, 12), ("21E01DB02620", 16.5), ("22E17DA00100", 7),
+                          ("1N2E27BA -03700", 17), ("21E01DB02623", 5)):
+        assert [(way.status, way.depth_ft) for way in table[tlid]] == [(ow.MEASURED, d) for d in depths], tlid
 
 
 @pytest.mark.parametrize(
