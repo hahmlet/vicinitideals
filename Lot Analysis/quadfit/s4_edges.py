@@ -248,14 +248,19 @@ STREET_ACROSS_RAY_FT = 150.0
 #: 40 ft and is classed apart) -- so the ray names the neighbour beside a
 #: line s4 may have misread, and the point counts as unresolved (``near``).
 STREET_ACROSS_MIN_FT = 15.0
+#: The taxlot file's own error: a strip platted 15 ft wide measures 14.99 as
+#: often as 15.01 (1N2E33CA -06501, FOLLOWUPS 572), so public ground is asked
+#: for `STREET_ACROSS_MIN_FT` less this.
+TAXLOT_OFF_FT = 0.5
 #: Two private polygons entered within this of each other along one ray are
 #: the same place (a lot and a condominium stacked on it, a sliver of fabric
 #: overlap): all of them are what the ray found.
 STREET_ACROSS_TIE_FT = 1.0
 #: Public ground beside a lot line no street was read on (`_open_ground`,
 #: FOLLOWUPS 520): a run shorter than `STREET_ACROSS_MIN_FT`, or open less
-#: deep than that before private land, is no street's land. A public street's
-#: centreline is looked for this far off the run ...
+#: deep than that before private land, is no street's land, unless the county
+#: draws it as street (`STREET_PARCEL_MIN_FT`). A public street's centreline is
+#: looked for this far off the run ...
 OPEN_GROUND_REACH_FT = 80.0
 #: ... and no farther round from square out of the line than this (its cosine,
 #: 60 degrees): past it the street found is the one at the line's own corner.
@@ -268,6 +273,17 @@ OPEN_GROUND_SQUARE_COS = 0.8
 #: built street that ends there, though none runs square out of the line
 #: (`_enters`, FOLLOWUPS 534: 1S4E19BB -06700, SE 33rd).
 GROUND_ENTERED_MIN_FT = 5.0
+#: Ground the county draws as street land (a right-of-way polygon, not a gap
+#: between two lots) is public however narrow: alleys and walkways of 6 to 15 ft
+#: run the whole of 61 GREEN lots' side or rear lines (FOLLOWUPS 572). This deep
+#: is enough of it, a 6 ft walkway less `TAXLOT_OFF_FT`.
+STREET_PARCEL_MIN_FT = 5.5
+#: ... and so short a run of it, on a lot with no public street but this one: its
+#: street lines are all a private lane's, and the piece is its front line
+#: (1N2E34BA -07300: 9 ft on 107th Pl). On any other lot a run under
+#: `STREET_ACROSS_MIN_FT` is the lot's own street at the corner, or a corner the
+#: street behind touches.
+STREET_PARCEL_RUN_FT = 3.0
 #: What public ground is when it is no street of its own (`Ground`,
 #: `_what_ground`, FOLLOWUPS 534). A run no longer than this whose one end is
 #: on a street line of the lot, the ground ending with the run at the other, is
@@ -1842,7 +1858,8 @@ def _what_ground(a: float, b: float, at, along: tuple[float, float],
 def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
                  lot_tree, lot_geoms, lot_private, lot_barrier,
                  ground_tree, ground_geoms, known: Ground | None = None,
-                 own: tuple = (None, None), tlid: str = "") -> list[tuple[float, float, str]]:
+                 own: tuple = (None, None), tlid: str = "",
+                 lane_only: bool = False) -> list[tuple[float, float, str]]:
     """The stretches of one lot line that no street was read on and that lie
     on public ground all the same, as ``(start_ft, end_ft, kind)``
     (FOLLOWUPS 520).
@@ -1855,7 +1872,9 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
     three by. So the line is walked as `_street_touch` walks a street line,
     and a run of `STREET_ACROSS_MIN_FT` or more with no private land, river or
     railroad for that depth square out of it (the middle one of five rays) is
-    a street's:
+    a street's. Less depth will do on ground the county draws as street
+    (`STREET_PARCEL_MIN_FT`), and there a shorter run too where every street
+    line of the lot is a private lane's (``lane_only``, `STREET_PARCEL_RUN_FT`):
 
     * ``street`` -- a public street's centreline (``ground_geoms``: no alley,
       drive, ramp or unconfirmed line) is within `OPEN_GROUND_REACH_FT` of the
@@ -1877,16 +1896,17 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
     from shapely.ops import nearest_points
 
     ln = math.hypot(x2 - x1, y2 - y1)
-    if ln < STREET_ACROSS_MIN_FT:
+    least_run = STREET_PARCEL_RUN_FT if lane_only else STREET_ACROSS_MIN_FT
+    if ln < least_run:
         return []
     ex, ey = (x2 - x1) / ln, (y2 - y1) / ln
     nx, ny = outward * ey, -outward * ex
     closed = _PastStrips(lot_private, lot_barrier, lot_geoms)
     out: list[tuple[float, float, str]] = []
     for a, b, on in _street_touch(x1, y1, x2, y2, outward, lot_tree, lot_geoms, closed, (ground_tree,)):
-        if not on or b - a < STREET_ACROSS_MIN_FT:
+        if not on or b - a < least_run:
             continue
-        depths, best, strip = [], None, 0
+        depths, best, strip, drawn = [], None, 0, 0
         for s in ALLEY_SAMPLES:
             at = a + s * (b - a)
             p = Point(x1 + at * ex, y1 + at * ey)
@@ -1916,6 +1936,8 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
             out_2ft = Point(p.x + NEIGHBOUR_OFFSET_FT * nx, p.y + NEIGHBOUR_OFFSET_FT * ny)
             strip += any(lot_private[j] and _thin(lot_geoms[j]) and not lot_geoms[j].contains(inside)
                          for j in lot_tree.query(out_2ft, predicate="within"))
+            drawn += any(not lot_private[j] and (lot_barrier is None or not lot_barrier[j])
+                         for j in lot_tree.query(out_2ft, predicate="within"))
             for j in ground_tree.query(p, predicate="dwithin", distance=OPEN_GROUND_REACH_FT):
                 q = nearest_points(p, ground_geoms[j])[1]
                 d = p.distance(q)
@@ -1924,7 +1946,11 @@ def _open_ground(x1: float, y1: float, x2: float, y2: float, outward: float,
                     continue
                 if d < 1.0 or stopped(LineString([p, q])) == math.inf:
                     best = (d, square, int(j))
-        if sorted(depths)[len(depths) // 2] < STREET_ACROSS_MIN_FT:
+        parcel = drawn >= ALLEY_SAMPLES_MIN_HIT
+        if b - a < STREET_ACROSS_MIN_FT and not parcel:
+            continue
+        if sorted(depths)[len(depths) // 2] < (STREET_PARCEL_MIN_FT if parcel
+                                               else STREET_ACROSS_MIN_FT - TAXLOT_OFF_FT):
             continue
         kind = "street" if best is not None and best[1] >= OPEN_GROUND_SQUARE_COS else "unbuilt"
         if kind == "unbuilt" and strip >= ALLEY_SAMPLES_MIN_HIT:
@@ -2350,6 +2376,11 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     # line"). The frontage, the street bearings, the street's rays and the
     # neighbour samples below are all read off the cut edges. A line the
     # street runs the whole of is left exactly as it was.
+    # No street line of a public street: a private lane is all that was read
+    # (`_open_ground`).
+    lane_only = (street_plain is not None and lot_tree is not None and any(front_flags)
+                 and (end_tree is not None or way_tree is not None)
+                 and all(drive_only[k] and k not in public for k, f in enumerate(front_flags) if f))
     beside = [False] * len(edges)
     public_way = [False] * len(edges)
     open_ground: list = [None] * len(edges)
@@ -2408,7 +2439,7 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                 g for g in _open_ground(x1, y1, x2, y2, outward, lot_tree, lot_geoms, lot_private,
                                         lot_barrier, ground_tree, ground_geoms, known,
                                         tuple(edges[i][:4] if front_flags[i] else None
-                                              for i in ((k - 1) % n, (k + 1) % n)), tlid)
+                                              for i in ((k - 1) % n, (k + 1) % n)), tlid, lane_only)
                 if unbuilt or g[2] == "street"
             ]
             if not got:

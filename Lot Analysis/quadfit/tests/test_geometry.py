@@ -2654,6 +2654,66 @@ def test_a_track_in_a_streets_own_right_of_way_leaves_it_a_street():
         assert _ground_kinds(r) == want
 
 
+# ---------------------------------------------------------------------------
+# s4 -- narrow strips the county draws as street land (FOLLOWUPS 572)
+# ---------------------------------------------------------------------------
+
+
+def _strip_behind(wide, drawn=True, **kw):
+    """Public ground ``wide`` ft deep along the whole rear line of `_DEEP`."""
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 300 + wide, 400, 600)]
+    rows = [_ROW, *([shapely.box(-300, 300, 400, 300 + wide)] if drawn else [])]
+    return _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(), **kw)
+
+
+@pytest.mark.parametrize("wide", [6.0, 7.1, 9.8, 12.0, 14.99, 15.0])
+def test_a_narrow_strip_the_county_draws_as_street_is_counted(wide):
+    """1S2E04BA -00200: 9.8 ft of public land along the whole rear line."""
+    r = _strip_behind(wide)
+    assert _ground_kinds(r) == {("A", "alley")}
+    assert r["alley_width_ft"] == pytest.approx(wide, abs=0.1)
+    assert len(r["front_bearings"]) == 1
+
+
+def test_a_sliver_or_a_narrow_gap_between_two_lots_is_not():
+    assert _ground_kinds(_strip_behind(4.0)) == set()
+    assert _ground_kinds(_strip_behind(10.0, drawn=False)) == set()
+
+
+@pytest.mark.parametrize("wide, counted", [(14.4, False), (14.7, True), (14.99, True), (15.0, True)])
+def test_a_gap_of_fifteen_feet_is_not_missed_by_rounding(wide, counted):
+    """1N2E33CA -06501: 15.0 ft on the map, 14.99 on the ray."""
+    assert bool(_ground_kinds(_strip_behind(wide, drawn=False))) is counted
+
+
+def _lane_lot(plain, run=9.0):
+    """A lot whose street line is on one road (public where ``plain``), with
+    ``run`` ft of its rear line on a public street's land behind it."""
+    from s4_edges import classify_lot
+
+    behind = LineString([(95.0, 600), (95.0, 330)])
+    sg = np.array([_SOUTH, behind], dtype=object)
+    lots = [shapely.box(100, 0, 400, 300), _WEST, shapely.box(-300, 300, 100 - run, 500), shapely.box(130, 300, 400, 500)]
+    rows = [_ROW, shapely.box(100 - run, 300, 130, 500)]
+    lg = np.array([_DEEP, *lots, *rows], dtype=object)
+    private = np.array([True] * 5 + [False] * 2)
+    return classify_lot(
+        _DEEP, STRtree(sg), sg, STREET_THRESHOLD, SIMPLIFY_TOL,
+        lot_tree=STRtree(lg), lot_geoms=lg, lot_private=private, way_tree=STRtree(sg[1:]), way_geoms=sg[1:],
+        lot_barrier=np.zeros(len(lg), dtype=bool), street_plain=np.array([plain, True]),
+        ground_tree=STRtree(sg), ground_geoms=sg, unbuilt=True, known=_known(names=("LANE", "107TH PL")),
+    )
+
+
+def test_a_short_piece_of_street_counts_where_a_private_lane_is_all_the_lot_has():
+    """1N2E34BA -07300: 9 ft of the line on 107th Pl, every other street line a
+    private lane's. Where the lot has a public street, a piece that short is a
+    corner the street behind touches, as it always was."""
+    assert _ground_kinds(_lane_lot(plain=False)) == {("F", "street")}
+    assert _ground_kinds(_lane_lot(plain=True)) == set()
+    assert _ground_kinds(_lane_lot(plain=False, run=2.0)) == set()
+
+
 def test_the_strips_read_by_hand_say_what_and_why():
     import csv
 
