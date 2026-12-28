@@ -244,8 +244,7 @@ def test_no_screen_code_reads_a_ledger_field() -> None:
                     continue  # a function of rules/end_door.py, not a place's ledger; the rest of screen.py stays watched
                 seen.setdefault(node.attr, set()).add(rel)
     assert seen.get("crossrefs", set()) == set()
-    # a soil measure's readings; and lane_in_line.readings, a function: the two readings of one side-yard rule
-    assert seen.get("readings", set()) <= {"foundation/rows.py", "score/turns.py"}
+    assert seen.get("readings", set()) <= {"foundation/rows.py"}  # a soil measure's readings
     assert seen.get("words", set()) <= {
         "foundation/cap.py", "foundation/report.py", "foundation/rows.py", "foundation/__main__.py",
         "geom/institutional.py", "geom/others_way.py", "geom/owner_record.py", "geom/pdx_overlays.py", "geom/pdx_transit.py", "geom/roll.py", "geom/utility_ground.py",

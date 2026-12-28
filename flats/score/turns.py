@@ -400,10 +400,10 @@ def parse(key: str) -> Shape:
 def corpus_shapes() -> set[Shape]:
     """Every lane-fed court shape the active designs draw in any encoded zone."""
     from flats.designs.model import load_catalog
-    from flats.ingest import lane_in_line, silent_drive
     from flats.rules.loader import load_rules
     from flats.rules.resolver import RuleSet
     from flats.score.paper import court_shape, lot_line_buffer_ft, narrow_lane_rungs, side_yard_gaps
+    from flats.score.side_lane import OVER_FT, LaneAt, readings
 
     layers = load_rules()
     rules = RuleSet(layers)
@@ -423,12 +423,12 @@ def corpus_shapes() -> set[Shape]:
                 # brought nearer in line with it; and so for townhouses on lots
                 # of their own, where only they have it (FOLLOWUPS 563).
                 own = _own_lots(rules, layer_id, zone)
-                for held in (r for z in (resolved, own) if z is not None for r in lane_in_line.readings(z)):
+                for held in (r for z in (resolved, own) if z is not None for r in readings(z)):
                     shape = court_shape(design, held)
                     if shape is None or not shape.inset_ft or isinstance(fixes(shape._replace(inset_ft=0.0)), Unsearched):
                         continue  # flush, or a court never asked with its lane flush either
                     out.add(shape)
-                    for past in lane_in_line.OVER_FT:
+                    for past in OVER_FT:
                         if past < shape.inset_ft:
                             nearer = court_shape(design, dataclasses.replace(held, lane_past_court_ft=past))
                             if nearer is not None:
@@ -437,7 +437,7 @@ def corpus_shapes() -> set[Shape]:
                 # silent on, where a ruling lets it (FOLLOWUPS 351).
                 if layer_id in side_yard_gaps() and not lot_line_buffer_ft(resolved):
                     for gap_ft in side_yard_gaps()[layer_id][0]:
-                        held = silent_drive.LaneAt(rules, gap_ft).resolve(layer_id, zone)
+                        held = LaneAt(rules, gap_ft).resolve(layer_id, zone)
                         if (shape := court_shape(design, held)) is not None:
                             out.add(shape)
                 # The narrower drives a ruling lets the second screen try

@@ -52,7 +52,9 @@ from typing import Any
 from flats.fit.searches import Work
 from flats.ingest import held_plan
 from flats.score import flags as flag_plan
-from flats.score.paper import lot_line_buffer_ft, side_yard_gaps, side_yard_mode
+from flats.score.paper import lot_line_buffer_ft, side_yard_gaps
+from flats.score.side_lane import LaneAt
+from flats.score.side_lane import side_ft as _side_ft
 
 FLAG = "DRIVE-IN-SIDE-YARD"
 #: What a lot that fits only by the side yard its code is silent on is held for.
@@ -62,42 +64,6 @@ ASKED = frozenset({SILENT, "ACCESS-DRIVEWAY-LOT-LINE"})
 #: How far a drawn court may come inside the setback line, feet: the drawing's
 #: own rounding.
 TOL_FT = 0.1
-
-
-def _side_ft(rules: Any) -> float | None:
-    """The side setback, where one figure is stated for each side."""
-    side = rules.get("setback_side_ft")
-    if isinstance(side, bool) or not isinstance(side, (int, float)) or rules.get("setback_side_total_ft") is not None:
-        return None
-    return float(side)
-
-
-class LaneAt:
-    """``rules`` with the drive kept ``gap_ft`` off the side lines where the
-    code is silent on a drive in the side yard, and the parking out of that yard:
-    every resolution the screen asks for on the way comes back with it. At the
-    side setback or past it, the drive is out of the yard too."""
-
-    def __init__(self, rules: Any, gap_ft: float) -> None:
-        self._rules = rules
-        self._gap_ft = gap_ft
-
-    def resolve(self, *args: Any, **kwargs: Any) -> Any:
-        from flats.score import screen
-
-        got = self._rules.resolve(*args, **kwargs)
-        side = _side_ft(got)
-        if side is None:
-            return got
-        if str(got.jurisdiction) not in side_yard_gaps():
-            # Nobody's yes: out of the yard, or as the code is read.
-            return screen._with_side_yard_mode(got, "none") if self._gap_ft >= side else got
-        clear = self._gap_ft >= side or side_yard_mode(got) == "none" or lot_line_buffer_ft(got) > 0
-        got = screen._with_side_yard_mode(got, "none" if clear else "lane")
-        return dataclasses.replace(got, lane_gap_ft=min(self._gap_ft, side))
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self._rules, name)
 
 
 def _again(lot: Any, gap_ft: float) -> Any:

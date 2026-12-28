@@ -30,12 +30,8 @@ from typing import Any
 
 from flats.fit.searches import Work
 from flats.ingest import held_plan
-from flats.score.paper import drive_width, lane_inset_ft, side_yard_mode, side_yard_stated_mode
-
-#: How far past the court the drive is let, in the order tried: none, then the
-#: feet over the turn is asked at. A search step, no figure of a code's.
-OVER_FT = (0.0, 2.0, 3.0)
-
+from flats.score.paper import drive_width, lane_inset_ft
+from flats.score.side_lane import OVER_FT, readings
 
 def _moves() -> frozenset[str]:
     from flats.ingest.quadfit import STRIP_MOVES
@@ -56,16 +52,6 @@ class Over:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._rules, name)
-
-
-def readings(held: Any) -> tuple[Any, ...]:
-    """``held``, and the same zone read for only what its code states of the
-    side yard where that is less (Canby states the drive and not the parking):
-    a GREEN is asked on both (:mod:`flats.ingest.each_reading`)."""
-    from flats.score.screen import _with_side_yard_mode
-
-    stated = side_yard_stated_mode(held)
-    return (held,) if stated == side_yard_mode(held) else (held, _with_side_yard_mode(held, stated))
 
 
 def over_ft(s: Any, rules: Any) -> float:
