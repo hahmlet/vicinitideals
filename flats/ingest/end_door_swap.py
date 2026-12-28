@@ -120,7 +120,8 @@ def reader(terrain: Any) -> Swap:
             classes=(cap.get("ground_class"), cap.get("alt_ground_class")), end=end,
             standoff_ft=float((cap.get("stair_room") or {}).get("standoff_ft") or 0.0),
             yards=ground, yards_key=("swap", *(shape.wkb for shape in ground.values())),
-            yard_rule="swap", others=others_way.own_ground(row.get("TLID"), lot), drive=None if drive is None else lambda _steps: (drive, 0.0),
+            yard_rule="swap", others=others_way.own_ground(row.get("TLID"), lot),
+            drive=None if drive is None else lambda _steps: (drive, 0.0),
             drive_key=json.dumps(drawing.get("drive")),
         )
         if facts is None or facts["state"] == foundation_cap.UNMEASURED:
