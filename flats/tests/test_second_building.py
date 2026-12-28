@@ -1,0 +1,364 @@
+"""The second-building pass (FOLLOWUPS 561, piece 2): what the pair must meet
+together, and that no colour can come of it."""
+
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from shapely.geometry import box
+
+from flats.ingest import quadfit
+from flats.ingest import second_building as sb
+from flats.score import second_building as rules8
+
+FLATS = Path(__file__).resolve().parents[1]
+PDX = "or/multnomah/portland"
+
+
+# --- it holds no colour, and nothing that colours a lot reads it ----------------
+
+
+def test_the_record_has_no_colour() -> None:
+    row = {"TLID": "1N1E01AA  -00100", "jurisdiction": "portland", "zone": "RM1"}
+    got = sb.Answer(8, how=sb.SHARED).record(row, 1.0)
+    assert got["homes"] == 8
+    for name in got:
+        assert not any(w in name.lower() for w in ("colour", "color", "triage", "band", "green", "signed"))
+
+
+def test_only_the_flagged_run_names_it() -> None:
+    """Of everything under ``flats/``, only the pass itself and the two functions
+    that start it speak of it: no screen, fit or assign can."""
+    for path in FLATS.rglob("*.py"):
+        if "tests" in path.parts or path.name == "second_building.py":
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "second_building" not in text and "court_turns_eight" not in text:
+            continue
+        rel = path.relative_to(FLATS).as_posix()
+        assert rel in {"ingest/quadfit.py", "ingest/second_buildings.py"}, rel
+        if rel == "ingest/quadfit.py":
+            lines = text.splitlines()
+            for node in ast.parse(text).body:
+                body = "\n".join(lines[node.lineno - 1 : node.end_lineno])
+                if "second_building" in body:
+                    assert getattr(node, "name", None) in {"run", "main"}
+
+
+def test_only_its_own_worker_answers_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    screened = quadfit._work_chunk
+    monkeypatch.setattr(quadfit, "_init_worker", lambda *a: None)
+    monkeypatch.setattr(quadfit, "_work_chunk", screened)
+    sb.start_worker()
+    assert quadfit._work_chunk is sb.work_chunk
+
+
+def test_the_shared_ledgers_are_left_as_they_were(tmp_path: Path) -> None:
+    from flats.fit.two_rows import TwoRowCourt
+    from flats.score import turns, two_rows
+
+    path = tmp_path / "eight.json"
+    held = next(iter(turns._LEDGER))
+    path.write_text(json.dumps({
+        "turn_ft": turns.TURN_FT,
+        "shapes": {"8|9|18|99|20|5": {"aisle_ft": 1.0}, held: {"aisle_ft": 0.0, "mine": True}},
+        "two_rows": {"5+3|9|18|99|20|5": {"aisle_ft": 1.0}},
+    }), encoding="utf-8")
+    before = dict(turns._LEDGER), dict(two_rows._LEDGER)
+    with pytest.raises(RuntimeError), sb.car_turns(path):
+        assert turns._LEDGER["8|9|18|99|20|5"] == {"aisle_ft": 1.0}
+        assert "5+3|9|18|99|20|5" in two_rows._LEDGER
+        assert "mine" not in turns._LEDGER[held]
+        assert TwoRowCourt.end_fed
+        raise RuntimeError
+    assert (turns._LEDGER, two_rows._LEDGER) == before
+    assert not hasattr(TwoRowCourt, "end_fed")
+
+
+def test_a_ledger_for_another_car_is_not_read(tmp_path: Path) -> None:
+    from flats.score import turns
+
+    path = tmp_path / "eight.json"
+    path.write_text(json.dumps({"turn_ft": 1.0, "shapes": {"8|9|18|99|20|5": {"aisle_ft": 0.0}}}), encoding="utf-8")
+    with sb.car_turns(path):
+        assert "8|9|18|99|20|5" not in turns._LEDGER
+
+
+def test_the_court_with_the_wide_drive_is_one_a_car_can_use() -> None:
+    from flats.score import turns
+
+    assert turns.fixes(turns.parse(f"8|9|18|{sb.AISLE_FT:g}|20|5")) == (turns.AS_DRAWN,)
+
+
+# --- which lots are asked -------------------------------------------------------
+
+
+def _row(zone: str, lot) -> dict:
+    return {"TLID": "x", "zone": zone, "lot_wkb": lot.wkb}
+
+
+@pytest.mark.parametrize(
+    ("letters", "districts", "want"),
+    [
+        ([(box(-9, -9, 300, 300), ())], [(box(900, 900, 999, 999), "AB")], None),
+        ([(box(-9, -9, 300, 300), ("d",))], [(box(900, 900, 999, 999), "AB")], "design_review"),
+        # A sliver of the overlay is the maps disagreeing.
+        ([(box(-9, -9, 300, 300), ()), (box(0, 0, 1, 100), ("d",))], [(box(900, 900, 999, 999), "AB")], None),
+        # The map answers half the lot.
+        ([(box(-9, -9, 50, 300), ())], [(box(900, 900, 999, 999), "AB")], "map_unread"),
+        ([], [(box(900, 900, 999, 999), "AB")], "map_unread"),
+        ([(box(-9, -9, 300, 300), ())], [], "map_unread"),
+        # A plan district counts however little of the lot it takes.
+        ([(box(-9, -9, 300, 300), ())], [(box(99, 0, 200, 100), "AB")], "plan_district_unread"),
+        ([(box(-9, -9, 300, 300), ())], [(box(0, 0, 200, 100), "JC")], None),
+    ],
+)
+def test_the_maps_say_which_lots_are_asked(letters, districts, want) -> None:
+    rows = [_row("RM1", box(0, 0, 100, 100))]
+    counts = sb.mark_rows(rows, lambda r: PDX, letters, districts)
+    assert json.loads(rows[0][sb.MARK])["why"] == want
+    assert counts == {want or "tried": 1}
+
+
+# --- the rules ------------------------------------------------------------------
+
+
+def test_the_rules_change_only_what_they_name() -> None:
+    import dataclasses
+
+    @dataclasses.dataclass(frozen=True)
+    class V:
+        name: str
+        value: object
+
+    @dataclasses.dataclass(frozen=True)
+    class Got:
+        values: dict
+        untrusted: tuple[str, ...] = ("b", "c")
+
+        def get(self, name):
+            v = self.values.get(name)
+            return None if v is None else v.value
+
+    base = SimpleNamespace(
+        layers="kept", resolve=lambda *a: Got({k: V(k, i) for i, k in enumerate("abc")})
+    )
+    got = sb._Eight(base, {"a": sb._at_least(5.0), "z": 9}, ("b",))
+    assert got.layers == "kept"
+    read = got.resolve("x")
+    assert {k: v.value for k, v in read.values.items()} == {"a": 5.0, "c": 2, "z": 9}
+    assert read.untrusted == ("c",)
+
+
+# --- the pair -------------------------------------------------------------------
+
+LOT = box(0, 0, 160, 220)
+STREET = (0.0, 0.0, 160.0, 0.0)
+FIRST = box(50, 10, 130, 35)
+COURT = box(62, 40, 134, 80)
+DRIVE = box(134, 0, 154, 80)
+SECOND = box(40, 120, 120, 145)
+
+
+class Rules(dict):
+    def get(self, name, default=None):
+        return super().get(name, default)
+
+
+def _ring(shape) -> list:
+    return [list(p) for p in shape.exterior.coords]
+
+
+def _pair(*, lot=LOT, zone="RM1", first=FIRST, second=SECOND, court=COURT, drive=DRIVE, rules=None, stalls=8,
+          front_max=False, districts=(), run_ft=5.33, streets=None):
+    n = rules8.numbers(zone, lot.area)
+    held = {"max_far": 1.0, "max_coverage_pct": 50, "min_landscaped_pct": 30, "setback_front_max_ft": 20} | (rules or {})
+    site = sb.Site(lot, zone, streets or ((STREET, True, 0),), Rules(held), n, tuple(districts))
+    plan = {"court": _ring(court), "drive": _ring(drive)}
+    return sb.together(site, sb.Building(first, run_ft), sb.Building(second, run_ft), plan,
+                       stalls=stalls, asked={"front_max": front_max})
+
+
+def test_a_pair_that_meets_everything() -> None:
+    misses, said = _pair()
+    assert misses == []
+    assert said["apart_ft"] == 85.0
+    assert said["drive_ft"] == pytest.approx(20.0, abs=0.3)
+    assert said["shared_outdoor_sqft"] >= 0.1 * LOT.area
+
+
+@pytest.mark.parametrize(
+    ("change", "word"),
+    [
+        ({"second": box(40, 40, 120, 65)}, "stands on the car park"),
+        ({"second": box(40, 82, 120, 107)}, "steps land on the car park"),
+        ({"second": box(40, 200, 120, 225)}, "past the lot line"),
+        ({"rules": {"max_far": 0.2}}, "floor area"),
+        ({"rules": {"max_coverage_pct": 10}}, "building coverage"),
+        ({"rules": {"min_landscaped_pct": 75}}, "planted ground"),
+        ({"rules": {"max_impervious_pct": 20}}, "hard surface"),
+        ({"stalls": 7}, "stalls"),
+        ({"stalls": 20}, "stalls"),
+        ({"drive": box(134, 1.5, 154, 80)}, "opens on 0 street lines"),
+        ({"front_max": True, "rules": {"setback_front_max_ft": 5}}, "near the street"),
+        ({"court": box(10, 40, 134, 118)}, "parking and drives"),
+        # No side of it is left to its homes: the lot line and the car park.
+        ({"second": box(40, 194.5, 120, 219.5), "court": box(40, 40, 134, 192)}, "no outdoor area of its own"),
+    ],
+)
+def test_each_thing_the_pair_can_fail(change, word) -> None:
+    misses, _ = _pair(**change)
+    assert any(word in m for m in misses), misses
+
+
+def test_two_buildings_too_close() -> None:
+    misses, _ = _pair(second=box(50, 44, 130, 69), court=box(50, 140, 122, 180), drive=box(134, 0, 154, 180))
+    assert any("feet between" in m for m in misses)
+
+
+def test_johnson_creek_limits_hard_surface_over_both() -> None:
+    tight = {"lot": box(0, 0, 160, 150), "court": box(10, 40, 134, 80)}
+    assert not any("hard surface" in m for m in _pair(**tight)[0])
+    assert any("hard surface" in m for m in _pair(**tight, districts=("JC",))[0])
+
+
+def test_half_the_faces_near_the_street_are_counted_over_both() -> None:
+    """Two 80 ft faces, one near the street, is half; a first building end-on is
+    a quarter of the length and is not."""
+    assert _pair(front_max=True)[0] == []
+    end_on = _pair(front_max=True, first=box(90, 10, 115, 90), court=box(10, 40, 85, 80))[0]
+    assert any("near the street" in m for m in end_on)
+
+
+def test_cars_beside_a_building_in_sight_of_the_street() -> None:
+    """Table 266-3 on a site of 10,000 sq ft or less: no cars between any building
+    and any street; behind the first building they are out of its reach."""
+    lot = box(0, 0, 80, 120)
+    n = rules8.numbers("RM1", lot.area)
+    site = sb.Site(lot, "RM1", (((0.0, 0.0, 80.0, 0.0), True, 0),), Rules(), n)
+    assert sb.street_blocks_parking(site)
+    paved = box(30, 40, 75, 60)
+    assert sb.open_to_street(paved, [box(0, 5, 80, 30)], (0, 0, 80, 0), lot).is_empty
+    seen = sb.open_to_street(paved, [box(0, 5, 25, 30)], (0, 0, 80, 0), lot)
+    assert seen.area == pytest.approx(paved.area)
+    assert not sb.street_blocks_parking(sb.Site(LOT, "RM1", (), Rules(), n))
+
+
+@pytest.mark.parametrize(("rank", "wide", "short"), [(0, 10.0, False), (0, 9.0, True), (1, 12.0, True), (1, 20.0, False)])
+def test_the_drive_is_as_wide_as_its_street_asks(rank, wide, short) -> None:
+    site = sb.Site(LOT, "RM1", (), Rules(), rules8.numbers("RM1", LOT.area))
+    assert bool(sb._drive_misses(site, {"drive_street_rank": rank, "drive_ft": wide})) is short
+    assert sb._drive_misses(site, {})
+
+
+def test_a_marked_lot_is_not_screened() -> None:
+    """A lot the maps rule out costs nothing: it is answered from its mark."""
+    row = {"TLID": "x", "zone": "RX", sb.MARK: json.dumps({"why": "design_review", "letters": [], "districts": []})}
+    got = sb.answer(row, {})
+    assert [(r["homes"], r["why"]) for r in got] == [(4, "design_review")]
+    assert rules8.reason_words("design_review")
+
+
+# --- what is put to the second building, and taken off it ------------------------
+
+
+def test_the_second_building_is_not_held_for_a_car_park_of_its_own() -> None:
+    from flats.ingest import climb
+
+    was = quadfit._undrawn, climb.holds, climb.red, climb.checked
+    plan = {"fits": True, "building": _ring(FIRST)}
+    lacks = quadfit._undrawn(plan)
+    with pytest.raises(RuntimeError), sb.no_court():
+        assert quadfit._undrawn(plan) is None
+        assert quadfit._undrawn({"fits": True}) == was[0]({"fits": True}) is not None
+        assert climb.checked("s", None, object()) == "s"
+        assert not climb.holds(object(), None)(None, None) and not climb.red(object(), None)(None, None)
+        raise RuntimeError
+    assert lacks == "no parking court drawn"
+    assert (quadfit._undrawn, climb.holds, climb.red, climb.checked) == was
+
+
+def _truck(monkeypatch: pytest.MonkeyPatch, plan: dict, *, far: float = 40.0, grade: float | None = 5.0, stands: bool = True, lot=LOT):
+    import numpy as np
+    import shapely
+
+    from flats.fit import drive_grade, fire
+
+    street = shapely.LineString([(-500, -20), (500, -20)])
+    net = SimpleNamespace(tree=shapely.STRtree([street]), geoms=[street], walks=None)
+    edges = SimpleNamespace(near=lambda *a: (np.asarray([10.0]),), width_beside=lambda *a: np.asarray([far]))
+    monkeypatch.setattr(fire, "point_offset", lambda *a: lambda at: np.asarray([1.0 if stands else np.inf]))
+    monkeypatch.setattr(drive_grade, "steepest", lambda *a: grade)
+    q8 = SimpleNamespace(worker={
+        "roads": SimpleNamespace(at=lambda layer: net, edges=edges),
+        "terrain": SimpleNamespace(profile=lambda *a: ()),
+    })
+    x0, _, x1, _ = lot.bounds
+    site = sb.Site(lot, "RM1", (((x0, 0.0, x1, 0.0), True, 0),), None, rules8.numbers("RM1", lot.area))
+    return sb._truck_drive(q8, SimpleNamespace(layer_id=PDX), site, plan)
+
+
+def _drive_plan(wide: float, deep: float) -> dict:
+    return {"building": _ring(box(5, 10, 30, 90)), "lane": _ring(box(35, 0, 35 + wide, deep))}
+
+
+def test_a_fire_truck_stands_on_a_drive_that_is_a_fire_road(monkeypatch: pytest.MonkeyPatch) -> None:
+    line, why = _truck(monkeypatch, _drive_plan(20, 90))
+    t = rules8.truck_drive()
+    assert why == "" and line == pytest.approx((45, 0, 45, 90 - t.stand_back_ft), abs=1.01)
+
+
+@pytest.mark.parametrize(
+    ("plan", "how", "word"),
+    [
+        (_drive_plan(12, 90), {}, "20 ft wide"),
+        (_drive_plan(20, 12), {}, "not straight in"),
+        (_drive_plan(20, 90), {"far": 36.0}, "to turn in"),
+        (_drive_plan(20, 90), {"far": float("nan")}, "not measured"),
+        (_drive_plan(20, 90), {"grade": 15.0}, "too steep"),
+        (_drive_plan(20, 90), {"grade": None}, "slope is not measured"),
+        (_drive_plan(20, 90), {"stands": False}, "no fire truck"),
+    ],
+)
+def test_what_keeps_a_fire_truck_off_the_drive(monkeypatch: pytest.MonkeyPatch, plan, how, word) -> None:
+    line, why = _truck(monkeypatch, plan, **how)
+    assert line is None and word in why
+
+
+def test_a_drive_straight_on_from_its_lane_is_paving_too() -> None:
+    street = SimpleNamespace(cls=quadfit.EdgeClass.front, x1=0.0, y1=0.0, x2=200.0, y2=0.0, street_rank=0)
+    lot = SimpleNamespace(edges=SimpleNamespace(edges=(street,)))
+    a = SimpleNamespace(drawing={"building": _ring(box(5, 5, 85, 30)), "lane": _ring(box(90, 5, 110, 30))},
+                        screened_on=None, foundation=None)
+    q = SimpleNamespace(shown_drawing=lambda d: d, steps_drive_of=lambda s, at: lambda avoid: (box(90, 0, 110, 5), 20.0))
+    assert sb.paving(sb._with_drive(q, a, lot)).area == pytest.approx(600)
+    # One that already reaches the street, or that no drive is found for, is as drawn.
+    q.steps_drive_of = lambda s, at: None
+    assert "drive" not in sb._with_drive(q, a, lot)
+
+
+def test_its_screen_ends_as_every_lots_does() -> None:
+    """The checks a run asks last of a lot's shown plan are asked of both
+    buildings: one added there and not here would let a pair through unasked."""
+    import inspect
+    import textwrap
+
+    def called(source: str) -> set[str]:
+        return {
+            n.func.attr if isinstance(n.func, ast.Attribute) else n.func.id
+            for n in ast.walk(ast.parse(textwrap.dedent(source))) if isinstance(n, ast.Call)
+            and isinstance(n.func, ast.Attribute | ast.Name)
+        }
+
+    chunk = ast.parse(inspect.getsource(quadfit._work_chunk)).body[0]
+    parts = {n.name: ast.unparse(n) for n in ast.walk(chunk) if isinstance(n, ast.FunctionDef)}
+    asked = called(parts["last"]) - {"get"}
+    assert asked >= {"_missed_held", "home_doors_checked"}
+    full = inspect.getsource(sb._Screener.full)
+    assert asked <= called(full)
+    for name in ("moved_plan.settled", "far_doors.screened", "strip_lines.screened"):
+        assert name in parts["read_with"] and name in full

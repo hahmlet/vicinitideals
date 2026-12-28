@@ -19,6 +19,9 @@ import yaml
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "second_building.yaml"
 
+#: The reasons that mean somebody looked and it did not fit, nearest last.
+TRIED = ("first_building", "second_building", "both_together")
+
 MULTI_DWELLING = "multi_dwelling"
 COMMERCIAL = "commercial"
 
@@ -39,6 +42,8 @@ class EightHomes:
     separation_ft: float
     separation_at_street_ft: float | None
     driveway_min_ft: float
+    driveway_busier_ft: float
+    entrance_within_ft: float | None
     driveways_apart_ft: float
     max_stalls: int
     aisle_ft: float
@@ -56,9 +61,25 @@ class EightHomes:
     hose_ft: float
 
 
+@dataclass(frozen=True)
+class TruckDrive:
+    """When a fire truck may stand on the shared car park's drive."""
+
+    width_ft: float
+    dead_end_ft: float
+    grade_max_pct: float
+    turn_room_ft: float
+    parked_ft: float
+    stand_back_ft: float
+
+
 @lru_cache(maxsize=1)
 def load(path: Path = CONFIG_PATH) -> Mapping[str, Any]:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def truck_drive() -> TruckDrive:
+    return TruckDrive(**{k: float(v["value"]) for k, v in load()["fire_truck_drive"].items()})
 
 
 def reason_words(code: str) -> str:
@@ -115,6 +136,8 @@ def numbers(zone: str, lot_sqft: float) -> EightHomes:
         separation_ft=n("separation_ft"),
         separation_at_street_ft=n("separation_at_street_ft"),
         driveway_min_ft=n("driveway_min_ft"),
+        driveway_busier_ft=n("driveway_busier_ft"),
+        entrance_within_ft=n("entrance_within_ft"),
         driveways_apart_ft=n("driveways_apart_ft"),
         max_stalls=min(int(homes * n("parking_max_per_home")), n("driveway_max_stalls")),
         aisle_ft=n("aisle_ft"),

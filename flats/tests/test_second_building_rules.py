@@ -45,7 +45,7 @@ def test_every_cite_stands_on_its_lines(cite: str, quote: str) -> None:
 
 
 def test_every_number_is_cited() -> None:
-    for key, row in CFG["numbers"].items():
+    for key, row in {**CFG["numbers"], **CFG["fire_truck_drive"]}.items():
         assert row.get("cites"), key
         assert row.get("says"), key
 
