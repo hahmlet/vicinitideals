@@ -300,6 +300,7 @@ from flats.ingest import (
     hose_yard,
     if_paved,
     known_plan,
+    lane_in_line,
     load_rows,
     low_wall,
     lower_floor,
@@ -12462,15 +12463,22 @@ def screen_lot(
 
     All of that (:func:`_screen_lot_at`) is once more, where a ruling lets the
     drive into a side yard the code is silent on, for each distance off the
-    side line (:func:`flats.ingest.silent_drive.checked`, FOLLOWUPS 351)."""
+    side line (:func:`flats.ingest.silent_drive.checked`, FOLLOWUPS 351); and,
+    where a code lets the drive further into the side yard than the parking and
+    no plan is GREEN with it there, with the two nearer in line
+    (:func:`flats.ingest.lane_in_line.checked`, FOLLOWUPS 563)."""
 
     def screened(here: QuadfitLot, some: Sequence[Design], held: Any = rules) -> list[Screened]:
         return _screen_lot_at(
             here, some, rules=held, policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )
 
+    got = lane_in_line.checked(
+        lot, designs, screened(lot, designs), rules=rules,
+        again=lambda here, design, held: next(iter(screened(here, [design], held)), None),
+    )
     return silent_drive.checked(
-        lot, designs, screened(lot, designs),
+        lot, designs, got,
         again=lambda here, design, gap_ft: next(
             iter(screened(here, [design], silent_drive.LaneAt(rules, gap_ft))), None
         ),

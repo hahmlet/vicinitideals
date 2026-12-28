@@ -848,7 +848,11 @@ def side_yard_stated_mode(rules: "ZoneResolution") -> str:
 def _side_yard_clearance_ft(rules: "ZoneResolution", *, lane: bool = False) -> float:
     """The side setback available to parking after the lot-line strip; for
     the drive ``lane``, the whole setback where the strip names the parking
-    spaces only (:func:`strip_reaches_lane`)."""
+    spaces only (:func:`strip_reaches_lane`), and no further past the court's
+    than :attr:`ZoneResolution.lane_past_court_ft` where that is set."""
+    if lane and (past := getattr(rules, "lane_past_court_ft", None)) is not None:
+        court = _side_yard_clearance_ft(rules) if side_yard_mode(rules) == "lane_and_court" else 0.0
+        return min(court + past, _side_yard_clearance_ft(dataclasses.replace(rules, lane_past_court_ft=None), lane=True))
     side = _number(rules, "setback_side_ft")
     total = _number(rules, "setback_side_total_ft")
     if total is not None:
@@ -890,6 +894,27 @@ def side_yard_court_overlap_ft(
     if corner or side_yard_mode(rules) != "lane_and_court" or lane_ft == 0:
         return 0.0
     return min(max(0.0, court_ft), _side_yard_clearance_ft(rules))
+
+
+def lane_inset_ft(rules: "ZoneResolution", lane_ft: float, *, corner: bool = False) -> float:
+    """How far the lane's outer edge stands outside the near end of the court
+    it feeds: what the code lets the lane into the side yard past what it lets
+    the parking. 0 where it lets both in as far, or neither: a court flush with
+    its lane.
+
+    A code that lets the drive alone into the side yard (Hillsboro's townhouse
+    lots, CDC 12.50.350.C.1), or that keeps the parking spaces and not the drive
+    off the lot line (Beaverton EDM 210.21.N.4, Gladstone 17.48.040(2)(e),
+    Estacada 16.76.010 (9)), draws such a court. The most it can be: a court
+    wider than the building and its lane is drawn past the setback line less,
+    or not at all."""
+    if not lane_ft:
+        return 0.0
+    return max(
+        0.0,
+        side_yard_lane_overlap_ft(rules, lane_ft, corner=corner)
+        - side_yard_court_overlap_ft(rules, math.inf, lane_ft=lane_ft, corner=corner),
+    )
 
 
 def rear_kept_clear_ft(
@@ -1706,13 +1731,11 @@ def _court_across(
         # Fed at its end, the standoff is no ground the car uses (no lane
         # crosses it): the shape is held at gap 0, lane 0
         # (:attr:`flats.fit.turning.Court.end_fed`).
-        # A lane alone in the side yard at a set distance off the line stands
-        # outside the row's near end (FOLLOWUPS 351): the car is asked that court.
-        inset = (
-            side_yard_lane_overlap_ft(rules, lane, corner=corner)
-            if lane and getattr(rules, "lane_gap_ft", None) is not None and side_yard_mode(rules) == "lane"
-            else 0.0
-        )
+        # A lane let further into the side yard than the parking stands outside
+        # the row's near end (FOLLOWUPS 351, 563): the car is asked that court.
+        # Whole feet, up (:func:`flats.score.turns.insets`).
+        beside = lane + (_number(rules, "driveway_walkway_ft") or 0.0) if lane else 0.0
+        inset = float(math.ceil(lane_inset_ft(rules, beside, corner=corner) - 1e-6))
         shape = Shape(stalls, bare, deep, aisle, lane, gap if lane else 0.0, inset)
         if two:
             shape = _two_rows.TwoShape(far, near, bare, deep, aisle, lane, gap)

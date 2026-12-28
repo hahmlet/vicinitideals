@@ -234,6 +234,10 @@ class ZoneResolution:
     #: set by :class:`flats.ingest.silent_drive.LaneAt` alone). None everywhere
     #: else: no code is resolved to it.
     lane_gap_ft: float | None = None
+    #: The most feet further into a side yard than the parking court the drive
+    #: lane is let, where a code would let it more (FOLLOWUPS 563; set by
+    #: :class:`flats.ingest.lane_in_line.Over` alone). None: as far as the code.
+    lane_past_court_ft: float | None = None
 
     @property
     def trusted(self) -> bool:

@@ -102,21 +102,10 @@ def test_the_flush_court_s_answer_is_never_used_for_it() -> None:
         shape = flush._replace(inset_ft=inset)
         assert turns.Fix(aisle_ft=4.0) not in turns.fixes(shape)
         assert turns.mixed_wanted({"aisle_ft": 12.0, "dead_end_ft": 18.0}, shape) == []
-    assert isinstance(turns.fixes(flush._replace(inset_ft=1.0)), Unsearched)
+    never = flush._replace(stall_w_ft=9.25, inset_ft=1.0)
+    assert isinstance(turns.fixes(never), Unsearched)
     # A deeper standoff is carried from its own row alone.
-    assert turns.measured(flush._replace(inset_ft=1.0, gap_ft=5.33)) is None
-
-
-def test_a_place_whose_code_lets_the_lane_in_draws_the_court_it_did() -> None:
-    from flats.designs.model import load_catalog
-
-    for where, zone in (("or/washington/cornelius", "R-7"), ("or/multnomah/troutdale", "R-7")):
-        got = corpus().resolve(where, zone, {})
-        if paper.side_yard_mode(got) != "lane":
-            continue
-        for design in load_catalog().active():
-            shape = paper.court_shape(design, got)
-            assert shape is None or shape.inset_ft == 0.0
+    assert turns.measured(never._replace(gap_ft=5.33)) is None
 
 
 # --- which answer is kept ---------------------------------------------------
