@@ -81,6 +81,9 @@ REAL_YARD_FT = 1.0
 TOL_FT = 0.6
 #: How far past the lot polygon's edge the street line may be drawn, feet.
 LINE_FT = 1.0
+#: A street line whose own bow into the lot is no more than this is as straight
+#: as a drawn ring is, feet: :data:`TOL_FT` covers it.
+BOW_FT = 0.5
 #: Steps the drive is slid along the court's end in, feet.
 STEP_FT = 1.0
 #: Barred ground a drive may touch, square feet: the drawing's rounding.
@@ -186,6 +189,18 @@ def _width(s: Any) -> float:
 
 def _lines(lines: Sequence[Line]) -> Any:
     return MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in lines])
+
+
+def _bow_ground(lot: Any, line: Line) -> Any | None:
+    """What of the street lies between ``line`` and the lot's own line, where
+    that bows in more than :data:`BOW_FT`."""
+    from flats.geom.envelope import beyond_the_bow
+
+    pocket = beyond_the_bow(lot, line)
+    if pocket is None:
+        return None
+    deep = float(shapely.distance(shapely.points(shapely.get_coordinates(pocket)), LineString([line[:2], line[2:]])).max())
+    return pocket if deep > BOW_FT else None
 
 
 def street_yard_ft(s: Any, street: Sequence[Line], every: Sequence[Sequence[Line]]) -> float:
@@ -322,8 +337,16 @@ class Site:
 
     @functools.cached_property
     def ground(self) -> Any:
+        """The lot, and the street's ground between a street line the drive
+        may cross and the lot's own line where that bows in from it
+        (:func:`flats.geom.envelope.beyond_the_bow`; FOLLOWUPS 584). A drive
+        is drawn out to the straight line, and crosses that ground to get
+        there; past any other lot line nothing is added."""
         lot = self.s.lot.lot_geom
-        return lot if lot.is_valid else lot.buffer(0)
+        lot = lot if lot.is_valid else lot.buffer(0)
+        bows = [p for line in sorted(self.named) if (p := _bow_ground(lot, line)) is not None]
+        # Grown a hair, so the two are one ground with no seam between.
+        return shapely.union_all([lot, *(p.buffer(0.01, join_style="mitre") for p in bows)]) if bows else lot
 
     @functools.cached_property
     def land(self) -> Any:

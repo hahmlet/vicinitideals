@@ -478,6 +478,34 @@ def edge_sags(lot: BaseGeometry, edges: LotEdges) -> tuple[float, ...]:
     return tuple(_sag(rings, e.x1, e.y1, e.x2, e.y2) for e in edges.edges)
 
 
+def beyond_the_bow(lot: BaseGeometry, line: tuple[float, float, float, float]) -> BaseGeometry | None:
+    """The ground between the straight ``line`` that stands for a lot line and
+    the lot's own line, where that bows into the lot (:func:`_sag`): off the
+    lot, between the line's two ends and no further. Across a street line it is
+    the street's, never a neighbour's (FOLLOWUPS 584: a drive is drawn out to
+    the straight line, and a curved street edge bows in short of it). None
+    where the lot line does not bow in, or where no run of the lot's outline is
+    ``line`` within :data:`SMOOTH_FT`."""
+    from shapely.ops import polygonize, substring
+
+    p1, p2 = Point(line[:2]), Point(line[2:])
+    for _xy, _left, ring in _rings(lot):
+        if max(ring.distance(p1), ring.distance(p2)) > SMOOTH_FT + SNAP_FT:
+            continue
+        lo, hi = sorted((ring.project(p1), ring.project(p2)))
+        run = list(substring(ring, lo, hi).coords)
+        if hi - lo > ring.length / 2:
+            run = [*substring(ring, hi, ring.length).coords, *substring(ring, 0.0, lo).coords]
+        if len(run) < 2 or LineString(run).hausdorff_distance(LineString([p1, p2])) > SMOOTH_FT + SNAP_FT:
+            continue
+        if p1.distance(Point(run[0])) > p1.distance(Point(run[-1])):
+            run.reverse()
+        loop = shapely.unary_union(LineString([line[:2], *run, line[2:], line[:2]]))
+        pocket = shapely.unary_union(list(polygonize(loop))).difference(lot)
+        return None if pocket.is_empty else pocket
+    return None
+
+
 def _sag_between_vertices(rings: list[Ring], x1: float, y1: float, x2: float, y2: float) -> float:
     """:func:`_sag` for an edge that ends between the ring's vertices."""
     from shapely.ops import substring
