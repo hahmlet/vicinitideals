@@ -267,8 +267,10 @@ def test_the_turn_is_answered_as_if_level_on_those_rules_alone() -> None:
     assert level.turn_as_level and not rules.turn_as_level and level.lane_past_court_ft is None
     assert paper.lane_inset_ft(level, 12.0) == paper.lane_inset_ft(rules, 12.0) == 5.0
     assert paper.court_shape(pod(), level).inset_ft == 0.0
-    # What serves the drive anywhere further over serves it level, so level asks the least.
-    for past in range(1, 6):
+    # What serves the drive anywhere further over serves it level, so level asks the
+    # least; 5 ft over, nothing tried serves it at all.
+    assert turns.fixes(paper.court_shape(pod(), level)._replace(inset_ft=5.0)) == ()
+    for past in range(1, 5):
         over = turns.fixes(paper.court_shape(pod(), level)._replace(inset_ft=float(past)))
         assert over
         for lever in range(3):
