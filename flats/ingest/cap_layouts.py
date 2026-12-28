@@ -80,7 +80,7 @@ BESIDE_DEG = 25.0
 #: aisle to its street.
 LOOSE_TURN_DEG = 15.0
 LOOSE_STEP_FT = 5.0
-LOOSE_BEND_DEG = 60.0
+LOOSE_BEND_DEG = 90.0
 #: How far off a neighbour's line a court in a street yard stands at the most
 #: asked of it, feet.
 YARD_OFF_FT = 5.0
