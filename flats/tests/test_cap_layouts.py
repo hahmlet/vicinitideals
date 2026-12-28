@@ -24,7 +24,7 @@ shapely = pytest.importorskip("shapely")
 from flats.fit.rectangle import Fit  # noqa: E402
 from flats.geom import driveway_spacing as ds  # noqa: E402
 from flats.geom.edges import EdgeClass  # noqa: E402
-from flats.ingest import cap_layouts, side_drive  # noqa: E402
+from flats.ingest import cap_layouts, cap_waits, side_drive  # noqa: E402
 from flats.ingest import quadfit as q  # noqa: E402
 from flats.score.flags import Colour  # noqa: E402
 from flats.score.screen import Triage  # noqa: E402
@@ -39,6 +39,13 @@ from flats.tests.test_side_drive import policies  # noqa: E402,F401  (fixture)
 pytestmark = pytest.mark.unit
 
 UNTRIED = "MEASURE-PARKING-LAYOUT"
+
+
+@pytest.fixture
+def second():
+    """Inside the second screen (:mod:`flats.ingest.cap_waits`)."""
+    with cap_waits.waiting():
+        yield
 
 
 def _codes(screening) -> set[str]:
@@ -125,6 +132,145 @@ def test_a_plan_over_nothing_is_left_alone(over, corpus) -> None:  # noqa: F811
     s = q._rescreened(over, elsewhere, **_policies())
     if {b.check for b in s.signed.binds} - q.FRONTAGE_CAPS:
         assert _placed(s, corpus) is s
+
+
+# --- the court cut to its row, and standing free (FOLLOWUPS 577) -------------------
+
+
+def _wide_court(s, by: float = 34.0):
+    """``s`` with its court drawn ``by`` ft wider than its row, as a court off
+    a side street is."""
+    ring = shapely.Polygon(s.drawing["court"]).bounds
+    court = shapely.box(ring[0], ring[1], ring[2] + by, ring[3])
+    return dataclasses.replace(s, drawing={**s.drawing, "court": [list(p) for p in court.exterior.coords]})
+
+
+def test_the_court_of_a_plan_is_cut_to_its_row(over) -> None:
+    s = _wide_court(over)
+    building, room = (shapely.Polygon(s.drawing[k]) for k in ("building", "court"))
+    spots = cap_layouts.trimmed(s)
+    along = {round(c.along, 6) for c in cap_layouts.courts(s) if not c.lane_ft}
+    assert spots
+    for spot in spots:
+        ring, parked, lane = spot.rings()
+        court = shapely.Polygon(parked)
+        assert lane is None
+        # The building where it stood, the court as long as a row and inside
+        # the room it was drawn in along the wall.
+        assert shapely.Polygon(ring).symmetric_difference(building).area < 0.5
+        x0, y0, x1, y1 = court.bounds
+        assert any(abs(side - a) < 1e-3 for side in (x1 - x0, y1 - y0) for a in along)
+        assert room.bounds[0] - 0.1 <= x0 and x1 <= room.bounds[2] + 0.1
+        assert court.intersection(building).area < 0.5
+    # What a trimmed plan draws is what is counted: the drive with its row.
+    for at, drawn in cap_layouts.plans(s, spots, lambda at, drawn: True):
+        assert drawn[side_drive.KEY] and not drawn.get("lane")
+        plan_ = q.kept_plan.read(drawn)
+        assert plan_.drive is not None
+
+
+def test_the_driveway_off_a_courts_end_is_not_its_parking(over, monkeypatch) -> None:
+    """Clackamas ZDO 202: a driveway is the ground between a road and a parking
+    area, and a drive aisle is part of the parking area."""
+    building = shapely.Polygon(over.drawing["building"])
+    drive = shapely.box(building.bounds[2] + 1, building.bounds[1], building.bounds[2] + 13, building.bounds[3])
+    asked = []
+    monkeypatch.setattr(q, "_frontage_share", lambda lot, streets, rows, *a: asked.append(rows) or (1.0, 1.0, 1.0, 1.0))
+    plan_, rows, held = q._kept_rows(over)
+    for ring in (None, drive):
+        monkeypatch.setattr(q, "_kept_rows", lambda s, _d=ring: (dataclasses.replace(plan_, drive=_d), rows, held))
+        q.kept_facts(over)
+    assert len(asked) == 2
+    for got in asked:
+        assert all(a.equals(b) for a, b in zip(got, rows))
+
+
+@pytest.mark.parametrize("keeps", [True, False])
+def test_a_free_standing_court_is_a_question_and_never_a_plan(over, corpus, monkeypatch, keeps) -> None:  # noqa: F811
+    small = _shallower(over, 100.0)
+    monkeypatch.setattr(cap_layouts, "loose_keeps", lambda *a, **k: keeps)
+    # The first screen never asks.
+    assert _placed(small, corpus) is small
+    with cap_waits.waiting():
+        got = _placed(small, corpus)
+    if not keeps:
+        assert got is small and got.signed.colour is Colour.red
+        return
+    assert got.signed.colour is Colour.yellow and UNTRIED in _codes(got.signed) and got.cap_untried
+    assert got.drawing == small.drawing
+
+
+def test_a_free_standing_court_is_off_the_building_with_a_way_out(over) -> None:
+    asked = []
+    clear = lambda b, c: asked.append((b, c)) or False  # noqa: E731
+    got = cap_layouts.loose_keeps(over, q._cap_streets(over), None, None, clear)
+    assert asked and got is (len(asked) >= cap_layouts.LOOSE_MAX)
+    gap = 5.0
+    sizes = [c.along * (c.deep - gap) for c in cap_layouts.courts(over) if not c.lane_ft]
+    env = over.envelope.geom.buffer(0.5)
+    for building, parked in asked:
+        assert env.covers(building) and env.covers(parked) and building.distance(parked) >= gap - 0.1
+        assert any(parked.area == pytest.approx(size, abs=0.1) for size in sizes)
+        assert building.area == pytest.approx(shapely.Polygon(over.drawing["building"]).area, abs=0.5)
+    # One that keeps the cap is a yes, and none that stands is a no.
+    assert cap_layouts.loose_keeps(over, q._cap_streets(over), None, None, lambda b, c: True)
+    small = _shallower(over, 100.0)
+    assert not cap_layouts.loose_keeps(small, q._cap_streets(small), None, None, lambda b, c: True)
+
+
+def test_a_layout_left_untried_outlives_another_plans_steps(over, corpus) -> None:  # noqa: F811
+    red = over
+    clean = _placed(over, corpus)
+    assert clean.signed.colour is not Colour.red
+    for untried in (True, False):
+        s = dataclasses.replace(clean, cap_untried=untried)
+        got = q._untried_kept(s, red)
+        # Carried beside the RED, never a GREEN and never without cause.
+        assert got.signed.colour is Colour.red
+        assert (got.spare is not None) is untried
+        if untried:
+            assert got.spare.signed.colour is Colour.yellow and got.spare.screening.colour is not Colour.green
+    # A plan that stands is not touched, nor one whose first plan was RED too.
+    assert q._untried_kept(dataclasses.replace(clean, cap_untried=True), clean) is clean
+    assert q._untried_kept(dataclasses.replace(red, cap_untried=True), red) is red
+
+
+def test_a_lane_held_at_the_end_looks_for_less_paving_first(over, corpus, monkeypatch) -> None:  # noqa: F811
+    """22E19BB03700 (Clackamas): inside its cap by the row, over it with the
+    drive, and YELLOW with a narrower layout nobody asked for."""
+    fine = q._rescreened(over, dataclasses.replace(
+        over.facts, parking_frontage_share_pct=10.0, parking_frontage_run_ft=10.0,
+        parking_frontage_share_most_pct=11.0, parking_frontage_run_most_ft=11.0), **_policies())
+    asked = []
+    monkeypatch.setattr(q, "kept_facts", lambda s: s.facts)
+    monkeypatch.setattr(q, "_green_once_bounded", lambda s: True)
+    monkeypatch.setattr(q, "cap_layout_placed", lambda s, *a, **k: asked.append(s) or s)
+    def ask(past: bool) -> int:
+        monkeypatch.setattr(q, "_drive_past_cap", lambda s, lot: past)
+        q.frontage_placed(fine, fine.lot, SimpleNamespace(), None, rules=corpus, **_policies(), step_deg=30.0, roads=None)
+        return len(asked)
+
+    assert ask(True) == 0
+    with cap_waits.waiting():
+        assert ask(False) == 0
+        assert ask(True) == 1
+
+
+def test_only_a_street_the_zone_caps_parking_along_counts(over) -> None:
+    assert q._capped_streets(over) == 1
+    rules_ = SimpleNamespace(get=lambda name: None)
+    assert q._capped_streets(dataclasses.replace(over, rules=rules_)) == 0
+
+
+def test_a_zone_for_townhouses_alone_shows_what_they_miss() -> None:
+    def form(colour, *checks):
+        return SimpleNamespace(signed=SimpleNamespace(colour=Colour(colour), binds=[SimpleNamespace(check=c) for c in checks]))
+
+    one = form("red", "use", "parking_frontage_share")
+    assert q._use_red_alone(one, form("red", "parking_frontage_share"))
+    assert not q._use_red_alone(one, form("red", "use"))
+    assert not q._use_red_alone(form("red", "fit_ft"), form("red", "fit_ft"))
+    assert not q._use_red_alone(one, form("yellow"))
 
 
 # --- the caps, read --------------------------------------------------------
@@ -303,3 +449,37 @@ def test_a_yellow_layout_waits_for_the_court_fixes_left(monkeypatch, later) -> N
     asked.clear()
     plain = at((1.0, 0.0, 0.0), "yellow")
     assert q._other_stair_fixes(first, plain, plain, placed) is plain and not asked
+
+
+def test_a_street_that_bends_is_faced_line_by_line() -> None:
+    """1N436AC01800's 37 ft of street is two lines, 19 ft the longer: read as
+    one line, a court out of the far half of the bend faced all of it."""
+    import numpy as np
+
+    lines = [(0.0, 0.0, 20.0, 0.0), (20.0, 0.0, 20.0 + 14.0, -14.0)]
+    box = lambda x0, y0, x1, y1: (np.array([[x0, x1, x1, x0]]), np.array([[y0, y0, y1, y1]]))  # noqa: E731
+    pieces = cap_layouts._pieces(lines, box(0.0, 10.0, 20.0, 40.0))
+    at = np.array([0])
+    # Behind the building, off the lot's side, and in front of it.
+    assert cap_layouts._faced(*pieces, *box(0.0, 45.0, 20.0, 60.0), at)[0] == 0.0
+    assert cap_layouts._faced(*pieces, *box(-30.0, 12.0, -5.0, 30.0), at)[0] == 0.0
+    assert cap_layouts._faced(*pieces, *box(5.0, 2.0, 12.0, 8.0), at)[0] >= 7.0
+
+
+@pytest.mark.parametrize(
+    ("rules", "open_"),
+    [
+        ({}, True), ({"parking_side_yard_allowed": "lane_and_court"}, True),
+        ({"parking_side_yard_allowed": "lane"}, False), ({"parking_side_yard_allowed": "none"}, False),
+        ({"parking_side_prohibited": True}, False), ({"parking_required_yard_prohibited": True}, False),
+    ],
+)
+def test_a_side_yard_the_code_closes_is_no_ground_for_the_question(rules, open_) -> None:
+    assert q._side_yard_open(rules) is open_
+
+
+def test_a_silent_front_yard_is_ground_for_the_question_only(over) -> None:
+    ruled = q._cap_streets(over)
+    stated = q._cap_streets(over, ruled=False)
+    assert [st.lines for st in ruled] == [st.lines for st in stated]
+    assert all(b.behind or not a.behind for a, b in zip(stated, ruled))
