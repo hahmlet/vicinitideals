@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from flats.geom import drive_ground
-from flats.ingest import load_rows, state_highway
+from flats.ingest import load_rows, state_highway, tract_shares
 from flats.score import flags as flag_plan
 from flats.score.screen import DRIVE_ON_OTHERS_GROUND, Screening, Triage
 
@@ -44,7 +44,7 @@ def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callabl
     reached = [r for r in rows if r.get("lot_wkb") and street in (r.get("edges_json") or "")]
     if not reached:
         return counts
-    ground = drive_ground.load(fabric, roads)
+    ground = drive_ground.load(fabric, roads, tract_shares.load())
 
     def read(row: dict[str, Any]) -> list[list[Any]]:
         return drive_ground.barred(
@@ -53,6 +53,7 @@ def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callabl
             shapely.from_wkb(bytes(row["lot_wkb"])),
             ground.addresses.get(str(row["TLID"]).rstrip()),
             ground,
+            str(row["TLID"]).rstrip() in ground.shares,
         )
 
     for row, got in zip(reached, load_rows.each(reached, read, label="ground a drive lands on", log=log), strict=True):
