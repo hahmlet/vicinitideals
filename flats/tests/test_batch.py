@@ -470,6 +470,7 @@ def test_a_lot_on_a_worker_holding_the_parents_freed_pages_books_its_seconds_not
     monkeypatch.setattr(batch, "_reset_peak", lambda: True)
     monkeypatch.setattr(batch, "_peak_mb", lambda: 12_000.0)
     monkeypatch.setattr(batch, "_rss_mb", lambda pid="self": 11_500.0)
+    monkeypatch.setattr(batch, "_FRESH_MB", None)
     _, timing = batch.screen_one(0, _row("a", 2.0), shared_mb=500.0, shared_drop_mb=9_500.0)
     assert timing["shared_drop_mb"] == 9_500.0 and timing["peak_mb"] == 11_500.0
     book = batch.LotBook(tmp_path / "book.parquet")
