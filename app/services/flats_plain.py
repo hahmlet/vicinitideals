@@ -26,7 +26,7 @@ import re
 from collections.abc import Callable
 from datetime import date
 
-__all__ = ["leftover_codes", "plain", "ruled_out", "ruling_label"]
+__all__ = ["held_because", "leftover_codes", "plain", "rolled_measure", "ruled_out", "ruling_label"]
 
 _DATE = r"\d{4}-\d{2}-\d{2}"
 #: A ruling id: a date then a hyphenated slug, not inside a longer token
@@ -289,9 +289,71 @@ def ruled_out(source: str | None) -> tuple[str, str]:
         r"^(multnomah|clackamas|washington)\b(?= (roll|owner)\b)",
         lambda m: f"{m.group(1).title()} County" + (" tax" if m.group(2) == "roll" else ""), who,
     )
-    # "Spring Mountain Christian Academy's campus": a name of its own takes no "the".
-    article = "" if who.startswith("OpenStreetMap") else "the "
-    return what, plain(f"per {article}{who}")
+    if who.startswith("OpenStreetMap"):
+        return what, plain(f"per {who}")
+    if _RECORD.match(who):
+        return what, plain(f"per the {who}")
+    # A school or day care read by name: the note opens with the name itself, no "per the".
+    return what, plain(who)
+
+
+#: A note that opens with a record rather than with the name of what is there.
+_RECORD = re.compile(r"^(?:owner of record|(?:county|\w+ County)(?:'s)? (?:tax )?(?:roll|owner of record))\b")
+
+
+def rolled_measure(source: str | None) -> str:
+    """What was read to rule the lot out, off the same note :func:`ruled_out`
+    splits. One citation stands for every lot of this kind in the stored
+    config, "the county roll marks the lot a tract ...", and it was shown under
+    malls and day cares no roll marks (FOLLOWUPS 571). Empty with no note."""
+    _what, per, who = str(source or "").partition(", per the ")
+    if not per:
+        return ""
+    if who.startswith("OpenStreetMap"):
+        return "the shopping center the public map (OpenStreetMap) draws and names here, laid over the lot"
+    if re.match(r"^(?:\w+ )?owner of record\b", who):
+        read = ["the owner the region's public tax lot records name"]
+        if "OpenStreetMap" in who:
+            read.append("what the public map (OpenStreetMap) marks on the lot")
+        if "aerial" in who:
+            read.append("what the aerial photo shows there")
+        if "campus zone" in who:
+            read.append("the zone the lot is in")
+        if "assessed value" in who:
+            read.append("the value and building the county's tax roll shows")
+        return ", and ".join(read) if len(read) < 3 else ", ".join(read[:-1]) + ", and " + read[-1]
+    if re.match(r"^\w+(?:'s)? (?:tax )?roll\b", who):
+        return "what the county's tax roll says of this parcel"
+    return "the school or day care named here, matched to this lot by its address and by who owns or fills the building"
+
+
+#: How a stored hold says who decided it, in words that name nobody.
+_HELD: tuple[tuple[str, str], ...] = (
+    (r"^a person read this lot's plan:\s*", ""),
+    (r"^(?:doubtful|wrong):\s*", ""),
+    (rf"^Steph named it YELLOW(?: {_DATE})?:\s*", ""),
+    (r"\bSteph ruled a school's land RED, a church's school too\b", "a school's land is red, and a church's school is a school"),
+    (r"\bSteph ruled housing-authority land yellow\b", "housing-authority land is held yellow"),
+    (rf"\s*\(rulings? {_KEY}(?:(?:,| and) {_KEY})*\)", ""),
+    (rf"\s*\({_DATE}\)", ""),
+    # Who owns the lot is not said by name.
+    (r"\banother church, [^,;]+, owns\b", "another church owns"),
+    # "(33.266.120.txt#L33-L34)": Portland's code by its section.
+    (r"\((33\.\d+(?:\.\d+)?)\.txt#[^)]*\)", r"(PCC \1)"),
+    (r"(?<=\. )YELLOW until\b", "It is held yellow until"),
+)
+
+
+def held_because(source: str | None) -> str:
+    """Why a lot a person read is held, in plain words, off the hold's stored
+    note (FOLLOWUPS 571): ``"a person read this lot's plan: Wildwood Preschool
+    rents rooms in the church (settled, ruling K)"`` -> ``"Wildwood Preschool
+    rents rooms in the church"``. Who ruled, which list and which item go."""
+    out = re.sub(r"\s*\((?:FOLLOWUPS|settled, ruling)\b[^()]*\)\s*$", "", str(source or "").strip())
+    for pattern, repl in _HELD:
+        out = re.sub(pattern, repl, out)
+    out = re.sub(r"\b(?:RED|YELLOW|GREEN)\b", lambda m: m.group(0).lower(), plain(out))
+    return re.sub(r"(?<=[a-z)]\. )[a-z]", lambda m: m.group(0).upper(), out)
 
 
 #: What only our own working files say: a name with an underscore, a release,
