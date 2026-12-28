@@ -42,6 +42,7 @@ from flats.score import second_building as rules8
 #: is not.
 MARK = "second_building_json"
 OUT = "second_building.parquet"
+TURNS_UNASKED = "whether a car can use every stall of this car park was not measured"
 SHARED = "one car park for both"
 #: How cars use a court of eight stalls, kept apart from the ledger every lot is
 #: screened on (:mod:`flats.score.turns`) so nothing else can read it.
@@ -739,6 +740,9 @@ def tried(row: Mapping[str, Any], worker: Mapping[str, Any]) -> Answer:
                 if not q8.green(a) or body is None or paved.is_empty:
                     keep(Answer(4, "first_building", q8.short(a)))
                     continue
+                if not turns_asked(a):
+                    keep(Answer(4, "first_building", (TURNS_UNASKED,)))
+                    continue
                 if (was := json.dumps(plan.get("building")) + json.dumps(plan.get("court"))) in seen:
                     continue
                 seen.add(was)
@@ -751,6 +755,19 @@ def tried(row: Mapping[str, Any], worker: Mapping[str, Any]) -> Answer:
                     return dataclasses.replace(got, how=f"{SHARED}, {side or 'nearest the street'}", screens=q8.count)
                 keep(got)
     return dataclasses.replace(best, screens=q8.count)
+
+
+def turns_asked(a: Any) -> bool:
+    """Whether a car was asked to use every stall of the first building's car
+    park. The screen asks it of a row behind the building and of two facing
+    rows; never of a court beside it, a column along an alley or a row that
+    backs into one (:mod:`flats.score.turns`, "What it does not ask")."""
+    from flats.score.paper import court_across
+
+    if a.fit is None or a.fit.beside or a.fit.column:
+        return False
+    facts = a.lot.facts
+    return court_across(a.design, a.rules, facts.alley, corner=facts.corner).turn_shape is not None
 
 
 def _with_drive(q: Any, a: Any, lot: Any) -> Mapping[str, Any]:
