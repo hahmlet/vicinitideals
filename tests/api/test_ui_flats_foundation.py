@@ -35,11 +35,11 @@ WHEN = "2026-11-19T12:00:00+00:00"
 DRAWING = "the rel9 drawn buildings (test)"
 
 
-def _doc(tlid: str = A, *, grow_ft: float | None = None, ring: list | None = None) -> dict:
+def _doc(tlid: str = A, *, grow_ft: float | None = None, ring: list | None = None, ground_class: str = "FIRM") -> dict:
     s = settings.load()
     m = measure.measure(
         grounds.plane(s, 1.0, 0.0), s, tlid=tlid, county="multnomah",
-        inputs={"ground_class": "FIRM", "frost_register_in": 12.0, "year_built": 1925},
+        inputs={"ground_class": ground_class, "frost_register_in": 12.0, "year_built": 1925},
     )
     box = oldbuild.Outline(((((30.0, -5.0), (55.0, -5.0), (55.0, 12.0), (30.0, 12.0), (30.0, -5.0))),), "B1", 1925)
     m = measure.with_old_buildings(m, True, oldbuild.measure_all([box], s))
