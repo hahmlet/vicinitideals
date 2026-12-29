@@ -305,6 +305,7 @@ from flats.ingest import (
     if_paved,
     known_plan,
     lane_in_line,
+    last_looks,
     load_rows,
     low_wall,
     lower_floor,
@@ -16149,11 +16150,11 @@ def _foundation_one(
         if got is not None:
             return got if _colour_rank(got) == _GREEN_RANK else dataclasses.replace(answer, spare=got)
     if _red(answer) and not _red(s) and (_stair_red(answer) or _cap_red(answer)):
-        # Every other car park beside the building before the RED stands
-        # (FOLLOWUPS 585), kept the same way.
+        # Every other car park beside the building before the RED stands, asked
+        # last of all (:mod:`flats.ingest.last_looks`), kept the same way.
         base = s if _red(first) else first
         got = None
-        for look in (_other_courts, _against_the_wall):
+        for look in _looks_beside(design, first, answer):
             found = look(lot, design, base, first, answer, placed)
             if found is not None and (got is None or _colour_rank(found) > _colour_rank(got)):
                 got = found
@@ -16255,6 +16256,28 @@ def _other_stair_fixes(
     return held or _fixes_noted(answer, tried)
 
 
+def _looks_beside(design: Design, first: Screened, answer: Screened) -> tuple[Callable[..., Screened | None], ...]:
+    """What there is left to try of ``answer``, a plan RED on its steps with
+    its court beside the building (``first``: before room was made for them):
+    another court, then the stalls against the building. Nothing until every
+    search has left the lot RED (:mod:`flats.ingest.last_looks`)."""
+    if first.fit is None or not first.fit.beside or first.facts is None:
+        return ()
+    fixes = _fixes_offered(design, first.rules, first.facts, first.fit)
+    left = []
+    if len(fixes) > 1:
+        left.append(_other_courts)
+    if any(f.dead_end_ft for f in fixes) and _lands_on_court(first, answer):
+        left.append(_against_the_wall)
+    return tuple(left) if left and last_looks.on() else ()
+
+
+def _lands_on_court(first: Screened, answer: Screened) -> bool:
+    room = (answer.foundation or {}).get("stair_room") or {}
+    landed = [*(room.get("hits") or ()), *(room.get("first_hits") or ()), *foundation_cap.stair_hits(first)]
+    return any(h["hits"] == foundation_cap.COURT for h in landed)
+
+
 def _other_courts(
     lot: QuadfitLot,
     design: Design,
@@ -16273,7 +16296,7 @@ def _other_courts(
     the first spot's steps, and only where room was what they lacked. Here each
     starts from the first spot the building fits beside it, and a door over the
     cap asks too (three Troutdale lots of release 38's trial)."""
-    if first.fit is None or not first.fit.beside or (taken := _fix_taken(first)) is None:
+    if (taken := _fix_taken(first)) is None:
         return None
     return _courts_beside(lot, design, base, first, placed, StairRoom(fixes_tried=(tuple(taken),)))
 
@@ -16297,14 +16320,6 @@ def _against_the_wall(
     last, for a lot otherwise RED: nothing it does moves another. The drive,
     the turn and the drawing are that arrangement's alone, and it is GREEN only
     with a drive found to serve it (:func:`_wall_court_shown`)."""
-    room = (answer.foundation or {}).get("stair_room") or {}
-    landed = [*(room.get("hits") or ()), *(room.get("first_hits") or ()), *foundation_cap.stair_hits(first)]
-    if first.fit is None or not first.fit.beside or first.facts is None or not any(
-        h["hits"] == foundation_cap.COURT for h in landed
-    ):
-        return None
-    if not any(f.dead_end_ft for f in _fixes_offered(design, first.rules, first.facts, first.fit)):
-        return None
     return _courts_beside(lot, design, base, first, placed, StairRoom(by_wall=True))
 
 
@@ -23020,21 +23035,32 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             known = _known_by_reading(known, one_reading(run))
         # One RED on its steps alone after all of that is read with its floor
         # set lower into the slope (FOLLOWUPS 528).
-        with asked_once():
-            screens = lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain"))
-            # Or, still RED, turned the other way round (FOLLOWUPS 369).
-            screens = turned_last.screened(lot, _WORKER["designs"], screens, known, _WORKER.get("terrain"))
-        for design, s in zip(_WORKER["designs"], screens, strict=True):
-            if lot.searches.spent and s.foundation is not None:
-                # Cut short where it was (FOLLOWUPS 526): the row says so.
-                s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
-            # And one RED beside a street only an old record calls gravel is read
-            # once more as if it were paved (FOLLOWUPS 540).
-            s = if_paved.settled(doors_met(s, design), lot, _WORKER.get("roads_if_paved"), paved)
-            # And one RED after its line moved off a neighbour's driveway is
-            # looked at once more on the lot the map draws (FOLLOWUPS 568).
-            s = moved_line.checked(s, lot, placed=STRIP_PLACED, again=on_its_own, drives=lambda f, p: _front_drives(f, f.lot, p))
-            answers.append((s, row_for(hose_said(s))))
+        def with_all(here: QuadfitLot, design: Design) -> Screened:
+            foundation_cap.forget()
+            with asked_once():
+                (one,) = lower_floor.screened(here, [design], known, _WORKER.get("terrain"))
+            foundation_cap.forget()
+            return doors_met(one, design)
+
+        with last_looks.held() as looks:
+            with asked_once():
+                screens = lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain"))
+                # Or, still RED, turned the other way round (FOLLOWUPS 369).
+                screens = turned_last.screened(lot, _WORKER["designs"], screens, known, _WORKER.get("terrain"))
+            for design, s in zip(_WORKER["designs"], screens, strict=True):
+                if lot.searches.spent and s.foundation is not None:
+                    # Cut short where it was (FOLLOWUPS 526): the row says so.
+                    s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
+                # And one RED beside a street only an old record calls gravel is read
+                # once more as if it were paved (FOLLOWUPS 540).
+                s = if_paved.settled(doors_met(s, design), lot, _WORKER.get("roads_if_paved"), paved)
+                # And one RED after its line moved off a neighbour's driveway is
+                # looked at once more on the lot the map draws (FOLLOWUPS 568).
+                s = moved_line.checked(s, lot, placed=STRIP_PLACED, again=on_its_own, drives=lambda f, p: _front_drives(f, f.lot, p))
+                # And one RED after everything is all of that once more with the
+                # looks kept back till now (FOLLOWUPS 585).
+                s = last_looks.settled(s, lot, design, looks, with_all)
+                answers.append((s, row_for(hose_said(s))))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
         out.extend(other_form_finished(s, written, again=functools.partial(alone, s)) for s, written in answers)

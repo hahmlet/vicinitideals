@@ -36,7 +36,8 @@ clear and whose drive nobody has proven is a YELLOW (:func:`spot_checked`'s
 last look), and the end of the screen reads that drive as on any plan. And the
 first car park the lot holds is not the only one: where no spot clears beside
 it, each other the ledger offers is looked for the same way
-(:func:`_car_parks`; FOLLOWUPS 585).
+(:func:`_car_parks`; FOLLOWUPS 585). Both are kept until every search has left
+the lot RED (:mod:`flats.ingest.last_looks`).
 
 A very large lot is searched only as far as :data:`flats.ingest.all_holds.
 SWEPT_MAX` lets one be. A lot holding what no spot answers is screened the
@@ -78,7 +79,7 @@ from flats.foundation import settings as foundation_settings
 from flats.designs.model import StairRoom
 from flats.foundation import cap as caps
 from flats.foundation import lowered, measure
-from flats.ingest import all_holds, court_spot, drive_elsewhere, passing_plan, turned
+from flats.ingest import all_holds, court_spot, drive_elsewhere, last_looks, passing_plan, turned
 from flats.ingest import foundation_cap as fc
 from flats.score.flags import Colour
 
@@ -440,7 +441,8 @@ def _car_parks(s: Any, offered: Sequence[Any]) -> list[tuple[tuple[float, ...], 
     taken = tuple(s.fit.court_fix)
     if taken not in fixes:
         return []
-    return [tuple(fixes[:k]) for k in range(fixes.index(taken) + 1, len(fixes))][:COURTS_MAX]
+    left = [tuple(fixes[:k]) for k in range(fixes.index(taken) + 1, len(fixes))][:COURTS_MAX]
+    return left if left and last_looks.on() else []
 
 
 def _noted(first: Any, colour: Colour, answer: Any, said: dict[str, Any]) -> Any:
@@ -619,7 +621,7 @@ def spot_checked(
         # As good where it stands: whatever holds it is no step's.
         if moved is None and not tiers[tier][1](s, s.drawing):
             moved = stood(spots, tier)
-    if moved is None and s.fit.beside and how["way_in"] is None:
+    if moved is None and s.fit.beside and how["way_in"] is None and last_looks.on():
         # No spot its drive is proven from: one whose steps clear all the same
         # is a YELLOW for its drive, never a RED (FOLLOWUPS 585).
         how["way_in"] = _unproven
