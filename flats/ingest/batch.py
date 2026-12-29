@@ -234,12 +234,14 @@ LOT_BASIS = "lot"
 
 #: What a lot can have reached, by its seconds, for a peak booked before
 #: :data:`LOT_BASIS`: (seconds under, GB over a fresh worker). A peak above it was
-#: the worker's, not the lot's. A slower lot's peak is taken as booked. Of 1,089
-#: lots under 300 s timed (2026-12-28) one grew its worker by more than
-#: this, by 0.2 GB; 99 in 100 stayed under 0.65 GB.
-OLD_PEAK_GREW_GB = ((3.0, 0.5), (300.0, 1.1))
-#: What a fresh worker holds on the pool, in GB, for that reading.
-FRESH_GB = 1.05
+#: the worker's, not the lot's. A slower lot's peak is taken as booked. With this a
+#: lot is booked at 1.2 GB under 3 s and at 1.7 GB over: 1,000 costly lots timed on
+#: 2026-12-29 reached 1.04 GB under 3 s, and 6 of the rest over 1.7, 2.24 at most,
+#: which the reserve covers. Over 1.74 GB, times :data:`STANDING_PEAK_MARGIN`, they
+#: would be heavy (:data:`SMALL_GB`) and two filled a laptop.
+OLD_PEAK_GREW_GB = ((3.0, 0.3), (300.0, 0.8))
+#: What a fresh worker holds on the pool, in GB, for that reading (0.84 measured).
+FRESH_GB = 0.9
 
 #: Chunks per worker the costs are cut to: the finer, the shorter the tail
 #: a run ends on (its last chunks are its cheapest lots).

@@ -1248,7 +1248,9 @@ def test_a_peak_booked_with_its_workers_leavings_is_read_by_the_lots_seconds(tmp
     held = {t: p for t, (_, _, p) in batch.LotTimes.open(path).entries.items()}
     # A quick lot cannot have reached that; one booked below what it can is as booked, and so is a
     # giant's peak, whoever's it was, and a peak known to be the lot's own.
-    assert held == {"quick": (batch.FRESH_GB + 0.5) * 1024, "plain": 1_100.0, "slow": (batch.FRESH_GB + 1.1) * 1024, "giant": 6_000.0, "own": 3_300.0}
+    assert held == {"quick": (batch.FRESH_GB + 0.3) * 1024, "plain": 1_100.0, "slow": (batch.FRESH_GB + 0.8) * 1024, "giant": 6_000.0, "own": 3_300.0}
+    # Neither is heavy: two heavy ones filled a laptop.
+    assert max(held["quick"], held["slow"]) * batch.STANDING_PEAK_MARGIN < batch.SMALL_GB * 1024
     # Another run's lots folded in: the table keeps what it held, and which peaks are the lots' own.
     batch.LotTimes.open(path).absorb({"new": (0.2, 0.4, 3_000.0), "quick": (0.2, 0.5, None)}, run="rel39")
     table = pd.read_parquet(path).set_index("TLID")
