@@ -64,6 +64,7 @@ from app.models.flats import (
     FlatsLotBest,
     FlatsLot,
     FlatsLotChurch,
+    FlatsLotFlag,
     FlatsLotMark,
     FlatsLotOccupancy,
     FlatsLotSoil,
@@ -84,6 +85,7 @@ from app.models.flats import (
 from app.models.org import MembershipStatus, User
 from app.services import flats_flags as flag_history
 from app.services import flats_foundation
+from app.services import flats_lot_flags
 from app.services.once import once
 from app.services import flats_hazards
 from app.services import flats_plain
@@ -3640,15 +3642,19 @@ def _lot_hold(
 
 def _hold_lots(snapshot_id: int) -> Any:
     """Lot ids on hold in a snapshot whose church land was read (the same rule
-    as :func:`flats.ingest.sleep.on_hold`)."""
+    as :func:`flats.ingest.sleep.on_hold`). The lot's size is read off
+    ``flats.lot_prices``, the loader's copy of it for every lot: the lot rows
+    themselves are 5 GB (FOLLOWUPS 594)."""
     return (
-        select(FlatsLot.id)
-        .join(FlatsLotOccupancy, FlatsLotOccupancy.lot_id == FlatsLot.id)
+        select(FlatsLotOccupancy.lot_id)
+        .join(FlatsLotPrice, FlatsLotPrice.lot_id == FlatsLotOccupancy.lot_id)
         .where(
-            FlatsLot.snapshot_id == snapshot_id,
-            FlatsLot.area_sqft >= scan_sleep.HOLD_SQFT,
+            FlatsLotOccupancy.snapshot_id == snapshot_id,
+            FlatsLotPrice.area_sqft >= scan_sleep.HOLD_SQFT,
             FlatsLotOccupancy.label == scan_sleep.HOLD_LABEL,
-            FlatsLot.id.not_in(select(FlatsLotChurch.lot_id).where(FlatsLotChurch.snapshot_id == snapshot_id)),
+            FlatsLotOccupancy.lot_id.not_in(
+                select(FlatsLotChurch.lot_id).where(FlatsLotChurch.snapshot_id == snapshot_id)
+            ),
         )
     )
 
@@ -3664,7 +3670,7 @@ async def _tag_rows(
         church_ids = set(
             (await session.execute(select(FlatsLotChurch.lot_id).where(FlatsLotChurch.lot_id.in_(ids)))).scalars()
         )
-        hold_ids = set((await session.execute(_hold_lots(snapshot_id).where(FlatsLot.id.in_(ids)))).scalars())
+        hold_ids = set((await session.execute(_hold_lots(snapshot_id).where(FlatsLotOccupancy.lot_id.in_(ids)))).scalars())
     for row in rows:
         row["church"] = row["id"] in church_ids
         row["on_hold"] = row["id"] in hold_ids
@@ -4221,6 +4227,43 @@ def _apply_tree_mark(card: dict[str, Any], mark: dict[str, Any] | None) -> None:
             _RULE_COLOUR_WORDS if any(r.get("ruled") for r in card["results"]) else _COLOUR_WORDS
         )["yellow"]
         card["badge"] = _BADGE["yellow"]
+
+
+def _flag_lots(run: FlatsRun, design: str | None, any_of: Sequence[Mapping[str, str]], *, unless: str | None = None) -> Any:
+    """The lots of a run with a result that carries one of ``any_of`` flags (a
+    ``code``, with a ``by`` where that matters too), on any design or the one
+    asked for. ``unless`` leaves out a result carrying one of them by that
+    reason. Off ``flats.lot_flags`` where the run was filled for these codes
+    (FOLLOWUPS 594), else out of the results' JSON: the same answer, slow on a
+    whole run."""
+    codes = {flag["code"] for flag in any_of}
+    if codes <= set(run.lot_flag_codes or ()):
+        flag = FlatsLotFlag
+        stmt = select(flag.lot_id).where(
+            flag.run_id == run.id,
+            or_(*(and_(flag.code == f["code"], *([flag.reason == f["by"]] if "by" in f else [])) for f in any_of)),
+        )
+        if unless is not None:
+            other = aliased(FlatsLotFlag)
+            stmt = stmt.where(
+                ~select(other.lot_id)
+                .where(
+                    other.run_id == run.id, other.lot_id == flag.lot_id, other.design_key == flag.design_key,
+                    other.code.in_(sorted(codes)), other.reason == unless,
+                )
+                .exists()
+            )
+        return stmt.where(flag.design_key == design) if design else stmt
+    result = FlatsLotResult
+    if codes == {flats_lot_flags.TIGHT}:
+        carries = result.checks["fit"]["tight"].astext == "true"
+    else:
+        carries = or_(*(result.checks["flags"].contains([dict(f)]) for f in any_of))
+    stmt = select(result.lot_id).where(result.run_id == run.id, carries)
+    if unless is not None:
+        for f in any_of:
+            stmt = stmt.where(~result.checks["flags"].contains([{**f, "by": unless}]))
+    return stmt.where(result.design_key == design) if design else stmt
 
 
 def _works_as(run_id: int, design: str | None, form: str, *, stored: bool = False) -> Any:
@@ -4815,10 +4858,18 @@ async def _lot_rows(
     return cards
 
 
-async def _zones_in(session: DBSession, jurisdiction: str, snapshot_id: int | None) -> list[str]:
-    """The zone codes the chosen run's copy of the county holds for a city."""
+async def _zones_in(
+    session: DBSession, jurisdiction: str, snapshot_id: int | None, *, run_id: int | None = None
+) -> list[str]:
+    """The zone codes the chosen run's copy of the county holds for a city.
+    ``run_id``: read off that run's stored best colours, whose index holds them
+    (Portland's cold: 24 ms, against 5 s over the wide lot rows)."""
     if not jurisdiction:
         return []
+    if run_id is not None:
+        best = FlatsLotBest
+        stmt = select(best.zone).where(best.run_id == run_id, best.jurisdiction == jurisdiction, best.zone.is_not(None))
+        return [z for z in (await session.execute(stmt.distinct().order_by(best.zone))).scalars() if z]
     stmt = (
         select(FlatsLot.zone)
         .where(FlatsLot.jurisdiction == jurisdiction, FlatsLot.zone.is_not(None))
@@ -5225,45 +5276,27 @@ async def flats_lots(
     has_best_rows = (
         await session.execute(select(FlatsLotBest.lot_id).where(FlatsLotBest.run_id == chosen.id).limit(1))
     ).first() is not None
-    use_stored_best = has_best_rows and picked is None
+    # A run of one design has one answer a lot: asking for that design by name is
+    # asking for the best one, and need not group the whole run again (17 to 20 s).
+    use_stored_best = has_best_rows and (picked is None or designs == [picked])
+    of_design = None if use_stored_best else picked
     condition_row = FlatsLotBest if use_stored_best else FlatsLot
     lot_id_col = condition_row.id if condition_row is FlatsLot else condition_row.lot_id
     conditions = _lot_conditions(jurisdiction, zone, q, lot=condition_row)
     if tight_only:
         # Lots with a fit inside 6 inches either way (Steph 2026-09-25): the
         # ones the acquisition review looks at twice.
-        flagged = select(FlatsLotResult.lot_id).where(
-            FlatsLotResult.run_id == chosen.id,
-            FlatsLotResult.checks["fit"]["tight"].astext == "true",
-        )
-        if picked:
-            flagged = flagged.where(FlatsLotResult.design_key == picked)
-        conditions.append(lot_id_col.in_(flagged))
+        conditions.append(lot_id_col.in_(_flag_lots(chosen, picked, [{"code": flats_lot_flags.TIGHT}])))
     if windows in _WINDOWS_CHOICES:
         by = _WINDOWS_CHOICES[windows][1]
-        flagged_by = [{"code": code, **({"by": by} if by else {})} for code in (*_WINDOWS_FLAGS, _WINDOWS_NEAR)]
-        if by is None:
-            flagged_by = flagged_by[: len(_WINDOWS_FLAGS)]
-        short = select(FlatsLotResult.lot_id).where(
-            FlatsLotResult.run_id == chosen.id,
-            or_(*(FlatsLotResult.checks["flags"].contains([flag]) for flag in flagged_by)),
-        )
         if by is None:
             # A lot whose windows could not be checked is not known to be short.
-            for flag in flagged_by:
-                unchecked = {**flag, "by": "WINDOWS_UNCHECKED"}
-                short = short.where(~FlatsLotResult.checks["flags"].contains([unchecked]))
-        if picked:
-            short = short.where(FlatsLotResult.design_key == picked)
+            short = _flag_lots(chosen, picked, [{"code": c} for c in _WINDOWS_FLAGS], unless="WINDOWS_UNCHECKED")
+        else:
+            short = _flag_lots(chosen, picked, [{"code": c, "by": by} for c in (*_WINDOWS_FLAGS, _WINDOWS_NEAR)])
         conditions.append(lot_id_col.in_(short))
     if waiver in _WAIVER_CHOICES:
-        waivable = select(FlatsLotResult.lot_id).where(
-            FlatsLotResult.run_id == chosen.id,
-            FlatsLotResult.checks["flags"].contains([_WAIVER_CHOICES[waiver][1]]),
-        )
-        if picked:
-            waivable = waivable.where(FlatsLotResult.design_key == picked)
-        conditions.append(lot_id_col.in_(waivable))
+        conditions.append(lot_id_col.in_(_flag_lots(chosen, picked, [_WAIVER_CHOICES[waiver][1]])))
     if form in _FORM_CHOICES:
         has_rows = (
             await session.execute(select(FlatsLotWorksAs.lot_id).where(FlatsLotWorksAs.run_id == chosen.id).limit(1))
@@ -5296,7 +5329,7 @@ async def flats_lots(
             counts = await _lot_counts(
                 session,
                 chosen.id,
-                picked,
+                of_design,
                 conditions,
                 price,
                 stored=use_stored_best,
@@ -5309,7 +5342,7 @@ async def flats_lots(
             ctx["lots"] = await _lot_rows(
                 session,
                 chosen.id,
-                picked,
+                of_design,
                 conditions,
                 colour,
                 page,
@@ -5329,7 +5362,9 @@ async def flats_lots(
             logger.exception("the Lots list could not be read (run %s)", chosen.id)
     try:
         async with session.begin_nested():
-            ctx["zones"] = await _zones_in(session, jurisdiction, chosen.snapshot_id)
+            ctx["zones"] = await _zones_in(
+                session, jurisdiction, chosen.snapshot_id, run_id=chosen.id if has_best_rows else None
+            )
     except DBAPIError:
         # The zone box falls back to free text; the list above still stands.
         logger.exception("the zone choices could not be read (run %s)", chosen.id)

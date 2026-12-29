@@ -32,7 +32,7 @@ KEY_A, KEY_B = "1S2E05DA01900", "1N1E29DD05600"
 MOVES = (f"{KEY_A},green,yellow",)
 #: Lot A goes GREEN to YELLOW between the two bundles; lot B stays RED.
 GOOD = Expected(1, fingerprint(list(MOVES)), {"green": 0, "yellow": 1, "red": 1}, (KEY_A, KEY_B), MOVES)
-TABLES = ("designs", "runs", "snapshots", "lots", "lot_prices", "lot_results", "lot_best", "lot_works_as")
+TABLES = ("designs", "runs", "snapshots", "lots", "lot_prices", "lot_results", "lot_best", "lot_works_as", "lot_flags")
 
 
 async def _rows(session: AsyncSession) -> dict[str, list[str]]:
@@ -115,6 +115,7 @@ async def test_one_load_leaves_what_the_old_two_step_way_leaves(
             "results": "SELECT concat_ws('|', lot_id, design_key, tier, slack_ft, binding, checks) FROM flats.lot_results WHERE run_id = :r",
             "best": "SELECT concat_ws('|', lot_id, jurisdiction, zone, tlid, site_address, best_verdict, best_colour) FROM flats.lot_best WHERE run_id = :r",
             "works": "SELECT concat_ws('|', lot_id, design_key, apartment_green, townhomes_green) FROM flats.lot_works_as WHERE run_id = :r",
+            "flags": "SELECT concat_ws('|', code, reason, lot_id, design_key) FROM flats.lot_flags WHERE run_id = :r",
             "run": "SELECT concat_ws('|', status, code_version, rules_version, screen_version, design_keys, counties, params, notes, snapshot_id) FROM flats.runs WHERE id = :r",
             "snapshot": "SELECT concat_ws('|', checks, counts, (report #- '{drift,computed_at}') #- '{drift,to_run}') FROM flats.snapshots",
         }.items():
@@ -128,7 +129,7 @@ async def test_one_load_leaves_what_the_old_two_step_way_leaves(
     new_way = await seen(once["run_id"])
 
     # Back to the start: the run gone, the live bundle's own lots again.
-    for table in ("lot_works_as", "lot_best", "lot_results"):
+    for table in ("lot_flags", "lot_works_as", "lot_best", "lot_results"):
         await session.execute(text(f"DELETE FROM flats.{table} WHERE run_id = :r"), {"r": once["run_id"]})
     await session.execute(text("DELETE FROM flats.runs WHERE id = :r"), {"r": once["run_id"]})
     await session.execute(text("UPDATE flats.runs SET status = 'candidate'"))

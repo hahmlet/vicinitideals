@@ -103,6 +103,7 @@ if str(REPO_ROOT) not in sys.path:
 from flats.designs.model import Design, load_catalog  # noqa: E402
 from flats.encode.port_quadfit import COUNTY, layer_id_for  # noqa: E402
 from flats.geom.alley import ALLEY_CLASS, _lines, cover_stretches, decode_cover  # noqa: E402
+from app.services import flats_lot_flags  # noqa: E402
 from flats.ingest import lot_best  # noqa: E402
 from flats.ingest import lot_prices  # noqa: E402
 from flats.ingest import finished_forms, lot_works_as  # noqa: E402
@@ -1005,7 +1006,7 @@ def _design_row(design: Design) -> tuple[Any, ...]:
 
 
 #: Planner statistics for the per-run tables the Lots page filters by.
-ANALYZE_LOOKUPS_SQL = "ANALYZE flats.lot_best, flats.lot_works_as"
+ANALYZE_LOOKUPS_SQL = "ANALYZE flats.lot_best, flats.lot_works_as, flats.lot_flags"
 
 
 #: The columns a bundle writes on a lot, each as text or bytes, so that a row is
@@ -1284,6 +1285,8 @@ async def _write(
     # The Lots page's "Works as" filter reads this, not the results' JSON.
     # (After the results, which it is worked out from; lot_prices runs earlier.)
     report["lot_works_as_written"] = await lot_works_as.refresh(conn, run_id)
+    # And its "State waiver", "Windows" and "Only tight fits" filters read this.
+    report["lot_flags_written"] = await flats_lot_flags.refresh(conn, run_id)
 
     # Verify against what the export counted, before anything commits.
     tiers = dict(

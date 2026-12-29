@@ -703,7 +703,7 @@ def create_app() -> FastAPI:
         import threading
 
         from app.api.routers.ui_flats import warm_reading
-        from app.api.routers.ui_flats_check import warm
+        from app.api.routers.ui_flats_check import warm, warm_cities
         from app.api.routers.ui_flats_code import warm as warm_code
         from flats.provenance import spelling
         from flats.provenance.store import freeze
@@ -712,7 +712,10 @@ def create_app() -> FastAPI:
         freeze()
 
         def in_order() -> None:
-            for name, step in (("check", warm), ("code", warm_code), ("reading", warm_reading), ("spelling", spelling.warm)):
+            for name, step in (
+                ("check", warm), ("cities", warm_cities), ("code", warm_code), ("reading", warm_reading),
+                ("spelling", spelling.warm),
+            ):
                 started = time.monotonic()
                 try:
                     step()
