@@ -112,6 +112,7 @@ lots:
   "1N2E32BC  -04600": {item: 545, why: "the grass strip behind this lot looks clear from the west street in the summer 2025 photo, where a fence panel stood in 2024, but trees close it further east; whether a car can get as far as this lot needs a second look"}
   "1N2E32BC  -05300": {item: 545, why: "the grass strip behind this lot looks clear from the west street in the summer 2025 photo, where a fence panel stood in 2024, but trees close it further east; whether a car can get as far as this lot needs a second look"}
   "1S2E18AD  -03800": {item: 545, why: "two readers see its alley open, but tall evergreens leave only about 5 to 6 ft clear in the summer 2025 photo, too narrow for a car; how wide the ground is under them is not shown"}
+  "1S2E16CC  -13300": {item: 545, why: "only about the first 17 ft of the alley beside this lot is open, and a fence crosses it after that; whether a car can turn in there has not been measured.", cite: ["or/multnomah/portland/33.266/33.266.120.txt#L33-L34"]}
   # Preschools and day cares that rent, car parks beside one, and ones not shown to be open, read
   # 2026-12-27 after Steph's "Preschool day care school" (roll_red.yaml preschool holds the RED ones;
   # rulings.yaml 2026-12-27-preschool-and-day-care-is-a-school). A school that only rents rooms in
