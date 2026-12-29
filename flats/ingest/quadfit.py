@@ -309,6 +309,7 @@ from flats.ingest import (
     load_rows,
     low_wall,
     lower_floor,
+    map_only_alley,
     missed_streets,
     moved_line,
     moved_plan,
@@ -5878,6 +5879,7 @@ def iter_rows(
     # A street line behind another owner's strip is read both ways: not a street
     # line, and as s4 has it, the second row last (FOLLOWUPS 331).
     frame, opened = strip_lines.both(frame)
+    frame = map_only_alley.out_of_place(frame)
     if streets is not None:
         frame = frame.assign(
             street_end_ft=street_end_column(frame, streets),

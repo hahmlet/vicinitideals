@@ -54,7 +54,9 @@ ground as well is marked with the other's kind: it has three readings, and is
 screened in none. Ground that is
 a railroad's, a freeway's or a trail's, or a piece of somebody's parcel the lot
 file dropped, is no kind at all: the line stays the ordinary lot line s4 made
-it. Where the records settle none of these it is ``unbuilt``. A lot any kind
+it. Where the records settle none of these it is ``unbuilt``. An ``alley`` or an
+``either`` that exists only on the map, no car able to use it, is left out for the
+lots :mod:`flats.ingest.map_only_alley` lists (FOLLOWUPS 593). A lot any kind
 takes out of GREEN says so in its reasons.
 
     python -m flats.ingest.missed_streets --s4 s4_lots.parquet --found found.csv \\
@@ -70,6 +72,8 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+
+from flats.ingest import map_only_alley
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"
 PATH = CONFIG / "missed_streets.jsonl"
@@ -218,13 +222,15 @@ def _held(path: Path, unbuilt: str) -> Mapping[str, Mapping[str, Any]]:
                 continue
             if got["kind"] == FOOTPATH and paths_as().get(got.get("place", "")) == IGNORE:
                 continue
+            if map_only_alley.set_aside(got):
+                continue
             out[got["tlid"]] = {"was": None, "columns": None, **got}
     return out
 
 
 def load(path: Path = PATH, unbuilt: str | None = None) -> Mapping[str, Mapping[str, Any]]:
     """TLID (as s4 spells it) -> ``{kind, was, columns}``, the lots
-    :data:`SWITCH` leaves out left out."""
+    :data:`SWITCH` and :mod:`flats.ingest.map_only_alley` leave out left out."""
     return _held(path, unbuilt_as() if unbuilt is None else unbuilt)
 
 

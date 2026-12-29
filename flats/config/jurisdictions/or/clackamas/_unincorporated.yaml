@@ -3428,8 +3428,12 @@ defaults:
   # lot on an alley is sent to it. If its alley is not an improved one the
   # street rule governs instead and the lot may be better than the screen
   # says. Wilsonville's identical question was ruled the same way for
-  # Wilsonville only (rulings.yaml 2026-09-13-wilsonville-alley-readings);
-  # no ruling reaches the county -- listed as an open question.
+  # Wilsonville only (rulings.yaml 2026-09-13-wilsonville-alley-readings),
+  # and for the county by Steph 2026-11-29: an unpaved alley is used anyway
+  # (2026-11-29-clackamas-unpaved-alley). A strip that is an alley only on the
+  # map -- lawn, fences, sheds -- is no alley and the lot uses its street, for
+  # the lots two people have read (2026-12-28-clackamas-map-only-alley-use-
+  # the-street; flats/config/map_only_alleys.csv).
   #
   # The townhouse path (845.03) carries no alley-only sentence: 845.03(E)(3)
   # (845.03.txt#L67) only EXEMPTS townhouses taking exclusive access from an
