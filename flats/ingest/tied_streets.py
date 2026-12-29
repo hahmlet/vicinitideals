@@ -69,6 +69,10 @@ def checked(
             out.append(s)
             continue
         far = longer(found)
+        if far is not None and far <= reach:
+            # Reached from both: no doubt about the street moved this plan.
+            out.append(s)
+            continue
         doubt = DOUBT.format(near=near, far="not measured" if far is None else f"{far:.0f} ft")
         kept = dataclasses.replace(found, lot=s.lot, facts=dataclasses.replace(found.facts, fire_route_ft=far))
         out.append(held_plan.held_over(kept, s, doubt))

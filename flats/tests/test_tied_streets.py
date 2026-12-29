@@ -115,3 +115,11 @@ def test_only_a_lot_red_on_the_hose_alone_is_asked() -> None:
         _answer(Colour.green), _answer(Colour.yellow), _answer(Colour.red, ts.CHECK, "fit_ft"), _answer(Colour.red),
     ):
         assert _asked(other) == []
+
+
+def test_a_plan_reached_from_both_streets_is_not_held_for_the_street() -> None:
+    # 12E30AB00100: the second screen found a plan 137 ft from either street.
+    red, plan = _answer(Colour.red, ts.CHECK), _answer(Colour.yellow)
+    plan.facts.fire_route_ft = 137.0
+    (got,) = ts.checked(_Lot(), [red], lambda: True, lambda *_: plan, lambda _: 137.0)
+    assert got is red
