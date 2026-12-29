@@ -13,6 +13,7 @@ import shapely
 from shapely.geometry import LineString, mapping
 
 from flats.fit import fire, fire_roads, narrow_paving
+from flats.geom import private_lanes
 from flats.geom.curbs import StreetEdges
 from flats.tests.test_fire_roads import MAIN, ROW_FT, _index, _loop, _main_road_lots
 from shapely.geometry import box
@@ -83,7 +84,8 @@ def test_washington_countys_widths_are_read_the_set_aside_ones_too() -> None:
     assert aside
     thin = narrow_paving.thin(None, 20.0)
     under = sum(1 for f in rows if 10 <= (f["properties"]["WIDTH_FT"] or f["properties"]["UNUSED_FT"]) < 20)
-    assert len(thin.width_ft) == under > sum(1 for f in rows if 10 <= (f["properties"]["WIDTH_FT"] or 0) < 20)
+    lanes = sum(1 for _, ft in private_lanes.widths() if ft < 20)
+    assert len(thin.width_ft) - lanes == under > sum(1 for f in rows if 10 <= (f["properties"]["WIDTH_FT"] or 0) < 20)
     # SW 66th Ave, 18 ft, beside 1S124DD00503: the false GREEN this holds.
     assert any(f["properties"]["NAME"] == "066th Av" and f["properties"]["WIDTH_FT"] == 18 for f in rows)
 

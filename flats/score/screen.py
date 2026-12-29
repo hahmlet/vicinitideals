@@ -991,7 +991,7 @@ DRIVE_BUSIER_STREET = "DRIVE_BUSIER_STREET"
 #: the lot has another street. YELLOW, never RED
 #: (:mod:`flats.ingest.others_ground`, FOLLOWUPS 546).
 DRIVE_ON_OTHERS_GROUND = "DRIVE_ON_OTHERS_GROUND"
-#: A housing authority owns the lot bare and untaxed, by the county's owner
+#: A housing authority owns the lot, built or bare, by the county's owner
 #: of record (flats/config/roll_red.yaml, :func:`flats.geom.roll.owner_hold`).
 #: YELLOW with a flag: not RED as other public land is, and never GREEN on
 #: its own (Steph 2026-11-18, rulings.yaml
@@ -2189,7 +2189,7 @@ class LotFacts:
     #: layout that could keep it was tried (:func:`flats.ingest.quadfit.
     #: cap_layout_placed`): over the cap is a question, not a miss.
     cap_layout_untried: bool = False
-    #: The roll's account of a lot a housing authority owns bare and untaxed
+    #: The roll's account of a lot a housing authority owns, built or bare
     #: (:data:`HOUSING_AUTHORITY_LAND`); empty on every other lot.
     owner_hold: str = ""
     #: Gresham: the lot's only street may be a Minor Access Street, whose
