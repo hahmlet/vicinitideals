@@ -14,7 +14,8 @@ with its drive, and 150 GREENs rested on a turn nobody had asked.
 Now the car is asked the court as drawn (:attr:`flats.score.turns.Shape.inset_ft`),
 and a lot that is not GREEN with the drive all the way over is screened again,
 the whole way, with it brought back toward the parking: in line, then as little
-over as each of :data:`OVER_FT`. All of them are plans the same code lets stand; each
+over as each of :data:`OVER_FT`, and where it is RED still, of
+:data:`OVER_FT_LAST`. All of them are plans the same code lets stand; each
 asks the lot for that much more width, and a smaller court. The first GREEN is
 taken; else the lot keeps its colour, or a YELLOW where it was RED. A lot GREEN
 as it is keeps its plan.
@@ -36,7 +37,9 @@ one does not, its plan is shown, YELLOW, with the turn as what is not shown
 
 A plan any of the looks found RED on its steps alone is told to
 :mod:`flats.ingest.lower_floor`, whatever is kept over it: that lot is then asked
-all of this with its floor set lower (six of the 20 stood that way until rel36)."""
+all of this with its floor set lower (seven of the 20 stood that way until rel36). A
+place where the floor as it is leaves the lot RED on something else than its steps
+is not looked at again at each depth: the floor moves nothing but the steps."""
 
 from __future__ import annotations
 
@@ -46,9 +49,10 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from flats.fit.searches import Work
+from flats.foundation import lowered
 from flats.ingest import held_plan
 from flats.score.paper import drive_width, lane_inset_ft
-from flats.score.side_lane import OVER_FT, readings
+from flats.score.side_lane import OVER_FT, OVER_FT_LAST, readings
 
 def _moves() -> frozenset[str]:
     from flats.ingest.foundation_cap import STAIR_CHECK
@@ -142,20 +146,36 @@ def checked(
             return s
         design = next((d for d in designs if d.key == s.design.key), s.design)
 
+        behind, low = lot.searches.behind, lowered.ACTIVE.get() > 0.0
+
+        def noted(name: float | str, may: bool) -> None:
+            # What the floor as it is found there, for the lower ones, over
+            # every way the lot is read.
+            if behind is not None and not low:
+                key = design.key, name
+                behind.looks[key] = may or behind.looks.get(key, False)
+
         def look(name: float | str, on: Any) -> Any | None:
+            if low and behind is not None and not behind.looks.get((design.key, name), True):
+                return None
             work = Work()
             found = again(_again(lot, name, work), design, on)
             for key, ways in work.on_steps.items():
                 lot.searches.work.on_steps.setdefault(key, set()).update(ways)
+            noted(name, bool(work.on_steps) or found is not None and bool(held_plan.rank(found)))
             return found
 
         level = None
         if not rank:
             level = look("as level", AsLevel(rules))
             if level is not None and not held_plan.rank(level) and _fits_nowhere(level):
+                for past in (*OVER_FT, *OVER_FT_LAST):
+                    noted(past, False)
                 return s
         kept = s
-        for past in (p for p in OVER_FT if p < most):
+        for past in (p for p in (*OVER_FT, *OVER_FT_LAST) if p < most):
+            if past in OVER_FT_LAST and held_plan.rank(kept):
+                break
             found = look(past, Over(rules, past))
             if found is None:
                 continue
@@ -168,4 +188,4 @@ def checked(
     return [one(s) for s in got]
 
 
-__all__ = ["AsLevel", "OVER_FT", "Over", "checked", "over_ft", "readings"]
+__all__ = ["AsLevel", "OVER_FT", "OVER_FT_LAST", "Over", "checked", "over_ft", "readings"]

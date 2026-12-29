@@ -12,7 +12,9 @@ from types import SimpleNamespace as NS
 import pytest
 import shapely
 
+from flats.fit.searches import Behind, Searches
 from flats.fit.turning import CAR_WIDTH_FT
+from flats.foundation import lowered
 from flats.ingest import held_plan, lane_in_line
 from flats.score import flags as flag_plan
 from flats.score import paper, turns
@@ -124,11 +126,15 @@ def test_a_held_answer_grows_with_how_far_outside_the_drive_stands() -> None:
                 assert less[lever] is not None and less[lever] <= held[lever], (key, lever)
 
 
+#: What the look with the turn as if level goes by here.
+LEVEL = float("inf")
+
+
 # --- brought in line --------------------------------------------------------
 
 
 def test_the_drive_is_let_no_further_past_the_court_than_asked() -> None:
-    for past in lane_in_line.OVER_FT:
+    for past in (*lane_in_line.OVER_FT, *lane_in_line.OVER_FT_LAST):
         got = lane_in_line.Over(corpus(), past).resolve(BEAVERTON, "RMC", ())
         assert paper.lane_inset_ft(got, 12.0) == past
         assert paper.side_yard_court_overlap_ft(got, 40.0, lane_ft=12.0) == 0.0
@@ -155,7 +161,7 @@ class S:
 
 def _s(colour: str, *misses: str, where: str = BEAVERTON, zone: str = "RMC", corner: bool = False):
     signed = NS(colour=flag_plan.Colour(colour), flags=(), binds=[NS(check=m) for m in misses])
-    return S(signed, NS(facts=NS(corner=corner), layer_id=where, zone=zone), _zone(where, zone), pod())
+    return S(signed, NS(facts=NS(corner=corner), layer_id=where, zone=zone, searches=Searches()), _zone(where, zone), pod())
 
 
 def _checked(monkeypatch, s, answers):
@@ -174,8 +180,11 @@ def test_the_first_green_is_taken_and_a_green_is_left_alone(monkeypatch) -> None
     held, green, yellow, red = _s("yellow"), _s("green"), _s("yellow"), _s("red", "fit_ft")
     assert _checked(monkeypatch, held, {0.0: green}) == (green, [0.0])
     assert _checked(monkeypatch, held, {0.0: yellow, 2.0: red, 3.0: green}) == (green, [0.0, 2.0, 3.0])
-    assert _checked(monkeypatch, held, {0.0: yellow, 2.0: red}) == (held, [0.0, 2.0, 3.0, 1.0, 4.0])
-    assert _checked(monkeypatch, held, {3.0: yellow, 4.0: green}) == (green, [0.0, 2.0, 3.0, 1.0, 4.0])
+    assert _checked(monkeypatch, held, {0.0: yellow, 2.0: red}) == (held, [0.0, 2.0, 3.0])
+    # 1 and 4 ft over are for a lot still RED after those.
+    assert _checked(monkeypatch, held, {3.0: yellow, 4.0: green}) == (held, [0.0, 2.0, 3.0])
+    assert _checked(monkeypatch, red, {4.0: green}) == (green, [LEVEL, 0.0, 2.0, 3.0, 1.0, 4.0])
+    assert _checked(monkeypatch, red, {3.0: yellow, 4.0: green}) == (yellow, [LEVEL, 0.0, 2.0, 3.0])
     assert _checked(monkeypatch, green, {0.0: _s("green")}) == (green, [])
 
 
@@ -194,10 +203,7 @@ def test_nothing_else_is_screened_again(monkeypatch) -> None:
     for s in (_s("yellow", corner=True), _s("yellow", where="or/clackamas/milwaukie", zone="R-MD")):
         assert _checked(monkeypatch, s, {0.0: _s("green")}) == (s, [])
     # Hillsboro's townhouses alone have it: a lot shown as a fourplex is asked for them.
-    assert _checked(monkeypatch, _s("yellow", where=HILLSBORO, zone="R-7"), {})[1] == [0.0, 2.0, 1.0]
-
-
-LEVEL = float("inf")
+    assert _checked(monkeypatch, _s("yellow", where=HILLSBORO, zone="R-7"), {})[1] == [0.0, 2.0]
 
 
 def test_a_red_no_place_of_the_drive_opens_is_asked_once_with_the_turn_as_if_level(monkeypatch) -> None:
@@ -221,7 +227,7 @@ def test_a_red_no_place_of_the_drive_opens_is_asked_once_with_the_turn_as_if_lev
     # Not where a place whose turn is known keeps it out of RED, nor for one YELLOW already.
     taken.clear()
     yellow = _s("yellow")
-    assert _checked(monkeypatch, yellow, {LEVEL: level}) == (yellow, [0.0, 2.0, 3.0, 1.0, 4.0])
+    assert _checked(monkeypatch, yellow, {LEVEL: level}) == (yellow, [0.0, 2.0, 3.0])
     assert not taken
     # A building and court that do not fit with the least court a car needs fit nowhere.
     assert _checked(monkeypatch, red, {LEVEL: red_too, 0.0: level}) == (red, [LEVEL])
@@ -241,8 +247,6 @@ def test_a_red_a_known_turn_opens_shows_that_plan(monkeypatch) -> None:
 def test_a_look_red_on_its_steps_alone_is_told_to_the_lower_floor() -> None:
     """1N3E28DC  -00300: RED on its paving with the turn known, and with the turn
     as if level RED on 1.1 ft for a back door, which a lower floor opens."""
-    from flats.fit.searches import Searches
-
     red = _s("red", "impervious_pct")
 
     @dataclasses.dataclass
@@ -259,6 +263,38 @@ def test_a_look_red_on_its_steps_alone_is_told_to_the_lower_floor() -> None:
 
     assert lane_in_line.checked(lot, [], [red], rules=corpus(), again=again) == [red]
     assert lot.searches.work.on_steps == {"pod": {90.0}}
+
+
+def test_a_lower_floor_looks_only_where_the_steps_were_in_the_way(monkeypatch) -> None:
+    """The floor set lower is four more screens of all of this: a place of the
+    drive RED on its paving with the floor as it is stays so."""
+    monkeypatch.setattr(lane_in_line, "_again", lambda lot, past, work: NS(searches=Searches(work)))
+    red = _s("red", "impervious_pct")
+    asked: list[float] = []
+
+    def again(lot, design, rules):
+        asked.append(rules._past_ft)
+        if rules._past_ft == 2.0:
+            lot.searches.work.on_steps["pod"] = {0.0}
+        return red
+
+    def screened(behind):
+        asked.clear()
+        red.lot.searches = Searches(behind=behind)
+        assert lane_in_line.checked(red.lot, [red.design], [red], rules=corpus(), again=again) == [red]
+        return list(asked)
+
+    behind, every = Behind(), [LEVEL, 0.0, 2.0, 3.0, 1.0, 4.0]
+    assert screened(behind) == every
+    with lowered.to(12.0):
+        assert screened(behind) == [2.0]
+        assert screened(None) == every
+    # A building that fits nowhere has none looked at, at any depth.
+    behind = Behind()
+    monkeypatch.setattr(lane_in_line, "_fits_nowhere", lambda s: True)
+    assert screened(behind) == [LEVEL]
+    with lowered.to(12.0):
+        assert screened(behind) == []
 
 
 def test_the_turn_is_answered_as_if_level_on_those_rules_alone() -> None:

@@ -15,10 +15,11 @@ from typing import Any
 from flats.score.paper import lot_line_buffer_ft, side_yard_gaps, side_yard_mode, side_yard_stated_mode
 
 #: How far past the court the drive is let, in the order tried: none, then the
-#: feet over the turn is asked at. 1 and 4 ft come last (FOLLOWUPS 575), so a lot
-#: one of the first three opens keeps its plan. A search step, no figure of a
-#: code's.
-OVER_FT = (0.0, 2.0, 3.0, 1.0, 4.0)
+#: feet over the turn is asked at. A search step, no figure of a code's.
+OVER_FT = (0.0, 2.0, 3.0)
+#: The feet over tried after those, where the lot is still RED (FOLLOWUPS 575).
+#: None of the 120 YELLOW lots tried beside them was GREEN at one of these.
+OVER_FT_LAST = (1.0, 4.0)
 
 
 def readings(held: Any) -> tuple[Any, ...]:
@@ -67,4 +68,4 @@ class LaneAt:
         return getattr(self._rules, name)
 
 
-__all__ = ["LaneAt", "OVER_FT", "readings", "side_ft"]
+__all__ = ["LaneAt", "OVER_FT", "OVER_FT_LAST", "readings", "side_ft"]
