@@ -53,6 +53,7 @@ from typing import Any
 import numpy as np
 import shapely
 
+from flats.fit.fire import tied_roads
 from flats.geom import dedication
 from flats.geom.edges import EdgeClass, LotEdges
 from flats.ingest import held_plan
@@ -118,7 +119,12 @@ def offset(
             strip = np.where(shapely.distance(pts, line) <= ON_LINE_FT, np.minimum(strip, ft), strip)
         strip = np.where(np.isfinite(strip), strip, 0.0)
         if walks is not None:
-            strip = np.where(np.asarray(walks.stand)[centrelines.nearest(pts)], strip, 0.0)
+            # Any road as near as the nearest, as the hose itself is started
+            # (FOLLOWUPS 595).
+            at, road = tied_roads(pts, centrelines, geoms)
+            stands = np.zeros(len(pts), dtype=bool)
+            np.logical_or.at(stands, at, np.asarray(walks.stand)[road])
+            strip = np.where(stands, strip, 0.0)
         start = np.asarray(plain(points), dtype=float)
         # An infinite start (no road within reach) stays infinite.
         return np.minimum(was, np.maximum(0.0, start - strip))

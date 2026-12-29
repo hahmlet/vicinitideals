@@ -332,6 +332,7 @@ from flats.ingest import (
     stream_setback,
     street_paved,
     strip_lines,
+    tied_streets,
     turned_last,
     unused_lane,
     washington_streams,
@@ -2350,6 +2351,11 @@ class QuadfitLot:
     #: of a lot RED on the hose alone (:mod:`flats.ingest.widened_street`,
     #: FOLLOWUPS 380); what passes on it is held YELLOW.
     street_widened: bool = False
+    #: Whether the hose starts from the nearer of two streets that meet at the
+    #: lot, not the one that leaves it longer. Set only on the second screen of
+    #: a lot RED on the hose alone (:mod:`flats.ingest.tied_streets`, FOLLOWUPS
+    #: 595); what passes on it is held YELLOW.
+    nearer_street: bool = False
     #: The public pipes, easements and power lines near the lot and the ground
     #: they keep a building off (:mod:`flats.geom.utility_ground`, FOLLOWUPS
     #: 514); None where there is none, or nothing read them.
@@ -12521,7 +12527,9 @@ def screen_lot(
 
     And one RED on the fire hose alone, on a street its strip will widen, is
     asked whether the hose reaches from the widened street, and is then YELLOW
-    (:func:`flats.ingest.widened_street.checked`).
+    (:func:`flats.ingest.widened_street.checked`). So is one the hose reaches
+    from one of two streets that meet at the lot and not the other
+    (:func:`flats.ingest.tied_streets.checked`).
 
     A GREEN in Hillsboro whose doors face only the end of a dead-end street is
     all of it once more with that line shut to them, and is held YELLOW where
@@ -12651,6 +12659,10 @@ def _screen_lot_at(
         shared_drive.checked(lot, designs, got, again=one),
         moved=lambda s: _widened_strips(lot, s.rules),
         again=one,
+    )
+    got = tied_streets.checked(
+        lot, got, differs=lambda: hose_starts_differ(lot, roads), again=one,
+        longer=lambda s: _hose_as_every_lots(s, lot, roads, policy=policy, relief=relief),
     )
 
     def closed(here: QuadfitLot, design: Design) -> Screened | None:
@@ -19344,16 +19356,7 @@ def fire_checked(
         return s
     if s.screening.triage is Triage.red and s.signed.triage is Triage.red and not _map_green(s):
         return s
-    streets: tuple[tuple[float, float, float, float], ...] = ()
-    if lot.edges is not None:
-        streets = tuple(
-            (e.x1, e.y1, e.x2, e.y2)
-            for e in lot.edges.edges
-            if e.cls in (EdgeClass.front, EdgeClass.street_side)
-        )
-    # A private road the yards do not count is still a road the truck may
-    # stand on (where it is one: the offset keeps only truck roads).
-    streets += tuple(a for a in lot.access if a not in streets)
+    streets = _hose_lines(lot)
     # The truck roads at the length the lot's place states for a dead end
     # with no turnaround (FOLLOWUPS 168), and the same roads with the long
     # dead ends driven -- a reading only the fire marshal can grant (Steph
@@ -19384,7 +19387,8 @@ def fire_checked(
             row_plain = fire.point_offset(net.tree, net.geoms, roads.edges, net.row)
             row_offset = circle.round(row_plain, net.tree, net.geoms, net.row)
         roads = (net.tree, net.geoms, roads.edges, net.walks)
-    offset = fire.point_offset(*roads) if roads is not None else None
+    held_from = "nearer" if lot.nearer_street else "strict"
+    offset = fire.point_offset(*roads, reading=held_from) if roads is not None else None
     # The hose measured from the curb itself (FOLLOWUPS 29): only to flag a
     # red the stricter reading alone makes.
     from_curb = fire.point_offset(*roads, reading="curb") if roads is not None else None
@@ -19398,7 +19402,7 @@ def fire_checked(
     asked_of = (
         place_read.Itself(held_roads), lot.layer_id, streets, tuple(_public_street_lines(lot)), exact(lot.lot_geom),
     )
-    named = {id(row_offset): "row", id(gravel_offset): "gravel", id(freed_offset): "freed", id(from_curb): "curb", id(offset): "hose"}
+    named = {id(row_offset): "row", id(gravel_offset): "gravel", id(freed_offset): "freed", id(from_curb): "curb", id(offset): f"hose {held_from}"}
 
     def measure(drawing: dict[str, Any] | None, offset: Any = offset) -> float | None:
         # Only a drawing whose room holds the building and its court stands
@@ -19742,6 +19746,44 @@ FIRE_SAME_ROAD_FT = 10.0
 #: five: one ray down a cross street is not a second carriageway).
 FIRE_RAY_SAMPLES = (0.1, 0.3, 0.5, 0.7, 0.9)
 FIRE_RAY_MIN_HIT = 3
+
+
+def _hose_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...]:
+    """The street lines the hose may come in over (:func:`fire_checked`): the
+    lot's own, and a private road's the yards do not count, which is still a
+    road the truck may stand on (where it is one: the offset keeps only truck
+    roads)."""
+    streets: tuple[tuple[float, float, float, float], ...] = ()
+    if lot.edges is not None:
+        streets = tuple(
+            (e.x1, e.y1, e.x2, e.y2)
+            for e in lot.edges.edges
+            if e.cls in (EdgeClass.front, EdgeClass.street_side)
+        )
+    return streets + tuple(a for a in lot.access if a not in streets)
+
+
+def hose_starts_differ(lot: QuadfitLot, roads: Any) -> bool:
+    """Whether two streets a truck can use meet at the lot and start the hose
+    at different lengths (:mod:`flats.ingest.tied_streets`)."""
+    from flats.fit import fire
+
+    streets = _hose_lines(lot)
+    if roads is None or not streets:
+        return False
+    if hasattr(roads, "at"):
+        net = roads.at(lot.layer_id)
+        roads = (net.tree, net.geoms, roads.edges, net.walks)
+    return fire.starts_differ(streets, *(fire.point_offset(*roads, reading=r) for r in ("strict", "nearer")))
+
+
+def _hose_as_every_lots(
+    s: Screened, lot: QuadfitLot, roads: Any, *, policy: SlackPolicy, relief: ReliefPolicy
+) -> float | None:
+    """The hose round ``s``'s plan where it stands, from the street that
+    leaves it longer."""
+    facts = fire_checked(s, lot, roads, policy=policy, relief=relief).facts
+    return None if facts is None else facts.fire_route_ft
 
 
 def _widened_strips(lot: QuadfitLot, rules: ZoneResolution) -> tuple[Any, ...]:

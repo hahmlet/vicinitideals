@@ -19,6 +19,7 @@ import shapely
 from shapely.geometry import LineString, box
 
 from flats.fit import fire, fire_roads
+from flats.geom import curbs
 
 FIXTURE = Path(__file__).parent / "fixtures" / "rocky_ln_21E02DC10300.json"
 
@@ -567,3 +568,114 @@ def test_an_unmapped_or_foreign_widening_is_not_read_across() -> None:
     # The widening is another parcel (water): not the street's ground.
     lots, others = _off_centre(mapped=True, water=True)
     assert _room(lots, others) == fire_roads.NO_ROOM
+
+
+# --- Two roads as near as each other (FOLLOWUPS 595) -------------------------
+
+#: A paved street runs east from the junction, a gravel road south from it;
+#: the lot's street line is up and to the left: 1S2E12BD  -06801, Portland.
+PAVED = LineString([(0, 0), (273, -9)])
+GRAVEL = LineString([(0, 0), (-4, -227)])
+UP_LEFT = np.array([[-27.0, 31.0]])
+
+
+def _both_orders(roads, points, *, edges=None):
+    """The hose's start with ``roads`` (line, stands, walk0, walk1) filed in
+    either order: the two must not differ."""
+    got = []
+    for filed in (roads, roads[::-1]):
+        geoms = np.asarray([r[0] for r in filed], dtype=object)
+        walks = fire_roads.Walks(
+            np.array([r[1] for r in filed]), np.array([float(r[2]) for r in filed]), np.array([float(r[3]) for r in filed])
+        )
+        got.append([x.tolist() for x in fire.hose_offsets(points, shapely.STRtree(geoms), geoms, edges, walks)])
+    assert got[0] == got[1]
+    return got[0]
+
+
+def test_a_tie_is_read_off_the_road_the_truck_can_stand_on() -> None:
+    # Across to the junction the truck can reach on the paved street, not that
+    # and 60 ft more down the gravel to where that one is drivable.
+    strict, _ = _both_orders([(PAVED, True, 0, 0), (GRAVEL, False, 60, 200)], UP_LEFT)
+    assert strict[0] == pytest.approx(math.hypot(27, 31))
+
+
+def test_a_tie_of_two_roads_no_truck_stands_on_is_read_the_longer() -> None:
+    strict, curb = _both_orders([(PAVED, False, 15, 300), (GRAVEL, False, 60, 200)], UP_LEFT)
+    assert strict[0] == curb[0] == pytest.approx(math.hypot(27, 31) + 60)
+
+
+def test_a_tie_of_two_streets_the_truck_stands_on_is_read_the_longer() -> None:
+    # One street drawn in two pieces, recorded 40 ft wide and then 24.
+    west, east = LineString([(-300, 0), (0, 0)]), LineString([(0, 0), (300, 0)])
+    beside = np.array([[0.0, 30.0]])
+    edges = curbs.StreetEdges.build(widths=[(LineString([(-300, 0), (-16, 0)]), 40.0), (east, 24.0)])
+    wide = curbs.StreetEdges.build(widths=[(west, 40.0)])
+    assert _both_orders([(west, True, 0, 0)], beside, edges=wide)[0][0] == pytest.approx(23.0)
+    assert _both_orders([(west, True, 0, 0), (east, True, 0, 0)], beside, edges=edges)[0][0] == pytest.approx(30.0)
+
+
+def test_a_recorded_width_is_not_read_past_the_end_of_its_road_at_a_tie() -> None:
+    # The paved street is 32 ft wide along its own length. Off its end, up the
+    # other way, nothing says the paving runs 13 ft toward the lot.
+    edges = curbs.StreetEdges.build(widths=[(PAVED, 32.0)])
+    strict, _ = _both_orders([(PAVED, True, 0, 0), (GRAVEL, False, 0, 227)], UP_LEFT, edges=edges)
+    assert strict[0] == pytest.approx(math.hypot(27, 31))
+    # A curb drawn there is the paving's where both roads are paved, and is read.
+    # Beside gravel it may be the gravel's edge: the paving stops 17 ft short of
+    # the junction on the ground (1S2E12BD  -06801).
+    drawn = curbs.StreetEdges.build([LineString([(-30, 0), (30, 40)])], [(PAVED, 32.0)])
+    strict, _ = _both_orders([(PAVED, True, 0, 0), (GRAVEL, True, 0, 0)], UP_LEFT, edges=drawn)
+    assert strict[0] < math.hypot(27, 31) - 1.0
+    strict, _ = _both_orders([(PAVED, True, 0, 0), (GRAVEL, False, 0, 227)], UP_LEFT, edges=drawn)
+    assert strict[0] == pytest.approx(math.hypot(27, 31))
+
+
+def test_a_road_truly_farther_is_not_a_tie() -> None:
+    near, far = LineString([(0, 0), (300, 0)]), LineString([(0, -0.5), (0, -300)])
+    at = np.array([[0.0, 30.0]])
+    assert _both_orders([(near, False, 60, 60), (far, True, 0, 0)], at)[0][0] == pytest.approx(90.0)
+
+
+def _nearer(roads, points, *, edges=None) -> float:
+    """The start from the nearer of the tied roads, filed in either order."""
+    got = set()
+    for filed in (roads, roads[::-1]):
+        geoms = np.asarray([r[0] for r in filed], dtype=object)
+        walks = fire_roads.Walks(
+            np.array([r[1] for r in filed]), np.array([float(r[2]) for r in filed]), np.array([float(r[3]) for r in filed])
+        )
+        got.add(float(fire.point_offset(shapely.STRtree(geoms), geoms, edges, walks, reading="nearer")(points)[0]))
+    assert len(got) == 1
+    return got.pop()
+
+
+def test_the_nearer_of_two_streets_the_truck_can_use_is_read_beside_the_longer() -> None:
+    west, east = LineString([(-300, 0), (0, 0)]), LineString([(0, 0), (200, -200)])
+    beside = np.array([[0.0, 30.0]])
+    edges = curbs.StreetEdges.build(widths=[(west, 40.0), (east, 24.0)])
+    both = [(west, True, 0, 0), (east, True, 0, 0)]
+    # The longer by the 24 ft street, the nearer by the one recorded 40 ft wide.
+    assert _both_orders(both, beside, edges=edges)[0][0] == pytest.approx(30.0)
+    assert _nearer(both, beside, edges=edges) == pytest.approx(23.0)
+    # Where one street stands alone the two readings are one.
+    alone = [(east, True, 0, 0)]
+    assert _nearer(alone, beside, edges=edges) == _both_orders(alone, beside, edges=edges)[0][0]
+
+
+def test_a_street_the_truck_cannot_use_is_left_out_of_the_nearer_reading_too() -> None:
+    # 1S2E12BD  -06801: gravel meets the paving. Neither the recorded width of
+    # the paved street nor the curb drawn past its end brings the truck nearer.
+    drawn = curbs.StreetEdges.build([LineString([(-30, 0), (30, 40)])], [(PAVED, 32.0)])
+    roads = [(PAVED, True, 0, 0), (GRAVEL, False, 0, 227)]
+    assert _nearer(roads, UP_LEFT, edges=drawn) == pytest.approx(math.hypot(27, 31))
+
+
+def test_the_tied_reading_differs_only_where_two_usable_streets_meet() -> None:
+    west, east = LineString([(-300, 0), (0, 0)]), LineString([(0, 0), (200, -200)])
+    edges = curbs.StreetEdges.build(widths=[(west, 40.0), (east, 24.0)])
+    geoms = np.asarray([west, east], dtype=object)
+    for stands, want in (((True, True), True), ((True, False), False)):
+        walks = fire_roads.Walks(np.array(stands), np.zeros(2), np.zeros(2))
+        read = [fire.point_offset(shapely.STRtree(geoms), geoms, edges, walks, reading=r) for r in ("strict", "nearer")]
+        assert fire.starts_differ([(0.0, 30.0, 0.0, 60.0)], *read) is want

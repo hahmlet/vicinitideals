@@ -88,6 +88,19 @@ def test_a_point_inside_fifty_feet_starts_at_the_curb_not_the_middle() -> None:
     assert _start(_curbs(49.0), line=line, lot=lot, at=at) == pytest.approx(10.8, abs=0.5)
 
 
+def test_the_circle_answers_whichever_road_is_filed_first() -> None:
+    # A road the engine may not stand on ends in the same circle (FOLLOWUPS 595).
+    closed = LineString([(0, 0), (200, -300)])
+    circles = tc.OnLot.of(_held(_curbs(50.0)), [AHEAD], [AHEAD], LOT)
+    got = []
+    for roads, stand in (([*MAIN, ROAD, closed], [True, True, True, False]), ([closed, *MAIN, ROAD], [False, True, True, True])):
+        geoms = np.array(roads, dtype=object)
+        tree, walks = shapely.STRtree(geoms), fire_roads.Walks(np.array(stand), np.full(4, 90.0), np.full(4, 90.0))
+        base = fire.point_offset(tree, geoms, StreetEdges.build(_curbs(50.0)), walks)
+        got.append(float(circles.round(base, tree, geoms, walks, 10.0)(AT)[0]))
+    assert got == [pytest.approx(20.0, abs=0.5)] * 2
+
+
 @pytest.mark.parametrize("radius", [35.0, 40.0, 47.0])
 def test_a_circle_under_the_codes_size_changes_nothing(radius: float) -> None:
     assert not math.isfinite(_start(_curbs(radius)))
