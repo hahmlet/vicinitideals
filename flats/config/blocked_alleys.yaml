@@ -138,8 +138,12 @@ notes:
   "1N2E32BC  -05200": "open on two looks: mown grass strip about 10 ft wide from the west street past the lot, clear in the summer 2025 photo; a gate or fence panel stood across it until 2024"
   "1N2E32BC  -05800": "nobody could see the ground on the photos: dirt lane beside the lot, maple canopy hides the east mouth"
   "1N2E32DA  -02600": "open for one car: 7 to 10 ft of driven gravel from the west street to the lot; its width has to be measured where a plan uses it (two readers, 2026-12-28)"
-  "1N2E33DB  -04200": "open on two looks: paved lane past the lot, but both ends of it are closed: the only way out is a paved private drive (Tract A) to the west, and no right to use it is shown (two readers, 2026-12-28)"
-  "1N2E33DB  -04300": "the photos do not settle it: the paved lane from the north ends at the lot's north part, and its only way out is the same private drive (Tract A), no right to use it shown; from the street on the south a track runs up to the next lot, then tree canopy and brush hide the ground (read again 2026-12-28)"
+  # -04300: one reader could not settle it, a second followed it from the south end; open is the
+  # coordinator's call of 2026-12-28 (rulings.yaml 2026-12-27-mown-grass-alley-is-open-coordinator-call).
+  "1N2E33DB  -04300": "open, but not paved: a driven lane comes up the alley from East Burnside Street, with wheel tracks in every summer photo from 2019 to 2024 and clear in three winter photos (2026-12-28)"
+  "1N2E33DB  -04400": "open, but not paved: a driven lane comes up the alley from East Burnside Street, with wheel tracks in every summer photo from 2019 to 2024 and clear in three winter photos (2026-12-28)"
+  "1N2E33DB  -04500": "open, but not paved: a driven lane comes up the alley from East Burnside Street, with wheel tracks in every summer photo from 2019 to 2024 and clear in three winter photos (2026-12-28)"
+  "1N2E33DB  -04600": "open, but not paved: a driven lane comes up the alley from East Burnside Street, with wheel tracks in every summer photo from 2019 to 2024 and clear in three winter photos (2026-12-28)"
   "1S1E29BB  -12300": "nobody could see the ground on the photos: tree canopy hides the ground"
   "1S1E29BB  -12401": "nobody could see the ground on the photos: tree canopy hides the ground"
   "1S2E04BA  -02800": "open, but not paved: grass and weeds, clear in winter"

@@ -277,5 +277,3 @@ lots:
   # Their private strip was measured on an aerial that sits about 3.6 ft west and 2.2 ft north of the lot lines (FOLLOWUPS 586).
   "1S2E03DC  -09600": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
   "1S2E01AD  -02400": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
-  # A second reading found its alley not settled (FOLLOWUPS 591); another reader is looking (2026-12-28).
-  "1N2E33DB  -04300": {item: 591, why: "all parking here must use the alley, and the photos do not show a way for cars to reach it except over someone's private drive"}
