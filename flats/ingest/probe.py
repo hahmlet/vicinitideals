@@ -58,6 +58,13 @@ SOFT = frozenset({"unreachable", "new_release"})
 TOLERANCE = 0.05
 #: The lot fabric is large and stable; a 2 % move is thousands of lots.
 LOTS_TOLERANCE = 0.02
+#: Sources the scans read from a newer download than the registered copy's:
+#: how many features that download holds, and the day it was taken. The copy's
+#: manifest still names the older one, so the count is compared with this until
+#: a copy taken later is registered. FEMA's flood map was fetched again on
+#: 2026-12-07 (9,920 features became 10,853) and every scan since reads that
+#: file: calling it "changed" warned about data the screen already holds.
+RE_READ: dict[str, tuple[int, str]] = {"overlay_fema_flood": (10_853, "2026-12-07")}
 #: One request must not hold the month's check hostage.
 TIMEOUT_S = 20.0
 _USER_AGENT = "flats-probe/1.0"
@@ -87,6 +94,15 @@ def _drifted(before: int, after: int, tolerance: float) -> bool:
     if before == 0:
         return True
     return abs(after - before) / before > tolerance
+
+
+def held_count(key: str, entry: dict[str, Any]) -> int:
+    """How many features the screen holds of a source: the copy's own count, or
+    the count of the newer download the scans read (:data:`RE_READ`)."""
+    count, taken = RE_READ.get(key, (0, ""))
+    if taken > str(entry.get("retrieved_at") or ""):
+        return count
+    return int(entry.get("features") or 0) + len(entry.get("unfetched_ids") or [])
 
 
 def _get(client: httpx.Client, url: str, params: dict[str, str]) -> tuple[dict[str, Any] | None, str | None]:
@@ -152,7 +168,7 @@ def probe_arcgis(client: httpx.Client, ds: Dataset, entry: dict[str, Any]) -> li
             out.append(Finding(ds.key, "unreachable", f"part {part.url}: {why or _error_text(part_doc)}"))
             return out
         now += int(part_doc.get("count") or 0)
-    then = int(entry.get("features") or 0) + len(entry.get("unfetched_ids") or [])
+    then = held_count(ds.key, entry)
     if _drifted(then, now, _tolerance(ds)):
         out.append(Finding(ds.key, "count_drift", f"{then:,} features when the copy was taken, {now:,} now"))
     # Edited features in the same number of rows -- a bus stop moved, a line's

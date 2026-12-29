@@ -188,7 +188,7 @@
               {% for f in r.flags %}
               <li class="rule-flag" data-flag="{{ f.code }}" data-counts="{{ 'yes' if f.counts else 'no' }}">{{ f.what|plain }}
                 <span class="muted">{% if f.beyond %}· {{ f.beyond|plain }}{% endif %}{% if f.severity is not none %} · severity {{ f.severity }}{% endif %}</span>
-                {% if f.counts %}<span class="badge badge-yellow">holds it at yellow</span>{% elif f.severity == 0 %}<span class="muted">· clears whatever the answer: screened both ways, it never misses</span>{% else %}<span class="muted">· too small to change the colour</span>{% endif %}
+                {% if f.counts %}<span class="badge badge-yellow">holds it at yellow</span>{% elif f.bearing %}<span class="muted">· {{ f.bearing }}</span>{% elif f.severity == 0 %}<span class="muted">· clears whatever the answer: screened both ways, it never misses</span>{% else %}<span class="muted">· too small to change the colour</span>{% endif %}
                 {% if f.cite %}{{ cite_block(f.cite) }}{% endif %}
               </li>
               {% endfor %}
@@ -286,6 +286,7 @@
           {% if p.parallel %}<span class="plan-parallel">The four parking stalls stand in a row along the back of the court, parked like street parking.</span>{% endif %}
           {% if p.two_rows %}<span class="plan-two-rows">The parking stalls stand in two rows facing each other across one driving aisle behind the building; the drawing shows the stalls and aisle as one paved block.</span>{% endif %}
           {% if p.by_wall %}<span class="plan-by-wall">The stalls stand against the building with the driving aisle outside them; the corner past the last stall is left clear for the back steps.</span>{% endif %}
+          {% if r.way_in %}<span class="plan-way-in">{{ r.way_in }}</span>{% endif %}
           One way it could stand, not a site plan.
         </div>
       </div>

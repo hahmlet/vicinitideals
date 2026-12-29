@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 
+from flats.ingest.probe import RE_READ
 from flats.ingest.status import (
     CANDIDATE_WAIT_DAYS,
     PROBE_GAP_DAYS,
@@ -19,6 +20,8 @@ from flats.ingest.status import (
     city_name,
     footer,
     holes,
+    source_name,
+    source_rows,
 )
 
 TODAY = dt.date(2026, 10, 1)
@@ -91,15 +94,15 @@ def test_a_download_with_a_hole_is_red_and_names_the_hole() -> None:
         }
     }
     assert holes(manifest) == [
-        "overlay_fema_flood (3 features unfetched)",
-        "util_sewer_wood_village (failed)",
-        "zoning_gladstone (refused)",
+        "FEMA's flood map (3 features unfetched)",
+        "the Wood Village sanitary mains map (failed)",
+        "Gladstone's zoning map (refused)",
     ]
     current = snap(id=1, date=dt.date(2026, 9, 18))
     latest = snap(id=2, date=dt.date(2026, 9, 28), status="candidate", manifest=manifest)
     out = assess(current=current, latest=latest, candidates=[latest], probes=[probe(TODAY)], today=TODAY)
     assert codes(out) == [("red", "incomplete")]
-    assert "zoning_gladstone (refused)" in out[0].text
+    assert "Gladstone's zoning map (refused)" in out[0].text
     assert "The copy in use is from 2026-09-18" in out[0].text
 
 
@@ -119,54 +122,110 @@ def test_a_failed_attempt_is_red_and_the_copy_in_use_is_named() -> None:
     assert "2026-09-30" in out[0].text and "in use is from 2026-09-18" in out[0].text
 
 
-def test_a_source_that_changed_on_its_own_side_is_red() -> None:
+def test_what_changed_at_the_source_is_one_short_amber_line_in_plain_words() -> None:
+    """FOLLOWUPS 599: the banner named layers by key (overlay_fema_flood) in red
+    on every page, for changes that move no lot shown."""
     current = snap()
-    seen = probe(dt.date(2026, 9, 25), ("util_sewer_wood_village", "moved"), ("zoning_gladstone", "count_drift"))
+    seen = probe(
+        dt.date(2026, 9, 25),
+        ("transit_stops", "new_release"),
+        ("zoning_wilsonville", "count_drift"),
+        ("https://portal/items/x/data", "new_release"),
+        ("util_sewer_milwaukie", "new_release"),
+    )
     out = assess(current=current, latest=current, candidates=[], probes=[seen], today=TODAY)
-    assert codes(out) == [("red", "source_changed")]
-    assert "util_sewer_wood_village" in out[0].text and "zoning_gladstone" in out[0].text
-    assert "copy in use is unaffected" in out[0].text
+    assert codes(out) == [("amber", "source_changed")]
+    assert out[0].text == (
+        "Wilsonville's zoning map, Metro's map of lots and streets and 2 more have been updated since our copy of "
+        "September 18, 2026. The colours here use our copy."
+    )
+    assert out[0].details and "_" not in out[0].text
 
 
-def test_a_registry_edited_after_the_copy_is_red_and_says_it_was_us() -> None:
+def test_a_source_the_next_refresh_cannot_read_is_amber_and_says_so() -> None:
     current = snap()
-    seen = probe(dt.date(2026, 9, 25), ("overlay_hv_nroz", "registry_changed"), ("overlay_hv_slope", "registry_changed"))
+    seen = probe(dt.date(2026, 9, 25), ("util_sewer_wood_village", "moved"), ("zoning_gladstone", "fields_missing"))
     out = assess(current=current, latest=current, candidates=[], probes=[seen], today=TODAY)
-    assert codes(out) == [("red", "registry_changed")]
-    assert "overlay_hv_nroz" in out[0].text and "changed after the copy was taken" in out[0].text
-    assert "on its own side" not in out[0].text
-
-    both = probe(dt.date(2026, 9, 25), ("overlay_hv_nroz", "registry_changed"), ("zoning_gladstone", "moved"))
-    out = assess(current=current, latest=current, candidates=[], probes=[both], today=TODAY)
-    assert codes(out) == [("red", "source_changed"), ("red", "registry_changed")]
+    assert codes(out) == [("amber", "source_unread")]
+    assert "Gladstone's zoning map and the Wood Village sanitary mains map could not be read" in out[0].text
+    assert "not affected" in out[0].text
 
 
-def test_a_layer_that_did_not_answer_is_amber_once_and_red_twice() -> None:
+def test_our_own_edit_of_the_source_list_is_said_nowhere() -> None:
+    """It is not county data (FOLLOWUPS 599): on 2026-12-29 it named 40-odd
+    layers in red on every page after an ordinary release."""
+    current = snap()
+    seen = probe(dt.date(2026, 9, 25), ("overlay_happy_valley_nroz", "registry_changed"), ("zoning_canby", "registry_changed"))
+    assert assess(current=current, latest=current, candidates=[], probes=[seen], today=TODAY) == []
+    assert source_rows(seen) == []
+
+
+def test_a_count_the_scans_already_hold_is_no_change() -> None:
+    """The check of 2026-12-29 compared FEMA's map with the copy's older download."""
+    count, _taken = RE_READ["overlay_fema_flood"]
+
+    def seen(now: int) -> Probe:
+        detail = f"9,920 features when the copy was taken, {now:,} now"
+        return Probe(dt.date(2026, 9, 25), "warn", ({"key": "overlay_fema_flood", "finding": "count_drift", "detail": detail},))
+
+    assert source_rows(seen(count)) == []
+    # A count nobody has read yet is still news.
+    assert [r["name"] for r in source_rows(seen(count + 900))] == ["FEMA's flood map"]
+
+
+def test_the_refresh_page_lists_each_source_in_plain_words() -> None:
+    seen = Probe(
+        dt.date(2026, 12, 29),
+        "warn",
+        (
+            {"key": "util_sewer_portland", "finding": "ok", "detail": "48,889 features"},
+            {"key": "overlay_tualatin_wfa", "finding": "unreachable", "detail": "metadata: ConnectError: [Errno -2]"},
+            {"key": "zoning_wilsonville", "finding": "count_drift", "detail": "426 features when the copy was taken, 496 now"},
+        ),
+    )
+    rows = source_rows(seen)
+    assert [(r["name"], r["found"], r["detail"]) for r in rows] == [
+        ("Wilsonville's zoning map", "The map has changed since our copy", "426 shapes in our copy, 496 now"),
+        ("the Tualatin wetlands fringe area map", "Did not answer this check", ""),
+    ]
+
+
+def test_no_source_is_ever_named_by_its_key() -> None:
+    from flats.ingest.sources import load_pipeline
+
+    named = {key: source_name(key) for key in load_pipeline().datasets}
+    assert not {k: n for k, n in named.items() if k in n or "_" in n}
+
+
+def test_a_layer_that_did_not_answer_is_said_only_the_second_time() -> None:
     current = snap()
     once = probe(dt.date(2026, 9, 25), ("zoning_portland", "unreachable"))
-    out = assess(current=current, latest=current, candidates=[], probes=[once], today=TODAY)
-    assert codes(out) == [("amber", "unreachable")]
+    assert assess(current=current, latest=current, candidates=[], probes=[once], today=TODAY) == []
+    assert len(source_rows(once)) == 1, "the refresh page lists it the first time"
 
     before = probe(dt.date(2026, 8, 25), ("zoning_portland", "unreachable"))
     out = assess(current=current, latest=current, candidates=[], probes=[once, before], today=TODAY)
-    assert codes(out) == [("red", "unreachable")]
-    assert "last two monthly checks" in out[0].text
+    assert codes(out) == [("amber", "source_unread")]
+    assert out[0].text.startswith("Portland's zoning map could not be read")
 
     # A different layer down last month is not the same layer down twice.
     other = probe(dt.date(2026, 8, 25), ("zoning_gresham", "unreachable"))
-    out = assess(current=current, latest=current, candidates=[], probes=[once, other], today=TODAY)
-    assert codes(out) == [("amber", "unreachable")]
+    assert assess(current=current, latest=current, candidates=[], probes=[once, other], today=TODAY) == []
 
 
 def test_a_new_release_is_amber_until_a_snapshot_follows_it() -> None:
     current = snap()
     seen = probe(dt.date(2026, 11, 5), ("https://portal/items/x/data", "new_release"))
     out = assess(current=current, latest=current, candidates=[], probes=[seen], today=dt.date(2026, 11, 6))
-    assert codes(out) == [("amber", "new_release")]
+    assert codes(out) == [("amber", "source_changed")]
+    assert out[0].text.startswith("Metro's map of lots and streets has been updated")
 
     taken = snap(id=2, date=dt.date(2026, 11, 10), status="candidate")
     out = assess(current=current, latest=taken, candidates=[taken], probes=[seen], today=dt.date(2026, 11, 11))
     assert codes(out) == []
+    # Promoted, it is the copy in use, and the older check was of another copy.
+    now = snap(id=2, date=dt.date(2026, 11, 10))
+    assert assess(current=now, latest=now, candidates=[], probes=[seen], today=dt.date(2026, 11, 11)) == []
 
 
 def test_a_candidate_waiting_too_long_is_amber() -> None:
@@ -256,7 +315,7 @@ def test_a_check_that_did_not_complete_is_said_and_does_not_count_as_a_check() -
     )
     out = assess(current=current, latest=current, candidates=[], probes=[broken], today=TODAY)
     assert codes(out) == [("amber", "check_failed"), ("amber", "unchecked")]
-    assert "2026-09-30" in out[0].text and "no route to host" in out[0].text
+    assert "2026-09-30" in out[0].text and "ConnectError" not in out[0].text
     # The footer names the last check that completed, not the one that broke.
     assert footer(current, [broken]) == "County map copy: RLIS 2026_08 + ArcGIS layers, taken 2026-09-18."
     assert footer(current, [broken, probe(dt.date(2026, 8, 30))]).endswith("sources checked 2026-08-30.")

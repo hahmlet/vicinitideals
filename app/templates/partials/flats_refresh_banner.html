@@ -1,7 +1,9 @@
 {# The county-copy warning and footer (HUMAN_TODO 20: a failure-state warning
    that depends on no live connection). `refresh` comes from
    app.services.flats_refresh.refresh_notices: red first, then amber, then
-   the one line that is always shown so "no warning" is a statement. #}
+   the one line that is always shown so "no warning" is a statement. What the
+   monthly source check found is one short line here; the County copy page
+   lists it source by source. #}
 {% if refresh %}
   {% if refresh.notices %}
     {% set red = refresh.notices | selectattr("level", "equalto", "red") | list %}
@@ -13,7 +15,7 @@
     {% endif %}
     {% if amber %}
       <div id="county-copy-amber" class="alert alert-warning">
-        {% for n in amber %}<p data-code="{{ n.code }}">{{ n.text }}</p>{% endfor %}
+        {% for n in amber %}<p data-code="{{ n.code }}">{{ n.text }}{% if n.details %} <a href="/flats/refresh#source-check">What changed</a>{% endif %}</p>{% endfor %}
       </div>
     {% endif %}
   {% endif %}
