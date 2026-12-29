@@ -31,12 +31,14 @@ to a cell short, which is the ``fit_ft`` tolerance's bargain again.
 
 from __future__ import annotations
 
+import struct
 from typing import Iterable, Sequence
 
 import shapely
 from shapely.geometry import LineString
 from shapely.geometry.base import BaseGeometry
 
+from flats.fit import repeats
 from flats.fit.raster import GRID_FT, rasterize
 
 
@@ -75,6 +77,14 @@ def largest_square(
     """
     if ground is None or ground.is_empty:
         return 0.0
+    turns = tuple(dict.fromkeys(angles))
+    if not repeats.on():
+        return _largest(ground, turns, min_area_sqft, res)
+    key = (shapely.to_wkb(ground), struct.pack(f"{len(turns) + 2}d", *turns, min_area_sqft, res))
+    return repeats.kept("largest square", key, lambda: _largest(ground, turns, min_area_sqft, res))
+
+
+def _largest(ground: BaseGeometry, angles: tuple[float, ...], min_area_sqft: float, res: float) -> float:
     pieces = [
         p for p in shapely.get_parts(ground)
         if p.geom_type == "Polygon" and p.area >= max(min_area_sqft, 1e-9)
@@ -82,7 +92,7 @@ def largest_square(
     best = 0
     for piece in pieces:
         origin = (piece.centroid.x, piece.centroid.y)
-        for angle in dict.fromkeys(angles):
+        for angle in angles:
             for grid in rasterize(piece, angle, res=res, origin=origin):
                 lo, hi = best, min(grid.rows, grid.cols)
                 if hi <= lo:

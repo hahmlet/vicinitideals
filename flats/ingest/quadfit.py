@@ -76,7 +76,7 @@ from typing import Any
 
 from flats.designs.model import Design, Orientation, Plat, StairRoom
 from flats.encode.port_quadfit import COUNTY, layer_id_for
-from flats.fit import building_line, easement, finer, kept_plan, turning_circle
+from flats.fit import building_line, easement, finer, kept_plan, repeats, turning_circle
 from flats.fit.angles import DEFAULT_STEP_DEG, angles_for, normalize
 from flats.fit.draw import (
     COURT_BETWEEN_TOL_FT,
@@ -23158,10 +23158,12 @@ def _known_by_reading(known: functools.partial[Any], one: Callable[..., list[Scr
 
 
 @flag_plan.read_once()
+@repeats.a_run_of_lots()
 def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for row in rows:
         foundation_cap.forget()
+        repeats.next_lot()
         lot = lot_from_row(row, _WORKER["rules"].layers, _WORKER["corridors"])
         lot = with_steep(lot, _WORKER.get("terrain"))
         if lot.second is not None:
