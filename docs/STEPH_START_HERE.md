@@ -17,9 +17,7 @@ Kept short by the agent. Last updated 2026-12-28, evening. Phone copy (update it
 
 ## Waiting on your answer
 
-1. **Alleys that exist only on the map (unincorporated Clackamas County).** Behind 12E29CA07700 and 12E29CA07800 the map shows an alley, but on the ground it is fenced lawn with sheds and a garage on it. The county sends cars to an alley only when it is a built one. In November you said to use an unpaved alley anyway, but this one is blocked. May we treat a lot like this as having no alley, and use its street?
-   - Yes (my pick): these two turn green. Two people read the photos, and their street plans pass everything else.
-   - No: they stay yellow.
+Nothing right now.
 
 ## For you to do, when you like
 
@@ -31,6 +29,7 @@ Kept short by the agent. Last updated 2026-12-28, evening. Phone copy (update it
 
 ## Decided 2026-12-28
 
+- An alley that exists only on the map (unincorporated Clackamas County): where it is fenced off or built on and no car can use it, the lot uses its street. Two people read the photos each time. 12E29CA07700 and 12E29CA07800 turn green in the next release.
 - A public footpath beside a lot doesn't make it yellow by itself. Portland's zoning code does count a footpath as a street, so there the building and parking must still keep the usual distance from it.
 
 ## Decided 2026-12-27
