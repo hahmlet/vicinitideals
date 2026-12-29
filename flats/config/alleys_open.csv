@@ -1,67 +1,132 @@
 # Lots on a mapped alley whose own stretch of it a person read as one a car gets through, where the
 # lot's drive would leave (FOLLOWUPS 545, 562). It colours nothing: it says which GREENs need no
 # look (flats/ingest/blocked_alley.py, unread). A blocked alley, one the photos could not settle
-# and one that is only grass are in blocked_alleys.yaml instead.
+# and most that are only grass are in blocked_alleys.yaml instead (`notes`).
 tlid,saw,photos,read
 11E26AB02400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB02700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB02800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB02900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB03000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB03100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB03200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB03300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB03500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB03600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB03700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB03800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB03900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB04000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB04100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB04200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB04300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB04500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB04700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB04800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB05000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+11E26AB05100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB05200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB05300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB05400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB05500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB05600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB05700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB05800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB05900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB06000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB06100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB06200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB06300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB06400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB06500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB06600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB06700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB06800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+11E26AB06900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E06DB  -01300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E06DB  -01800,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E06DB  -04300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E06DB  -04400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E06DB  -06100,open on two looks: grass from the east sidewalk along the lot,winter 2024 + summer 2025,2026-12-27
+1N1E06DB  -06800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E06DB  -09500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E06DB  -09700,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E06DB  -13000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E06DC  -06600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E06DD  -04700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07AC  -06700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07AC  -11500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07AC  -12300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07AC  -13100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07AD  -10900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07CA  -11700,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E07CA  -12300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E07CA  -12500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07CD  -00100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07CD  -01300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07CD  -03800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DA  -05200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DA  -07700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DA  -10000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DA  -10300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DA  -10600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DA  -11700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DA  -12900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DA  -13000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DA  -14800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DB  -15800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DB  -16500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DC  -01700,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E07DC  -01900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DC  -02200,"open on two looks: grass from the driven north-south alley on the east, which meets a street at both ends",winter 2024 + summer 2025,2026-12-27
+1N1E07DC  -02900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DC  -05200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DC  -05700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DC  -12100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DD  -05000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DD  -05800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DD  -07400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DD  -08500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E07DD  -10500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DD  -10600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DD  -11300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08BD  -01300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E08BD  -12700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08BD  -13200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08BD  -13600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08CA  -16000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E08CA  -16100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E08CB  -09900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08CB  -12800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08CC  -02200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08CC  -02700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08CC  -09400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08CD  -00700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08CD  -00800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08CD  -01900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08CD  -04000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08CD  -05300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08CD  -10801,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -01700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -04900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -05300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -07500,"mown grass lane, clear, no wheel tracks",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -08700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -08900,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -10700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -10900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -11400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -11500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -11800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -13800,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -14600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -15400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -16300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -17900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08DB  -18900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DD  -01600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DD  -02400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E08DD  -03700,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E08DD  -10300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E08DD  -10700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DD  -10800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -88,6 +153,7 @@ tlid,saw,photos,read
 1N1E08DD  -15000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E09BC  -12700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E09BC  -12800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E09CB  -00100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -00900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -01700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -06200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -97,24 +163,45 @@ tlid,saw,photos,read
 1N1E13CA  -08400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -08500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -09900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CA  -10600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CA  -11100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CA  -11800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -11900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CA  -13100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -14100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -14300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -15300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CA  -16300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CA  -16900,paved north-south leg of the alley runs to the lot's own court with a car on it; evergreens hide about 50 ft of it,winter 2024 + summer 2025,2026-12-27
+1N1E13CA  -18800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CB  -03000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E13CB  -03100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E13CB  -03900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CB  -04300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CB  -10200,wheel tracks beside the lot,winter 2024 + summer 2025,2026-12-27
+1N1E13CB  -12700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CB  -13400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CC  -03200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CC  -06300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CC  -07300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E13CC  -07400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CC  -09500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CC  -12600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E13CC  -13300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CC  -15500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CC  -16000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CC  -16600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CC  -17300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CC  -19900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CD  -02500,"open on two looks: paved from the west street to the lot corner, driveway on the lot reached from the alley",winter 2024 + summer 2025,2026-12-27
+1N1E13CD  -03600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CD  -04200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CD  -11700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CD  -14000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E13CD  -14900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CD  -15500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E13CD  -15600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E13CD  -17200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CD  -17500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E13CD  -20800,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E14AB  -06800,"garage apron and a moving car at the west end, lane clear to the lot",winter 2024 + summer 2025,2026-12-27
@@ -129,64 +216,152 @@ tlid,saw,photos,read
 1N1E14CB  -17500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E14CB  -18900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E14CB  -19100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E14DA  -08500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E14DA  -09600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E14DA  -14600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E14DA  -15400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E14DA  -20900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E14DD  -01300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E14DD  -01500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E14DD  -02500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E14DD  -04900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E14DD  -06700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E14DD  -09800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E14DD  -11100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15AD  -20500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15AD  -21400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15BB  -06300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15BB  -07400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15BB  -07500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15BC  -05600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15BC  -06700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15BC  -07100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15BC  -10900,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E15BC  -12400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15DA  -11300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E15DD  -00300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15DD  -13300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15DD  -13400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E15DD  -13500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E15DD  -13600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16AB  -02100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16AB  -05200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E16AB  -06900,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E16AB  -10000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16AB  -11000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E16AB  -12800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16AB  -17300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16AB  -17800,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E16BB  -05500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -05600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -05900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16BB  -06100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -06300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -06400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -06500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -06600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -06700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -06800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16BB  -06900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -07600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16BB  -08400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -14200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16BB  -17400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -17600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -18100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -18200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BB  -18300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16BB  -18400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16BC  -04100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16BC  -08000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16CD  -12000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16CD  -12100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E16CD  -12400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E16CD  -12600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E17BB  -02300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E17BB  -05800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E17BB  -07400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E17BB  -08600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E18AA  -05600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E18AA  -07900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E18AA  -10000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E21DA  -23000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E21DD  -04700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AA  -02200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22AA  -03600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AA  -05500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AA  -06800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AA  -13200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AA  -13800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22AA  -14400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AA  -14500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AA  -15600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AA  -16200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22AC  -05500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22AC  -05800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22AC  -17600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22AC  -18800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22CA  -00800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22CC  -02100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22CD  -00200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22CD  -13100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22CD  -15100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DB  -01100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DB  -01200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22DB  -13600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DB  -13900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DB  -14000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22DB  -17400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22DC  -00800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22DC  -01100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22DC  -04300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DC  -12000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DC  -12400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22DC  -12800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DC  -13300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DC  -13400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E22DC  -14000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E22DC  -17600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BA  -06200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BA  -07100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BA  -12800,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BA  -14600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BA  -18500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BA  -18900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BA  -19000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BA  -21500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BB  -00100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BB  -03300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BB  -04500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BB  -09800,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E24BB  -15000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BB  -21600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E24BB  -24200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -00100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -04000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BC  -07100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BC  -07200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BC  -08600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BC  -10400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -13000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -15800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -16000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -19600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BC  -20900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -21300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BC  -21400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -23100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -23600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N1E24BC  -24300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BD  -04500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BD  -06400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BD  -11600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BD  -13200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E24BD  -19700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E24BD  -19800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E25DD  -09900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E27BA  -02800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1E36BB  -00800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E36BB  -00900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E36BB  -01000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E36BB  -01100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -208,6 +383,7 @@ tlid,saw,photos,read
 1N1W01BD  -00300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -00400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -00500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1W01BD  -00700,"open on two looks: mown grass lane, clear, no wheel tracks",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -05900,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -06000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -06100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
@@ -217,70 +393,145 @@ tlid,saw,photos,read
 1N1W01BD  -06900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -07200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -07300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1W01CA  -11900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1W01CB  -01500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1W01CB  -01600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1W01CB  -04000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1W01CD  -12900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1W01CD  -15500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N1W01DA  -03000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N2E30DC  -14500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E30DC  -14600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E30DC  -14700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E30DC  -14800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E31AB  -05900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N2E31AB  -07200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N2E32BC  -04700,"open on two looks: mown grass strip about 10 ft wide from the west street, clear in summer 2025; a gate or fence panel stood across it until 2024",winter 2024 + summer 2025,2026-12-27
 1N2E32CB  -13600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N2E32CB  -14200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E32CB  -14300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E32CB  -14400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N2E32CB  -14500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N2E32CB  -16100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E32CB  -16200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E33DB  -04200,"gravel, paved or driven lane",winter 2024 + summer 2024,2026-12-28
+1N2E33DB  -04700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N2E34BB  -01800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N333DD02600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1N336DA07400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1N336DA07500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S1E14DB  -16500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S1E17CC  -11600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S1E17CC  -12000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E04BA  -02700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E04BB  -01800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E04BB  -01900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E04BB  -02200,reached at the west corner of the lot by a side drive,winter 2024 + summer 2025,2026-12-27
+1S2E04BB  -08700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E04BB  -08800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E04BB  -12600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E05AA  -13400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E05AA  -14100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E05AA  -14200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E05AA  -15400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E05AA  -16800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E05AA  -17100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E05AA  -19300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E05AB  -00900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E05AB  -01600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E05AB  -02100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E05AB  -03700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E05AD  -19500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E07CC  -02700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E07CC  -03700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E07CC  -04100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E07CC  -04200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E07CD  -03700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E07CD  -03900,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E07CD  -04000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E07CD  -05300,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E07CD  -15000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -03800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -04100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E08CA  -08400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CA  -09400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -09800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -11200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E08CA  -13400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -17000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CA  -18100,open on two looks: mown grass lane from the east street,winter 2024 + summer 2025,2026-12-27
+1S2E08CA  -22500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -23200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -01600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CB  -03600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -03700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -03800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -03900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CB  -05400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -05800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -07500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CB  -07800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -08000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -12200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CB  -14000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CB  -19300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -19500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -20200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -20700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -21000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CC  -11300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CC  -11400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CC  -12800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CC  -14800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CC  -18200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CC  -23600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CC  -25900,"mown grass lane, clear, no wheel tracks",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -02400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CD  -06300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -07700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -08400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -08500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -09300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E08CD  -10900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -14700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E16BC  -08900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E16BC  -09200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E16BC  -09400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E16CB  -02600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E16CB  -06500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E16CB  -07800,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E16CB  -08900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E16CB  -09900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E16CB  -11100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E16CB  -14100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E16CB  -14600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E16CB  -15100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E16CB  -16500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E16CB  -16600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E16CB  -17600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E16CC  -09500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E16CC  -09600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E16CC  -09700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E16CC  -11000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E17BA  -07500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17BB  -04200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -04300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -04500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -07200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -10900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17BB  -11600,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -13300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -13500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17BB  -13900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17BB  -14000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -14100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17BB  -16200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -17000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -20400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17BB  -20800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17BB  -21100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E17CA  -00400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CA  -00500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CA  -02200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CA  -02300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CA  -07000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -300,6 +551,7 @@ tlid,saw,photos,read
 1S2E17CB  -02200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -04400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -04500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CB  -05500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -05600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -06600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -07200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -310,16 +562,20 @@ tlid,saw,photos,read
 1S2E17CB  -08500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -09900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -10200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CB  -10400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -11000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -11100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -11200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -11300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CB  -11400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -12100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -12200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -12300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CB  -12500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -15700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -15800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -16200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CB  -16300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -17100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -17300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CB  -18000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -330,7 +586,9 @@ tlid,saw,photos,read
 1S2E17CC  -02700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -02800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -03400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CC  -03500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -04700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CC  -04800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -05000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -05100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -05200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -343,14 +601,19 @@ tlid,saw,photos,read
 1S2E17CC  -07500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -07600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -08500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CC  -09800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -10100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -11100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E17CC  -12700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -12800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -13000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -13300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CC  -13400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -13600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -14000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -14100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CC  -14400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CC  -15800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -16400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -17100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CC  -17200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -368,14 +631,21 @@ tlid,saw,photos,read
 1S2E17CD  -22400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CD  -22500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E17CD  -22801,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E17CD  -23000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18AC  -05000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E18AC  -05200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18AC  -06200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18AC  -06500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E18AC  -07000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18AC  -07200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18AC  -08000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E18AC  -08100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E18AC  -08200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18AC  -11300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18AC  -11400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18AC  -13400,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E18AD  -05300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18AD  -08200,12 ft clear beside a trimmed hedge,winter 2024 + summer 2025,2026-12-27
 1S2E18AD  -10600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18AD  -15200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -00200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
@@ -399,23 +669,30 @@ tlid,saw,photos,read
 1S2E18DA  -16300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -16400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -16900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DA  -17000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -17400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -17500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -18100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DA  -18200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -18400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -18600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -18700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -20400,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -20500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
+1S2E18DA  -21000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -21100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E18DA  -21200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -00300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -00400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -01000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -02100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -02500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -06800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -07000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -07100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -07200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -07300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -10900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -11000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -11900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -12000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -424,7 +701,10 @@ tlid,saw,photos,read
 1S2E18DB  -13000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -13300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -13400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -13800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -13900,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -14000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -15200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -15300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -15500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -15600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -435,30 +715,38 @@ tlid,saw,photos,read
 1S2E18DB  -16900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -17100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -17200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -17300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -18200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DB  -18300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DB  -18600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -00700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -01500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -01600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -02500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -02600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -02700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DD  -03300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -03900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -04000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -04100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -04600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DD  -05300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -05400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -05500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -06400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -06700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -06800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DD  -07200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -07300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -07400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -07500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -07700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -09100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -09200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DD  -09300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -09800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DD  -11700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
+1S2E18DD  -11800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -13000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -13100,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E18DD  -13200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
