@@ -292,9 +292,8 @@ jobs:
         # from here one red test = one real problem. --timeout=120
         # prevents any single hung test from monopolizing the job
         # (compute-heavy convergence tests can exceed 60s on cold
-        # runners). Tests that depend on the compose-network `redis`
-        # hostname fail-open via the rate limiter, so they cost time
-        # but don't break the gate.
+        # runners). No test dials Redis: tests/conftest.py points it at a
+        # closed local port.
         #
         # REQUIRE_XLSX_RECALC=1: the parity tests skip when no recalc backend
         # exists; here that is a FAILURE, so the gate cannot go dark again.
