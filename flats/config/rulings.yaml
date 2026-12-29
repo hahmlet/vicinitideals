@@ -14100,3 +14100,28 @@
     - flats/fit/fire_roads.py
     - flats/fit/narrow_paving.py
     - flats/ingest/quadfit.py
+- id: 2026-12-28-two-streets-meet-fire-yellow
+  kind: ruling
+  date: 2026-12-28
+  scope: {}
+  question: >-
+    Two streets meet at a lot, each as near its street line as the other, and
+    the fire hose reaches the back of the homes from one of them and not from
+    the other. Is the lot RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-28, not a Steph ruling; Steph may overrule. RED
+    must mean no street a truck can use reaches. Where a truck can use both and
+    one reaches within 155 ft, the lot is YELLOW: which street the truck uses is
+    not settled. RED only where every street it can use falls short. A street
+    it cannot use (gravel, too narrow) is left out and the lot judged on the
+    rest. GREEN only where the hose reaches from both.
+  effect: >-
+    Flag LOT-READING-UNSETTLED. Asked after the whole screen, of a lot RED on
+    the hose alone, so no GREEN or YELLOW lot can move. Beside a gravel street
+    the curb drawn at the junction is not taken for the paved street's: on
+    1S2E12BD  -06801 the paving stops about 17 ft short of it. FOLLOWUPS 595.
+  source: coordinator call 2026-12-28 (lane hose-tie-595, FOLLOWUPS 595)
+  encoded_in:
+    - flats/fit/fire.py
+    - flats/ingest/tied_streets.py
+    - flats/ingest/quadfit.py

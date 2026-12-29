@@ -60,10 +60,13 @@ HALF_ROAD_FT = 10.0
 #: of the curb" (Colton, Roseville, Riverside County and others; Steph
 #: 2026-10-05 chose it over the curb itself, the stricter of the two).
 CURB_START_FT = 10.0
-#: The two readings :func:`hose_offsets` gives: the one the screen holds
-#: (``strict``), and the hose measured from the curb itself (``curb``), which
-#: only says whether a lot the strict reading fails would clear at the curb.
-READINGS = ("strict", "curb")
+#: The readings of where the hose starts: the one the screen holds
+#: (``strict``), the hose measured from the curb itself (``curb``), which only
+#: says whether a lot the strict reading fails would clear at the curb, and the
+#: strict one from the nearer of two streets that meet at the lot (``nearer``),
+#: which only says whether a lot the longer fails is proven RED
+#: (:mod:`flats.ingest.tied_streets`). :func:`hose_offsets` gives the first two.
+READINGS = ("strict", "curb", "nearer")
 #: A street lot line point farther than this from every road a truck can use
 #: is not on one: quadfit s4 calls a lot line a street's only within 50 ft of
 #: its centreline (``street_threshold_ft``), and a line it called a street
@@ -485,9 +488,25 @@ def hose_offsets(
     the paving, Portland 1S2E12BD  -06801). The truck then stands at the end's
     middle.
     """
+    strict, curb, _ = _starts(points, centrelines, geoms, edges, walks, max_gap_ft)
+    return strict, curb
+
+
+def _starts(
+    points: np.ndarray,
+    centrelines: shapely.STRtree | None,
+    geoms: Sequence[BaseGeometry],
+    edges: StreetEdges | None = None,
+    walks: Walks | None = None,
+    max_gap_ft: float = MAX_GAP_FT,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """:data:`READINGS`: :func:`hose_offsets`, and the strict reading from the
+    nearer road where two the truck can use tie. There each road is read as it
+    is where it stands alone, its recorded width with it, but for the tie with
+    one the truck cannot use."""
     old = street_offsets(points, centrelines, geoms, max_gap_ft)
     if centrelines is None or not len(geoms) or not len(points):
-        return old, old.copy()
+        return old, old.copy(), old.copy()
     from flats.geom.curbs import PARALLEL_DEG, Source, off_square
 
     at, idx = tied_roads(shapely.points(points), centrelines, geoms)
@@ -497,10 +516,11 @@ def hose_offsets(
     feet = shapely.get_coordinates(shapely.shortest_line(pts, lines)).reshape(-1, 2, 2)[:, 1]
     gap = shapely.distance(pts, lines)
     if edges is None:
-        src = np.full(len(points), Source.none, dtype=np.int8)
-        near = old
+        src = lone = np.full(len(points), Source.none, dtype=np.int8)
+        near = lone_near = old
     else:
         near, src = edges.near(points, feet, lines)
+        lone = src
         tied = np.bincount(at)[at] > 1
         if tied.any():
             past = np.zeros(len(at), dtype=bool)
@@ -508,21 +528,29 @@ def hose_offsets(
             shut = np.zeros(len(at), dtype=bool)
             if walks is not None:
                 shut = np.bincount(at, weights=~np.asarray(walks.stand)[idx])[at] > 0
+            lone = np.where(past & shut, np.int8(Source.none), src)
             src = np.where(past & (shut | (src == Source.width)), np.int8(Source.none), src)
+        lone_near = np.where(lone == Source.none, old, near)
         near = np.where(src == Source.none, old, near)
-    strict = np.minimum(near + CURB_START_FT, gap)
-    strict = np.where(src == Source.width, np.maximum(strict, old), strict)
+
+    def out_from(curb_at: np.ndarray, by: np.ndarray) -> np.ndarray:
+        start = np.minimum(curb_at + CURB_START_FT, gap)
+        return np.where(by == Source.width, np.maximum(start, old), start)
+
+    strict, nearer = out_from(near, src), out_from(lone_near, lone)
     curb = np.minimum(near, gap)
     far = ~np.isfinite(old)
-    strict, curb = np.where(far, math.inf, strict), np.where(far, math.inf, curb)
+    strict, curb, nearer = (np.where(far, math.inf, x) for x in (strict, curb, nearer))
     if walks is not None:
         off = ~walks.stand[idx]
         if off.any():
             walked = np.where(far[off], math.inf, _walked(pts[off], lines[off], gap[off], walks, idx[off]))
             strict[off] = walked
             curb[off] = walked
+            nearer[off] = walked
     stands = np.ones(len(idx), dtype=bool) if walks is None else np.asarray(walks.stand)[idx]
-    return _of_tied(at, stands, strict), _of_tied(at, stands, curb)
+    longest = _of_tied(at, stands, strict)
+    return longest, _of_tied(at, stands, curb), np.minimum(longest, -_of_tied(at, stands, -nearer))
 
 
 def _of_tied(at: np.ndarray, stands: np.ndarray, start: np.ndarray) -> np.ndarray:
@@ -562,7 +590,18 @@ def point_offset(
     if reading not in READINGS:
         raise ValueError(f"reading must be one of {READINGS}, not {reading!r}")
     pick = READINGS.index(reading)
-    return lambda pts: hose_offsets(pts, centrelines, geoms, edges, walks, max_gap_ft)[pick]
+    return lambda pts: _starts(pts, centrelines, geoms, edges, walks, max_gap_ft)[pick]
+
+
+def starts_differ(
+    lines: Sequence[tuple[float, float, float, float]],
+    one: Callable[[np.ndarray], np.ndarray],
+    other: Callable[[np.ndarray], np.ndarray],
+) -> bool:
+    """Whether two readings start the hose differently anywhere on ``lines``."""
+    pts = _sources(lines)
+    a, b = one(pts), other(pts)
+    return bool((np.isfinite(b) & (a - np.where(np.isfinite(b), b, 0.0) > TIED_FT)).any())
 
 
 def reachable(
@@ -599,6 +638,7 @@ __all__ = [
     "load_truck_roads",
     "point_offset",
     "reachable",
+    "starts_differ",
     "route_ft",
     "state_roads",
     "street_offsets",

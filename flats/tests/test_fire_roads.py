@@ -635,3 +635,47 @@ def test_a_road_truly_farther_is_not_a_tie() -> None:
     near, far = LineString([(0, 0), (300, 0)]), LineString([(0, -0.5), (0, -300)])
     at = np.array([[0.0, 30.0]])
     assert _both_orders([(near, False, 60, 60), (far, True, 0, 0)], at)[0][0] == pytest.approx(90.0)
+
+
+def _nearer(roads, points, *, edges=None) -> float:
+    """The start from the nearer of the tied roads, filed in either order."""
+    got = set()
+    for filed in (roads, roads[::-1]):
+        geoms = np.asarray([r[0] for r in filed], dtype=object)
+        walks = fire_roads.Walks(
+            np.array([r[1] for r in filed]), np.array([float(r[2]) for r in filed]), np.array([float(r[3]) for r in filed])
+        )
+        got.add(float(fire.point_offset(shapely.STRtree(geoms), geoms, edges, walks, reading="nearer")(points)[0]))
+    assert len(got) == 1
+    return got.pop()
+
+
+def test_the_nearer_of_two_streets_the_truck_can_use_is_read_beside_the_longer() -> None:
+    west, east = LineString([(-300, 0), (0, 0)]), LineString([(0, 0), (200, -200)])
+    beside = np.array([[0.0, 30.0]])
+    edges = curbs.StreetEdges.build(widths=[(west, 40.0), (east, 24.0)])
+    both = [(west, True, 0, 0), (east, True, 0, 0)]
+    # The longer by the 24 ft street, the nearer by the one recorded 40 ft wide.
+    assert _both_orders(both, beside, edges=edges)[0][0] == pytest.approx(30.0)
+    assert _nearer(both, beside, edges=edges) == pytest.approx(23.0)
+    # Where one street stands alone the two readings are one.
+    alone = [(east, True, 0, 0)]
+    assert _nearer(alone, beside, edges=edges) == _both_orders(alone, beside, edges=edges)[0][0]
+
+
+def test_a_street_the_truck_cannot_use_is_left_out_of_the_nearer_reading_too() -> None:
+    # 1S2E12BD  -06801: gravel meets the paving. Neither the recorded width of
+    # the paved street nor the curb drawn past its end brings the truck nearer.
+    drawn = curbs.StreetEdges.build([LineString([(-30, 0), (30, 40)])], [(PAVED, 32.0)])
+    roads = [(PAVED, True, 0, 0), (GRAVEL, False, 0, 227)]
+    assert _nearer(roads, UP_LEFT, edges=drawn) == pytest.approx(math.hypot(27, 31))
+
+
+def test_the_tied_reading_differs_only_where_two_usable_streets_meet() -> None:
+    west, east = LineString([(-300, 0), (0, 0)]), LineString([(0, 0), (200, -200)])
+    edges = curbs.StreetEdges.build(widths=[(west, 40.0), (east, 24.0)])
+    geoms = np.asarray([west, east], dtype=object)
+    for stands, want in (((True, True), True), ((True, False), False)):
+        walks = fire_roads.Walks(np.array(stands), np.zeros(2), np.zeros(2))
+        read = [fire.point_offset(shapely.STRtree(geoms), geoms, edges, walks, reading=r) for r in ("strict", "nearer")]
+        assert fire.starts_differ([(0.0, 30.0, 0.0, 60.0)], *read) is want
