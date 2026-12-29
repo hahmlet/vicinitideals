@@ -265,6 +265,7 @@ lots:
   "1S101DC04000": {item: 601, why: "the only road to this lot, SW 75th, is a private lane about 10 feet wide; a fire truck needs 20 feet, and the nearest road it can use is too far away for its hose"}
   "1S124AD04300": {item: 601, why: "a plan fits here only if the city does not require a 6-foot planted strip beside the parking, and the drive may be too close to the side line; both need checking"}
   "1S124AC02900": {item: 601, why: "the only building spot found sits over a public sewer line, so the sewer owner would have to agree or the line would have to move"}
-  # Screened on the county's street map of 2026-12-29, one turned RED and one YELLOW (FOLLOWUPS 596's trial of 12).
-  "1S123DD10400": {item: 596, why: "the county's newer street map shows the street here differently, and the plan drawn on the older map may not fit; being re-checked"}
-  "1S201BC08400": {item: 596, why: "the county's newer street map shows the street here differently, and the plan drawn on the older map may not fit; being re-checked"}
+  # Tried with OpenStreetMap's roads laid 4 ft further north-west (398's correction), one turned RED and one YELLOW (FOLLOWUPS 596's
+  # trial of 12). No street here was redrawn: the first was a joint our reading missed (mended in rel40), the second has no room to spare.
+  "1S123DD10400": {item: 596, why: "where SW Garden Lane bends, our reading could not tell that it is a quiet street, and the plan does not fit a wider road; the reading is mended, and the lot waits for its new scan and a second look"}
+  "1S201BC08400": {item: 596, why: "the drawn plan has no room to spare, and it changes if the middle of SW 203rd Place lies a foot or two nearer than our map puts it; being checked"}
