@@ -621,10 +621,14 @@ def test_a_recorded_width_is_not_read_past_the_end_of_its_road_at_a_tie() -> Non
     edges = curbs.StreetEdges.build(widths=[(PAVED, 32.0)])
     strict, _ = _both_orders([(PAVED, True, 0, 0), (GRAVEL, False, 0, 227)], UP_LEFT, edges=edges)
     assert strict[0] == pytest.approx(math.hypot(27, 31))
-    # A curb drawn there is measured, and is read.
+    # A curb drawn there is the paving's where both roads are paved, and is read.
+    # Beside gravel it may be the gravel's edge: the paving stops 17 ft short of
+    # the junction on the ground (1S2E12BD  -06801).
     drawn = curbs.StreetEdges.build([LineString([(-30, 0), (30, 40)])], [(PAVED, 32.0)])
-    strict, _ = _both_orders([(PAVED, True, 0, 0), (GRAVEL, False, 0, 227)], UP_LEFT, edges=drawn)
+    strict, _ = _both_orders([(PAVED, True, 0, 0), (GRAVEL, True, 0, 0)], UP_LEFT, edges=drawn)
     assert strict[0] < math.hypot(27, 31) - 1.0
+    strict, _ = _both_orders([(PAVED, True, 0, 0), (GRAVEL, False, 0, 227)], UP_LEFT, edges=drawn)
+    assert strict[0] == pytest.approx(math.hypot(27, 31))
 
 
 def test_a_road_truly_farther_is_not_a_tie() -> None:

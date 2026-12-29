@@ -479,8 +479,11 @@ def hose_offsets(
     speak before those it cannot. What is left, two both open to it or two
     neither is, is read the longer: nothing here says which the hose has. A
     recorded width says how far a road's paving runs to its sides, not past
-    its end, so at a tie it is not read for a point off the end of its road:
-    only a curb drawn there is, else the truck stands at the end's middle.
+    its end, so at a tie it is not read for a point off the end of its road;
+    nor is a curb drawn there where one of the tied roads is one the truck
+    cannot stand on, which may be that road's own edge (gravel past the end of
+    the paving, Portland 1S2E12BD  -06801). The truck then stands at the end's
+    middle.
     """
     old = street_offsets(points, centrelines, geoms, max_gap_ft)
     if centrelines is None or not len(geoms) or not len(points):
@@ -502,7 +505,10 @@ def hose_offsets(
         if tied.any():
             past = np.zeros(len(at), dtype=bool)
             past[tied] = off_square(points[tied], feet[tied], lines[tied]) > PARALLEL_DEG
-            src = np.where(past & (src == Source.width), np.int8(Source.none), src)
+            shut = np.zeros(len(at), dtype=bool)
+            if walks is not None:
+                shut = np.bincount(at, weights=~np.asarray(walks.stand)[idx])[at] > 0
+            src = np.where(past & (shut | (src == Source.width)), np.int8(Source.none), src)
         near = np.where(src == Source.none, old, near)
     strict = np.minimum(near + CURB_START_FT, gap)
     strict = np.where(src == Source.width, np.maximum(strict, old), strict)
