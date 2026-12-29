@@ -234,8 +234,10 @@ LOT_BASIS = "lot"
 
 #: What a lot can have reached, by its seconds, for a peak booked before
 #: :data:`LOT_BASIS`: (seconds under, GB over a fresh worker). A peak above it was
-#: the worker's, not the lot's. A slower lot's peak is taken as booked.
-OLD_PEAK_GREW_GB = ((3.0, 0.75), (30.0, 1.25), (100.0, 1.75), (300.0, 2.25))
+#: the worker's, not the lot's. A slower lot's peak is taken as booked. Of 1,089
+#: lots under 300 s timed (2026-12-28) one grew its worker by more than
+#: this, by 0.2 GB; 99 in 100 stayed under 0.65 GB.
+OLD_PEAK_GREW_GB = ((3.0, 0.5), (300.0, 1.1))
 #: What a fresh worker holds on the pool, in GB, for that reading.
 FRESH_GB = 1.05
 
