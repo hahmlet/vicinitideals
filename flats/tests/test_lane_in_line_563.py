@@ -12,8 +12,10 @@ from types import SimpleNamespace as NS
 import pytest
 import shapely
 
+from flats.fit.searches import Behind, Searches
 from flats.fit.turning import CAR_WIDTH_FT
-from flats.ingest import held_plan, lane_in_line
+from flats.foundation import lowered
+from flats.ingest import cap_waits, held_plan, lane_in_line
 from flats.score import flags as flag_plan
 from flats.score import paper, turns
 from flats.score.turns import Fix, Shape, Unsearched
@@ -124,11 +126,15 @@ def test_a_held_answer_grows_with_how_far_outside_the_drive_stands() -> None:
                 assert less[lever] is not None and less[lever] <= held[lever], (key, lever)
 
 
+#: What the look with the turn as if level goes by here.
+LEVEL = float("inf")
+
+
 # --- brought in line --------------------------------------------------------
 
 
 def test_the_drive_is_let_no_further_past_the_court_than_asked() -> None:
-    for past in (0.0, 2.0, 3.0):
+    for past in (*lane_in_line.OVER_FT, *lane_in_line.OVER_FT_LAST):
         got = lane_in_line.Over(corpus(), past).resolve(BEAVERTON, "RMC", ())
         assert paper.lane_inset_ft(got, 12.0) == past
         assert paper.side_yard_court_overlap_ft(got, 40.0, lane_ft=12.0) == 0.0
@@ -155,18 +161,21 @@ class S:
 
 def _s(colour: str, *misses: str, where: str = BEAVERTON, zone: str = "RMC", corner: bool = False):
     signed = NS(colour=flag_plan.Colour(colour), flags=(), binds=[NS(check=m) for m in misses])
-    return S(signed, NS(facts=NS(corner=corner), layer_id=where, zone=zone), _zone(where, zone), pod())
+    return S(signed, NS(facts=NS(corner=corner), layer_id=where, zone=zone, searches=Searches()), _zone(where, zone), pod())
 
 
 def _checked(monkeypatch, s, answers):
-    monkeypatch.setattr(lane_in_line, "_again", lambda lot, past: lot)
+    monkeypatch.setattr(lane_in_line, "_again", lambda lot, past, work: lot)
     asked: list[float] = []
 
     def again(lot, design, rules):
         asked.append(rules._past_ft)
         return answers.get(rules._past_ft)
 
-    (got,) = lane_in_line.checked(s.lot, [s.design], [s], rules=corpus(), again=again)
+    unshown: dict = {}
+    (got,) = lane_in_line.held(
+        lane_in_line.checked(s.lot, [s.design], [s], rules=corpus(), again=again, unshown=unshown), unshown,
+    )
     return got, asked
 
 
@@ -174,13 +183,20 @@ def test_the_first_green_is_taken_and_a_green_is_left_alone(monkeypatch) -> None
     held, green, yellow, red = _s("yellow"), _s("green"), _s("yellow"), _s("red", "fit_ft")
     assert _checked(monkeypatch, held, {0.0: green}) == (green, [0.0])
     assert _checked(monkeypatch, held, {0.0: yellow, 2.0: red, 3.0: green}) == (green, [0.0, 2.0, 3.0])
-    assert _checked(monkeypatch, held, {0.0: yellow, 2.0: red})[0] is held
+    assert _checked(monkeypatch, held, {0.0: yellow, 2.0: red}) == (held, [0.0, 2.0, 3.0])
+    # 1 and 4 ft over are for a lot still RED after those.
+    assert _checked(monkeypatch, held, {3.0: yellow, 4.0: green}) == (held, [0.0, 2.0, 3.0])
+    assert _checked(monkeypatch, red, {4.0: green}) == (green, [LEVEL, 0.0, 2.0, 3.0, 1.0, 4.0])
+    assert _checked(monkeypatch, red, {3.0: yellow, 4.0: green}) == (yellow, [LEVEL, 0.0, 2.0, 3.0])
     assert _checked(monkeypatch, green, {0.0: _s("green")}) == (green, [])
 
 
 def test_a_red_is_asked_only_where_the_parking_is_all_it_misses(monkeypatch) -> None:
     yellow = _s("yellow")
-    for misses in (("fit_ft",), ("court_turns",)):
+    # The width-to-depth ratio is the townhouse lots', which the fourplex has not;
+    # the steps' room and the parking's share of the front are the plan's own.
+    for misses in (("fit_ft",), ("court_turns",), ("max_lot_depth_ratio", "impervious_pct"),
+                   ("foundation_stair_room",), ("parking_frontage_share",)):
         assert _checked(monkeypatch, _s("red", *misses), {2.0: yellow})[0] is yellow
     small = _s("red", "fit_ft", "min_lot_area_sqft")
     assert _checked(monkeypatch, small, {0.0: _s("green")}) == (small, [])
@@ -191,6 +207,134 @@ def test_nothing_else_is_screened_again(monkeypatch) -> None:
         assert _checked(monkeypatch, s, {0.0: _s("green")}) == (s, [])
     # Hillsboro's townhouses alone have it: a lot shown as a fourplex is asked for them.
     assert _checked(monkeypatch, _s("yellow", where=HILLSBORO, zone="R-7"), {})[1] == [0.0, 2.0]
+
+
+def test_a_red_no_place_of_the_drive_opens_is_asked_once_with_the_turn_as_if_level(monkeypatch) -> None:
+    """20 Fairview lots of rel37: the one court whose turn is known, 58 ft deep,
+    paves 67% of a lot capped at 65%. The 51 ft one was never shown to turn, which
+    is a question and not a miss (FOLLOWUPS 575)."""
+    from flats.ingest import held_plan
+
+    taken = []
+
+    def held_over(plan, other, doubt):
+        taken.append((plan, other, doubt))
+        return "held"
+
+    monkeypatch.setattr(held_plan, "held_over", held_over)
+    red, red_too, level = _s("red", "impervious_pct"), _s("red", "fit_ft"), _s("green")
+    got, asked = _checked(monkeypatch, red, {0.0: red_too, LEVEL: level})
+    assert got == "held" and asked == [LEVEL, 0.0, 2.0, 3.0, 1.0, 4.0]
+    ((plan, other, doubt),) = taken
+    assert plan is level and other is red and "up to 5 ft past the parking" in doubt
+    # Not where a place whose turn is known keeps it out of RED, nor for one YELLOW already.
+    taken.clear()
+    yellow = _s("yellow")
+    assert _checked(monkeypatch, yellow, {LEVEL: level}) == (yellow, [0.0, 2.0, 3.0])
+    assert not taken
+    # A building and court that do not fit with the least court a car needs fit nowhere.
+    assert _checked(monkeypatch, red, {LEVEL: red_too, 0.0: level}) == (red, [LEVEL])
+    # RED there on something else, the other places are still tried.
+    assert _checked(monkeypatch, red, {LEVEL: _s("red", "impervious_pct"), 2.0: level})[0] is level
+    # Nor for a miss nothing about the parking changes, nor where no screen came back.
+    small = _s("red", "min_lot_area_sqft")
+    assert _checked(monkeypatch, small, {LEVEL: level}) == (small, [])
+    assert _checked(monkeypatch, red, {})[0] is red
+
+
+def test_a_red_a_known_turn_opens_shows_that_plan(monkeypatch) -> None:
+    red, yellow = _s("red", "impervious_pct"), _s("yellow")
+    assert _checked(monkeypatch, red, {LEVEL: _s("green"), 2.0: yellow})[0] is yellow
+
+
+def test_a_look_red_on_its_steps_alone_is_told_to_the_lower_floor() -> None:
+    """1N3E28DC  -00300: RED on its paving with the turn known, and with the turn
+    as if level RED on 1.1 ft for a back door, which a lower floor opens."""
+    red = _s("red", "impervious_pct")
+
+    @dataclasses.dataclass
+    class Lot:
+        searches: Searches
+        second: None = None
+
+    lot = Lot(Searches())
+
+    def again(asked, design, rules):
+        if isinstance(rules, lane_in_line.AsLevel):
+            asked.searches.work.on_steps.setdefault("pod", set()).add(90.0)
+        return red
+
+    assert lane_in_line.checked(lot, [], [red], rules=corpus(), again=again, unshown={}) == [red]
+    assert lot.searches.work.on_steps == {"pod": {90.0}}
+
+
+def test_a_lower_floor_looks_only_where_the_steps_were_in_the_way(monkeypatch) -> None:
+    """The floor set lower is four more screens of all of this: a place of the
+    drive RED on its paving with the floor as it is stays so."""
+    monkeypatch.setattr(lane_in_line, "_again", lambda lot, past, work: NS(searches=Searches(work)))
+    red = _s("red", "impervious_pct")
+    asked: list[float] = []
+
+    def again(lot, design, rules):
+        asked.append(rules._past_ft)
+        if rules._past_ft == 2.0:
+            lot.searches.work.on_steps["pod"] = {0.0}
+        return red
+
+    def screened(behind):
+        asked.clear()
+        red.lot.searches = Searches(behind=behind)
+        assert lane_in_line.checked(red.lot, [red.design], [red], rules=corpus(), again=again, unshown={}) == [red]
+        return list(asked)
+
+    behind, every = Behind(), [LEVEL, 0.0, 2.0, 3.0, 1.0, 4.0]
+    assert screened(behind) == every
+    with lowered.to(12.0):
+        assert screened(behind) == [2.0]
+        assert screened(None) == every
+        # The screen with the parking's share waiting (FOLLOWUPS 577) is another.
+        with cap_waits.waiting():
+            assert screened(behind) == every
+    # A building that fits nowhere has none looked at, at any depth.
+    behind = Behind()
+    monkeypatch.setattr(lane_in_line, "_fits_nowhere", lambda s: True)
+    assert screened(behind) == [LEVEL]
+    with lowered.to(12.0):
+        assert screened(behind) == []
+
+
+def test_the_turn_nobody_has_shown_is_held_only_once_all_the_looks_are_done(monkeypatch) -> None:
+    """A YELLOW for the turn put in before the look at another layout for the
+    parking (FOLLOWUPS 577) would keep that look, and its GREEN, from the lot."""
+    monkeypatch.setattr(lane_in_line, "_again", lambda lot, past, work: lot)
+    monkeypatch.setattr(held_plan, "held_over", lambda plan, other, doubt: other if held_plan.rank(other) else "held")
+    red, green, unshown = _s("red", "parking_frontage_share"), _s("green"), {}
+    got = lane_in_line.checked(
+        red.lot, [red.design], [red], rules=corpus(), unshown=unshown,
+        again=lambda lot, design, rules: green if isinstance(rules, lane_in_line.AsLevel) else red,
+    )
+    assert got == [red] and unshown == {red.design.key: (green, 5.0)}
+    assert lane_in_line.held([red], unshown) == ["held"]
+    assert lane_in_line.held([green], unshown) == [green]
+    assert lane_in_line.held([red], {}) == [red]
+
+
+def test_the_turn_is_answered_as_if_level_on_those_rules_alone() -> None:
+    rules = _zone(BEAVERTON, "RMC")
+    level = lane_in_line.AsLevel(corpus()).resolve(BEAVERTON, "RMC", ())
+    assert level.turn_as_level and not rules.turn_as_level and level.lane_past_court_ft is None
+    assert paper.lane_inset_ft(level, 12.0) == paper.lane_inset_ft(rules, 12.0) == 5.0
+    assert paper.court_shape(pod(), level).inset_ft == 0.0
+    # What serves the drive anywhere further over serves it level, so level asks the
+    # least; 5 ft over, nothing tried serves it at all.
+    assert turns.fixes(paper.court_shape(pod(), level)._replace(inset_ft=5.0)) == ()
+    for past in range(1, 5):
+        over = turns.fixes(paper.court_shape(pod(), level)._replace(inset_ft=float(past)))
+        assert over
+        for lever in range(3):
+            alone = [f[lever] for f in over if not any(f[k] for k in range(3) if k != lever)]
+            base = [f[lever] for f in turns.fixes(paper.court_shape(pod(), level)) if not any(f[k] for k in range(3) if k != lever)]
+            assert not alone or min(alone) >= min(base)
 
 
 def test_a_place_that_states_the_drive_alone_is_asked_as_it_is_read(monkeypatch) -> None:

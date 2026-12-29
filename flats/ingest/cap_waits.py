@@ -20,6 +20,9 @@ Such a lot (:func:`worth_trying`) is screened the whole way again with
   a miss (:func:`flats.ingest.cap_layouts.loose_keeps`), and stays one where
   the plan tried instead is RED on its steps.
 
+A lot the first screen had RED so, and that bringing its drive in line with its
+parking left YELLOW, is asked as well (FOLLOWUPS 575).
+
 That answer is taken only where its colour is the better, so none of this can
 lose a plan the first screen found, nor change a lot it left GREEN. Nothing is
 waived: the second screen asks every check of the plan it keeps."""
@@ -98,17 +101,27 @@ def checked(
     *,
     again: Callable[[Any, Any], Any | None],
     streets: Callable[[Any], int],
+    first: Sequence[Any] = (),
 ) -> list[Any]:
     """``got``, a lot's finished answers, each :func:`worth_trying` screened
     again (``again``, one design the whole way) with the cap waiting, and that
-    answer taken where its colour is the better."""
+    answer taken where its colour is the better. ``first`` is what each was
+    before the drive was tried nearer its parking: one RED and worth trying
+    then still is, short of GREEN."""
+    before = {f.design.key: f for f in first if not held_plan.rank(f)}
+
+    def asked(s: Any) -> bool:
+        was = before.get(s.design.key)
+        return worth_trying(s, streets(s)) or (
+            was is not None and 0 < held_plan.rank(s) < held_plan.GREEN and worth_trying(was, streets(was))
+        )
 
     def afresh(x: Any) -> Any:
         return dataclasses.replace(x, searches=x.searches.afresh("cap waits", work=work))
 
     out = []
     for s in got:
-        if worth_trying(s, streets(s)):
+        if asked(s):
             work = Work()
             here = dataclasses.replace(afresh(lot), second=lot.second and afresh(lot.second))
             design = next((d for d in designs if d.key == s.design.key), s.design)

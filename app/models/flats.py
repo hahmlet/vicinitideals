@@ -279,6 +279,9 @@ class FlatsRun(Base):
     #: Slack/tolerance settings and any other knobs, verbatim.
     params: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default="{}")
     notes: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    #: The codes this run's ``flats.lot_flags`` rows were filled for
+    #: (``app/services/flats_lot_flags.py``); NULL: not filled, read the JSON.
+    lot_flag_codes: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
 
 
 class FlatsDesign(Base):
@@ -815,6 +818,31 @@ class FlatsLotWorksAs(Base):
     design_key: Mapped[str] = mapped_column(String(80), primary_key=True)
     apartment_green: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     townhomes_green: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
+
+class FlatsLotFlag(Base):
+    """For one run, one lot and design that carries a flag the Lots page filters
+    by, with the flag's ``by`` as ``reason`` ('' where it has none). The "State
+    waiver", "Windows" and "Only tight fits" filters read this instead of every
+    result's ``checks`` JSON (FOLLOWUPS 594).
+
+    Filled by ``app.services.flats_lot_flags`` (the loader, and the backfill
+    script for a run loaded earlier). Which codes a run was filled for is
+    ``FlatsRun.lot_flag_codes``: no row says nothing without it.
+    """
+
+    __tablename__ = "lot_flags"
+    __table_args__ = ({"schema": SCHEMA},)
+
+    run_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.runs.id", ondelete="CASCADE"), primary_key=True
+    )
+    code: Mapped[str] = mapped_column(String(60), primary_key=True)
+    reason: Mapped[str] = mapped_column(String(80), primary_key=True)
+    lot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.lots.id", ondelete="CASCADE"), primary_key=True
+    )
+    design_key: Mapped[str] = mapped_column(String(80), primary_key=True)
 
 
 class FlatsLotBest(Base):

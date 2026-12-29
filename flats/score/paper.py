@@ -1736,6 +1736,8 @@ def _court_across(
         # Whole feet, up (:func:`flats.score.turns.insets`).
         beside = lane + (_number(rules, "driveway_walkway_ft") or 0.0) if lane else 0.0
         inset = float(math.ceil(lane_inset_ft(rules, beside, corner=corner) - 1e-6))
+        if getattr(rules, "turn_as_level", False):
+            inset = 0.0  # read as if level, for a plan never GREEN (FOLLOWUPS 575)
         shape = Shape(stalls, bare, deep, aisle, lane, gap if lane else 0.0, inset)
         if two:
             shape = _two_rows.TwoShape(far, near, bare, deep, aisle, lane, gap)

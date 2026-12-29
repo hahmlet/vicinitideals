@@ -238,6 +238,11 @@ class ZoneResolution:
     #: lane is let, where a code would let it more (FOLLOWUPS 563; set by
     #: :class:`flats.ingest.lane_in_line.Over` alone). None: as far as the code.
     lane_past_court_ft: float | None = None
+    #: The turn into a court whose drive stands further into the side yard is
+    #: answered as if the two were level, which nobody drove (FOLLOWUPS 575; set
+    #: by :class:`flats.ingest.lane_in_line.AsLevel` alone, whose plans are never
+    #: GREEN).
+    turn_as_level: bool = False
 
     @property
     def trusted(self) -> bool:

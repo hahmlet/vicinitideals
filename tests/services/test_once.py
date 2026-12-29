@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from app.services.once import once
+from app.services.once import once, once_per_key
 
 pytestmark = pytest.mark.unit
 
@@ -57,6 +57,30 @@ def test_one_can_ask_another_and_a_failure_is_tried_again():
     assert outer() == 8 and outer() == 8 and len(tries) == 2
 
 
+def test_one_answer_a_key_and_another_key_does_not_wait():
+    made: list[str] = []
+    hold = threading.Event()
+
+    @once_per_key
+    def slow(key: str) -> str:
+        made.append(key)
+        if key == "a":
+            assert hold.wait(10)
+        return key * 2
+
+    waiting = [threading.Thread(target=slow, args=("a",)) for _ in range(3)]
+    for t in waiting:
+        t.start()
+    assert slow("b") == "bb"  # answered while "a" is still being worked out
+    hold.set()
+    for t in waiting:
+        t.join(10)
+    assert slow("a") == "aa" and sorted(made) == ["a", "b"]
+    slow.cache_clear()
+    slow("a")
+    assert sorted(made) == ["a", "a", "b"]
+
+
 def test_a_page_opened_during_the_warming_shares_its_reading(monkeypatch):
     """The page check's first opening and the warming read the same documents."""
     from types import SimpleNamespace
@@ -95,6 +119,7 @@ def test_the_start_up_warming_is_one_thread_with_the_page_check_first(monkeypatc
 
     monkeypatch.setattr(store, "_FROZEN", {})
     monkeypatch.setattr(ui_flats_check, "warm", lambda: ran.append("check"))
+    monkeypatch.setattr(ui_flats_check, "warm_cities", lambda: ran.append("cities"))
     monkeypatch.setattr(ui_flats_code, "warm", failing)
     monkeypatch.setattr(ui_flats, "warm_reading", lambda: ran.append("reading"))
     monkeypatch.setattr(spelling, "warm", lambda: ran.append("spelling"))
@@ -102,4 +127,4 @@ def test_the_start_up_warming_is_one_thread_with_the_page_check_first(monkeypatc
     next(f for f in app.router.on_startup if f.__name__ == "_warm_flats_check")()
     for t in set(threading.enumerate()) - before:
         t.join(10)
-    assert ran == ["check", "code", "reading", "spelling"]
+    assert ran == ["check", "cities", "code", "reading", "spelling"]

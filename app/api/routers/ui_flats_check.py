@@ -23,10 +23,12 @@ Registered ahead of ``ui_flats``: that router ends in a catch-all
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 import threading
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -59,13 +61,15 @@ from app.api.routers.ui_flats import (
 )
 from app.api.routers.ui_helpers import _base_ctx, _get_counts, _get_user, templates
 from app.models.flats import FlatsDocumentReadthrough, FlatsLot, FlatsLotBest, FlatsPageCheck, FlatsRuleSignature
-from app.services.once import once
+from app.services.once import once, once_per_key
 from flats.encode import dispositions, footnotes, readiness
 from flats.provenance import books, pages as page_map, sheet
+from flats.provenance.store import ProvenanceError
 from flats.rules import conditions
 from flats.rules.fields import FIELDS
 from flats.rules.model import Layer
 
+logger = logging.getLogger(__name__)
 router = APIRouter(include_in_schema=False)
 
 #: What a reviewer may say about the boxed number, in the words the buttons use.
@@ -1176,42 +1180,117 @@ def _set_aside_items(only: str | None) -> dict[str, list[dict[str, str]]]:
     and a layer's cards only ever cite documents in that layer's own
     directory, so a single document needs only its own layer's queue.
     """
-    from flats.encode import dispositions, worklist
-
     out: dict[str, list[dict[str, str]]] = defaultdict(list)
 
-    def add(quote: str, why: str) -> None:
-        document = quote.partition("#L")[0]
-        if document and (only is None or document == only) and _ranges(quote):
-            out[document].append({"quote": quote, "why": why})
+    def take(found: dict[str, list[dict[str, str]]]) -> None:
+        for document in found if only is None else (only,):
+            if document in found:
+                out[document].extend(found[document])
 
-    for layer_id, layer in _layers().items():
-        for item in layer.set_aside:
-            add(item.quote, item.why)
-        for row in _value_rows(layer):
-            if row["quote"] and _exempt(layer, row):
-                add(row["quote"], f"{_label(row['field'])} -- does not reach this building")
-        if only is not None and _store().layer_of(only) != layer_id:
-            continue
-        try:
-            for card in worklist.cards(layer, _store()):
-                if card.ruling is not None and card.ruling.closed and card.lines:
-                    lines = ",".join(f"L{line.line}" for line in card.lines)
-                    add(f"{card.path}#{lines}", f"{card.section} -- read, does not reach us")
-        except Exception:  # noqa: BLE001 — a layer the reading queue cannot survey draws none
-            pass
-    # The rulings as written carry their own line; joining them to the
-    # footnote census to re-find it costs half a minute a process.
-    for rulings in dispositions.rulings().values():
-        for ruling in rulings:
-            if ruling.state == "dismissed" and ruling.quote:
-                add(ruling.quote, "footnote read and dismissed")
+    for layer_id in _layers():
+        take(_aside_in_rules(layer_id))
+        if only is None or _store().layer_of(only) == layer_id:
+            take(_aside_in_queue(layer_id))
+    take(_aside_in_notes())
     for document, items in out.items():
         seen: set[tuple[str, str]] = set()
         out[document] = [
             i for i in items if (i["quote"], i["why"]) not in seen and not seen.add((i["quote"], i["why"]))
         ]
     return out
+
+
+def _aside(items: Iterable[tuple[str, str]]) -> dict[str, list[dict[str, str]]]:
+    """``(quote, why)`` pairs grouped by the document each quote is of."""
+    out: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for quote, why in items:
+        document = quote.partition("#L")[0]
+        if document and _ranges(quote):
+            out[document].append({"quote": quote, "why": why})
+    return dict(out)
+
+
+@once_per_key
+def _aside_in_rules(layer_id: str) -> dict[str, list[dict[str, str]]]:
+    """What one layer's rule file sets aside: its located refusals, its exempt standards."""
+    layer = _layers()[layer_id]
+    return _aside([
+        *((item.quote, item.why) for item in layer.set_aside),
+        *(
+            (row["quote"], f"{_label(row['field'])} -- does not reach this building")
+            for row in _value_rows(layer)
+            if row["quote"] and _exempt(layer, row)
+        ),
+    ])
+
+
+@once_per_key
+def _aside_in_queue(layer_id: str) -> dict[str, list[dict[str, str]]]:
+    """What one layer's reading queue closed. The queue scans every document the
+    layer owns, so it is read once for them all: a card shows the pages of
+    several, and each used to survey the whole layer again (FOLLOWUPS 594)."""
+    from flats.encode import worklist
+
+    items: list[tuple[str, str]] = []
+    try:
+        for card in worklist.cards(_layers()[layer_id], _store()):
+            if card.ruling is not None and card.ruling.closed and card.lines:
+                lines = ",".join(f"L{line.line}" for line in card.lines)
+                items.append((f"{card.path}#{lines}", f"{card.section} -- read, does not reach us"))
+    except Exception:  # noqa: BLE001 — a layer the reading queue cannot survey draws none
+        pass
+    return _aside(items)
+
+
+@once
+def _aside_in_notes() -> dict[str, list[dict[str, str]]]:
+    """Every footnote ruled dismissed. The rulings as written carry their own
+    line; joining them to the footnote census to re-find it costs half a minute
+    a process."""
+    from flats.encode import dispositions
+
+    return _aside(
+        (ruling.quote, "footnote read and dismissed")
+        for rulings in dispositions.rulings().values()
+        for ruling in rulings
+        if ruling.state == "dismissed" and ruling.quote
+    )
+
+
+def _book_here(document: str) -> bool:
+    """Whether the document's own book is on disk and is the one its page map was
+    built from, so a card on it is built without fetching anything."""
+    try:
+        held = books.cache_path(_store().load(document).url)
+        return held.is_file() and books.fingerprint(held.read_bytes()) == books.expected(_store(), document)
+    except (books.BookError, ProvenanceError, OSError):
+        return False
+
+
+def warm_cities() -> None:
+    """What the first card of each city waits for, the biggest city first.
+
+    The first city page opened after a restart (Gresham) took 52 s: it surveyed
+    the city's whole reading queue while the start-up warming held the
+    interpreter (FOLLOWUPS 594). Every city's queue is read here once, then its
+    first card built where its book is already on the server: a restart never asks
+    a city's website for one. A page opened meanwhile waits for the city being
+    read, not for the ones after it.
+    """
+    cities = [(layer, _rows(layer, set())) for _layer_id, layer in sorted(_layers().items())]
+    for layer, rows in sorted(cities, key=lambda pair: -len(pair[1])):
+        if not rows:
+            continue
+        try:
+            _aside_in_queue(layer.layer)
+            ask = _next(layer, rows, {}, 0)
+            if ask is None:
+                continue
+            cited = {ask.row["document"], (ask.row.get("via") or "").partition("#L")[0]} - {""}
+            if ask.row["web"] or all(_book_here(document) for document in cited):
+                _card(layer, ask)
+        except Exception:  # noqa: BLE001 — one city's card must not leave the rest cold
+            logger.warning("page check: %s was not warmed", layer.layer, exc_info=True)
 
 
 def warm() -> None:
@@ -1230,6 +1309,7 @@ def warm() -> None:
     for _layer_id, layer in sorted(_layers().items()):
         _rows(layer, set())
     _by_document()
+    _aside_in_notes()
 
 
 def _on_page(index: Any, quote: str, page: int) -> bool:

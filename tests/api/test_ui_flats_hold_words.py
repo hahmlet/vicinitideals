@@ -60,7 +60,7 @@ def test_every_held_lot_says_why_in_words_and_names_nobody_of_ours() -> None:
 def test_the_code_a_hold_cites_is_linked_and_never_printed() -> None:
     from flats.score import cites
 
-    source = reader_holds.load()["1S2E15DD  -01700"]
+    source = "a person read this lot's plan: the only way in is a private lane about 18 feet wide (FOLLOWUPS 587; or/ofc.2025.applications-guide.txt#L171-L173)"
     assert ".txt" in source and ".txt" not in _flag(source)["what"]
     stored = {"code": "READER-HOLD", "key": "lot", "by": "READER_HOLD", "source": source}
     (code,) = ui._cite_view(cites.resolve(stored).as_json())["code"]

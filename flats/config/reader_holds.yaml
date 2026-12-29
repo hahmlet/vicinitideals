@@ -265,3 +265,6 @@ lots:
   # Their private strip was measured on an aerial that sits about 3.6 ft west and 2.2 ft north of the lot lines (FOLLOWUPS 586).
   "1S2E03DC  -09600": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
   "1S2E01AD  -02400": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
+  # Its street line is as near one road as the other where the two meet, and the check picks by the order of the road file:
+  # 154.8 ft of hose from one, 162.9 ft from the other, against a limit of 155 (FOLLOWUPS 595, 2026-12-28).
+  "1S2E12BD  -06801": {item: 595, why: "the fire hose reaches by less than a foot, and only if the truck comes in from one of two roads that meet here; from the other it falls short"}

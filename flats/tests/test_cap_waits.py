@@ -90,6 +90,23 @@ def test_the_second_screen_is_taken_only_where_better(first, then, taken) -> Non
     assert not cap_waits.on()
 
 
+def test_a_lot_the_drive_brought_in_line_left_yellow_is_still_asked() -> None:
+    """RED on the share, YELLOW with its drive nearer its parking (FOLLOWUPS
+    575): another layout may be GREEN, and is looked for as if it were RED."""
+    was, now, found = said("red", SHARE), said("yellow", flags=("FIRE-NO-DATA",)), said("green")
+
+    def asked(first: list[Any], now: Any = now, found: Any = found) -> Any:
+        return cap_waits.checked(
+            Lot(), [was.design], [now], first=first, again=lambda *_: found, streets=lambda s: 1,
+        )[0]
+
+    assert asked([was]) is found
+    assert asked([was], found=said("yellow")) is now
+    assert asked([]) is now and asked([said("red", "fit_ft")]) is now and asked([said("yellow")]) is now
+    kept = said("green")
+    assert asked([was], now=kept) is kept
+
+
 def test_a_green_is_handed_back_as_it_is() -> None:
     def never(*_: Any) -> Any:
         raise AssertionError("a GREEN was screened again")
