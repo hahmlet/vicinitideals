@@ -34,6 +34,7 @@ import math
 import time
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -585,21 +586,65 @@ def _records() -> tuple[Mapping[str, float], Mapping[str, Any]]:
 class Windows:
     """One building's street walls. ``short``: why they do not pass, or None.
     ``end``: the wall home 1's door would stand on (its two ends and the way out of
-    it), where they pass only with the side-door building; else None."""
+    it), where they pass only with the side-door building; else None. ``turned``: they
+    pass with the front doors on the long wall the screen did not stand them on."""
 
     short: str | None = None
     end: tuple[Any, tuple[float, float]] | None = None
+    turned: bool = False
+    #: How far the steps on that wall run out, ft.
+    run_ft: float = 0.0
 
 
 def windows(s: Any, plan: Mapping[str, Any], row: Mapping[str, Any], terrain: Any) -> Windows:
     """The place's window rule (:mod:`flats.ingest.window_check`) on the building of
     ``s``, drawn as ``plan``: on every reading of the lot's street lines, and with no
-    building option but the approved ones. Not judged is short."""
+    building option but the approved ones. Not judged is short. Where no code picks
+    the wall its front doors stand on, either long wall will do, if its doors and
+    steps are read there too (:func:`other_face`)."""
     from flats.ingest import quadfit
+
+    asked = {**quadfit.row_for(s), "drawing": json.dumps(plan, default=float)}
+    got = _windows(asked, row, terrain)
+    if got.short and (facts := other_face(s, terrain)) is not None:
+        other = _windows({**asked, "foundation_cap": json.dumps(facts, default=float)}, row, terrain)
+        if not other.short:
+            return dataclasses.replace(other, turned=True, run_ft=step_run_ft(SimpleNamespace(foundation=facts)))
+    return got
+
+
+def other_face(s: Any, terrain: Any) -> dict[str, Any] | None:
+    """The foundation facts of ``s``'s building with its front doors on its other long
+    wall, turned end for end where it stands; None where a code or a measurement does
+    not let them stand there. Which wall they are on is a choice only where no
+    entrance has to face the street (rulings.yaml ``2026-11-20-front-doors-face-parking``)."""
+    from flats.foundation import doors
+    from flats.foundation.frame import frame
+    from flats.ingest import foundation_cap, quadfit
+
+    was, name = s.foundation or {}, "entrance_faces_street"
+    if terrain is None or was.get("door_face") not in (doors.STREET, doors.AWAY) or was.get("door_face_rule") in (doors.REQUIRED, doors.STREET_END):
+        return None
+    values = s.rules.values
+    if name not in values:
+        return None
+    inputs = quadfit.cap_inputs(s)
+    fr = frame(s.drawing["building"], inputs["streets"]())
+    wall = (fr.bl, fr.br) if was["door_face"] == doors.STREET else (fr.fl, fr.fr)
+    # Asked as a building whose doors must face a street that runs along that wall.
+    at = dataclasses.replace(s, rules=dataclasses.replace(
+        s.rules, values={**values, name: dataclasses.replace(values[name], value="required")}))
+    facts = foundation_cap.facts_of(at, terrain=terrain, **{**inputs, "streets": lambda: ((*wall[0], *wall[1]),)})
+    if not foundation_cap.clear_of(facts) or str(facts.get("best"))[:1] != str(was.get("best"))[:1]:
+        return None
+    face = doors.AWAY if was["door_face"] == doors.STREET else doors.STREET
+    return {**facts, "door_face": face, "door_face_rule": was["door_face_rule"]}
+
+
+def _windows(asked: Mapping[str, Any], row: Mapping[str, Any], terrain: Any) -> Windows:
     from flats.ingest import window_check as wc
 
     rules, designs, ground, swap = _window_rules(terrain)
-    asked = {**quadfit.row_for(s), "drawing": json.dumps(plan, default=float)}
     end = None
     for lines in _line_readings(row):
         got = wc.check(asked, lines, rules, designs, ground, swap)
@@ -1025,23 +1070,25 @@ def _second(q8: _Screener, lot: Any, none: Any, base: Any, site: Site, a: Any, b
             if missed or second is None:
                 keep(name, "second_building", missed or ("the second building is not drawn",))
                 continue
+            # With the shared car park on its drawing: a door on its end must clear it.
+            cars = {k: plan[k] for k in ("court", "lane", "drive") if plan.get(k)}
+            theirs = windows(b, {**shown, **cars}, q8.row, q8.worker.get("terrain"))
+            stood = Building(second, max(step_run_ft(b), theirs.run_ft))
             misses, said = together(
-                site, Building(body, run_a), Building(second, step_run_ft(b)), plan,
+                site, Building(body, run_a), stood, plan,
                 stalls=n.homes, asked={"front_max": a.facts.front_max_reach is None or any(a.facts.front_max_reach)},
             )
             if lot.utility is not None and lot.utility.stands_on(shown):
                 misses.append("the second building is on a pipe or power line")
-            # With the shared car park on its drawing: a door on its end must clear it.
-            cars = {k: plan[k] for k in ("court", "lane", "drive") if plan.get(k)}
-            theirs = windows(b, {**shown, **cars}, q8.row, q8.worker.get("terrain"))
             if theirs.short:
                 misses.append(f"the second building: {theirs.short}")
-            misses += _end_door_misses(
-                (glazed, Building(body, run_a)), (theirs, Building(second, step_run_ft(b))), paved)
+            misses += _end_door_misses((glazed, Building(body, run_a)), (theirs, stood), paved)
             misses += _drive_misses(site, said)
             misses += _hose_misses(q8, lot, body, second, n, said, truck[0] if truck else None)
             if not away and swept(body, lines[0], lot.lot_geom).intersection(second).area > TOUCH_SQFT:
                 misses.append("the second building's front door has the first building before it")
+            if theirs.turned:
+                said["second_doors_turned"] = True
             if not misses:
                 return Answer(n.homes, None, (), name, plan, shown, said)
             keep(name, "both_together", misses, shown, said)
@@ -1201,4 +1248,4 @@ def answer(row: Mapping[str, Any], worker: Mapping[str, Any]) -> list[dict[str, 
 
 
 __all__ = ["LEDGER", "MARK", "OUT", "Answer", "Building", "Site", "Windows", "answer", "back_line", "car_turns", "mark_rows",
-           "maps_at", "start_worker", "together", "tried", "unproven_ground", "windows", "work_chunk"]
+           "maps_at", "other_face", "start_worker", "together", "tried", "unproven_ground", "windows", "work_chunk"]

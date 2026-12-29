@@ -4,6 +4,7 @@ together, and that no colour can come of it."""
 from __future__ import annotations
 
 import ast
+import dataclasses
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -541,6 +542,7 @@ def _glazed(monkeypatch, body, *, zone="RM1", row=None, swap=None):
         "foundation_cap": json.dumps({"best": "A", "height_in": 8}), "flags": "[]",
     })
     monkeypatch.setattr(sb, "_window_rules", lambda _: (wc.load_rules(), wc.load_glass(), None, swap))
+    monkeypatch.setattr(sb, "other_face", lambda s, terrain: None)
     return sb.windows(object(), {"building": _ring(body)}, row or {"edges_json": json.dumps(STREET_LINES)}, None)
 
 
@@ -578,3 +580,79 @@ def test_a_door_on_the_end_needs_the_ground_there(monkeypatch: pytest.MonkeyPatc
     assert sb._end_door_misses((glazed, own), (sb.Windows(), clear), box(100, 0, 110, 10)) == []
     assert sb._end_door_misses((glazed, own), (sb.Windows(), near), box(100, 0, 110, 10))
     assert sb._end_door_misses((glazed, own), (sb.Windows(), clear), box(45, 0, 55, 8))
+
+
+@dataclasses.dataclass(frozen=True)
+class _Value:
+    value: str
+
+
+@dataclasses.dataclass(frozen=True)
+class _Ruled:
+    values: dict
+
+    def get(self, name):
+        return self.values[name].value
+
+
+@dataclasses.dataclass(frozen=True)
+class _Drawn:
+    drawing: dict
+    rules: _Ruled
+    foundation: dict | None = None
+
+
+def _standing(rise: float, monkeypatch: pytest.MonkeyPatch, *, faces: str = "not_required"):
+    """One building drawn on flat ground, its foundation read there, and ground that
+    rises ``rise`` ft per ft north."""
+    from flats.foundation import doors
+    from flats.ingest import foundation_cap as fc
+    from flats.tests.test_foundation_cap import STREET as LINES, _Plane
+
+    def facts_of(s, *, terrain, streets, **_):
+        asked.append(streets()[0])
+        return fc.facts_for(s.drawing, terrain=terrain, streets=tuple(streets()), lot=box(7649950, 679950, 7650100, 680150),
+                            required=doors.entrance_required(s.rules), classes=("B", None))
+
+    asked: list = []
+    monkeypatch.setattr(sb, "ASKED", asked, raising=False)
+    fc._CACHE.clear()
+    monkeypatch.setattr(fc, "dem_of", lambda terrain: terrain)
+    monkeypatch.setattr(fc, "facts_of", facts_of)
+    monkeypatch.setattr(quadfit, "cap_inputs", lambda s: {"streets": lambda: LINES})
+    s = _Drawn({"building": _ring(box(7650000, 680020, 7650080, 680045))}, _Ruled({"entrance_faces_street": _Value(faces)}))
+    return dataclasses.replace(s, foundation=facts_of(s, terrain=_Plane(0.0), streets=lambda: LINES)), _Plane(rise)
+
+
+def test_doors_no_code_places_may_stand_on_the_other_long_wall(monkeypatch: pytest.MonkeyPatch) -> None:
+    s, flat = _standing(0.0, monkeypatch)
+    got = sb.other_face(s, flat)
+    assert {got["door_face"], s.foundation["door_face"]} == {"street", "away"}
+    assert got["door_face_rule"] == s.foundation["door_face_rule"]
+    # The street runs south of it: the near long wall is y = 680020, the far one 680045.
+    assert {y for y in sb.ASKED[-1][1::2]} == {680045 if s.foundation["door_face"] == "street" else 680020}
+    # Read there, never taken as read: too steep, no ground held, or a code that picks the wall.
+    assert sb.other_face(*_standing(0.3, monkeypatch)) is None
+    assert sb.other_face(s, None) is None
+    assert sb.other_face(*_standing(0.0, monkeypatch, faces="required")) is None
+
+
+def test_the_other_wall_is_asked_only_where_the_first_is_short(monkeypatch: pytest.MonkeyPatch) -> None:
+    """1S2E01AA -04200: the back of the second building faced the street, and the plan
+    turned end for end has its front there."""
+    asked = []
+
+    def face(s, terrain):
+        asked.append(s)
+        return {"door_face": "street", "door_face_rule": "more_open_lot", "height_in": 40}
+
+    monkeypatch.setattr(sb, "_windows", lambda a, row, terrain: sb.Windows(
+        "short" if json.loads(a["foundation_cap"])["door_face"] == "away" else None))
+    monkeypatch.setattr(sb, "other_face", face)
+    for first, turned in (("street", False), ("away", True)):
+        monkeypatch.setattr(quadfit, "row_for", lambda s, first=first: {"foundation_cap": json.dumps({"door_face": first})})
+        got = sb.windows(object(), {}, {}, None)
+        assert got.short is None and got.turned is turned and (got.run_ft > 0) is turned
+    assert len(asked) == 1
+    monkeypatch.setattr(sb, "other_face", lambda s, terrain: None)
+    assert sb.windows(object(), {}, {}, None).short == "short"
