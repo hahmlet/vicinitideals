@@ -1,0 +1,109 @@
+"""A lane on private lots is held where its paving is measured too narrow or its
+dead end was looked at and has no turnaround (FOLLOWUPS 587,
+flats.geom.private_lanes; rulings.yaml 2026-12-28-private-lane-fire)."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+import shapely
+from shapely.geometry import LineString, box
+
+from flats.fit import fire, fire_roads, narrow_paving
+from flats.geom import private_lanes
+from flats.geom.curbs import StreetEdges
+from flats.ingest import reader_holds
+from flats.tests.test_fire_roads import MAIN, ROW_FT, _index
+
+
+def _lane(line: LineString, width: float | None = None, turn: str = "") -> private_lanes.Lane:
+    return private_lanes.Lane("Test Ln", line, width, turn, "test", "2026-12-28")
+
+
+#: A private lane 400 ft up the middle of one private lot: no gap to read.
+LANE = LineString([(0, 0), (0, 400)])
+LOTS = [box(-500, -125, 500, -25), box(-100, 25, 100, 500), box(-500, 25, -100, 500), box(100, 25, 500, 500)]
+
+
+def _build(*lanes: private_lanes.Lane, ft: float = 150.0) -> list[fire_roads.Piece]:
+    thin = narrow_paving.thin(StreetEdges.build(widths=private_lanes.widths(lanes)), 20.0, more=())
+    return fire_roads.build(
+        [*MAIN, LANE], [1400, 1400, 1700], [], LOTS, [True] * len(LOTS), dead_end_ft=ft, row_ft=ROW_FT,
+        thin=thin, ends=private_lanes.Ends(lanes),
+    )
+
+
+def test_a_lane_nobody_measured_reads_as_it_did() -> None:
+    assert all(p.stand for p in _build())
+    assert all(p.stand for p in _build(_lane(LANE, 20.0, "room")))
+
+
+def test_a_lane_measured_under_20_ft_is_held_yellow_never_red() -> None:
+    held = [p for p in _build(_lane(LANE, 18.0)) if not p.stand]
+    assert {p.why for p in held} <= {fire_roads.NARROW_PAVED, fire_roads.CUT_OFF_ROW} and held
+    # The narrow-street reading (FIRE-NARROW-STREET) drives it as before.
+    assert all(p.row for p in held) and not any(p.free for p in held)
+
+
+def test_a_lane_narrower_than_any_street_is_held_too() -> None:
+    """A city's figure under 10 ft is thrown out as no street's; a lane's is not."""
+    assert any(p.why == fire_roads.NARROW_PAVED for p in _build(_lane(LANE, 8.0)))
+    # Mapped, with no made way on the ground.
+    assert any(p.why == fire_roads.NARROW_PAVED for p in _build(_lane(LANE, 0.0)))
+
+
+def test_a_lane_that_dead_ends_past_the_length_with_no_turnaround_is_held() -> None:
+    held = [p for p in _build(_lane(LANE, None, "none")) if not p.stand]
+    assert {p.why for p in held} == {fire_roads.DEAD_END}
+    assert sum(p.geom.length for p in held) == pytest.approx(250.0)
+    # FIRE-DEAD-END's reading drives it.
+    assert all(p.free for p in held)
+    # At Portland's 300 ft the truck goes 150 ft farther; at 400 all the way.
+    assert sum(p.geom.length for p in _build(_lane(LANE, None, "none"), ft=300.0) if not p.stand) == pytest.approx(100.0)
+    assert all(p.stand for p in _build(_lane(LANE, None, "none"), ft=400.0))
+
+
+def test_the_hose_still_reaches_from_where_the_truck_can_stand() -> None:
+    tree, geoms, walks = _index(_build(_lane(LANE, 18.0)))
+    near, far = fire.hose_offsets(np.array([[10.0, 60.0], [10.0, 390.0]]), tree, geoms, None, walks)[0]
+    assert near < 155.0 < far
+
+
+def test_two_looks_at_one_end_that_disagree_are_no_turnaround() -> None:
+    ends = private_lanes.Ends([_lane(LANE, None, "room"), _lane(LANE, None, "none")])
+    assert ends.at((0.0, 405.0)) == private_lanes.NONE
+    assert ends.at((0.0, 380.0)) is None
+
+
+def test_the_taxlots_say_first_what_they_can() -> None:
+    """An end the fabric reads keeps its reading: a look only fills silence."""
+    lots = [box(-500, -125, 500, -25), box(-500, 25, -60, 600), box(60, 25, 500, 600), box(-60, 500, 60, 600)]
+    pieces = fire_roads.build(
+        [*MAIN, LANE], [1400, 1400, 1700], [], lots, [True] * 4, ends=private_lanes.Ends([_lane(LANE, None, "none")]),
+    )
+    assert all(p.stand for p in pieces)
+
+
+def test_the_table_reads_and_every_row_names_its_picture() -> None:
+    lanes = private_lanes.load()
+    assert lanes
+    assert all(ln.source and ln.seen for ln in lanes)
+    assert all(shapely.is_valid(ln.line) and ln.line.length > 5 for ln in lanes)
+
+
+@pytest.mark.parametrize("row", [
+    {"path": "1 2", "width_ft": "18"}, {"path": "1 2; 30 4", "turn": "maybe"}, {"path": "1 2; 30 4"},
+    {"path": "1 2; 30 4", "width_ft": "180"}, {"path": "1 2; 30 4", "width_ft": "18", "source": ""},
+])
+def test_a_row_that_does_not_read_is_refused(row: dict[str, str]) -> None:
+    with pytest.raises(ValueError):
+        private_lanes._lane({"name": "x", "width_ft": "", "turn": "", "source": "photo", "seen": "2026", **row}, "t")
+
+
+def test_se_carlton_st_is_held_by_its_paving_not_by_name() -> None:
+    """The two false GREENs of 2026-12-28 stood on 18 ft of paving, 395 ft to a dead end."""
+    thin = narrow_paving.thin(None, 20.0)
+    line = LineString([(7679590.0, 666734.5), (7679190.0, 666745.8)])
+    at = fire_roads._stations(line)
+    assert narrow_paving.beside(line, at, thin)[2:15].all()
+    assert not {"1S2E15DD  -01700", "1S2E15DD  -02000"} & set(reader_holds.load())

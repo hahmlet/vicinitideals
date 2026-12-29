@@ -72,7 +72,7 @@ class Tier:
     lot_pattern: re.Pattern[str] | None = None
     #: ``public_owner``: the owner groups that count as public (RED).
     groups: frozenset[str] = frozenset()
-    #: ``public_owner``: the owner groups whose bare, untaxed land stays in
+    #: ``public_owner``: the owner groups whose land, built or bare, stays in
     #: the scan and is held YELLOW (:func:`owner_hold`).
     held: frozenset[str] = frozenset()
     #: ``public_owner``: parcel number -> owner group, off the checked-in list.
@@ -384,20 +384,19 @@ def _public_owner(row: Mapping[str, Any], tier: Tier, groups: frozenset[str], un
     return f"{county} owner of record ({who}), with no assessed value and {bare}"
 
 
-def owner_hold(row: Mapping[str, Any], rules: RollRules, unmapped: str = "value") -> str | None:
+def owner_hold(row: Mapping[str, Any], rules: RollRules) -> str | None:
     """The roll's account of a lot a HELD owner group (a housing authority)
-    owns bare and untaxed, or None. Such a lot is not RED and not left out of
-    the scan: the screen holds it YELLOW (Steph 2026-11-18, rulings.yaml
-    2026-11-18-housing-authority-land-yellow). ``row`` carries county, tlid,
-    PROP_CODE, BLDGVAL, BLDGSQFT and ASSESSVAL; a value it lacks is neither
-    taxed nor built, so the hold stands. The bridge reads the hold without
-    the footprint map, so a lot the map was not read for is built by value
-    or area (``unmapped="value"``, the test as it stood): on run 134 no
-    housing-authority lot with a building value, no building area and no
-    footprint was screened, so the stricter answer would have moved none."""
+    owns, or None. Such a lot is not RED and not left out of the scan: the
+    screen holds it YELLOW (Steph 2026-11-18, rulings.yaml
+    2026-11-18-housing-authority-land-yellow). Built or bare, taxed or not:
+    until 2026-12-28 only a bare, untaxed one was asked, and eight with
+    buildings read GREEN (FOLLOWUPS 588). ``row`` carries county and tlid."""
+    county = str(row.get("county") or "")
+    tlid = str(row.get("tlid") or row.get("TLID") or "").rstrip()
     for tier in rules.tiers:
         if tier.enabled and tier.key == "public_owner" and tier.held:
-            return _public_owner(row, tier, tier.held, unmapped)
+            group = tier.owners.get(tlid) if county in tier.counties else None
+            return f"{county} owner of record ({OWNER_GROUPS[group]})" if group in tier.held else None
     return None
 
 

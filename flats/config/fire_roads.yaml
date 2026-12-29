@@ -67,7 +67,11 @@ long_dead_end: yellow
 # under clear_ft (Canby's 26 ft in Canby) is held the same way: YELLOW with
 # FIRE-NARROW-STREET, never RED for this alone (FOLLOWUPS 515, rulings.yaml
 # 2026-12-24-recorded-paving-under-20-narrow). Which records count, and the two
-# that say less than the road is: flats/fit/narrow_paving.py.
+# that say less than the road is: flats/fit/narrow_paving.py. A lane on private
+# lots has no gap and no record: its paving and its end are looked at on an aerial
+# into flats/config/private_lanes.csv, and held the same two ways, YELLOW (FOLLOWUPS
+# 587, rulings.yaml 2026-12-28-private-lane-fire). One nobody has looked at reads as
+# wide enough.
 #
 # Portland keeps a width for its gravel and impassable streets too. Those are no
 # pavement at any width: flats/geom/street_surface.py takes them off the truck's

@@ -190,21 +190,19 @@ def test_housing_authority_land_is_held_not_red() -> None:
     assert roll.read(lot(tlid=HOUSING_LOT), rules) is None
     # ... and the hold names the owner in the roll's words.
     why = roll.owner_hold(lot(tlid=HOUSING_LOT), rules)
-    assert why == "multnomah owner of record (a housing authority), with no assessed value and no building on the roll"
+    assert why == "multnomah owner of record (a housing authority)"
 
 
-def test_the_hold_takes_the_same_test_as_the_governments() -> None:
+def test_the_hold_asks_the_owner_alone() -> None:
     rules = roll.load_rules()
     # A government's lot is RED, never merely held.
     assert roll.owner_hold(lot(), rules) is None
-    # Taxed, or built: screened like any lot, as a government's is.
-    assert roll.owner_hold(lot(tlid=HOUSING_LOT, ASSESSVAL=120_000.0), rules) is None
-    assert roll.owner_hold(lot(tlid=HOUSING_LOT, BLDGVAL=350_000.0, BLDGSQFT=2_400.0), rules) is None
-    # A vacant class is bare whatever small value stands on it.
+    # Taxed, or built: held all the same (FOLLOWUPS 588).
+    assert roll.owner_hold(lot(tlid=HOUSING_LOT, ASSESSVAL=120_000.0), rules) is not None
+    assert roll.owner_hold(lot(tlid=HOUSING_LOT, BLDGVAL=350_000.0, BLDGSQFT=2_400.0), rules) is not None
     assert roll.owner_hold(lot(tlid=HOUSING_LOT, PROP_CODE="700", BLDGVAL=10_000.0), rules) is not None
     # Another county's lot of the same number is not on Multnomah's list.
     assert roll.owner_hold(lot(tlid=HOUSING_LOT, county="washington"), rules) is None
-    # A value the row does not carry is neither taxed nor built: held.
     assert roll.owner_hold({"county": "multnomah", "tlid": HOUSING_LOT}, rules) is not None
 
 
@@ -322,12 +320,6 @@ def test_a_building_area_is_built_whatever_the_map_says() -> None:
 def test_an_unknown_unmapped_mode_is_refused() -> None:
     with pytest.raises(ValueError):
         roll.improved(lot(), unmapped="guess")
-
-
-def test_the_housing_hold_reads_value_where_the_map_was_not_read() -> None:
-    row = lot(tlid=HOUSING_LOT, BLDGVAL=50_000.0)
-    assert roll.owner_hold(row, roll.load_rules()) is None
-    assert roll.owner_hold({**row, "footprint_sqft": 0.0}, roll.load_rules()) is not None
 
 
 # --- a public school body's campus land ------------------------------------------

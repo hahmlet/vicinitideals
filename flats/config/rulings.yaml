@@ -4164,10 +4164,13 @@
     land, RED under 2026-10-06 institutional land?
   ruling: '"housing-authority land is yellow"'
   effect: >-
-    Housing-authority land is YELLOW with a plain reason, not RED. Other
-    government-owned land stays RED. Nine Multnomah greens. Built on
-    flats/gap-fixes (FOLLOWUPS 205); not live until that branch is released.
+    Housing-authority land is YELLOW with a plain reason, not RED, built or
+    bare, taxed or not, in all three counties. Other government-owned land
+    stays RED. First built for bare, untaxed Multnomah lots alone (FOLLOWUPS
+    205); eight lots with buildings read GREEN until 2026-12-28, when the
+    rule was asked of every lot such an authority owns (FOLLOWUPS 588).
   source: Steph 2026-11-18 (chat)
+  encoded_in: [flats/geom/owner_record.py, flats/geom/roll.py, flats/config/roll_red.yaml, flats/config/owner_records.yaml]
 - id: 2026-11-18-county-street-maps-stand-in-canby
   kind: ruling
   date: 2026-11-18
@@ -14059,3 +14062,38 @@
     - flats/ingest/missed_streets.py
     - flats/ingest/quadfit.py
     - flats/config/jurisdictions/or/clackamas/_unincorporated.yaml
+- id: 2026-12-28-private-lane-fire
+  kind: ruling
+  date: 2026-12-28
+  scope: {}
+  question: >-
+    A private road on private lots leaves no gap between lots and is in no
+    city's width record, so the fire check knew neither its width nor whether a
+    truck can turn at its end, and took both as good enough. What does a lot
+    get that is reached only along one?
+  ruling: >-
+    COORDINATOR CALL 2026-12-28 on how to apply three Steph rulings
+    (2026-11-10-narrow-street-fire-yellow, 2026-11-10-fire-long-dead-end-yellow,
+    2026-12-24-recorded-width-both-ways). A private lane is asked what a public
+    street is. Where its paving has been measured on an aerial and is under the
+    place's clear width (20 ft; 26 ft in Canby), or its end was looked at,
+    shows no turnaround and lies past the place's dead-end length (150 ft;
+    300 ft in Portland and Canby), the lot is YELLOW, never RED for this. The
+    truck may still stop at the last point it can reach, so a lot the hose
+    reaches from a street the truck can use keeps its colour. A lane nobody has
+    measured reads as it did.
+  effect: >-
+    flats/config/private_lanes.csv holds each stretch looked at: its paving, and
+    what its end shows. flats/fit/narrow_paving.py `thin` takes the widths
+    (FIRE-NARROW-STREET); flats/fit/fire_roads.py asks the ends only where the
+    lot lines say nothing (FIRE-DEAD-END). A public street whose mapped end runs
+    onto a private lot is asked the same at its end. A width is read to about a
+    foot: 18 to 19 ft counts as under 20. A side arm of 60 ft or a widening of
+    10 ft counts as room to turn, as it does off the lot lines. FOLLOWUPS 587.
+  source: coordinator call 2026-12-28 (lane private-lane-fire-587, FOLLOWUPS 587)
+  encoded_in:
+    - flats/geom/private_lanes.py
+    - flats/config/private_lanes.csv
+    - flats/fit/fire_roads.py
+    - flats/fit/narrow_paving.py
+    - flats/ingest/quadfit.py

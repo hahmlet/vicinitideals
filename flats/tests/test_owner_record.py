@@ -206,11 +206,11 @@ def test_a_public_lot_is_held_built_or_bare() -> None:
     assert held(record, PROP_CODE="100", BLDGSQFT=3000.0) == "public", "a vacant class is bare whatever the building area says"
 
 
-def test_a_housing_authority_lot_is_held_only_bare() -> None:
+def test_a_housing_authority_lot_is_held_built_or_bare() -> None:
     record = Record("housing_authority", 0, True, 9000, "100")
     assert held(record) == "housing_authority"
-    assert held(record, PROP_CODE="941") is None
-    assert held(record, PROP_CODE="701", BLDGSQFT=9000.0) is None
+    assert held(record, PROP_CODE="941") == "housing_authority"
+    assert held(record, PROP_CODE="701", BLDGSQFT=9000.0, **WORTH) == "housing_authority"
 
 
 def test_the_hold_says_what_was_seen() -> None:
@@ -371,6 +371,7 @@ def test_assign_screens_a_lifted_lot_and_holds_what_the_record_doubts(tmp_path: 
         BARE=Record("public", 0, False, 5000, "100"),
         HALL=Record("public", 0, True, 5000, "941"),
         HA=Record("housing_authority", 0, False, 5000, "940"),
+        FLATS=Record("housing_authority", 900_000, True, 5000, "701"),
         AGENCY=Record("public", 90_000, True, 5000, "940"),
     )
     bare = {"PROP_CODE": "000", "site_address": None, **ZERO}
@@ -378,6 +379,7 @@ def test_assign_screens_a_lifted_lot_and_holds_what_the_record_doubts(tmp_path: 
         {"tlid": "STALE", **bare}, {"tlid": "LEFTOVER", **bare}, {"tlid": "YARD"}, {"tlid": "TIGHT"}, {"tlid": "POOL"},
         {"tlid": "BARE"}, {"tlid": "HALL", "PROP_CODE": "941"}, {"tlid": "HA", "PROP_CODE": "940", **ZERO},
         {"tlid": "AGENCY", "PROP_CODE": "940", **ZERO}, {"tlid": "HOUSE"},
+        {"tlid": "FLATS", "PROP_CODE": "701", "BLDGSQFT": 9000.0},
     ]
     measured = [{"TLID": x["tlid"]} for x in lots if x["tlid"] not in ("TIGHT", "HA")]
     measured += [{"TLID": "TIGHT", "triage": "red", "if_signed": "red", "colour": "red"}]
@@ -398,6 +400,7 @@ def test_assign_screens_a_lifted_lot_and_holds_what_the_record_doubts(tmp_path: 
         assert json.loads(by.loc[tlid]["flags"])[0]["code"] == flag
     assert "public park" in by.loc["YARD"]["flags"]
     assert by.loc["HA"]["colour"] == "yellow" and by.loc["HA"]["reasons"].split(",").count(HOUSING_AUTHORITY_LAND) == 1
+    assert (by.loc["FLATS"]["colour"], by.loc["FLATS"]["reasons"]) == ("yellow", HOUSING_AUTHORITY_LAND)
     assert by.loc["HOUSE"]["colour"] == "green"
     assert meta["owner_lifted_lots"] == ["HA", "STALE", "TIGHT", "YARD"]
     assert "owner of record: 4 lots" in (tmp_path / "out" / "summary.md").read_text(encoding="utf-8")
