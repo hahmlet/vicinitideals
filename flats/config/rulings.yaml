@@ -14031,3 +14031,31 @@
     - flats/geom/street_class.py
     - flats/ingest/busier_street.py
     - flats/ingest/quadfit.py
+- id: 2026-12-28-clackamas-map-only-alley-use-the-street
+  kind: ruling
+  date: 2026-12-28
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    In unincorporated Clackamas, where the map shows an alley but on the ground
+    it is fenced lawn with sheds and a garage on it, may we treat the lot as
+    having no alley and use its street?
+  ruling: >-
+    Steph: "Yes". COORDINATOR'S CONDITION, not Steph's: only where two people
+    have read the photos and both say no car can use the alley.
+  effect: >-
+    A lot on the list is screened on the map's own lines, with no alley: its
+    cars come in from its street, and ZDO 845.02(C)(3)'s "access shall be taken
+    only from the alley" (or/clackamas/_unincorporated/845/845.02.txt#L35) is
+    not asked. It stands beside 2026-11-29-clackamas-unpaved-alley: an alley a
+    car can drive is still used, whatever its surface. It does not touch
+    Portland's blocked alley, which is RED (2026-12-27-blocked-alley-red). First
+    lots 12E29CA07700 and 12E29CA07800. FOLLOWUPS 593.
+  source: Steph 2026-12-28 (chat, via the coordinator); the two-reader condition is the coordinator's
+  encoded_in:
+    - flats/config/map_only_alleys.csv
+    - flats/ingest/map_only_alley.py
+    - flats/ingest/missed_streets.py
+    - flats/ingest/quadfit.py
+    - flats/config/jurisdictions/or/clackamas/_unincorporated.yaml

@@ -1,0 +1,11 @@
+# Lots beside an alley that exists only on the map: the lot is read as having no alley and uses its street.
+# Steph 2026-12-28: "Yes" (rulings.yaml 2026-12-28-clackamas-map-only-alley-use-the-street; FOLLOWUPS 593).
+# Unincorporated Clackamas only. An alley a car can drive, paved or not, is still used (2026-11-29-clackamas-unpaved-alley).
+# Coordinator's condition: a lot is here only where two people read the photos, neither told what the other saw,
+# and both say no car can use the strip. One reader alone, or two who differ, does not go here.
+# Read by flats/ingest/map_only_alley.py. The lot needs its reading in missed_streets.jsonl, so that the alley is
+# known to be the one line that parts it from the map's own lines; without it the lot stays held.
+# tlid: as the lot table spells it. says_1, says_2: each reader's answer, "no car" or it is refused.
+tlid,place,saw,photos,reader_1,read_1,says_1,reader_2,read_2,says_2
+12E29CA07700,or/clackamas/_unincorporated,"the 10 ft strip behind the lot is lawn inside the fenced back yards; a garage stands across it to the west and sheds to the east, so no car can come in from either end","aerials of winter 2024, summer 2024 and state 2024, and earlier years",street-strips worker,2026-12-28,no car,second reader (blind),2026-12-28,no car
+12E29CA07800,or/clackamas/_unincorporated,"the 10 ft strip behind the lot is lawn inside the fenced back yards; a garage stands across it to the west and sheds to the east, so no car can come in from either end","aerials of winter 2024, summer 2024 and state 2024, and earlier years",street-strips worker,2026-12-28,no car,second reader (blind),2026-12-28,no car
