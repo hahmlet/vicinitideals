@@ -115,6 +115,21 @@ def test_a_street_the_truck_cannot_stand_on_today_is_not_moved() -> None:
     assert held[1] == pytest.approx(19.0)
 
 
+def test_a_junction_moves_the_hose_whichever_road_is_filed_first() -> None:
+    # The hose starts on the street the truck stands on (FOLLOWUPS 595).
+    main, held = LineString([(0, 0), (300, 0)]), LineString([(0, 0), (0, -200)])
+    at = np.array([[-10.0, 30.0]])
+    line = (-20.0, 30.0, 0.0, 30.0)
+    got = []
+    for roads, stand in (([main, held], [True, False]), ([held, main], [False, True])):
+        geoms = np.array(roads, dtype=object)
+        tree, walks = shapely.STRtree(geoms), fire_roads.Walks(np.array(stand), np.full(2, 50.0), np.full(2, 50.0))
+        base = fire.point_offset(tree, geoms, None, walks)
+        got.append((base(at)[0], ws.offset(base, base, [(line, 5.0)], tree, geoms, walks)(at)[0]))
+    assert got[0] == got[1]
+    assert got[0][0] - got[0][1] == pytest.approx(5.0)
+
+
 def test_a_line_with_no_road_in_reach_stays_out_of_reach() -> None:
     far = (0.0, 60.0, 30.0, 60.0)
     assert not math.isfinite(_start([(far, 30.0)], at=np.array([[10.0, 60.0]]))[0])

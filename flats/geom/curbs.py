@@ -213,6 +213,15 @@ class StreetEdges:
         return out
 
 
+def off_square(points: np.ndarray, feet: np.ndarray, lines: np.ndarray) -> np.ndarray:
+    """How many degrees the way from each point to its foot on the line
+    ``lines[i]`` runs off square to that line: 0 beside it, up to 90 for a
+    point straight off its end."""
+    way = np.asarray(feet, dtype=float) - np.asarray(points, dtype=float)
+    turn = np.abs(np.degrees(np.arctan2(way[:, 1], way[:, 0])) - _bearing(lines, shapely.points(feet))) % 180.0
+    return np.abs(turn - 90.0)
+
+
 def _bearing(lines: np.ndarray, near: np.ndarray) -> np.ndarray:
     """Each line's direction (degrees, 0-180) where it passes nearest ``near``."""
     at = shapely.line_locate_point(lines, near)
@@ -304,4 +313,5 @@ __all__ = [
     "StreetEdges",
     "load",
     "missing",
+    "off_square",
 ]

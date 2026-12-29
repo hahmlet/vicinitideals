@@ -43,7 +43,7 @@ import numpy as np
 import shapely
 from shapely.geometry.base import BaseGeometry
 
-from flats.fit.fire import CURB_START_FT, truck_lines
+from flats.fit.fire import CURB_START_FT, tied_roads, truck_lines
 from flats.fit.fire_roads import SNAP_FT, TURN_RADIUS_FT
 
 if TYPE_CHECKING:
@@ -272,8 +272,11 @@ def offset(
         was = np.asarray(base(points), dtype=float)
         if not len(points):
             return was
-        pts = shapely.points(points)
-        idx = centrelines.nearest(pts)
+        # Every road as near as the nearest: whether the engine stands there
+        # is not the road file's order to say (FOLLOWUPS 595).
+        at, idx = tied_roads(shapely.points(points), centrelines, geoms)
+        out, was = was, was[at]
+        pts = shapely.points(np.asarray(points, dtype=float)[at])
         lines = np.asarray(geoms, dtype=object)[idx]
         ways = shapely.get_coordinates(shapely.shortest_line(pts, lines)).reshape(-1, 2, 2)
         way = ways[:, 1] - ways[:, 0]
@@ -293,7 +296,8 @@ def offset(
             into = _enters(ways[:, 0], way, gap, c, c.radius_ft - start_ft)
             use = ok & (foot <= c.radius_ft) & np.isfinite(into)
             got[use] = np.minimum(got[use], into[use])
-        return got
+        np.minimum.at(out, at, got)
+        return out
 
     return read
 

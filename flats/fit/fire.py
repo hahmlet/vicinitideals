@@ -110,6 +110,12 @@ SOURCE_STEP_FT = 5.0
 #: Slack on "stays on the lot": a lot line traced to the tenth of a foot, and a
 #: building the fit may stand a cell past it (``Drawn.fits`` False).
 ON_LOT_FT = 1.0
+#: Two roads as near a street point as each other to this are tied: they meet
+#: at the end the point looks to. Both are asked (:func:`hose_offsets`), so that
+#: the order of the road file never says which one the truck is on (FOLLOWUPS
+#: 595). No more than the rounding of a coordinate: a road truly farther is the
+#: farther road.
+TIED_FT = 0.01
 #: How far inside the walls a line has to pass to be going THROUGH the
 #: building rather than along it.
 WALL_FT = 0.05
@@ -143,6 +149,18 @@ def street_offsets(
     idx = centrelines.nearest(pts)
     gap = shapely.distance(pts, np.asarray(geoms, dtype=object)[idx])
     return np.where(gap > max_gap_ft, math.inf, np.maximum(gap - HALF_ROAD_FT, 0.0))
+
+
+def tied_roads(
+    pts: np.ndarray, centrelines: shapely.STRtree, geoms: Sequence[BaseGeometry]
+) -> tuple[np.ndarray, np.ndarray]:
+    """Each point with each road nearest it: ``(points, roads)``, a pair for
+    every road within :data:`TIED_FT` of the nearest one, points in order."""
+    first = centrelines.nearest(pts)
+    gap = shapely.distance(pts, np.asarray(geoms, dtype=object)[first])
+    at, road = centrelines.query(pts, predicate="dwithin", distance=gap + TIED_FT)
+    order = np.lexsort((road, at))
+    return at[order], road[order]
 
 
 def load_truck_roads(
@@ -455,14 +473,23 @@ def hose_offsets(
     to turn). Where the nearest is one it cannot, both readings are the walk
     from the point to that centreline and along it to where a truck can
     stand (:func:`_walked`); infinite where none can.
+
+    Where a point is as near one road as another (:func:`tied_roads`: two
+    that meet at a junction) each is read, and the ones a truck can stand on
+    speak before those it cannot. What is left, two both open to it or two
+    neither is, is read the longer: nothing here says which the hose has. A
+    recorded width says how far a road's paving runs to its sides, not past
+    its end, so at a tie it is not read for a point off the end of its road:
+    only a curb drawn there is, else the truck stands at the end's middle.
     """
     old = street_offsets(points, centrelines, geoms, max_gap_ft)
     if centrelines is None or not len(geoms) or not len(points):
         return old, old.copy()
-    from flats.geom.curbs import Source
+    from flats.geom.curbs import PARALLEL_DEG, Source, off_square
 
+    at, idx = tied_roads(shapely.points(points), centrelines, geoms)
+    points, old = np.asarray(points, dtype=float)[at], old[at]
     pts = shapely.points(points)
-    idx = centrelines.nearest(pts)
     lines = np.asarray(geoms, dtype=object)[idx]
     feet = shapely.get_coordinates(shapely.shortest_line(pts, lines)).reshape(-1, 2, 2)[:, 1]
     gap = shapely.distance(pts, lines)
@@ -470,7 +497,12 @@ def hose_offsets(
         src = np.full(len(points), Source.none, dtype=np.int8)
         near = old
     else:
-        near, src = edges.near(np.asarray(points, dtype=float), feet, lines)
+        near, src = edges.near(points, feet, lines)
+        tied = np.bincount(at)[at] > 1
+        if tied.any():
+            past = np.zeros(len(at), dtype=bool)
+            past[tied] = off_square(points[tied], feet[tied], lines[tied]) > PARALLEL_DEG
+            src = np.where(past & (src == Source.width), np.int8(Source.none), src)
         near = np.where(src == Source.none, old, near)
     strict = np.minimum(near + CURB_START_FT, gap)
     strict = np.where(src == Source.width, np.maximum(strict, old), strict)
@@ -483,7 +515,21 @@ def hose_offsets(
             walked = np.where(far[off], math.inf, _walked(pts[off], lines[off], gap[off], walks, idx[off]))
             strict[off] = walked
             curb[off] = walked
-    return strict, curb
+    stands = np.ones(len(idx), dtype=bool) if walks is None else np.asarray(walks.stand)[idx]
+    return _of_tied(at, stands, strict), _of_tied(at, stands, curb)
+
+
+def _of_tied(at: np.ndarray, stands: np.ndarray, start: np.ndarray) -> np.ndarray:
+    """One start for each point off its tied roads' (``at``: the point of
+    each): the longest of those the truck stands on, or of all where it
+    stands on none."""
+    n = int(at[-1]) + 1
+    open_ = np.zeros(n, dtype=bool)
+    np.logical_or.at(open_, at, stands)
+    asked = stands | ~open_[at]
+    out = np.full(n, -math.inf)
+    np.maximum.at(out, at[asked], start[asked])
+    return out
 
 
 def _walked(
@@ -550,5 +596,6 @@ __all__ = [
     "route_ft",
     "state_roads",
     "street_offsets",
+    "tied_roads",
     "truck_lines",
 ]

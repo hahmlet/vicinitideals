@@ -923,13 +923,16 @@ def _truck_drive(q8: _Screener, lot: Any, site: Site, plan: Mapping[str, Any]) -
     at = np.asarray([(x, y)])
     if net.tree is None or not np.isfinite(fire.point_offset(net.tree, net.geoms, roads.edges, net.walks)(at)[0]):
         return None, "no fire truck can stand on the drive's street"
-    i = int(net.tree.nearest(Point(x, y)))
-    centre = np.asarray([net.geoms[i]], dtype=object)
-    foot = shapely.get_coordinates(shapely.shortest_line(Point(x, y), net.geoms[i]))[1:2]
-    near = far = math.nan
-    if roads.edges is not None and (net.walks is None or net.walks.stand[i]):
-        near = float(roads.edges.near(at, foot, centre)[0][0])
-        far = near + float(roads.edges.width_beside(foot, centre)[0])
+    over = []
+    # Where two streets meet at the drive, the narrower room of those the truck
+    # stands on, whichever the road file lists first (FOLLOWUPS 595).
+    for i in fire.tied_roads(shapely.points(at), net.tree, net.geoms)[1]:
+        if roads.edges is None or not (net.walks is None or net.walks.stand[i]):
+            continue
+        centre = np.asarray([net.geoms[i]], dtype=object)
+        foot = shapely.get_coordinates(shapely.shortest_line(Point(x, y), net.geoms[i]))[1:2]
+        over.append(float(roads.edges.near(at, foot, centre)[0][0]) + float(roads.edges.width_beside(foot, centre)[0]))
+    far = math.nan if not over or any(map(math.isnan, over)) else min(over)
     room = far - t.parked_ft
     if not room >= t.turn_room_ft:
         return None, "the street's width by the drive is not measured" if math.isnan(room) else f"a fire truck has {room:.0f} ft to turn in, it needs {t.turn_room_ft:g}"
