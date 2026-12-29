@@ -264,22 +264,53 @@ def place_for(layer_id: str | None) -> Place:
 
 def _along(line: tuple[float, float, float, float], edges: list[Any]) -> list[int]:
     """The edges of ``edges_json`` that lie along the table's line, in ring
-    order: one, or the run of near-straight pieces between its two ends."""
+    order: one, or the run of near-straight pieces between its two ends.
+
+    A line may be written from either end. Followed against the ring, it would
+    reach its other end the long way round, over every OTHER side of the lot
+    (FOLLOWUPS 586: five rows did), so both ways are walked and the shorter
+    kept."""
     x1, y1, x2, y2 = line
+    runs = [run for run in (_walk((x1, y1), (x2, y2), edges), _walk((x2, y2), (x1, y1), edges)) if run]
+    return min(runs, key=lambda run: sum(_long(edges[i]) for i in run), default=[])
+
+
+def _long(edge: Any) -> float:
+    return math.dist((float(edge[0]), float(edge[1])), (float(edge[2]), float(edge[3])))
+
+
+def _walk(start: tuple[float, float], end: tuple[float, float], edges: list[Any]) -> list[int]:
+    """The edges met going round the ring from ``start`` to ``end``."""
     n = len(edges)
     ends = [(float(e[0]), float(e[1]), float(e[2]), float(e[3])) for e in edges]
     for i in range(n):
-        if math.dist(ends[i][:2], (x1, y1)) > MATCH_FT:
+        if math.dist(ends[i][:2], start) > MATCH_FT:
             continue
-        run = []
+        run: list[int] = []
         for step in range(n):
             j = (i + step) % n
             run.append(j)
-            if math.dist(ends[j][2:], (x2, y2)) <= MATCH_FT:
+            if math.dist(ends[j][2:], end) <= MATCH_FT:
                 return run
             if j != run[0] and math.dist(ends[j][:2], ends[run[-2]][2:]) > MATCH_FT:
                 break
     return []
+
+
+def _follow(way: Way, was: list[Any], now: list[Any]) -> Way:
+    """``way`` with each end of its line that stood on a corner an earlier cut
+    moved, moved with it: two ways on lines that meet share that corner."""
+    if way.line is None:
+        return way
+
+    def at(x: float, y: float) -> tuple[float, float]:
+        for old, new in zip(was, now, strict=True):
+            for k in (0, 2):
+                if math.dist((float(old[k]), float(old[k + 1])), (x, y)) <= MATCH_FT:
+                    return float(new[k]), float(new[k + 1])
+        return x, y
+
+    return dataclasses.replace(way, line=(*at(*way.line[:2]), *at(*way.line[2:])))
 
 
 def _normal(line: tuple[float, float, float, float], lot: Any) -> tuple[float, float, float, float]:
@@ -519,7 +550,10 @@ def with_ways(
         taken: list[dict[str, Any]] = []
         off: list[Any] = []
         uncut: dict[str, Any] | None = None
+        cuts: list[tuple[list[Any], list[Any]]] = []  # the lot lines before and after each cut
         for way in ways:
+            for was, now in cuts:
+                way = _follow(way, was, now)
             if way.status == CLEAR:
                 continue
             if way.status == LIKELY:
@@ -550,6 +584,7 @@ def with_ways(
                     hold.append(f"{way.words}: it takes the whole lot as measured ({way.source}, {way.seen})")
                     continue
                 uncut = uncut or before
+                cuts.append((edges, json.loads(row["edges_json"])))
                 moved = _taken_by(before, lot, way, {str(edges[i][4]) for i in run}, place)
             else:
                 strip = lot.intersection(band(way.line, lot, way.depth_ft or 0.0))  # type: ignore[arg-type]
