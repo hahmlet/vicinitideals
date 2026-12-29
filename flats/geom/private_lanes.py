@@ -23,6 +23,11 @@ Such a lane is looked at once on an aerial, into a committed table
   stops), ``room`` (a bulb, a hammerhead, or a way through), or empty, not
   looked at. Read only where the taxlots say nothing of the end.
 
+Never counted, in a width or as room to turn: a sidewalk, and anyone's own yard,
+driveway or parking (rulings.yaml 2026-12-28-private-lane-fire). Some rows are
+the ends of public streets whose mapped line runs onto a private lot (SE
+Stephens, NE 155th); no row makes a street private.
+
 A width is the paving seen, not a survey: read to about a foot. ``source`` names
 the picture and ``seen`` the day.
 """

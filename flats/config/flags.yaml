@@ -883,7 +883,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   FIRE-DEAD-END:
-    description: "Long dead-end street, no turnaround seen: the fire hose reaches only if the truck may drive the dead end past the length the fire code (or the city's amendment) allows without one; check with the fire marshal (Steph 2026-11-10)"
+    description: "Long dead-end street with nowhere seen for a fire truck to turn: the fire hose reaches only if the truck may drive the dead end past the length the fire code (or the city's amendment) allows without one; check with the fire marshal (Steph 2026-11-10)"
     kind: categorical
     risk: possible
     severity: 5

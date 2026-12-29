@@ -13,6 +13,7 @@ from flats.fit import fire, fire_roads, narrow_paving
 from flats.geom import private_lanes
 from flats.geom.curbs import StreetEdges
 from flats.ingest import reader_holds
+from flats.score import flags
 from flats.tests.test_fire_roads import MAIN, ROW_FT, _index
 
 
@@ -107,3 +108,23 @@ def test_se_carlton_st_is_held_by_its_paving_not_by_name() -> None:
     at = fire_roads._stations(line)
     assert narrow_paving.beside(line, at, thin)[2:15].all()
     assert not {"1S2E15DD  -01700", "1S2E15DD  -02000"} & set(reader_holds.load())
+
+
+def test_the_lot_page_calls_no_street_private() -> None:
+    """Some rows are public streets whose mapped line runs onto a private lot
+    (SE Stephens, NE 155th, SE Briarfield): their lots' words may not say
+    private, and say what was looked for."""
+    kinds = flags.load_registry().types
+    words = {c: kinds[c].description for c in ("FIRE-DEAD-END", "FIRE-NARROW-STREET")}
+    assert not [c for c, w in words.items() if "private" in w.lower()]
+    assert words["FIRE-DEAD-END"].startswith("Long dead-end street with nowhere seen for a fire truck to turn")
+
+
+def test_a_yard_is_no_turnaround_and_a_street_s_own_end_is() -> None:
+    """A second reader's corrections, 2026-12-28: the open ground at the end of
+    SW Takena Ct is a home's yard; SE Briarfield ends in its own paved T."""
+    lanes = private_lanes.load()
+    takena = [ln for ln in lanes if "Takena" in ln.name]
+    assert private_lanes.ROOM not in {ln.turn for ln in takena} and private_lanes.NONE in {ln.turn for ln in takena}
+    assert min(ln.width_ft for ln in takena if ln.width_ft is not None) == 15.0
+    assert {ln.turn for ln in lanes if "Briarfield" in ln.name} == {private_lanes.ROOM}

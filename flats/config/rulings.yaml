@@ -14067,10 +14067,11 @@
   date: 2026-12-28
   scope: {}
   question: >-
-    A private road on private lots leaves no gap between lots and is in no
-    city's width record, so the fire check knew neither its width nor whether a
-    truck can turn at its end, and took both as good enough. What does a lot
-    get that is reached only along one?
+    A private road on private lots, or a public street the lot map runs over
+    private lots, leaves no gap between lots and is in no city's width record,
+    so the fire check knew neither its width nor whether a truck can turn at
+    its end, and took both as good enough. What does a lot get that is reached
+    only along one?
   ruling: >-
     COORDINATOR CALL 2026-12-28 on how to apply three Steph rulings
     (2026-11-10-narrow-street-fire-yellow, 2026-11-10-fire-long-dead-end-yellow,
@@ -14089,7 +14090,9 @@
     lot lines say nothing (FIRE-DEAD-END). A public street whose mapped end runs
     onto a private lot is asked the same at its end. A width is read to about a
     foot: 18 to 19 ft counts as under 20. A side arm of 60 ft or a widening of
-    10 ft counts as room to turn, as it does off the lot lines. FOLLOWUPS 587.
+    10 ft counts as room to turn, as it does off the lot lines. A sidewalk, and
+    anyone's own yard, driveway or parking, is never counted, in the width or as
+    room to turn (coordinator 2026-12-28, after a second reader). FOLLOWUPS 587.
   source: coordinator call 2026-12-28 (lane private-lane-fire-587, FOLLOWUPS 587)
   encoded_in:
     - flats/geom/private_lanes.py
