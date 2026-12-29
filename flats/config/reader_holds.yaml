@@ -277,6 +277,3 @@ lots:
   # Their private strip was measured on an aerial that sits about 3.6 ft west and 2.2 ft north of the lot lines (FOLLOWUPS 586).
   "1S2E03DC  -09600": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
   "1S2E01AD  -02400": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
-  # Both would turn GREEN on new plans once their strips are read both ways (FOLLOWUPS 591): held until a reader has read each plan (2026-12-28).
-  "1S2E15AB  -01600": {item: 591, why: "the front doors face the end of SE 116th, but a 3 ft strip owned by the City lies between this lot and that street. The end wall facing SE 115th is also short of windows, and the extra windows are approved only for corner lots, which this is not"}
-  "1S2E17AA  -08200": {item: 591, why: "the front doors face the street to the north, but a strip of ground about 3 feet wide lies between this lot and that street, and nobody has checked the new plan against it yet"}
