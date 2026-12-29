@@ -91,17 +91,20 @@ def test_a_hold_that_cites_the_code_names_lines_we_hold() -> None:
         assert "#L" not in rows[tlid]["why"] and tlid.rstrip() in reader_holds.load()
 
 
-def test_the_code_a_hold_cites_is_stored_with_the_reason() -> None:
-    """The lane sentence stood on the page without the fire code's link (release 39)."""
+def test_the_code_a_hold_cites_is_stored_with_the_reason(tmp_path) -> None:
+    """The lane sentence stood on the page without the fire code's link (release 39).
+    That hold is gone (FOLLOWUPS 587), so it is written out here."""
     import yaml
 
     from flats.score import cites
 
     lot = "1S2E15DD  -01700"
     rows = yaml.safe_load(reader_holds.CONFIG.read_text(encoding="utf-8"))["lots"]
+    one = tmp_path / "holds.yaml"
+    one.write_text('lots: {"' + lot + '": {item: 587, why: "a private lane about 18 feet wide", cite: ["or/ofc.2025.applications-guide.txt#L171-L173"]}}', encoding="utf-8")
     frame = _frame()
     frame.loc[0, "TLID"] = lot
-    frame, held = reader_holds.held(frame, reader_holds.load())
+    frame, held = reader_holds.held(frame, reader_holds.load(one))
     assert held == [lot]
     flag = json.loads(frame.loc[0, "flags"])[0]
     assert flag["cite"] == cites.resolve(flag).key and flag["cite"] != cites.resolve({**flag, "source": ""}).key
