@@ -34,10 +34,15 @@ that misses for nothing else says so.
 **What is tried for a lot that misses** (:func:`tries`): the plan turned end for
 end, the side-door building (home 1's front door on its outside end), and either with more glass --
 a bigger window in each home's front, one more in home 1's end, and, only where
-nothing else tried works on a corner lot by its place's own test, windows in the
-last home's outside end -- alone and together, each either way round. They need no
+nothing else tried works on a corner lot by its place's own test whose two streets
+really meet (:mod:`flats.ingest.true_corner`), windows in the last home's
+outside end -- alone and together, each either way round. They need no
 new search: the building covers the same ground. The building facing the lot's other
 street does need one and is not tried; the flag says so.
+
+**The lines are the ones the screen read** (:func:`street_table`): a jog, a street, an
+unbuilt strip or a footpath the lot map misses faces a wall as much as any other. Where
+nobody has settled whether a line is street line, the plan has to pass both ways.
 
 **The glass is an estimate.** A wall counted by its glass that has nearly what it
 owes, over or under (``glass_estimate_within``), carries a second flag and no colour.
@@ -56,7 +61,9 @@ from typing import Any
 import yaml
 
 from flats.foundation.frame import Frame, frame
+from flats.ingest import missed_streets
 from flats.ingest.end_door_swap import UNREAD, Swap
+from flats.ingest.true_corner import meets
 
 ROOT = Path(__file__).resolve().parents[2]
 RULES = ROOT / "flats" / "config" / "window_rules.yaml"
@@ -265,6 +272,11 @@ class Rules:
     side_door_only: str = HOLD
     #: How near what it owes a wall counted by glass rests on the glass estimate.
     near: float = 0.05
+    #: Lots read by hand: their streets meet, though a tax line leaves a gap there.
+    corner_read: frozenset[str] = frozenset()
+
+    def is_street(self, letter: str, kind: str | None) -> bool:
+        return letter == "F" and kind not in self.not_a_street
 
     def of(self, layer: str | None, zone: str | None) -> Rule | None:
         for r in self.rules:
@@ -314,9 +326,12 @@ def load_rules(path: Path = RULES) -> Rules:
         raise ValueError(f"{path.name}: an id is used twice")
     if bad := set(doc["approved"]) - {SIDE_DOOR, *OPTIONS}:
         raise ValueError(f"{path.name}: {sorted(bad)} is no building option")
+    if any(not str(why or "").strip() for why in doc["corner_read"].values()):
+        raise ValueError(f"{path.name}: corner_read says why each lot is a corner")
     return Rules(
         doc["colour"], float(doc["facing_deg"]), float(doc["facing_min_ft"]), frozenset(doc["not_a_street"]), rules,
         frozenset(doc["approved"]), doc["side_door_only"], float(doc["glass_estimate_within"]),
+        frozenset(map(str, doc["corner_read"])),
     )
 
 
@@ -341,7 +356,7 @@ def street_lines(edges: Sequence[Sequence[Any]], kinds: Sequence[str | None], ru
     for e, kind in zip(edges, kinds, strict=True):
         x1, y1, x2, y2, letter = e
         ft = math.hypot(x2 - x1, y2 - y1)
-        if letter == "F" and kind not in rules.not_a_street and ft > 0:
+        if rules.is_street(letter, kind) and ft > 0:
             got.append(StreetLine((x1, y1, x2, y2), (turn * (y2 - y1) / ft, -turn * (x2 - x1) / ft), ft))
     return got
 
@@ -481,7 +496,7 @@ def tries(
     no more than is ``approved``, then the rest. In each, the order Steph set
     (2026-12-27): the drawn building, that plan turned, the other building, and
     windows in the last home's end only after all of those, and only on a true corner
-    (``corner``: Steph, 2026-12-27). ``door_to_street``: the code makes a main entrance face a
+    (``corner``: Steph, 2026-12-27, :func:`true_corner`). ``door_to_street``: the code makes a main entrance face a
     street, so a plan with none there is no answer. ``drawn``: the building the plan
     already has."""
     def order(change: tuple[str, bool]) -> tuple[Any, ...]:
@@ -720,6 +735,20 @@ def posed(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -
     return (fr, at), ""
 
 
+def true_corner(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -> bool:
+    """Whether the lot is a corner lot by its place's own test, as the screen read it
+    (one it could not read is none), and two of its streets really meet there: the
+    screen's test asks only that they run two ways (FOLLOWUPS 590)."""
+    seen = json.loads(row.get("observed") or "{}") or {}
+    if seen.get("corner_lot") is not True or lot is None or not lot.get("edges_json"):
+        return False
+    if str(row.get("TLID") or "").rstrip() in rules.corner_read:
+        return True
+    edges = json.loads(lot["edges_json"])
+    kinds = json.loads(lot.get("street_kind_json") or "null") or [None] * len(edges)
+    return meets(edges, [rules.is_street(e[4], kind) for e, kind in zip(edges, kinds, strict=True)])
+
+
 def by_side_door(row: Mapping[str, Any]) -> bool:
     """Whether the plan drawn on an assign ``row`` has home 1's front door on the
     street end. The screen tries that only on a lot with no GREEN without it
@@ -780,8 +809,7 @@ def check(
         return Answer("passes", "", rule, at, guessed=not read, near=near)
     cap = json.loads(row.get("foundation_cap") or "{}") or {}
     to_street = drawn == SIDE_DOOR or cap.get("door_face_rule") == DOORS_TO_STREET
-    # The place's own test, as the screen read it. One it could not read is no corner.
-    corner = seen.get("corner_lot") is True
+    corner = true_corner(row, lot, rules)
 
     def fixes(at: Stand, rule: Rule = rule) -> tuple[str, ...]:
         return tuple(tries(
@@ -925,9 +953,22 @@ def said(a: Answer) -> str:
 # --- at the assign step ----------------------------------------------------------
 
 
+#: A lot's other reading, where nobody has settled which is right (:func:`street_table`).
+AGAIN = "again"
+#: The kinds of missed line that are known to be street line. Beside any other the
+#: lot table's own lines are asked of as well.
+SURE = frozenset({missed_streets.STREET, missed_streets.JOG, missed_streets.FOOTPATH})
+
+
 def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str, Any]]:
-    """The street lines of ``tlids``, of quadfit's lot table."""
+    """The street lines of ``tlids`` the screen read: quadfit's lot table with the
+    lines it misses laid over it (:mod:`flats.ingest.strip_lines`, FOLLOWUPS 582), and
+    under :data:`AGAIN` the lot's other lines where the two are not settled: the
+    table's own, or the ones with the street behind another owner's strip."""
+    import pandas as pd
     import pyarrow.parquet as pq
+
+    from flats.ingest import strip_lines
 
     want = {str(t).rstrip() for t in tlids}
     # The table pads some numbers with spaces, so it is matched here, not filtered.
@@ -939,6 +980,19 @@ def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str,
         if key in got and got[key]["edges_json"] != r["edges_json"]:
             r = {**r, "edges_json": None}  # one number, two lots: neither is judged
         got[key] = r
+    if not got:
+        return got
+    plain = pd.DataFrame(list(got.values()), dtype=object)
+    laid, opened = strip_lines.both(plain)
+    laid = laid.astype(object)
+    laid = strip_lines.fold(laid.where(laid.notna(), None).to_dict("records"), opened)
+    for key, new in zip(got, laid, strict=True):
+        other = new.get(strip_lines.OPEN)
+        if not other or all(new[c] == other[c] for c in ("edges_json", "street_kind_json")):
+            continue
+        got[key] = {c: new[c] for c in plain.columns}
+        if new.get(missed_streets.KIND) not in SURE:
+            got[key][AGAIN] = {c: other[c] for c in plain.columns}
     return got
 
 
@@ -970,6 +1024,20 @@ def noted(frame_: Any, notes: Mapping[Any, tuple[str, str]], code: str = FLAG) -
     return frame_
 
 
+def _kept(row: Mapping[str, Any], a: Answer, rules: Rules) -> bool:
+    """Whether a GREEN that misses, or was not judged, keeps its colour with a note."""
+    if by_side_door(row):
+        return rules.side_door_only == NOTE or a.cleared_by(rules.approved)
+    return rules.colour == NOTE or a.state != "misses" or a.cleared_by(rules.approved)
+
+
+def _fails(row: Mapping[str, Any], a: Answer, rules: Rules) -> int:
+    """How much worse one answer of a lot is than another: held, a miss, not judged."""
+    if a.state not in ("misses", "unmeasured", "unread"):
+        return 0
+    return 3 if not _kept(row, a, rules) else 2 if a.state == "misses" else 1
+
+
 def run(
     frame_: Any, streets: Mapping[str, Mapping[str, Any]], rules: Rules, designs: Designs,
     ground: Ground | None = None, swap: Swap | None = None, waiver: Cut | None = None,
@@ -999,7 +1067,11 @@ def run(
         row = {k: v if isinstance(v, str) or (isinstance(v, int | float) and math.isfinite(v)) else None
                for k, v in row.items()}
         tlid = str(row["TLID"]).rstrip()
-        a = check(row, streets.get(tlid), rules, designs, ground, swap, waiver)
+        lot = streets.get(tlid)
+        a = check(row, lot, rules, designs, ground, swap, waiver)
+        # Two readings of the lot's lines: the plan has to pass on both.
+        if lot is not None and lot.get(AGAIN):
+            a = max(a, check(row, lot[AGAIN], rules, designs, ground, swap, waiver), key=lambda x: _fails(row, x, rules))
         here = a.rule.id if a.rule else f"{row['layer_id']} {row['zone']}"
         place = counts.setdefault(here, {})
         place[a.state] = place.get(a.state, 0) + 1
@@ -1011,10 +1083,7 @@ def run(
             unjudged.setdefault(f"{here}: {a.why}", []).append(tlid)
         if a.state in ("misses", "unmeasured", "unread"):
             fixes[a.by] = fixes.get(a.by, 0) + 1
-            if by_side_door(row):
-                keep = rules.side_door_only == NOTE or a.cleared_by(rules.approved)
-            else:
-                keep = rules.colour == NOTE or a.state != "misses" or a.cleared_by(rules.approved)
+            keep = _kept(row, a, rules)
             if keep and rules.colour == HOLD and a.drawn == STANDARD and not replace(a, swap=UNREAD).cleared_by(rules.approved):
                 swaps["shown"] = swaps.get("shown", 0) + 1
             if not keep:

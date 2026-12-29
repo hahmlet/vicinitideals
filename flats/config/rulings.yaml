@@ -11318,10 +11318,15 @@
     GREEN on each alone, RED needs RED on both, and any other lot is YELLOW. A
     lot with no other street, or with another second reading of its own (a
     private drive, a freeway), is held YELLOW at best, its street unconfirmed.
+    Since 2026-12-28 the same holds where the map gave the lot no street line
+    there at all and public ground or a street lies on the strip's far side
+    (missed_streets.jsonl, kind `strip`; FOLLOWUPS 591).
   source: coordinator call 2026-12-23 (lane strip-331, FOLLOWUPS 331)
   encoded_in:
     - Lot Analysis/quadfit/s4_edges.py
     - flats/ingest/strip_lines.py
+    - flats/ingest/missed_streets.py
+    - flats/config/missed_streets.jsonl
     - flats/ingest/quadfit.py
     - flats/config/strip_lines.jsonl
     - flats/config/street_strips.csv
@@ -12974,7 +12979,9 @@
     the same record keeps for gravel and impassable streets were read as
     pavement, which cleared unimproved streets for the truck. FOLLOWUPS 540. The
     upkeep list took the place of the regional type the same day (lane
-    gravel-540-b).
+    gravel-540-b). A stretch of a street the record calls paved, where a reader saw
+    the pavement stop short, is held the same way
+    (flats/config/streets_seen_part_paved.csv, FOLLOWUPS 591).
   source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 540)
   encoded_in:
     - flats/geom/street_surface.py
@@ -12984,6 +12991,7 @@
     - flats/config/areas/or/multnomah/portland/street-surface.geojson
     - flats/config/areas/or/multnomah/portland/gravel-street-upkeep.geojson
     - flats/config/streets_seen_unpaved.csv
+    - flats/config/streets_seen_part_paved.csv
     - flats/config/street_surface_read.csv
 - id: 2026-12-24-building-clear-of-pipes-and-power-lines
   kind: ruling
@@ -13751,15 +13759,18 @@
     building) is under `approved` in window_rules.yaml: the factory has it in its main
     design (Factory-Sim 02f7d5ba). far_end_ab (two 60x60 and one 36x60 downstairs, one
     60x60 and one 36x60 upstairs, in the last home's end wall) is agreed on a true corner
-    only, by the place's own corner test, and is named only where nothing else tried
-    works; it is under `approved` too, and the factory has built it but on 2026-12-27 did
-    not have it in its main design yet. far_end_a (its
+    only, by the place's own corner test and where two of the lot's street lines really
+    meet (FOLLOWUPS 590: two streets a lot reaches at far ends are no corner; where the
+    place defines none, as in Washington County, the lines have to touch), and is named
+    only where nothing else tried works; it is under `approved` too, and the factory has
+    built it but on 2026-12-27 did not have it in its main design yet. far_end_a (its
     upstairs pair alone) was not asked and stays off.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
   encoded_in:
     - flats/config/window_rules.yaml
     - flats/config/building_glass.yaml
     - flats/ingest/window_check.py
+    - flats/ingest/true_corner.py
 - id: 2026-12-27-silent-window-count-is-glass-washington-county
   kind: ruling
   date: 2026-12-27
@@ -13942,13 +13953,18 @@
   effect: >-
     Two numbers. BEST ESTIMATE, the main price:
     The price is divided by 4, the homes of the one building FLATS places, on every
-    lot whatever its size, until a second building is proven on a lot. A YELLOW lot's
+    lot whatever its size, unless a second building is proven on the lot: then by 8.
+    That is looked for on GREEN lots in Portland's apartment and commercial zones
+    only (Steph 2026-12-27, "yes"), two buildings of four with one shared car park,
+    each passing the whole screen under the rules for eight homes and both measured
+    together. Anything unread or unmeasured stays at 4, and so does a lot that is no
+    longer GREEN, carries an open tree mark, or changed size since. A YELLOW lot's
     price is worded "if 4 homes work here"; a RED or unknown lot's is for comparison
     only. The rest of the ruling it replaces stands: price per home is shown and
     filtered on the Lots page (starting at $100,000 a home) and never changes a
     lot's colour. The filter, the sort and the count use the best estimate only.
     THEORETICAL MAXIMUM, smaller and beside it, on a GREEN or YELLOW lot where it is
-    more than 4 homes: the most the lot could hold by its size (4,500 sq ft a building,
+    more than the best estimate's homes: the most the lot could hold by its size (4,500 sq ft a building,
     25% for roads from 3 buildings), held to what the zone allows on one lot, or to
     what it would allow if the land were divided. It is never checked, and says so; a
     zone whose limit was not read says that too.
@@ -13959,6 +13975,8 @@
     - flats/config/price.yaml
     - flats/score/price.py
     - app/services/flats_price.py
+    - flats/config/second_building.yaml
+    - flats/ingest/second_building.py
 
 - id: 2026-12-28-footpath-is-nothing
   kind: ruling

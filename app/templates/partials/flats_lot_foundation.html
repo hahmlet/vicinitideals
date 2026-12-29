@@ -44,7 +44,7 @@
     <div style="font-size:12px;margin-top:8px" data-foundation-challenges>
       <strong>Challenges</strong>
       <ul style="margin:2px 0 0 16px;padding:0">
-        {% for c in f.challenges %}<li data-code="{{ c.code }}">{% if c.method_name %}{{ c.method_name|capitalize }}: {% endif %}{{ c.words }}</li>{% endfor %}
+        {% for c in f.challenges %}<li data-code="{{ c.code }}">{% if c.method_name %}{{ c.method_name|capitalize }}: {% endif %}{{ c.words|plain }}</li>{% endfor %}
       </ul>
     </div>
     {% endif %}
@@ -88,7 +88,7 @@
       {% endfor %}
     </details>
     {% if f.flags %}
-    <div class="muted" style="font-size:11px;margin-top:6px" data-foundation-flags>Notes: {% for fl in f.flags %}{{ fl.words }}{% if not loop.last %}; {% endif %}{% endfor %}.</div>
+    <div class="muted" style="font-size:11px;margin-top:6px" data-foundation-flags>Notes: {% for fl in f.flags %}{{ fl.words|plain }}{% if not loop.last %}; {% endif %}{% endfor %}.</div>
     {% endif %}
     {% if f.precast_words %}<div class="muted" style="font-size:11px;margin-top:6px" data-foundation-precast>{{ f.precast_words }}</div>{% endif %}
     <div class="muted" style="font-size:11px;margin-top:6px" data-foundation-note>{{ f.note|plain }}</div>

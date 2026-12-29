@@ -7,7 +7,8 @@ register's entries that speak to it. An agent that reads the zoning code
 itself gets this wrong, so these routes hand it the same facts. They are
 visible in the OpenAPI schema, so the MCP server turns each into a tool.
 
-Read-only; reuses the lot page's helpers rather than copying them.
+Read-only; reuses the lot page's helpers rather than copying them. No answer
+names a file or folder of our server (:func:`app.services.flats_plain.without_files`).
 
 Routes: /api/flats/lookup, /api/flats/lot/{county}/{tlid}, /api/flats/rulings,
 /api/flats/nightly-status
@@ -25,6 +26,7 @@ from app.api.deps import DBSession
 from app.api.routers import ui_flats as lots
 from app.models.flats import FlatsFlagInstance, FlatsLot, FlatsRun
 from app.services import flats_flags, flats_foundation, flats_hazards
+from app.services.flats_plain import without_files
 from app.services.flats_refresh import current_snapshot, run_in_use
 from flats import rulings
 from flats.frost import describe as describe_frost
@@ -93,7 +95,7 @@ def _design(result: dict[str, Any]) -> dict[str, Any]:
         "design", "screened", "verdict", "verdict_words", "colour", "colour_words", "reasons",
         "colour_reasons", "ruled", "binds", "flags", "colour_today", "why", "failing", "unchecked",
         "binding", "slack_ft", "fits", "tight", "warnings", "fire_route_ft", "slope",
-        "stalls_charged", "stalls_seated", "band", "ask", "unknown_facts", "assumed_facts",
+        "stalls_charged", "stalls_seated", "stalls_tight", "band", "ask", "unknown_facts", "assumed_facts",
         "forms",
     )
     out = {k: result[k] for k in keep}
@@ -233,7 +235,7 @@ async def flats_lot_report(session: DBSession, county: str, tlid: str) -> dict[s
         report["trees_mark"] = card["trees_mark"]
     if card.get("mark_reason"):
         report["colour_reasons"] = [card["mark_reason"]]
-    return report
+    return without_files(report)
 
 
 @router.get("/rulings", operation_id="flats_rulings")
@@ -250,7 +252,7 @@ async def flats_rulings(
     value (statewide entries always stay), superseded entries last. With no
     filters, the whole register."""
     found = rulings.browse(county, city, zone, tlid)
-    return {"count": len(found), "rulings": [e.as_dict() for e in found]}
+    return {"count": len(found), "rulings": without_files([e.as_dict() for e in found])}
 
 
 @router.get("/nightly-status", operation_id="flats_nightly_status")

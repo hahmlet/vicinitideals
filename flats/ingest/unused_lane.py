@@ -75,6 +75,30 @@ def capped(s: Any) -> float | None:
     return float(cap) if any(s.rules.get(name) is True for name in asked) else None
 
 
+def _counted(s: Any, usable: Callable[[Any], bool]) -> tuple[Any, bool, float | None, bool]:
+    """``s`` as :func:`settled` shows it, whether the lane its drive leaves
+    over stays, the share of a street frontage counted then, and whether that
+    is over the cap."""
+    got = other_way(s)
+    if got is None:
+        return s, False, None, False
+    lane, drive = got
+    bare = dataclasses.replace(s, drawing={**s.drawing, "lane": None})
+    stays = lane.distance(drive) <= MEET_FT or not usable(bare)
+    out = s if stays else bare
+    cap = capped(s)
+    if cap is None:
+        return out, stays, None, False
+    share = _share(out, lane if stays else None, drive)
+    return out, stays, share, share is None or share > cap + 1e-6
+
+
+def over(s: Any, usable: Callable[[Any], bool]) -> bool:
+    """Whether :func:`settled` would hold ``s``: another layout is looked for
+    first (:func:`flats.ingest.quadfit.frontage_placed`, FOLLOWUPS 577)."""
+    return _counted(s, usable)[3]
+
+
 def settled(s: Any, usable: Callable[[Any], bool]) -> Any:
     """``s`` with the lane its drive does not use taken off its drawing, where
     a car still gets in and out without it (``usable``), and held where what is
@@ -82,25 +106,15 @@ def settled(s: Any, usable: Callable[[Any], bool]) -> Any:
     from flats.ingest.plan_hold import held
     from flats.score.screen import CLOSER_LOOK_FRONTAGE_LANE
 
-    got = other_way(s)
-    if got is None:
-        return s
-    lane, drive = got
-    bare = dataclasses.replace(s, drawing={**s.drawing, "lane": None})
-    stays = lane.distance(drive) <= MEET_FT or not usable(bare)
-    out = s if stays else bare
-    cap = capped(s)
-    if cap is None:
-        return out
-    share = _share(out, lane if stays else None, drive)
-    if share is not None and share <= cap + 1e-6:
+    out, stays, share, held_on = _counted(s, usable)
+    if not held_on:
         return out
     took = "a share nobody could measure" if share is None else f"up to {share:.1f} percent"
     return held(
         out, FLAG, CLOSER_LOOK_FRONTAGE_LANE,
         f"the parking{' and the lane its drive leaves over' if stays else ''} take {took} of a street frontage, "
-        f"against {cap:g}",
+        f"against {capped(s):g}",
     )
 
 
-__all__ = ["FLAG", "capped", "other_way", "settled"]
+__all__ = ["FLAG", "capped", "other_way", "over", "settled"]

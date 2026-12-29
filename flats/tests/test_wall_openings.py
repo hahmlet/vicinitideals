@@ -434,8 +434,12 @@ def test_a_through_lot_too_narrow_to_keep_3_ft_stays_red(corpus) -> None:
 
 def test_a_zone_off_the_list_keeps_its_corner_placement(corpus) -> None:
     # FOLLOWUPS 226: measured now, but on the door walls only -- the end wall
-    # on the side line carries no opening here, and the placement stands.
-    s = _screened(corpus, 93.0, 140.0, "RTC")
+    # on the side line carries no opening here, and the placement stands. RED both
+    # ways, the lot is shown as its townhouses (FOLLOWUPS 577): the apartment alone here.
+    from flats.ingest import quadfit
+
+    with quadfit.one_lot_alone():
+        s = _screened(corpus, 93.0, 140.0, "RTC")
     assert s.facts.wall_opening_tried
     assert s.facts.wall_opening_gap_ft is not None and s.facts.wall_opening_gap_ft >= 3.0
     assert check(s.signed, WALL_OPENINGS).verdict is Verdict.passes

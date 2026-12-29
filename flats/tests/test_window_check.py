@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 import yaml
 
+from flats.ingest import strip_lines
 from flats.ingest import window_check as w
 
 pytestmark = pytest.mark.unit
@@ -439,6 +440,52 @@ def test_far_end_windows_are_for_a_true_corner_by_the_places_own_test(corner):
     assert a.at.street == ("front", "plumbing_end") and a.clears == () and a.by == w.WINDOWS_SHORT
 
 
+#: The lot of ``_lot`` with a neighbour standing on the corner between its two streets.
+ROUND_A_NEIGHBOUR = [[0, 0, 95, 0], [95, 0, 95, 6], [95, 6, 100, 6], [100, 6, 100, 120], NORTH, WEST]
+
+
+def test_far_end_windows_need_the_two_streets_to_meet_whatever_the_screens_test_says():
+    """FOLLOWUPS 590: four GREENs of rel38 had two streets that never met."""
+    south, _, _, east = ROUND_A_NEIGHBOUR[:4]
+    apart = _lot(south, east, lines=ROUND_A_NEIGHBOUR)
+    a = _ask(apart)
+    assert a.at.street == ("front", "plumbing_end") and a.clears == () and a.by == w.WINDOWS_SHORT
+    # The same lot with the street on the cut too: a corner cut off by the street still meets.
+    assert _ask(_lot(*ROUND_A_NEIGHBOUR[:4], lines=ROUND_A_NEIGHBOUR)).clears[0] == "far_end_ab"
+    # A freeway is no street, so it makes no corner.
+    assert not w.true_corner(_row(), _lot(SOUTH, EAST, kinds=["street", "freeway", None, None]), RULES)
+    assert not w.true_corner(_row(), None, RULES)
+
+    every = dataclasses.replace(HELD, approved=w.load_rules().approved)
+    got, said = w.run(pd.DataFrame([_row()]), {"A  -1": apart}, every, DESIGNS, _flat(), _stands)
+    assert list(got["colour"]) == ["yellow"] and said["held"] == ["A  -1"]
+    assert list(w.run(pd.DataFrame([_row()]), {"A  -1": _lot(SOUTH, EAST)}, every, DESIGNS, _flat(), _stands)[0]["colour"]) == ["green"]
+
+
+def test_the_states_share_is_not_said_to_be_met_by_far_end_windows_where_no_streets_meet():
+    south, _, _, east = ROUND_A_NEIGHBOUR[:4]
+    every = dataclasses.replace(HELD, approved=w.load_rules().approved)
+
+    def on(lot):
+        return w.check(_row(place=CLACK), lot, every, DESIGNS, _flat(5.0), waiver=(0.30, 0.12)).waived_on
+
+    assert "far end" in on(_lot(SOUTH, EAST)) and on(_lot(south, east, lines=ROUND_A_NEIGHBOUR)) == ""
+
+
+def test_a_corner_read_by_hand_is_named_with_its_reason_and_no_other_lot_gets_it(tmp_path):
+    south, _, _, east = ROUND_A_NEIGHBOUR[:4]
+    apart, row = _lot(south, east, lines=ROUND_A_NEIGHBOUR), {**_row(), "TLID": "1S1E07DC  -04400"}
+    assert w.load_rules().corner_read == {"1S1E07DC  -04400"}
+    assert w.true_corner(row, apart, RULES) and not w.true_corner(_row(), apart, RULES)
+    # The place's own test still has to call it a corner.
+    assert not w.true_corner({**row, "observed": json.dumps({"corner_lot": False})}, apart, RULES)
+    doc = yaml.safe_load(w.RULES.read_text(encoding="utf-8"))
+    doc["corner_read"] = {"A  -1": " "}
+    (tmp_path / "rules.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
+    with pytest.raises(ValueError, match="says why"):
+        w.load_rules(tmp_path / "rules.yaml")
+
+
 def test_state_law_is_named_where_its_share_would_do_and_the_lot_stays_yellow():
     # The front holds 163.6 sq ft of glass and 80 of doors: at 12 percent, enough with the doors to 6.9 ft of foundation.
     law, front, corner = (0.30, 0.12), _lot(SOUTH), _lot(SOUTH, EAST)
@@ -643,6 +690,62 @@ def test_the_street_table_is_read_by_number_and_a_shared_number_is_not_judged(tm
     got = w.street_table(tmp_path, ["A1", "A  -1"])
     assert got["A1"]["edges_json"] == a["edges_json"] and got["A  -1"]["edges_json"] is None
     assert w.street_table(tmp_path, ["B"]) == {}
+
+
+def _read_again(kind, *streets, plain=SOUTH, **more):
+    """The lot table's row on ``plain`` alone, and the screen's reading of it with ``streets``."""
+    was, new = _lot(plain), _lot(*streets, **more)
+    got = {"was": strip_lines.lines_key(was["edges_json"]), "columns": {c: new[c] for c in ("edges_json", "street_kind_json")}}
+    return was, {"A  -1": {**got, **({"kind": kind} if kind else {})}}
+
+
+@pytest.mark.parametrize("kind", ["jog", "street", "unbuilt", "path", "alley", "either", None])
+def test_the_lines_asked_are_the_ones_the_screen_read(kind, tmp_path, monkeypatch):
+    # FOLLOWUPS 582: the lot table shows the south line alone, and the screen counted the east one too.
+    was, readings = _read_again(kind, SOUTH, EAST)
+    pd.DataFrame([was, {**was, "TLID": "B"}]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(strip_lines, "_all", lambda: readings)
+    table = w.street_table(tmp_path, ["A  -1", "B"])
+    got, said = w.run(pd.DataFrame([_row()]), table, HELD, DESIGNS, _flat(), _stands)
+    assert list(got["colour"]) == ["yellow"] and said["held"] == ["A  -1"] and list(got["reasons"]) == [w.WINDOWS_FAR_END]
+    assert table["A  -1"]["edges_json"] == readings["A  -1"]["columns"]["edges_json"]
+    assert (w.AGAIN in table["A  -1"]) == (kind not in ("jog", "street", "path"))
+    assert table["B"] == {**was, "TLID": "B"}  # no reading, no change
+
+
+@pytest.mark.parametrize(("kind", "colour"), [("path", "green"), ("street", "green"), ("unbuilt", "yellow"), (None, "yellow")])
+def test_a_line_nobody_has_settled_has_to_pass_both_ways(kind, colour, tmp_path, monkeypatch):
+    # The lot table's lines miss (two streets), the screen's own pass (one). Taken alone they clear
+    # the plan only where the line is known; in doubt the worse answer stands.
+    was, readings = _read_again(kind, SOUTH)
+    two = _lot(SOUTH, EAST)
+    readings["A  -1"]["was"] = strip_lines.lines_key(two["edges_json"])
+    pd.DataFrame([two]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(strip_lines, "_all", lambda: readings)
+    got, _ = w.run(pd.DataFrame([_row()]), w.street_table(tmp_path, ["A  -1"]), HELD, DESIGNS, _flat(), _stands)
+    assert list(got["colour"]) == [colour]
+
+
+def test_a_street_behind_a_strip_is_asked_of_as_the_other_reading(tmp_path, monkeypatch):
+    # FOLLOWUPS 591, 1S2E15AB  -01600: windows toward SE 116th are no windows toward a street of the lot's.
+    was, readings = _read_again("strip", SOUTH)
+    two = _lot(SOUTH, EAST)
+    readings["A  -1"]["was"] = strip_lines.lines_key(two["edges_json"])
+    pd.DataFrame([two]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(strip_lines, "_all", lambda: readings)
+    table = w.street_table(tmp_path, ["A  -1"])
+    assert table["A  -1"]["edges_json"] == two["edges_json"]
+    assert table["A  -1"][w.AGAIN]["edges_json"] == readings["A  -1"]["columns"]["edges_json"]
+    got, _ = w.run(pd.DataFrame([_row()]), table, HELD, DESIGNS, _flat(), _stands)
+    assert list(got["colour"]) == ["yellow"]
+
+
+def test_a_reading_made_from_other_lines_is_not_laid_over_the_table(tmp_path, monkeypatch):
+    was, readings = _read_again("jog", SOUTH, EAST)
+    readings["A  -1"]["was"] = "another lot map"
+    pd.DataFrame([was]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(strip_lines, "_all", lambda: readings)
+    assert w.street_table(tmp_path, ["A  -1"]) == {"A  -1": was}
 
 
 def test_an_estimate_note_quotes_the_wall_that_is_short_and_says_so_when_none_is():

@@ -853,6 +853,8 @@ def test_a_street_entrance_stair_never_costs_a_lot_its_colour(monkeypatch) -> No
         return SimpleNamespace(signed=view, screening=view, tag=tag, spare=None, drawing=None,
                                lot=SimpleNamespace(plan_parking=None))
 
+    first = SimpleNamespace(cap_untried=False)  # no parking cap waited (FOLLOWUPS 577)
+
     def one(lot, design, s, **kw):
         if quadfit._STREET_ENTRANCE_ON.get():
             quadfit._STREET_ENTRANCE_USED.get().append(True)
@@ -870,19 +872,19 @@ def test_a_street_entrance_stair_never_costs_a_lot_its_colour(monkeypatch) -> No
     monkeypatch.setattr(quadfit, "_foundation_one", one)
     kw = dict(rules=None, policy=None, relief=None, terrain=object())
     lot = SimpleNamespace(searches=SimpleNamespace(spent=False))
-    got = quadfit.foundation_checked(lot, [None], [None], **kw)
+    got = quadfit.foundation_checked(lot, [None], [first], **kw)
     assert [g.tag for g in got] == ["without"] and spots == [False]
 
     def unused(lot, design, s, **kw):
         return answer(flag_plan.Colour.yellow, "on" if quadfit._STREET_ENTRANCE_ON.get() else "off")
 
     monkeypatch.setattr(quadfit, "_foundation_one", unused)
-    got = quadfit.foundation_checked(lot, [None], [None], **kw)
+    got = quadfit.foundation_checked(lot, [None], [first], **kw)
     assert [g.tag for g in got] == ["on"] and spots == [False, True]  # not used: one search only
 
     # A lot that has had its share of looking keeps the answer it has (FOLLOWUPS 526).
     lot.searches.spent = True
-    got = quadfit.foundation_checked(lot, [None], [None], **kw)
+    got = quadfit.foundation_checked(lot, [None], [first], **kw)
     assert [g.tag for g in got] == ["on"] and spots == [False, True]
 
 

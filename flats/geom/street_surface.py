@@ -27,7 +27,8 @@ How much each takes (rulings.yaml
   that is one.
 * :data:`UNSURE`: the record alone; the list alone, where the record says paved
   or has no such street; another record beside it that says paved; or a street
-  a reader found paved in part or too narrowly, or could not tell from pavement. Whether it is
+  a reader found paved in part or too narrowly, or could not tell from pavement
+  (:data:`PART_PATH` for a street the record calls paved). Whether it is
   paved is a question: a lot the hose reaches only from it is YELLOW
   (FIRE-GRAVEL-STREET), never GREEN and never RED for this alone.
 
@@ -58,6 +59,12 @@ SEEN_PATH = Path(__file__).resolve().parents[1] / "config" / "streets_seen_unpav
 #: ``asset,street,read,why``: a segment of the record (its ASSET) a reader judged
 #: whole on dated photos. ``read`` is one of :data:`READS`.
 READ_PATH = SEEN_PATH.with_name("street_surface_read.csv")
+#: ``x0,y0,x1,y1,street,why``: a stretch of the street map's own centreline where
+#: a reader saw no pavement though the record calls the street paved: its pavement
+#: ends short of where the map draws the street's end (FOLLOWUPS 591).
+PART_PATH = SEEN_PATH.with_name("streets_seen_part_paved.csv")
+#: How near the map's centreline such a stretch is drawn.
+PART_FT = 3.0
 UNPAVED, PAVED, UNSETTLED = "unpaved", "paved", "unsettled"
 READS = (UNPAVED, PAVED, UNSETTLED)
 #: How far along the street from such a point it is still that street.
@@ -88,7 +95,9 @@ class Surfaces:
     reads: np.ndarray | None = None
     #: The stretches of the upkeep list.
     listed: np.ndarray = field(default_factory=lambda: np.asarray([], dtype=object))
-    #: Those of them on no street the record calls unpaved.
+    #: The stretches of :data:`PART_PATH`.
+    part: np.ndarray = field(default_factory=lambda: np.asarray([], dtype=object))
+    #: Those of ``listed`` on no street the record calls unpaved.
     alone: np.ndarray = field(init=False, repr=False, compare=False, default=None)
     tree: Any = field(init=False, repr=False, compare=False, default=None)
 
@@ -144,9 +153,11 @@ def read(path: Path = READ_PATH) -> dict[str, str]:
 
 
 @lru_cache(maxsize=2)
-def load(area: Path = AREA, seen: Path = SEEN_PATH, reads: Path = READ_PATH, upkeep: Path = UPKEEP) -> Surfaces:
-    """The stored record and upkeep list, less the streets seen paved."""
-    from shapely.geometry import shape
+def load(area: Path = AREA, seen: Path = SEEN_PATH, reads: Path = READ_PATH, upkeep: Path = UPKEEP,
+         part: Path = PART_PATH) -> Surfaces:
+    """The stored record and upkeep list, less the streets seen paved, with the
+    stretches seen without pavement."""
+    from shapely.geometry import LineString, shape
 
     said = read(reads)
     every = json.loads(area.read_text(encoding="utf-8"))["features"]
@@ -156,12 +167,15 @@ def load(area: Path = AREA, seen: Path = SEEN_PATH, reads: Path = READ_PATH, upk
     listed = [g for g in listed if not any(g.hausdorff_distance(p) <= UPKEEP_FT for p in paved)]
     with seen.open(encoding="utf-8", newline="") as fh:
         points = tuple((float(r["x"]), float(r["y"])) for r in csv.DictReader(fh))
+    with part.open(encoding="utf-8", newline="") as fh:
+        bare = [LineString([(float(r["x0"]), float(r["y0"])), (float(r["x1"]), float(r["y1"]))]) for r in csv.DictReader(fh)]
     return Surfaces(
         np.asarray([shape(f["geometry"]) for f in rows], dtype=object),
         np.asarray([KINDS[f["properties"]["SURFACE"]] for f in rows], dtype=object),
         points,
         np.asarray([said.get(f["properties"]["ASSET"], "") for f in rows], dtype=object),
         np.asarray(listed, dtype=object),
+        np.asarray(bare, dtype=object),
     )
 
 
@@ -219,7 +233,10 @@ class Beside:
         upkeep list says anything of it."""
         out = np.full(len(stations), "", dtype=object)
         s = self.surfaces
-        if not any(len(t.query(line, predicate="dwithin", distance=UPKEEP_FT)) for t in (s.tree, self._alone)):
+        bare = s.part[shapely.dwithin(s.part, line, PART_FT)] if len(s.part) else s.part
+        if not len(bare) and not any(
+            len(t.query(line, predicate="dwithin", distance=UPKEEP_FT)) for t in (s.tree, self._alone)
+        ):
             return out
         pts = shapely.line_interpolate_point(line, stations)
         rough = _off(line, pts, s.geoms, s.tree)
@@ -235,10 +252,12 @@ class Beside:
         agreed &= ~np.isfinite(paved) & ~read[UNSETTLED]
         out[np.isfinite(_off(line, pts, s.alone, self._alone, UPKEEP_FT))] = UNSURE
         out[held] = np.where(agreed[held], KNOWN, UNSURE)
+        for g in bare:
+            out[(out != KNOWN) & np.isfinite(_off(line, pts, np.asarray([g]), shapely.STRtree([g]), PART_FT))] = UNSURE
         return out
 
 
 __all__ = [
-    "AREA", "GRAVEL", "IMPASSABLE", "KNOWN", "READ_PATH", "READS", "SEEN_PATH", "UNSURE", "UPKEEP", "Beside", "Surfaces",
+    "AREA", "GRAVEL", "IMPASSABLE", "KNOWN", "PART_PATH", "READ_PATH", "READS", "SEEN_PATH", "UNSURE", "UPKEEP", "Beside", "Surfaces",
     "load", "read",
 ]

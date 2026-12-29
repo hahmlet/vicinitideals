@@ -45,12 +45,12 @@ from __future__ import annotations
 
 import dataclasses
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from flats.fit.searches import Work
 from flats.foundation import lowered
-from flats.ingest import held_plan
+from flats.ingest import cap_waits, held_plan
 from flats.score.paper import drive_width, lane_inset_ft
 from flats.score.side_lane import OVER_FT, OVER_FT_LAST, readings
 
@@ -133,10 +133,13 @@ def checked(
     *,
     rules: Any,
     again: Callable[[Any, Any, Any], Any | None],
+    unshown: dict[str, tuple[Any, float]],
 ) -> list[Any]:
     """``got``, the lot's finished answers, each that is not GREEN tried with its
     drive nearer in line with its parking (module docstring). ``again`` screens
-    one design the whole way on the rules it is given."""
+    one design the whole way on the rules it is given. A plan only a turn nobody
+    has shown leaves a lot is put in ``unshown`` by its design, for :func:`held`
+    once every other look at the lot is done."""
 
     def one(s: Any) -> Any:
         rank = held_plan.rank(s)
@@ -145,18 +148,17 @@ def checked(
         if not rank and not {b.check for b in s.signed.binds} <= _moves():
             return s
         design = next((d for d in designs if d.key == s.design.key), s.design)
-
         behind, low = lot.searches.behind, lowered.ACTIVE.get() > 0.0
 
         def noted(name: float | str, may: bool) -> None:
             # What the floor as it is found there, for the lower ones, over
             # every way the lot is read.
             if behind is not None and not low:
-                key = design.key, name
+                key = design.key, cap_waits.on(), name
                 behind.looks[key] = may or behind.looks.get(key, False)
 
         def look(name: float | str, on: Any) -> Any | None:
-            if low and behind is not None and not behind.looks.get((design.key, name), True):
+            if low and behind is not None and not behind.looks.get((design.key, cap_waits.on(), name), True):
                 return None
             work = Work()
             found = again(_again(lot, name, work), design, on)
@@ -165,10 +167,10 @@ def checked(
             noted(name, bool(work.on_steps) or found is not None and bool(held_plan.rank(found)))
             return found
 
-        level = None
-        if not rank:
-            level = look("as level", AsLevel(rules))
-            if level is not None and not held_plan.rank(level) and _fits_nowhere(level):
+        if not rank and (level := look("as level", AsLevel(rules))) is not None:
+            if held_plan.rank(level):
+                unshown.setdefault(s.design.key, (level, most))
+            elif _fits_nowhere(level):
                 for past in (*OVER_FT, *OVER_FT_LAST):
                     noted(past, False)
                 return s
@@ -183,9 +185,20 @@ def checked(
                 return found
             if held_plan.rank(found) > held_plan.rank(kept):
                 kept = found
-        return kept if level is None else held_plan.held_over(level, kept, UNSHOWN.format(over=most))
+        return kept
 
     return [one(s) for s in got]
 
 
-__all__ = ["AsLevel", "OVER_FT", "OVER_FT_LAST", "Over", "checked", "over_ft", "readings"]
+def held(got: Sequence[Any], unshown: Mapping[str, tuple[Any, float]]) -> list[Any]:
+    """``got``, each RED through every look at the lot shown as its plan in
+    ``unshown``, YELLOW for the turn (:func:`flats.ingest.held_plan.held_over`)."""
+    out = []
+    for s in got:
+        if (found := unshown.get(s.design.key)) is not None:
+            s = held_plan.held_over(found[0], s, UNSHOWN.format(over=found[1]))
+        out.append(s)
+    return out
+
+
+__all__ = ["AsLevel", "OVER_FT", "OVER_FT_LAST", "Over", "checked", "held", "over_ft", "readings"]

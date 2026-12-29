@@ -512,6 +512,10 @@ CLOSER_LOOK_COURT_MOUTH = "CLOSER_LOOK_COURT_MOUTH"
 #: lets vehicles (Portland 33.120.220.B.2.a), cut to four stalls and at every
 #: other spot too (:mod:`flats.ingest.rear_half`, FOLLOWUPS 562). Never GREEN.
 CLOSER_LOOK_REAR_YARD_SHARE = "CLOSER_LOOK_REAR_YARD_SHARE"
+#: The stalls stand off the alley they back into, and the ground between cannot
+#: be paved the whole width of the row, or paved leaves less open ground than
+#: the zone asks (:mod:`flats.ingest.alley_apron`, FOLLOWUPS 579). Never GREEN.
+CLOSER_LOOK_ALLEY_APRON = "CLOSER_LOOK_ALLEY_APRON"
 #: The parking, with the lane its drive leaves over, takes more of a street
 #: frontage than the code lets it (:mod:`flats.ingest.unused_lane`, FOLLOWUPS
 #: 562). Never GREEN.
@@ -8109,6 +8113,7 @@ __all__ = [
     "CLOSER_LOOK_COURT_END",
     "CLOSER_LOOK_COURT_MOUTH",
     "CLOSER_LOOK_REAR_YARD_SHARE",
+    "CLOSER_LOOK_ALLEY_APRON",
     "CLOSER_LOOK_WINDOWS_LINE",
     "CLOSER_LOOK_FRONT_WALK",
     "FRONT_WALK_IN_DRIVE",

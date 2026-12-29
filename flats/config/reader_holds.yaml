@@ -255,3 +255,28 @@ lots:
   "1N2E36DA  -04500": {item: 576, why: "a driveway from the street crosses this lot into the back of the lot next door, and the building and parking are drawn on it; whether next door needs it is not settled"}
   "1S2E15DA  -00600": {item: 576, why: "the front driveway of the building next door runs on across this lot to the street, and the building and parking are drawn on it; the other building may be the same property; not settled"}
   "22E17DA01200": {item: 576, why: "the only driveway seen to the house on the southwest side crosses the rear of this lot, and the corner of the parking is drawn right at its edge; nobody has measured how wide a strip it takes"}
+  # The 16 lots held here for a wall short of window on a street line the lot map misses came off when the window check
+  # began to read the lines the screen reads (FOLLOWUPS 582): it holds them itself.
+  # GREEN on the plan of an earlier release, whose parking beside the building was never asked to turn. Asked now, that plan fails and
+  # the ones tried lift the back steps too high; not every parking layout was tried, so it is not RED either (FOLLOWUPS 585, 2026-12-28).
+  "1N1W01AC  -03700": {item: 585, why: "we have not yet found a plan for this lot where cars can turn around and the back steps are still low enough"}
+  # Housing authority land with buildings on it: ruled YELLOW 2026-11-18, and the code asks only bare, untaxed lots
+  # (FOLLOWUPS 588). Each lot's owner of record is a housing authority: owner_records.csv, kind housing_authority.
+  "1N1E08BA  -09300": {item: 588, why: "a housing authority owns this lot, so it is not an ordinary private lot; a person decides whether to pursue it"}
+  "1N1E08BD  -16500": {item: 588, why: "a housing authority owns this lot, so it is not an ordinary private lot; a person decides whether to pursue it"}
+  "1N1E22AB  -08800": {item: 588, why: "a housing authority owns this lot, so it is not an ordinary private lot; a person decides whether to pursue it"}
+  "1S2E04AC  -09504": {item: 588, why: "a housing authority owns this lot, so it is not an ordinary private lot; a person decides whether to pursue it"}
+  "12E33BB06900": {item: 588, why: "a housing authority owns this lot, so it is not an ordinary private lot; a person decides whether to pursue it"}
+  "22E19AC00600": {item: 588, why: "a housing authority owns this lot, so it is not an ordinary private lot; a person decides whether to pursue it"}
+  "1N1E27DA  -17100": {item: 588, why: "a housing authority owns this lot, so it is not an ordinary private lot; a person decides whether to pursue it"}
+  "1N2E36DD  -02900": {item: 588, why: "a housing authority owns this lot, so it is not an ordinary private lot; a person decides whether to pursue it"}
+  # Read among rel38's new GREENs, 2026-12-28.
+  "1S2E21CC  -03400": {item: 589, why: "the back ten feet or so of this lot is fenced off and holds two sheds that cross onto the rear neighbour's land, and the drawn parking stands on it; someone must find out who holds that ground"}
+  "1S2E15DD  -01700": {item: 587, why: "the only way in is a private lane about 18 feet wide that dead-ends almost 400 feet from SE 122nd, and a fire truck needs 20 feet, so the fire marshal has to say whether it will do", cite: ["or/ofc.2025.applications-guide.txt#L171-L173"]}
+  "1S2E15DD  -02000": {item: 587, why: "the only way in is a private lane about 18 feet wide that dead-ends almost 400 feet from SE 122nd, and a fire truck needs 20 feet, so the fire marshal has to say whether it will do", cite: ["or/ofc.2025.applications-guide.txt#L171-L173"]}
+  # Their private strip was measured on an aerial that sits about 3.6 ft west and 2.2 ft north of the lot lines (FOLLOWUPS 586).
+  "1S2E03DC  -09600": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
+  "1S2E01AD  -02400": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
+  # Both would turn GREEN on new plans once their strips are read both ways (FOLLOWUPS 591): held until a reader has read each plan (2026-12-28).
+  "1S2E15AB  -01600": {item: 591, why: "the front doors face the end of SE 116th, but a 3 ft strip owned by the City lies between this lot and that street. The end wall facing SE 115th is also short of windows, and the extra windows are approved only for corner lots, which this is not"}
+  "1S2E17AA  -08200": {item: 591, why: "the front doors face the street to the north, but a strip of ground about 3 feet wide lies between this lot and that street, and nobody has checked the new plan against it yet"}

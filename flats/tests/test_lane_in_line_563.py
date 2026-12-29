@@ -15,7 +15,7 @@ import shapely
 from flats.fit.searches import Behind, Searches
 from flats.fit.turning import CAR_WIDTH_FT
 from flats.foundation import lowered
-from flats.ingest import held_plan, lane_in_line
+from flats.ingest import cap_waits, held_plan, lane_in_line
 from flats.score import flags as flag_plan
 from flats.score import paper, turns
 from flats.score.turns import Fix, Shape, Unsearched
@@ -172,7 +172,10 @@ def _checked(monkeypatch, s, answers):
         asked.append(rules._past_ft)
         return answers.get(rules._past_ft)
 
-    (got,) = lane_in_line.checked(s.lot, [s.design], [s], rules=corpus(), again=again)
+    unshown: dict = {}
+    (got,) = lane_in_line.held(
+        lane_in_line.checked(s.lot, [s.design], [s], rules=corpus(), again=again, unshown=unshown), unshown,
+    )
     return got, asked
 
 
@@ -261,7 +264,7 @@ def test_a_look_red_on_its_steps_alone_is_told_to_the_lower_floor() -> None:
             asked.searches.work.on_steps.setdefault("pod", set()).add(90.0)
         return red
 
-    assert lane_in_line.checked(lot, [], [red], rules=corpus(), again=again) == [red]
+    assert lane_in_line.checked(lot, [], [red], rules=corpus(), again=again, unshown={}) == [red]
     assert lot.searches.work.on_steps == {"pod": {90.0}}
 
 
@@ -281,7 +284,7 @@ def test_a_lower_floor_looks_only_where_the_steps_were_in_the_way(monkeypatch) -
     def screened(behind):
         asked.clear()
         red.lot.searches = Searches(behind=behind)
-        assert lane_in_line.checked(red.lot, [red.design], [red], rules=corpus(), again=again) == [red]
+        assert lane_in_line.checked(red.lot, [red.design], [red], rules=corpus(), again=again, unshown={}) == [red]
         return list(asked)
 
     behind, every = Behind(), [LEVEL, 0.0, 2.0, 3.0, 1.0, 4.0]
@@ -289,12 +292,31 @@ def test_a_lower_floor_looks_only_where_the_steps_were_in_the_way(monkeypatch) -
     with lowered.to(12.0):
         assert screened(behind) == [2.0]
         assert screened(None) == every
+        # The screen with the parking's share waiting (FOLLOWUPS 577) is another.
+        with cap_waits.waiting():
+            assert screened(behind) == every
     # A building that fits nowhere has none looked at, at any depth.
     behind = Behind()
     monkeypatch.setattr(lane_in_line, "_fits_nowhere", lambda s: True)
     assert screened(behind) == [LEVEL]
     with lowered.to(12.0):
         assert screened(behind) == []
+
+
+def test_the_turn_nobody_has_shown_is_held_only_once_all_the_looks_are_done(monkeypatch) -> None:
+    """A YELLOW for the turn put in before the look at another layout for the
+    parking (FOLLOWUPS 577) would keep that look, and its GREEN, from the lot."""
+    monkeypatch.setattr(lane_in_line, "_again", lambda lot, past, work: lot)
+    monkeypatch.setattr(held_plan, "held_over", lambda plan, other, doubt: other if held_plan.rank(other) else "held")
+    red, green, unshown = _s("red", "parking_frontage_share"), _s("green"), {}
+    got = lane_in_line.checked(
+        red.lot, [red.design], [red], rules=corpus(), unshown=unshown,
+        again=lambda lot, design, rules: green if isinstance(rules, lane_in_line.AsLevel) else red,
+    )
+    assert got == [red] and unshown == {red.design.key: (green, 5.0)}
+    assert lane_in_line.held([red], unshown) == ["held"]
+    assert lane_in_line.held([green], unshown) == [green]
+    assert lane_in_line.held([red], {}) == [red]
 
 
 def test_the_turn_is_answered_as_if_level_on_those_rules_alone() -> None:
