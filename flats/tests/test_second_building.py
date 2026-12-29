@@ -435,3 +435,146 @@ def test_the_eight_stall_courts_are_answered_in_the_pass_alone() -> None:
         assert source is not None
         for fix in row.get("carried", []):
             assert any(fix == list(turns.Fix(**{k: v})) for k, v in source.items() if v)
+
+
+# --- what a reader found on five of rel39's 179 (2026-12-29) ---------------------
+
+
+def test_a_car_park_open_along_its_street_is_no_drive() -> None:
+    """1S1E01AA -11800: a car park half a foot off the street line and open to it
+    48.6 ft wide passed, for only the NARROWEST drive was asked."""
+    wide = {"court": box(62, 0.5, 110.6, 80), "drive": box(62, 0, 110.6, 0.5), "second": box(40, 120, 120, 145), "first": box(118, 10, 143, 90)}
+    misses, _ = _pair(**wide)
+    assert any("0.5 ft from the street line, the least is 5" in m for m in misses), misses
+    assert any("48.6 ft wide, a drive is 24 at the most" in m for m in misses), misses
+
+
+@pytest.mark.parametrize(("drive", "court", "word"), [
+    (box(134, 0, 154, 80), COURT, ""),
+    (box(130, 0, 154, 80), COURT, ""),
+    (box(128, 0, 154, 80), COURT, "26.0 ft wide"),
+    # A drive of its own width at the line, and a turning place in the planted strip.
+    (box(134, 0, 154, 80).union(box(100, 2, 154, 9)), COURT, "54.0 ft wide"),
+])
+def test_the_strip_at_the_street_is_broken_by_one_drive_alone(drive, court, word) -> None:
+    misses, _ = _pair(drive=drive, court=court, first=box(30, 10, 98, 35))
+    assert any("a drive is 24 at the most" in m for m in misses) is bool(word), misses
+    assert not word or any(word in m for m in misses)
+
+
+def _edges(*lines):
+    from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier, bearing_deg
+
+    import math
+
+    cls = {"F": EdgeClass.front, "S": EdgeClass.side, "R": EdgeClass.rear, "X": EdgeClass.street_side}
+    return LotEdges(
+        tier=Tier.clean, front_bearings=(0.0,), frontage_ft=80.0, convexity=1.0,
+        edges=tuple(Edge(*xy, math.dist(xy[:2], xy[2:]), bearing_deg(*xy), cls[c]) for c, xy in lines),
+    )
+
+
+def _around(shape, letters: str):
+    pts = list(shape.exterior.coords)
+    return _edges(*((c, (*a, *b)) for c, a, b in zip(letters, pts, pts[1:], strict=False)))
+
+
+def test_the_line_farthest_from_the_street_stands_for_a_back_line_nobody_marked() -> None:
+    """1N2E19AD -01200: no line of the lot is marked its back, so its deep back yard
+    was never asked, and the second building stood in it."""
+    from shapely.geometry import Polygon
+
+    lot = Polygon([(0, 0), (80, 0), (80, 220), (0, 220)])
+    assert sb.back_line(_around(lot, "FSSS"), lot) == (80, 220, 0, 220)
+    assert sb.back_line(_around(lot, "FSRS"), lot) is None  # marked
+    assert sb.back_line(_around(lot, "FSFS"), lot) is None  # a street at each end
+    assert sb.back_line(_around(lot, "FFSS"), lot) is None  # two streets
+    three = Polygon([(0, 0), (80, 0), (40, 150)])
+    assert sb.back_line(_around(three, "FSS"), three) is None  # the code gives a triangle none
+
+
+def test_no_building_stands_in_the_deep_back_yard() -> None:
+    n = rules8.numbers("RM1", LOT.area)
+    plan = {"court": _ring(COURT), "drive": _ring(DRIVE)}
+
+    def misses(back):
+        site = sb.Site(LOT, "RM1", ((STREET, True, 0),), Rules(max_far=1.0), n, (), back)
+        return sb.together(site, sb.Building(FIRST, 5.3), sb.Building(SECOND, 5.3), plan, stalls=8, asked={})[0]
+
+    assert misses(None) == misses(box(0, 165, 160, 220)) == []
+    assert misses(box(0, 140, 160, 220)) == ["a building stands in the deep back yard"]
+
+
+def test_a_lot_drawn_past_its_record_is_not_tried(monkeypatch: pytest.MonkeyPatch) -> None:
+    """1S1E12CA -03700: drawn 38,815 sq ft, recorded 33,940, and the reader could not
+    say which. One read as sound is tried, and so is one near its record."""
+    from flats.ingest.recorded_area import Reading
+
+    lot = box(0, 0, 100, 388.15)
+    doubt = Reading("not_settled", "the deed and the map differ", (("S", 22.0),))
+    for held, read, tried in (
+        ({"1S1E12CA  -03700": 33940.0}, {"1S1E12CA  -03700": doubt}, False),
+        ({"1S1E12CA  -03700": 33940.0}, {}, False),
+        ({"1S1E12CA  -03700": 33940.0}, {"1S1E12CA  -03700": Reading("record_short", "as platted")}, True),
+        ({"1S1E12CA  -03700": 37000.0}, {}, True),
+        ({}, {}, True),
+    ):
+        monkeypatch.setattr(sb, "_records", lambda held=held, read=read: (held, read))
+        assert (sb.unproven_ground("1S1E12CA  -03700", lot) is None) is tried
+    assert rules8.reason_words("ground_unproven")
+
+
+def test_the_named_lot_is_one_whose_ground_is_not_proven() -> None:
+    assert sb.unproven_ground("1S1E12CA  -03700", box(0, 0, 100, 388.15))
+    assert sb.unproven_ground("1N2E22CC  -05900", box(0, 0, 100, 417.4)) is None  # read as sound
+
+
+STREET_LINES = [[0, 0, 160, 0, "F"], [160, 0, 160, 220, "S"], [160, 220, 0, 220, "R"], [0, 220, 0, 0, "S"]]
+
+
+def _glazed(monkeypatch, body, *, zone="RM1", row=None, swap=None):
+    """:func:`sb.windows` of the standard 80 x 25 building standing as ``body``."""
+    from flats.ingest import window_check as wc
+
+    monkeypatch.setattr(quadfit, "row_for", lambda s: {
+        "TLID": "x", "layer_id": PDX, "zone": zone, "design": next(iter(wc.load_glass())), "observed": "{}",
+        "foundation_cap": json.dumps({"best": "A", "height_in": 8}), "flags": "[]",
+    })
+    monkeypatch.setattr(sb, "_window_rules", lambda _: (wc.load_rules(), wc.load_glass(), None, swap))
+    return sb.windows(object(), {"building": _ring(body)}, row or {"edges_json": json.dumps(STREET_LINES)}, None)
+
+
+def test_each_building_owes_its_street_walls_their_windows(monkeypatch: pytest.MonkeyPatch) -> None:
+    """1N1E36BD -00500 and 1S1E31BB -15600: the second building's bare end faced the
+    street, and the pass has no assign step to ask."""
+    along, end_on = box(40, 10, 120, 35), box(40, 10, 65, 90)
+    assert _glazed(monkeypatch, along).short is None
+    assert "too little window" in _glazed(monkeypatch, end_on).short
+    assert _glazed(monkeypatch, end_on, zone="CM1").short is None  # a fourplex owes none there
+    assert "not checked" in _glazed(monkeypatch, along, row={"edges_json": None}).short
+
+
+def test_a_strip_nobody_settled_is_read_both_ways(monkeypatch: pytest.MonkeyPatch) -> None:
+    from flats.ingest import missed_streets, strip_lines
+
+    plain = [[*e[:4], "S" if i == 1 else e[4]] for i, e in enumerate(STREET_LINES)]
+    opened = [[*e[:4], "F" if i == 1 else e[4]] for i, e in enumerate(STREET_LINES)]
+    row = {"edges_json": json.dumps(plain), strip_lines.OPEN: {"edges_json": json.dumps(opened)}}
+    along = box(40, 10, 120, 35)
+    assert "too little window" in _glazed(monkeypatch, along, row=row).short
+    sure = {**row, missed_streets.KIND: missed_streets.STREET}
+    assert _glazed(monkeypatch, along, row=sure).short is None
+
+
+def test_a_door_on_the_end_needs_the_ground_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The side-door building answers a bare end where its door is shown to stand; the
+    other building and the shared cars must leave its steps room too."""
+    body = box(40, 10, 65, 90)
+    assert _glazed(monkeypatch, body, swap=lambda *_: "no room").short
+    glazed = _glazed(monkeypatch, body, swap=lambda *_: "")
+    assert glazed.short is None and glazed.end[0].distance(box(40, 0, 65, 10)) == 0 and glazed.end[1] == (0.0, -1.0)
+    own, clear = sb.Building(body, 5.3), sb.Building(box(80, 120, 160, 145), 5.3)
+    near = sb.Building(box(40, -19, 65, 6), 5.3)
+    assert sb._end_door_misses((glazed, own), (sb.Windows(), clear), box(100, 0, 110, 10)) == []
+    assert sb._end_door_misses((glazed, own), (sb.Windows(), near), box(100, 0, 110, 10))
+    assert sb._end_door_misses((glazed, own), (sb.Windows(), clear), box(45, 0, 55, 8))

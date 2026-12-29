@@ -43,6 +43,7 @@ class EightHomes:
     separation_at_street_ft: float | None
     driveway_min_ft: float
     driveway_busier_ft: float
+    driveway_max_ft: float
     entrance_within_ft: float | None
     driveways_apart_ft: float
     max_stalls: int
@@ -137,6 +138,7 @@ def numbers(zone: str, lot_sqft: float) -> EightHomes:
         separation_at_street_ft=n("separation_at_street_ft"),
         driveway_min_ft=n("driveway_min_ft"),
         driveway_busier_ft=n("driveway_busier_ft"),
+        driveway_max_ft=n("driveway_max_ft"),
         entrance_within_ft=n("entrance_within_ft"),
         driveways_apart_ft=n("driveways_apart_ft"),
         max_stalls=min(int(homes * n("parking_max_per_home")), n("driveway_max_stalls")),
