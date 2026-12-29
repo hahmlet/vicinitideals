@@ -14,6 +14,12 @@ with no message. Run this on every new county copy before a scan reads it::
 ``dead`` where its number is on no lot any more, with the lots now on the ground,
 and ``redrawn`` where the number stands and the ground changed by a foot or more.
 It reads only, and changes no list.
+
+``--s4 <s4_lots.parquet>``, once that file is rebuilt on the new copy, also names
+the second readings (``strip_lines.jsonl``, ``missed_streets.jsonl``) made from lot
+lines it no longer holds (state ``unused``). A strip's reading is then dropped with
+nothing said and the lot is screened one way only, which can be a false GREEN: make
+both files again before the scan.
 """
 
 from __future__ import annotations
@@ -21,13 +27,17 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import json
 import re
 import subprocess
+import sys
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 #: Where lists keyed by lot number live. The code texts name lots only as the city printed them.
 WHERE = ("flats/config", "data/flats")
 #: Kinds of :mod:`flats.ingest.delta` that move ground; an ``attr_change`` keeps every key good.
@@ -64,6 +74,21 @@ def stale(changes: Iterable[Mapping[str, str]], outline: Iterable[Mapping[str, o
             out[t] = (state, row["kind"], row.get("related_tlids") or now)
     if alive is not None:
         out = {t: (("redrawn" if t in alive else "dead"), k, n) for t, (_, k, n) in out.items()}
+    return out
+
+
+def unused(edges: Mapping[str, object], root: Path = ROOT) -> list[dict[str, str]]:
+    """The second readings that were made from other lines than ``edges`` (TLID
+    -> ``edges_json``) holds; a lot not in it is :func:`stale`'s to name."""
+    from flats.ingest.strip_lines import lines_key
+
+    out = []
+    for name in ("strip_lines.jsonl", "missed_streets.jsonl"):
+        path = root / "flats" / "config" / name
+        for line in path.read_text(encoding="utf-8").splitlines():
+            got = json.loads(line) if line.strip() else {}
+            if got.get("was") and got["tlid"] in edges and got["was"] != lines_key(edges[got["tlid"]]):
+                out.append({"file": f"flats/config/{name}", "tlid": got["tlid"], "state": "unused", "kind": "lines", "now": ""})
     return out
 
 
@@ -105,19 +130,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--changes", type=Path, nargs="+", required=True)
     ap.add_argument("--outline", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--s4", type=Path, help="the s4_lots.parquet built on the new copy")
     args = ap.parse_args(argv)
     rows: list[dict[str, str]] = []
     for p in args.changes:
         with gzip.open(p, "rt", encoding="utf-8", newline="") as fh:
             rows += csv.DictReader(fh)
     got = check(keyed_files(), stale(rows, pd.read_parquet(args.outline).to_dict("records")))
+    if args.s4:
+        s4 = pd.read_parquet(args.s4, columns=["TLID", "edges_json"])
+        got += unused(dict(zip(s4["TLID"], s4["edges_json"])))
     with args.out.open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, ["file", "tlid", "state", "kind", "now"])
         w.writeheader()
         w.writerows(got)
     count = Counter((r["file"], r["state"]) for r in got)
     for f in sorted({r["file"] for r in got}):
-        print(f"{count[f, 'dead']:6,} dead {count[f, 'redrawn']:6,} redrawn  {f}")
+        print(f"{count[f, 'dead']:6,} dead {count[f, 'redrawn']:6,} redrawn {count[f, 'unused']:6,} unused  {f}")
     return 0
 
 

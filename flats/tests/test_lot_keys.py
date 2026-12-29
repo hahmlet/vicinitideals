@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location("flats_lot_keys", Path(__file__).resolve().parents[2] / "scripts" / "flats_lot_keys.py")
@@ -44,3 +45,15 @@ def test_a_hold_on_a_dead_lot_is_named(tmp_path):
     f.write_text('lots:\n  "1S101DD01500": {item: 1, why: "x"}\n  "1S101DD09999": {item: 1, why: "x"}\n', encoding="utf-8")
     got = keys.check([f], {"1S101DD01500": ("dead", "split", "1S101DD01501")}, tmp_path)
     assert got == [{"file": "reader_holds.yaml", "tlid": "1S101DD01500", "state": "dead", "kind": "split", "now": "1S101DD01501"}]
+
+
+def test_a_second_reading_of_other_lines_is_named(tmp_path):
+    from flats.ingest.strip_lines import lines_key
+
+    at = tmp_path / "flats" / "config"
+    at.mkdir(parents=True)
+    (at / "strip_lines.jsonl").write_text(
+        "".join(json.dumps({"tlid": t, "was": lines_key("[1]")}) + "\n" for t in ("A", "B", "C")), encoding="utf-8")
+    (at / "missed_streets.jsonl").write_text('{"tlid": "A", "kind": "unbuilt"}\n', encoding="utf-8")
+    got = keys.unused({"A": "[1]", "B": "[2]"}, tmp_path)
+    assert [(r["tlid"], r["state"]) for r in got] == [("B", "unused")]
