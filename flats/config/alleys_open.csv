@@ -1,7 +1,7 @@
 # Lots on a mapped alley whose own stretch of it a person read as one a car gets through, where the
 # lot's drive would leave (FOLLOWUPS 545, 562). It colours nothing: it says which GREENs need no
 # look (flats/ingest/blocked_alley.py, unread). A blocked alley, one the photos could not settle
-# and most that are only grass are in blocked_alleys.yaml instead (`notes`).
+# and one that is only grass are in blocked_alleys.yaml instead.
 tlid,saw,photos,read
 11E26AB02400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 11E26AB02700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -47,7 +47,6 @@ tlid,saw,photos,read
 1N1E06DB  -01800,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E06DB  -04300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E06DB  -04400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
-1N1E06DB  -06100,open on two looks: grass from the east sidewalk along the lot,winter 2024 + summer 2025,2026-12-27
 1N1E06DB  -06800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E06DB  -09500,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E06DB  -09700,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
@@ -78,7 +77,6 @@ tlid,saw,photos,read
 1N1E07DB  -16500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DC  -01700,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E07DC  -01900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
-1N1E07DC  -02200,"open on two looks: grass from the driven north-south alley on the east, which meets a street at both ends",winter 2024 + summer 2025,2026-12-27
 1N1E07DC  -02900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DC  -05200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E07DC  -05700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -110,7 +108,6 @@ tlid,saw,photos,read
 1N1E08DB  -01700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -04900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -05300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
-1N1E08DB  -07500,"mown grass lane, clear, no wheel tracks",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -08700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -08900,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1E08DB  -10700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -383,7 +380,6 @@ tlid,saw,photos,read
 1N1W01BD  -00300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -00400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -00500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
-1N1W01BD  -00700,"open on two looks: mown grass lane, clear, no wheel tracks",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -05900,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -06000,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1N1W01BD  -06100,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
@@ -406,7 +402,6 @@ tlid,saw,photos,read
 1N2E30DC  -14800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E31AB  -05900,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E31AB  -07200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
-1N2E32BC  -04700,"open on two looks: mown grass strip about 10 ft wide from the west street, clear in summer 2025; a gate or fence panel stood across it until 2024",winter 2024 + summer 2025,2026-12-27
 1N2E32CB  -13600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E32CB  -14200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1N2E32CB  -14300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -459,7 +454,6 @@ tlid,saw,photos,read
 1S2E08CA  -11200,"driven grass, dirt or gravel",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -13400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -17000,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
-1S2E08CA  -18100,open on two looks: mown grass lane from the east street,winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -22500,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CA  -23200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CB  -01600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
@@ -485,7 +479,6 @@ tlid,saw,photos,read
 1S2E08CC  -14800,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CC  -18200,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CC  -23600,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
-1S2E08CC  -25900,"mown grass lane, clear, no wheel tracks",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -02400,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -06300,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
 1S2E08CD  -07700,"gravel, paved or driven lane",winter 2024 + summer 2025,2026-12-27
