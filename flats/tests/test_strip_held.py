@@ -63,6 +63,16 @@ def test_a_placement_red_in_a_held_strip_zone_is_read_again() -> None:
         assert qf._strip_held_red(_s(check), lot), check
 
 
+def test_cars_that_cannot_turn_beside_the_strip_are_read_again_without_it() -> None:
+    """1S124AD04300 and 154 more in Beaverton: RED for want of room to turn, never
+    looked at without the strip that took it (FOLLOWUPS 601)."""
+    lot = _Lot()
+    assert qf._strip_held_red(_s("court_turns"), lot)
+    assert qf._strip_held_red(_s("court_turns", DRIVEWAY_LOT_LINE), lot)
+    assert not qf._strip_held_red(_s("court_turns", "min_lot_area_sqft"), lot)
+    assert not qf._strip_held_red(_s("court_turns", binds_set=True), lot)
+
+
 def test_what_the_strip_cannot_move_stays_red() -> None:
     lot = _Lot()
     # A height, a lot size, the use: the strip's whatever it does.

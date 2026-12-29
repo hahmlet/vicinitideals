@@ -31,6 +31,13 @@ it reads any other. A plan that was GREEN by a mistake since put right fails
 the check that put it right. A lot that reads as well as it ever did is not
 asked, and costs nothing.
 
+A spot RED on its fire hose is tried once more with the hose measured from
+every street the lot touches (FOLLOWUPS 601). Where a private road runs on a
+neighbour's land the lot is read with and without its line, and the reading
+without it had no hose from that road either, though a truck stands on it as
+well: 1S124AC02900, 128 ft from both its private roads and 173 ft from the one.
+What passes only that way is YELLOW, never GREEN.
+
 Nor is a plan a person read and called wrong offered again (FOLLOWUPS 530):
 what they found wrong may be nothing the screen measures. ``build`` is given
 each release's holds and verdicts (:func:`verdicts`), and the newest on the
@@ -93,6 +100,7 @@ from flats.geom.edges import bearing_delta
 from flats.ingest import foundation_cap as fc
 from flats.ingest import held_plan
 from flats.ingest.reader_holds import FLAG, READER_HOLD
+from flats.ingest.widened_street import CHECK as HOSE
 from flats.score import flags as flag_plan
 from flats.score.screen import Screening, Triage
 
@@ -128,6 +136,8 @@ COLUMNS = ("TLID", "design", "colour", "way", "front_deg", "building", "room", "
 #: right.
 WRONG, HELD, RIGHT = "wrong", "held", "right"
 SAID = (WRONG, HELD, RIGHT)
+#: What nobody settled where the hose reaches only from a doubted road.
+DOUBT = "the fire hose reaches it only from a private road on other land, and whether that road is this lot's street is not settled"
 #: What of the room a plan kept for its steps is asked for with its spot
 #: (:class:`flats.designs.model.StairRoom`): the court's and the flank's, and
 #: the court turn fixes it passed over, which set how deep the court is
@@ -177,6 +187,11 @@ def _spots(plan: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     return [plan, {**plan, "building": plan["asked"]}] if plan.get("asked") else [plan]
 
 
+def _on_hose(s: Any) -> bool:
+    """Whether the hose is among what ``s`` is RED on."""
+    return any(b.check == HOSE for x in (s.screening, s.signed) for b in x.binds)
+
+
 def _noted(s: Any, plan: Mapping[str, Any], near: float, first: Any) -> Any:
     facts = dict(s.foundation or {})
     facts[KEY] = {"release": plan["release"], "colour": plan["colour"], "near_ft": near,
@@ -214,14 +229,17 @@ def screened(
     *,
     fronts: Callable[[Any, Any], Sequence[float]],
     fronting: Callable[[float], contextlib.AbstractContextManager[Any]],
+    every_street: Callable[[Any], Any | None] = lambda lot: None,
 ) -> list[Any]:
     """``run(lot, designs)``, each answer of a worse colour than its design's
     plan in ``plans`` had put beside the screen of the lot at that plan's spot,
     and the first of the better colour kept (module docstring). ``fronts`` lists
     the other streets an owner could name an answer's front, and ``fronting``
     screens with one named (:func:`flats.ingest.quadfit._fronts_on_offer`,
-    :func:`flats.ingest.quadfit._front_taken`)."""
-    out = []
+    :func:`flats.ingest.quadfit._front_taken`). ``every_street`` is the lot
+    with its hose from every street it touches, None where it already is
+    (:func:`flats.ingest.quadfit.hose_from_every_street`)."""
+    out, reached = [], every_street(lot)
     for design, s in zip(designs, run(lot, designs), strict=True):
         plan, first, work = plans.get(design.key), s, Work()
         for spot, near in itertools.product(_spots(plan), NEAR_FT) if plan is not None else ():
@@ -231,6 +249,9 @@ def screened(
             named = contextlib.nullcontext() if front is None else fronting(front)
             with only_orientation(Orientation(plan["way"])), named:
                 (other,) = run(_afresh(lot, work, plan["way"], front), [_asked(design, spot, near)])
+                if reached is not None and not held_plan.rank(s) and not held_plan.rank(other) and _on_hose(other):
+                    (there,) = run(_afresh(reached, work, plan["way"], front, HOSE), [_asked(design, spot, near)])
+                    other = held_plan.held_over(there, other, DOUBT)
             if held_plan.rank(other) > held_plan.rank(s):
                 s = _noted(other, spot, near, first)
         for key, ways in work.on_steps.items():

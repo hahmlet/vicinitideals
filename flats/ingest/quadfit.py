@@ -2358,6 +2358,13 @@ class QuadfitLot:
     #: a lot RED on the hose alone (:mod:`flats.ingest.tied_streets`, FOLLOWUPS
     #: 595); what passes on it is held YELLOW.
     nearer_street: bool = False
+    #: The street lines this reading leaves out because only a private road on
+    #: other land makes them (:data:`DOUBTFUL_STREET_KINDS`), and whether the
+    #: hose may start from them all the same. Set only on the second try of a
+    #: past plan the hose missed (:func:`hose_from_every_street`, FOLLOWUPS
+    #: 601); what passes on it is held YELLOW.
+    doubted_streets: tuple[tuple[float, float, float, float], ...] = ()
+    hose_from_doubted: bool = False
     #: The public pipes, easements and power lines near the lot and the ground
     #: they keep a building off (:mod:`flats.geom.utility_ground`, FOLLOWUPS
     #: 514); None where there is none, or nothing read them.
@@ -3917,6 +3924,7 @@ def lot_from_row(
             second = _with_drive_lines(lot_from_row(alt, layers, corridors), row)
             if key == "drives":
                 second = _with_access(second, row)
+            second = dataclasses.replace(second, doubted_streets=_doubted_streets(row))
 
     tier = TIER.get(str(row.get("tier")), Tier.irregular)
     frontage = _finite(row.get("frontage_ft"))
@@ -4207,6 +4215,17 @@ def _with_access(lot: QuadfitLot, row: Mapping[str, Any]) -> QuadfitLot:
     if not any(doubtful):
         bearings = tuple(float(b) for b in json.loads(row.get("front_bearings_json") or "[]"))
     return dataclasses.replace(lot, access=lines, access_bearings=bearings)
+
+
+def _doubted_streets(row: Mapping[str, Any]) -> tuple[tuple[float, float, float, float], ...]:
+    """The street lines s4 read on ``row`` that only a private road on other
+    land, or across the lot itself, makes (:data:`DOUBTFUL_STREET_KINDS`)."""
+    kinds = _street_kinds(row) or []
+    return tuple(
+        (float(e[0]), float(e[1]), float(e[2]), float(e[3]))
+        for e, kind in zip(json.loads(row.get("edges_json") or "[]"), kinds)
+        if len(e) >= 5 and e[4] == STREET_CLASS and kind in DOUBTFUL_STREET_KINDS
+    )
 
 
 def drive_lines_ft(row: Mapping[str, Any]) -> tuple[float, ...]:
@@ -16523,9 +16542,13 @@ STRIP_HELD_REACH = STRIP_REACH
 #: lines can push into failing: :data:`STRIP_MOVES` and the checks measured
 #: on the drawn plan after the fit (the steps at the doors, the drive's gap
 #: to a lot line and its way to a street, the frontage shares, the wall
-#: openings and the maximum front setback). A RED on any other check (a
-#: height, a lot size, the use) is the strip's whatever it does.
+#: openings and the maximum front setback), and whether the cars can turn: the
+#: strip narrows the court or sets the drive outside it, and the second look
+#: asks the car again of the court it draws (FOLLOWUPS 601: 1S124AD04300). A
+#: RED on any other check (a height, a lot size, the use) is the strip's
+#: whatever it does.
 STRIP_PLACED: frozenset[str] = STRIP_MOVES | {
+    "court_turns",
     foundation_cap.CHECK,
     foundation_cap.STAIR_CHECK,
     screen_mod.DRIVEWAY_LOT_LINE,
@@ -19905,7 +19928,8 @@ def _hose_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...
     """The street lines the hose may come in over (:func:`fire_checked`): the
     lot's own, and a private road's the yards do not count, which is still a
     road the truck may stand on (where it is one: the offset keeps only truck
-    roads)."""
+    roads). A line this reading doubts is a street too, where the lot asks it
+    (:attr:`QuadfitLot.hose_from_doubted`)."""
     streets: tuple[tuple[float, float, float, float], ...] = ()
     if lot.edges is not None:
         streets = tuple(
@@ -19913,7 +19937,26 @@ def _hose_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...
             for e in lot.edges.edges
             if e.cls in (EdgeClass.front, EdgeClass.street_side)
         )
-    return streets + tuple(a for a in lot.access if a not in streets)
+    streets += tuple(a for a in lot.access if a not in streets)
+    if lot.hose_from_doubted:
+        streets += tuple(a for a in lot.doubted_streets if a not in streets)
+    return streets
+
+
+def hose_from_every_street(lot: QuadfitLot) -> QuadfitLot | None:
+    """``lot`` with its hose measured from every street it touches in both its
+    readings, for a past plan tried again (:func:`flats.ingest.known_plan.
+    screened`, FOLLOWUPS 601); None where its second reading leaves none out.
+
+    A private road on a neighbour's land makes no yard of the lot's in that
+    reading, but the truck stands on it just the same (1S124AC02900: 128 ft of
+    hose from two private roads, 173 ft from the one left). Only where the hose
+    may start changes. Which roads carry a truck, and how far along them, is
+    read as for any other plan: narrow paving, dead ends, the lanes looked at
+    and the tie at a junction (:func:`fire_checked`)."""
+    if lot.second is None or lot.second_better or not lot.second.doubted_streets:
+        return None
+    return dataclasses.replace(lot, second=dataclasses.replace(lot.second, hose_from_doubted=True))
 
 
 def hose_starts_differ(lot: QuadfitLot, roads: Any) -> bool:
@@ -23237,6 +23280,7 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # that once more where that plan stood (FOLLOWUPS 526).
         known = functools.partial(
             known_plan.screened, run=strips, plans=known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
+            every_street=hose_from_every_street,
         )
         if lot.strip_reading == missed_streets.FOOTPATH:
             known = _known_by_reading(known, one_reading(run))

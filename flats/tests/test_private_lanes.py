@@ -110,6 +110,15 @@ def test_se_carlton_st_is_held_by_its_paving_not_by_name() -> None:
     assert not {"1S2E15DD  -01700", "1S2E15DD  -02000"} & set(reader_holds.load())
 
 
+def test_sw_75th_by_1s101dc04000_is_held_by_its_paving_and_its_end() -> None:
+    """The lane past the lot was on no list and 1S101DC04000 went GREEN on it (FOLLOWUPS 601)."""
+    mapped = LineString([(7624190.3, 678345.3), (7624184.6, 678236.4), (7624178.0, 677942.6)])
+    (lane,) = [ln for ln in private_lanes.load() if ln.line.hausdorff_distance(mapped) < 1.0]
+    assert lane.width_ft == 10 and private_lanes.Ends().at(mapped.coords[0]) == private_lanes.NONE
+    held = [p for p in _build(_lane(LANE, lane.width_ft, lane.turn)) if not p.stand]
+    assert sum(p.geom.length for p in held) == pytest.approx(LANE.length, abs=60.0)
+
+
 def test_the_lot_page_calls_no_street_private() -> None:
     """Some rows are public streets whose mapped line runs onto a private lot
     (SE Stephens, NE 155th, SE Briarfield): their lots' words may not say
