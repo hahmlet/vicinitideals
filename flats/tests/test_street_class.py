@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 
 from flats.geom.street_class import (
     CLASS_MAPS,
@@ -284,6 +284,48 @@ def test_a_street_the_map_leaves_out_is_quiet_only_where_openstreetmap_agrees() 
     assert edge_rank(ON_MAIN, unlisted_map(main_type=1450)) is None
     # A drawn street's own rank never asks OpenStreetMap.
     assert edge_rank(ON_OAK, unlisted_map(osm=None)) == 2
+
+
+def test_a_point_beside_the_joint_of_two_pieces_takes_the_class_both_carry() -> None:
+    """OpenStreetMap cuts a street where it bends, and a point outside the bend
+    is past the drawn end of both pieces (1S123DD10400, SW Garden Ln; FOLLOWUPS
+    596). Both residential: agreed. Anything else there: not."""
+    from dataclasses import replace as _replace
+
+    from flats.geom.corridor import Lines
+    from flats.geom.street_class import _osm_agrees, _samples
+
+    base = unlisted_map(osm=("residential",))
+    y = base.streets.lines[0].coords[0][1]
+    own = _samples(ON_MAIN)[1]
+    x = (ON_MAIN[0] + ON_MAIN[2]) / 2
+    side = 1.0 if ON_MAIN[1] > y else -1.0  # the lot's side of the street
+    joint = (x, y)
+    west = LineString([joint, (x - 300, y - side * 26)])  # bends away from the lot both ways
+    east = LineString([(x + 300, y - side * 26), joint])
+    here = Point(x + 0.5, ON_MAIN[1])
+    main = next(i for i, line in enumerate(base.streets.lines) if line.distance(Point(x, y)) < 1)
+
+    def agrees(*pieces: tuple[LineString, str]) -> bool:
+        m = _replace(base, osm=Lines.build([g for g, _ in pieces]), osm_classes=tuple(c for _, c in pieces))
+        return _osm_agrees([here], own, [main], m)
+
+    assert agrees((west, "residential"), (east, "residential"))
+    assert agrees((west, "residential"), (east, "living_street"))
+    # A service road at the joint is no piece of the street, on either side of the answer.
+    assert agrees((west, "residential"), (east, "residential"), (west, "service"))
+    assert not agrees((west, "residential"), (east, "service"))
+    # They differ, or one of them has nothing drawn: the stricter.
+    for busier in ("unclassified", "tertiary", "primary"):
+        assert not agrees((west, "residential"), (east, busier))
+        assert not agrees((west, "residential"), (east, "residential"), (east, busier))
+    assert not agrees((west, "residential"))
+    # Two ends that do not meet, and a side street off the joint, are not one street going on.
+    apart = LineString([(x + 306, y - side * 26), (x + 6, y)])
+    assert not agrees((LineString([(x - 6, y), (x - 300, y - side * 26)]), "residential"), (apart, "tertiary"))
+    assert not agrees((west, "residential"), (LineString([joint, (x, y - side * 300)]), "residential"))
+    # Beside a drawn piece, the joint is not asked.
+    assert agrees((LineString([(x - 300, y), (x + 300, y)]), "residential"), (east, "tertiary"))
 
 
 def test_the_loader_keeps_metros_whole_file_and_reads_the_snapshots_openstreetmap(tmp_path) -> None:

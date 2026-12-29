@@ -88,6 +88,7 @@ from flats.geom.corridor import (
     COINCIDE_FT,
     CORRIDOR_REACH_FT,
     FRONT_REACH_FT,
+    PARALLEL_TOL_DEG,
     SAMPLES,
     STREET_CLASS,
     STREETS_KEY,
@@ -1395,16 +1396,52 @@ def _osm_agrees(points: Sequence[Any], own: float, on: Sequence[int], cmap: Clas
     line on that street, and every one that does is residential. A busier
     class there, a street with no OpenStreetMap road, or a snapshot without
     the roads is not agreement. ``service`` roads are ignored and never agree
-    on their own."""
+    on their own. A point beside the joint of two pieces of the street, and so
+    beside neither, takes the class both carry (:func:`_osm_joint`)."""
     if cmap.osm is None:
         return False
     feet = feet_of(points, on, cmap.streets)
-    for beside, foot in zip(abreast_of(points, own, cmap.osm, CORRIDOR_REACH_FT), feet):
+    for point, beside, foot in zip(points, abreast_of(points, own, cmap.osm, CORRIDOR_REACH_FT), feet):
         found = {cmap.osm_classes[i] for i, _ in beside if cmap.osm.lines[i].distance(foot) <= COINCIDE_FT}
         found.discard("service")
+        if not found:
+            found = _osm_joint(point, own, foot, cmap)
         if not found or not found <= OSM_LOCAL:
             return False
     return True
+
+
+#: How near two OpenStreetMap pieces' drawn ends lie to be one joint: a shared
+#: node is written once, to the same figures, so this is rounding alone.
+JOINT_FT = 0.1
+
+
+def _osm_joint(point: Any, own: float, foot: Any, cmap: ClassMap) -> set[str]:
+    """The classes OpenStreetMap gives the street at a ``point`` beside the
+    JOINT of two of its pieces. OpenStreetMap cuts one street into pieces, and
+    where they meet at a bend a point on the outside of it is past the drawn
+    end of both, so abreast of neither (1S123DD10400: SW Garden Ln, residential
+    on both sides of the joint, read as a street with no road; FOLLOWUPS 596).
+
+    Empty -- a silent source, as before -- unless two pieces that run on along
+    the lot line meet there. Every piece ending beside the point on that street
+    answers, so two that differ, or a busier one, are not agreement; a
+    ``service`` road is no piece of the street."""
+    osm = cmap.osm
+    assert osm is not None
+    ends: list[tuple[Any, str]] = []
+    for i in osm.near(foot, COINCIDE_FT):
+        line, kind = osm.lines[i], cmap.osm_classes[i]
+        d = line.project(point)
+        if kind == "service" or 0.0 < d < line.length or line.distance(point) > CORRIDOR_REACH_FT:
+            continue
+        inside = min(5.0, line.length)
+        end, back = (0.0, inside) if d <= 0.0 else (line.length, line.length - inside)
+        a, b = line.interpolate(end), line.interpolate(back)
+        if bearing_delta(own, bearing_deg(a.x, a.y, b.x, b.y)) <= PARALLEL_TOL_DEG:
+            ends.append((a, kind))
+    met = any(a.distance(b) <= JOINT_FT for k, (a, _) in enumerate(ends) for b, _ in ends[:k])
+    return {kind for _, kind in ends} if met else set()
 
 
 def _rank_at(point: Any, own: float, cmap: ClassMap) -> int | None:
