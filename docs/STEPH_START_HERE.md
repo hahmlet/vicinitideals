@@ -1,20 +1,25 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-28, 9 AM PT. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-28, evening. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
-- **Live now (December 28):** 15,177 green lots, 29,541 yellow, 543,097 red.
-- **How sure are we?** 615 of the new green lots were read by eye: 588 right, 10 wrong, 17 doubtful. The causes were searched for across all the new ones and those lots held.
-- **Parking not proven on about 2,285 Portland greens:** the ones with the building end-on to the street and one row of stalls beside it. The parking lane as drawn is too short for a car to turn. The fix is built: about 96% should stay green with a longer lane, and about 95 lots turn yellow.
-- **Next release:** that parking fix, front steps that stood on private roads, and the footpath rule. Its scan takes 2 to 3 hours.
-- **Skip for now:** 1S2E15DD -02100 (SE Carlton St) shows green but turns yellow in the next release.
+- **Live now (December 28, second release of the day):** 15,165 green lots, 29,553 yellow, 543,097 red.
+- **Parking is now proven on the Portland greens that were in doubt.** Every green with parking beside the building has a layout where a car can turn around. About 2,250 kept their green on a better layout; about 50 turned yellow.
+- **How sure are we?** All 71 new greens were read by eye: 67 right, and the other 4 were held yellow before going live. 60 of the redrawn plans were read: all right.
+- **Skip for now: 19 lots show green but turn yellow in the next release.**
+  - A thin strip of someone else's land lies between the lot and its street: 1S2E10AB -05500, 1S2E10AB -06800, 1S2E11CB -03200, 1S2E11DA -07400, 1S2E14AC -02600, 1S2E14BD -01700, 1S2E15AA -04400, 1S2E15AB -10900, 1S2E15AC -10200, 1S2E15BA -01700, 1S2E15BA -01800, 1S2E15BD -00400.
+  - They need the extra end-wall windows but aren't true corner lots: 1N1E22DC -09400, 1N1E14AB -02000, 1S3E06CA -08800, 22E09BC02702, 1N119DB03600, 1S120DD00600, 1S1E19DC -07400.
+- **Still being checked:** at least 18 greens on private lanes that may be too narrow or too long for a fire truck, and about 29 measured on an aerial photo that sits a few feet out of place.
+- **Next release:** those checks, a second look at lots red because of parking or back steps, 18 lots with a curved street edge that turn green, and a faster way to load each release.
 - **After that:** the check for a second building of four on Portland lots. In the trial, 6 of 60 lots had room for 8 homes.
-- **Also running:** the suburb street-parking count (due by December 29, information only).
+- **Also running:** the suburb street-parking count (now expected December 29 or later, information only), and tests to make the scans faster.
 
 ## Waiting on your answer
 
-Nothing right now.
+1. **Alleys that exist only on the map (unincorporated Clackamas County).** Behind 12E29CA07700 and 12E29CA07800 the map shows an alley, but on the ground it is fenced lawn with sheds and a garage on it. The county sends cars to an alley only when it is a built one. In November you said to use an unpaved alley anyway, but this one is blocked. May we treat a lot like this as having no alley, and use its street?
+   - Yes (my pick): these two turn green. Two people read the photos, and their street plans pass everything else.
+   - No: they stay yellow.
 
 ## For you to do, when you like
 
