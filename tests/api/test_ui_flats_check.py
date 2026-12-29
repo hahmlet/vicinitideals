@@ -706,14 +706,77 @@ def test_a_cards_set_aside_surveys_one_layers_reading_queue_not_all(monkeypatch)
 
     monkeypatch.setattr(worklist, "cards", counting)
     check._set_aside_in.cache_clear()
+    check._aside_in_queue.cache_clear()
+    layer_id = check._store().layer_of(document)
+    # Another document of the same city: a card's pages come from several.
+    other = next(d for d in check._store().documents() if d != document and check._store().layer_of(d) == layer_id)
     try:
         check._set_aside_in(document)
         check._set_aside_in(document)
+        check._set_aside_in(other)
     finally:
         check._set_aside_in.cache_clear()
+        check._aside_in_queue.cache_clear()
 
     # A section file sits in a chapter folder, so its layer is not its folder.
-    assert calls == [check._store().layer_of(document)]
+    assert calls == [layer_id]
+
+
+async def test_after_the_warming_a_citys_first_card_surveys_nothing(client, session, monkeypatch):
+    """FOLLOWUPS 594: the first city page after a restart took 52 s."""
+    from flats.encode import dispositions, worklist
+
+    await _login(client, session)
+    real = check._layers()
+    monkeypatch.setattr(check, "_layers", lambda: {LAYER: real[LAYER]})
+    check._set_aside_in.cache_clear()
+    check._aside_in_queue.cache_clear()
+    check.warm_cities()
+
+    def again(*_args, **_kwargs):
+        raise AssertionError("read again for the page")
+
+    monkeypatch.setattr(worklist, "cards", again)
+    monkeypatch.setattr(dispositions, "rulings", again)
+    try:
+        response = await client.get(f"/flats/check/{LAYER}")
+        assert response.status_code == 200 and "check-box-value" in response.text
+    finally:
+        check._set_aside_in.cache_clear()
+        check._aside_in_queue.cache_clear()
+
+
+def test_a_restart_never_asks_a_citys_website_for_a_book(monkeypatch, tmp_path):
+    """A book this server does not hold, or holds in another edition, waits for a person's card."""
+    from flats.provenance import books, fetch
+
+    asked: list[str] = []
+    monkeypatch.setattr(fetch, "fetch_source", lambda url, *a, **k: asked.append(url))
+    monkeypatch.setattr(books, "CACHE", tmp_path)
+    gresham = check._layers()["or/multnomah/gresham"]
+    monkeypatch.setattr(check, "_layers", lambda: {gresham.layer: gresham})
+    document = next(r["document"] for r in check._rows(gresham, set()) if not r["web"])
+    assert not check._book_here(document)
+    check.warm_cities()
+    (tmp_path / books.cache_path(check._store().load(document).url).name).write_bytes(b"%PDF- another edition")
+    assert not check._book_here(document)
+    check.warm_cities()
+    assert asked == [] and len(list(tmp_path.iterdir())) == 1
+
+
+def test_one_city_that_cannot_be_warmed_leaves_the_others(monkeypatch):
+    built: list[str] = []
+
+    def card(layer, _ask):
+        built.append(layer.layer)
+        raise RuntimeError("no page map")
+
+    layers = {k: check._layers()[k] for k in ("or/multnomah/gresham", "or/clackamas/gladstone")}
+    monkeypatch.setattr(check, "_layers", lambda: layers)
+    monkeypatch.setattr(check, "_card", card)
+    monkeypatch.setattr(check, "_book_here", lambda _document: True)
+    check.warm_cities()
+    assert built == ["or/multnomah/gresham", "or/clackamas/gladstone"]  # the biggest first
 
 
 async def test_an_exempt_standard_is_asked_as_not_applying(client, session, monkeypatch):

@@ -5279,6 +5279,7 @@ async def flats_lots(
     # A run of one design has one answer a lot: asking for that design by name is
     # asking for the best one, and need not group the whole run again (17 to 20 s).
     use_stored_best = has_best_rows and (picked is None or designs == [picked])
+    of_design = None if use_stored_best else picked
     condition_row = FlatsLotBest if use_stored_best else FlatsLot
     lot_id_col = condition_row.id if condition_row is FlatsLot else condition_row.lot_id
     conditions = _lot_conditions(jurisdiction, zone, q, lot=condition_row)
@@ -5328,7 +5329,7 @@ async def flats_lots(
             counts = await _lot_counts(
                 session,
                 chosen.id,
-                picked,
+                of_design,
                 conditions,
                 price,
                 stored=use_stored_best,
@@ -5341,7 +5342,7 @@ async def flats_lots(
             ctx["lots"] = await _lot_rows(
                 session,
                 chosen.id,
-                picked,
+                of_design,
                 conditions,
                 colour,
                 page,

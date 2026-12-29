@@ -19,6 +19,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services import flats_lot_flags
 from scripts.flats_load_bridge import (
     assessor_facts,
     LOT_COLUMNS,
@@ -814,6 +815,8 @@ async def test_a_load_leaves_fresh_statistics_on_the_lots_pages_lookup_tables(
     run_dir, s4, s5o, results = _make_run(tmp_path)
     rows = pd.read_parquet(run_dir / "lots.parquet")
     rows["forms"] = json.dumps({"apartment": {"colour": "green"}, "townhomes": {"colour": "red"}})
+    rows["tight_fit"], rows["colour"], rows["binds"] = True, "red", "[]"
+    rows["flags"] = json.dumps([{"code": "STATE-WAIVER", "by": "STATE_WAIVER_ROOF"}, {"code": "DRIVE-STEEP"}])
     rows.to_parquet(run_dir / "lots.parquet", index=False)
     bundle = tmp_path / "bundle"
     export(run_dir, bundle, s4=s4, s5o=s5o, quadfit_results=results)
@@ -830,6 +833,16 @@ async def test_a_load_leaves_fresh_statistics_on_the_lots_pages_lookup_tables(
     )
     # The statistics name the run just loaded, on both tables.
     assert dict(seen.all()) == {t: f"{{{report['run_id']}}}" for t in ("lot_best", "lot_works_as")}
+    # The flag filters' table is filled for the run too, and the run says for which flags (FOLLOWUPS 594).
+    codes = await session.execute(text("SELECT lot_flag_codes FROM flats.runs WHERE id = :r"), {"r": report["run_id"]})
+    assert codes.scalar_one() == list(flats_lot_flags.CODES)
+    kept = await session.execute(
+        text("SELECT code, reason, count(*) FROM flats.lot_flags WHERE run_id = :r GROUP BY 1, 2"),
+        {"r": report["run_id"]},
+    )
+    results = report["results_inserted"]
+    assert sorted(kept.all()) == [("STATE-WAIVER", "STATE_WAIVER_ROOF", results), ("fit.tight", "", results)]
+    assert report["lot_flags_written"] == 2 * results > 0
 
 
 @pytest.mark.asyncio

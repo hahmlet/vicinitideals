@@ -16,6 +16,8 @@ Run:
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 import pytest
 from playwright.sync_api import Page, expect
 
@@ -387,6 +389,64 @@ def test_the_state_waiver_filter_finds_red_lots_that_say_the_city_must_waive_the
         pytest.skip("this run was assigned before the state's waiver was read")
     page.locator("#lot-table tbody tr td a").first.click()
     expect(page.locator("[data-flag='STATE-WAIVER']").first).to_contain_text("must waive it on request")
+
+
+#: What the server may take to answer one Lots filter, first time asked. The bare
+#: page takes about 1 s; "State waiver" took 12 to 38 (FOLLOWUPS 594).
+_ANSWER_MS = 5_000
+
+
+def _open_in_time(page: Page, url: str) -> None:
+    """Open a Lots page ONCE and hold the server to its time. A slow first answer
+    leaves the data in memory and the next one passes, so nothing here asks twice."""
+    page.goto(url, timeout=60_000)
+    took = page.evaluate("performance.getEntriesByType('navigation')[0].responseEnd")
+    assert not page.get_by_text("took too long").count(), f"{url}: the page gave up"
+    assert not page.locator("#lots-failed").count(), f"{url}: the list could not be read"
+    expect(page.locator("#lot-counts")).to_be_visible()
+    assert took < _ANSWER_MS, f"{url}: {took / 1000:.1f} s"
+
+
+def test_no_filter_or_sort_is_slow_the_first_time_it_is_asked(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 594: every choice of every box on the page, each opened once."""
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots")
+    if page.get_by_text("No completed run has been loaded").count():
+        pytest.skip("no run loaded on this instance")
+
+    def choices(name: str) -> list[str]:
+        return page.locator(f"select[name='{name}'] option").evaluate_all("els => els.map(e => e.value).filter(v => v)")
+
+    asked = [
+        f"{name}={quote(value, safe='')}"
+        for name in ("waiver", "windows", "form", "occupancy", "design")
+        for value in choices(name)
+    ]
+    assert any(q.startswith("waiver=") for q in asked) and any(q.startswith("windows=") for q in asked)
+    asked += [f"{box}=1" for box in ("tight", "church", "hold", "nearby", "ppu")]
+    asked += ["sort=ppu", "sort=ppu&ppu=1", "colour=green", "colour=red&page=200", "q=2833", "zone=R5",
+              "jurisdiction=or%2Fmultnomah%2Fportland", "tight=1&colour=green", "waiver=yes&colour=red"]
+    slow = []
+    for query in asked:
+        try:
+            _open_in_time(page, f"{base_url}/flats/lots?{query}")
+        except AssertionError as exc:
+            slow.append(str(exc).splitlines()[0])
+    assert slow == []
+
+
+def test_the_flag_filters_are_as_quick_on_the_runs_kept_to_fall_back_on(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 594: a run loaded before the lookup table was filled for it still
+    answers, slowly. Nobody opens these runs, so nothing has warmed them."""
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots")
+    links = page.locator("a[href^='/flats/lots?run=']").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+    runs = sorted({href.split("run=", 1)[1] for href in links if href.split("run=", 1)[1].isdigit()})
+    if not runs:
+        pytest.skip("only one run on this instance")
+    for run in runs:
+        for query in ("waiver=yes", "windows=short", "tight=1"):
+            _open_in_time(page, f"{base_url}/flats/lots?run={run}&{query}")
 
 
 def test_no_green_lot_says_it_seats_no_cars(logged_in_page: Page, base_url: str) -> None:

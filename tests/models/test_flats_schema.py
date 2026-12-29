@@ -120,6 +120,9 @@ def test_flats_tables_are_in_their_own_schema() -> None:
         # Lots the map calls vacant, checked against newer records and priced
         # off nearby land sales (0172, FOLLOWUPS 550). A label, never a colour.
         "lot_vacant",
+        # How many homes are shown to fit on a lot together (0173, FOLLOWUPS
+        # 561): divides the price per home, never a colour.
+        "lot_homes",
         # Church land (0168, FOLLOWUPS 293): a tag from OpenStreetMap's places
         # of worship that Steph filters on and the on-hold rule reads, never a colour.
         "lot_church",
@@ -144,6 +147,9 @@ def test_flats_tables_are_in_their_own_schema() -> None:
         # Per run, whether each result is green as an apartment / as townhomes
         # (0147), so the "Works as" filter does not group the results' JSON.
         "lot_works_as",
+        # Per run, the lots that carry a flag the Lots page filters by (0174),
+        # so those filters do not read every result's JSON.
+        "lot_flags",
         # Per run and lot, the best verdict/colour plus list sort/filter keys
         # (0149), so /flats/lots avoids grouping every result row each time.
         "lot_best",

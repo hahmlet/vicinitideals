@@ -17,7 +17,7 @@ from httpx import AsyncClient
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.flats import FlatsLot, FlatsLotChurch, FlatsLotOccupancy, FlatsLotResult
+from app.models.flats import FlatsLot, FlatsLotChurch, FlatsLotOccupancy, FlatsLotPrice, FlatsLotResult
 from flats.ingest.church import CHURCH, COLUMNS
 from flats.ingest.sleep import HOLD_WORDS
 from scripts.flats_lot_church import load
@@ -35,6 +35,9 @@ async def _lot(session: AsyncSession, tlid: str) -> FlatsLot:
 
 async def _big(session: AsyncSession, tlid: str, area: float) -> None:
     await session.execute(update(FlatsLot).where(FlatsLot.tlid == tlid).values(area_sqft=area))
+    # The loader stores the size beside the price too, and the filter reads it there.
+    lot = await _lot(session, tlid)
+    session.add(FlatsLotPrice(lot_id=lot.id, snapshot_id=lot.snapshot_id, area_sqft=area))
     await session.commit()
 
 
