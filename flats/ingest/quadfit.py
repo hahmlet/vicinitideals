@@ -12562,16 +12562,22 @@ def screen_lot(
     And a lot all of that leaves RED or held on the parking's share of a
     street is all of it once more with that check waiting for another layout,
     taken only where its colour is the better
-    (:func:`flats.ingest.cap_waits.checked`, FOLLOWUPS 577)."""
+    (:func:`flats.ingest.cap_waits.checked`, FOLLOWUPS 577).
+
+    One RED through both, where the turn into its parking answered as if the
+    drive were in line leaves it a plan, is then that plan, YELLOW at best
+    (:func:`flats.ingest.lane_in_line.held`, FOLLOWUPS 575)."""
 
     def screened(here: QuadfitLot, some: Sequence[Design], held: Any = rules) -> list[Screened]:
         return _screen_lot_at(
             here, some, rules=held, policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )
 
-    def whole(at: QuadfitLot, asked: Sequence[Design]) -> list[Screened]:
+    unshown: dict[str, tuple[Screened, float]] = {}
+
+    def whole(at: QuadfitLot, asked: Sequence[Design], first: Sequence[Screened]) -> list[Screened]:
         got = lane_in_line.checked(
-            at, asked, screened(at, asked), rules=rules,
+            at, asked, first, rules=rules, unshown=unshown,
             again=lambda here, design, held: next(iter(screened(here, [design], held)), None),
         )
         return silent_drive.checked(
@@ -12582,10 +12588,12 @@ def screen_lot(
             in_yard=_in_silent_side_yard,
         )
 
-    return cap_waits.checked(
-        lot, designs, whole(lot, designs), again=lambda here, design: next(iter(whole(here, [design])), None),
-        streets=_capped_streets,
+    first = screened(lot, designs)
+    got = cap_waits.checked(
+        lot, designs, whole(lot, designs, first), first=first, streets=_capped_streets,
+        again=lambda here, design: next(iter(whole(here, [design], screened(here, [design]))), None),
     )
+    return lane_in_line.held(got, unshown)
 
 
 def _screen_lot_at(
