@@ -131,8 +131,9 @@ SAID = (WRONG, HELD, RIGHT)
 #: What of the room a plan kept for its steps is asked for with its spot
 #: (:class:`flats.designs.model.StairRoom`): the court's and the flank's, and
 #: the court turn fixes it passed over, which set how deep the court is
-#: (1S111DD01900). Its long faces' own strips are the spot's to answer.
-ROOM = ("court_ft", "flank_ft", "short_ft", "fixes_tried")
+#: (1S111DD01900), and which side of its aisle the stalls stood on. Its long
+#: faces' own strips are the spot's to answer.
+ROOM = ("court_ft", "flank_ft", "short_ft", "fixes_tried", "by_wall")
 
 
 def of_row(row: Mapping[str, Any]) -> dict[str, dict[str, Any]]:

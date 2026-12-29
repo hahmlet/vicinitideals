@@ -257,9 +257,6 @@ lots:
   "22E17DA01200": {item: 576, why: "the only driveway seen to the house on the southwest side crosses the rear of this lot, and the corner of the parking is drawn right at its edge; nobody has measured how wide a strip it takes"}
   # The 16 lots held here for a wall short of window on a street line the lot map misses came off when the window check
   # began to read the lines the screen reads (FOLLOWUPS 582): it holds them itself.
-  # GREEN on the plan of an earlier release, whose parking beside the building was never asked to turn. Asked now, that plan fails and
-  # the ones tried lift the back steps too high; not every parking layout was tried, so it is not RED either (FOLLOWUPS 585, 2026-12-28).
-  "1N1W01AC  -03700": {item: 585, why: "we have not yet found a plan for this lot where cars can turn around and the back steps are still low enough"}
   # Read among rel38's new GREENs, 2026-12-28.
   "1S2E21CC  -03400": {item: 589, why: "the back ten feet or so of this lot is fenced off and holds two sheds that cross onto the rear neighbour's land, and the drawn parking stands on it; someone must find out who holds that ground"}
   # Their private strip was measured on an aerial that sits about 3.6 ft west and 2.2 ft north of the lot lines (FOLLOWUPS 586).

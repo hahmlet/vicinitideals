@@ -88,6 +88,9 @@ class Needs:
     side_lines: frozenset[Line]
     #: Paving the plan may still add, square feet.
     spare_sqft: float
+    #: Whether the plan stands its stalls against the building, for its steps
+    #: (:func:`by_wall`): the one arrangement then asked about.
+    by_wall: bool = False
 
     def openings(self, length_ft: float, depth_ft: float, width_ft: float) -> tuple[Opening, ...] | None:
         """The places a drive ``width_ft`` wide may meet a court drawn
@@ -104,7 +107,8 @@ class Needs:
             if row > length_ft + TOL_FT or self.gap_ft + deep + aisle > depth_ft + TOL_FT:
                 continue
             if width_ft >= aisle:
-                return None
+                # (Any place would do, but not the one arrangement asked for.)
+                return () if self.by_wall else None
             # The aisle runs past the planted end nearest the street too.
             room = max(0.0, length_ft - row) + self.ends_ft / 2
             key = (float(self.shape.stalls), self.shape.stall_w_ft + fix.stall_ft, deep, aisle, fix.dead_end_ft)
@@ -117,7 +121,8 @@ class Needs:
                 off = drive.offset_ft + (drive.drive_ft - width_ft) / 2
                 off = min(max(off, 0.0), aisle - width_ft)
                 flare = max(0.0, drive.flare_ft - room)
-                found.append(Opening(past, past + aisle, past + off, flare))
+                if not self.by_wall:
+                    found.append(Opening(past, past + aisle, past + off, flare))
                 found.append(Opening(by, by + aisle, by + aisle - off - width_ft, flare))
         return tuple(sorted(dict.fromkeys(found), key=lambda o: o.flare_ft))
 
@@ -134,7 +139,7 @@ class Needs:
                 continue
             start = max(0.0, length_ft - row) + self.ends_ft / 2
             past, by = depth_ft - deep - aisle, min(self.gap_ft + deep, depth_ft - aisle)
-            for lo, over in ((past, True), (by, False)):
+            for lo, over in ((by, False),) if self.by_wall else ((past, True), (by, False)):
                 found.append(
                     end_bend.Row(lo, lo + aisle, over, start, pitch, self.shape.stalls, self.shape.stall_w_ft + fix.stall_ft, deep)
                 )
@@ -143,8 +148,10 @@ class Needs:
     def runs_on(self, length_ft: float, depth_ft: float) -> bool:
         """Whether a court ``length_ft`` along its row and ``depth_ft`` deep
         runs on past the row as far as the turning ledger's own court does,
-        given room to turn it is deep enough for."""
-        return any(
+        given room to turn it is deep enough for. Never said of a court asked
+        for with its stalls against the building: no drive says which side of
+        it the aisle meets the street on."""
+        return not self.by_wall and any(
             self.gap_ft + self.shape.stall_d_ft + self.shape.aisle_ft + fix.aisle_ft <= depth_ft + TOL_FT
             and length_ft - self.shape.stalls * (self.pitch_ft + fix.stall_ft) - fix.dead_end_ft - self.ends_ft / 2 >= END_RUN_FT
             for fix in self.fixes
@@ -231,6 +238,13 @@ def _number(value: Any) -> float | None:
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
+def by_wall(s: Any) -> bool:
+    """Whether ``s``'s court beside the building is asked for with its stalls
+    against the building (:attr:`flats.designs.model.StairRoom.by_wall`)."""
+    room = getattr(s.design, "stairs", None)
+    return room is not None and room.by_wall and s.fit is not None and bool(s.fit.beside)
+
+
 def needs(s: Any, gap_ft: float) -> Needs | None:
     """What ``s``'s court asks of a drive to its end; None where it is not the
     one row behind the building, or beside it (FOLLOWUPS 573: its aisle is fed
@@ -250,9 +264,11 @@ def needs(s: Any, gap_ft: float) -> Needs | None:
         ends_ft = court_across(s.design, s.rules, facts.alley, corner=facts.corner, turning=False).island_ends_ft
         return Needs(
             shape=court.turn_shape, pitch_ft=court.stall_ft - court.fix.stall_ft, ends_ft=ends_ft,
-            fixes=court.fixes, gap_ft=court.gap_ft, caps_pct=_caps(s),
+            # Where the row stands says which ground its cars leave free: the
+            # court taken, and no other the drawing would hold.
+            fixes=(court.fix,) if by_wall(s) else court.fixes, gap_ft=court.gap_ft, caps_pct=_caps(s),
             side_lines=frozenset(_line(e) for e in s.lot.edges.of_class(EdgeClass.street_side) if not e.alley),
-            spare_sqft=_spare_sqft(s),
+            spare_sqft=_spare_sqft(s), by_wall=by_wall(s),
         )
     across = court_across(s.design, s.rules, facts.alley, corner=facts.corner)
     if not across.stalls or not isinstance(across.turn_shape, Shape):
@@ -278,4 +294,4 @@ def _spare_sqft(s: Any) -> float:
     return float(math.floor(min(spare, default=math.inf))) if spare else math.inf
 
 
-__all__ = ["KeptOff", "Needs", "Opening", "kept_off", "needs"]
+__all__ = ["KeptOff", "Needs", "Opening", "by_wall", "kept_off", "needs"]
