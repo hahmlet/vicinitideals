@@ -1,0 +1,11 @@
+# 628. Driveway spacing does not see private lanes only OpenStreetMap shows
+
+**Tags:** [Claude] [scan: YES -- toward yellow, possible wrong greens]
+
+Found 2026-12-30 by Read-42B (../vicinitideals-worktrees/rel42.reading/batch1.read-B.csv). Unincorporated Clackamas asks 25 ft between a new drive and other accesses on both sides of the road (roadway.220.txt#L25-L29, L39). The spacing check does not measure to private lanes that only OpenStreetMap shows.
+
+- rel42: 22E18AA00800, 5745 SE McNary Rd, about 10 ft from a lane across the road. Held by name; sliding the drive 15 ft south would cure it.
+- Live GREENs measured under 25 ft, not read: 21E02DD07600, 22E19AC03800, 21E02BB00800, 21E02DA02700, 22E18AA00803. Probably the lot's own drive: 21E02BB01900, 22E19BB04200, 12E32DC01600.
+- Only 314 of 1,012 live GREENs there could be measured (drawn drive reaches the lot line). Script: /root/read42b/rd4.py on 137.
+
+**Next:** read the named lots, measure the other 698 and the other places with a spacing figure, then make the check read these lanes in placement so the drive can slide clear.
