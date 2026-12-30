@@ -10,7 +10,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 - **Next release:** about 187 greens found doubtful since will turn yellow, about 20 of them at $100,000 a home or less. The main reasons are private roads beside the building, more unmaintained Portland streets, and neighbours' driveways on the lot. It also carries a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
 - **Release after that:** work meant to win greens back, mostly in Portland and Oregon City.
 - **New rules on January 1:** the state law change opens no new lots for us. The new Portland and Washington County area codes are read and nothing in them is stricter for four homes. The Clackamas side is being read.
-- **Price per home:** 174 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
+- **Price per home:** 176 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
 - **Plain wording:** the banner and the notes on lot pages no longer show technical map names.
 
 ## Waiting on your answer
