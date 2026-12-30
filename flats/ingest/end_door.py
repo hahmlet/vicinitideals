@@ -13,7 +13,11 @@ back corner, is ``flats/config/foundation.yaml``'s.
 :func:`wall_of` finds the end wall that faces the street on a drawing;
 :func:`looks` says which way it looks, for the doors' steps
 (:mod:`flats.ingest.foundation_cap`) and the distance from its openings to a
-lot line (:mod:`flats.ingest.wall_openings`). :func:`checked` is the screen's
+lot line (:mod:`flats.ingest.wall_openings`). Where a place's list of design
+features is met only by a home standing near its front yard setback (Oregon
+City, FOLLOWUPS 606), a plan too far back has no such wall (:func:`near_front`):
+the search then slides it forward (:func:`flats.ingest.door_spot.doors_placed`),
+or it is held. :func:`checked` is the screen's
 last look at a lot held on its doors: the whole screen once more with that door
 on the building, taken where it is GREEN, or, held there by a yard check alone,
 stood where the yard is left (:mod:`flats.ingest.end_spot`). Whether the place's text takes one
@@ -31,7 +35,7 @@ from flats.foundation import doors
 from flats.foundation import settings as foundation_settings
 from flats.ingest import end_spot
 from flats.ingest.finished_forms import APARTMENT, TOWNHOMES
-from flats.rules import end_door
+from flats.rules import end_door, street_features
 from flats.score import flags as flag_plan
 
 #: How far a drawn end wall's length may stand off the design's ``depth`` (ft).
@@ -81,7 +85,10 @@ def wall_of(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[Wall, tup
     near enough. Where it is the front, the end door is not, and the other
     three front doors, which stand on it, must face that street as the code
     asks. Where no long side is found to face a street the plan is not
-    understood, and it fails."""
+    understood, and it fails.
+
+    Nor where the home stands farther from its front yard setback than the
+    place's list of design features lets it (:func:`near_front`)."""
     from shapely.geometry import LineString
 
     from flats.ingest import quadfit as q
@@ -94,13 +101,17 @@ def wall_of(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[Wall, tup
     ends = _ends(ring, float(s.design.footprint.depth_ft))
     if not ends:
         return None
+    place = end_door.read(s.rules, s.design).place
+    own = None if place is None or place.features is None else place.features.near_front_ft
+    if own is not None and not near_front(s, ring, own):
+        return None
     lines, runs, _ = q._door_faces(s, s.lot)
     faced = q.walls_facing(ring, ends, lines, limit, runs, court=plan.get("court"))
     if not faced:
         return None
     streets = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lines]
     streets += [LineString(r) for r in runs if len(r) >= 2]
-    within = getattr(end_door.read(s.rules, s.design).place, "within_ft", None)
+    within = getattr(place, "within_ft", None)
     for near in sorted(faced, key=lambda w: min(LineString(w).distance(line) for line in streets)):
         far = next(w for w in ends if w != near)
         (ax, ay), (bx, by) = near
@@ -121,6 +132,52 @@ def wall_of(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[Wall, tup
         if stands_near:
             return near, out
     return None
+
+
+def _fronts(s: Any) -> list[list[Wall]]:
+    """The lines the front yard is measured from: of the front street on a corner,
+    each street's by itself where nobody can say which one that is, or which the
+    owner takes. Empty where the lot has none."""
+    from flats.geom.corner import code_fronts, is_corner, name_front
+    from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, bearing_delta
+    from flats.score.paper import front_lot_line_rule
+
+    edges = s.lot.edges
+    if edges is None:
+        return []
+    named: Sequence[float | None] = (None,)
+    if (front := getattr(s, "front_deg", None)) is not None:
+        named = (float(front),)
+    elif is_corner(edges):
+        named = code_fronts(edges, front_lot_line_rule(s.rules)) or tuple(float(b) for b in edges.front_bearings)
+    return [
+        [
+            ((e.x1, e.y1), (e.x2, e.y2))
+            for e in (edges if f is None else name_front(edges, f)).of_class(EdgeClass.front)
+            if not e.alley and (f is None or bearing_delta(e.bearing_deg, f) <= BEARING_CLUSTER_TOL_DEG)
+        ]
+        for f in named
+    ]
+
+
+def near_front(s: Any, ring: Sequence[Sequence[float]], within_ft: float) -> bool:
+    """Whether the home drawn at ``ring`` stands with a room within ``within_ft``
+    of the front yard setback (Oregon City 17.14.040.A.21), read the strict way
+    where the code is silent: off the front lot line as it is today, which holds off
+    the line left once a strip is given to the road too, the plan standing behind
+    that setback already; to the room, not the outside of its wall
+    (``wall_ft``); and from each street that may be the front. No where the
+    setback is not a number or the lot has no front line."""
+    from shapely.geometry import LineString, Polygon
+
+    yard = 0.0 if "setback_front_ft" in tuple(s.rules.exempted or ()) else s.rules.get("setback_front_ft")
+    if isinstance(yard, bool) or not isinstance(yard, (int, float)):
+        return False
+    building, reach = Polygon(ring), float(yard) + within_ft - street_features.load().wall_ft
+    fronts = _fronts(s)
+    return bool(fronts) and all(
+        any(building.distance(LineString(line)) <= reach for line in lines) for lines in fronts
+    )
 
 
 def _long_walls(near: Wall, far: Wall, ahead: tuple[float, float]) -> tuple[Wall, Wall]:
@@ -295,4 +352,4 @@ def checked(
     return out
 
 
-__all__ = ["KEY", "TRIED", "checked", "looks", "marked", "missed", "shown", "stands", "wall_of"]
+__all__ = ["KEY", "TRIED", "checked", "looks", "marked", "missed", "near_front", "shown", "stands", "wall_of"]

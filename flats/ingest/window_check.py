@@ -12,6 +12,8 @@ street lines (quadfit's ``s4_lots.parquet``). No scan is needed.
 * ``flats/config/building_glass.yaml``: the sizes and the glass of both our
   buildings, wall by wall, for each design. A design change is one line there. A
   design with no block there is not judged: it is never read off another's walls.
+* ``flats/config/street_features.yaml``: the places whose building has grids in its
+  street-facing windows, and the clear glass they leave (FOLLOWUPS 606).
 
 **What it does to a lot.** With ``colour: hold`` in the rules a GREEN lot that
 misses, and that no ``approved`` building option clears, is YELLOW, never RED (Steph,
@@ -64,6 +66,7 @@ from flats.foundation.frame import Frame, frame
 from flats.ingest import missed_streets
 from flats.ingest.end_door_swap import UNREAD, Swap
 from flats.ingest.true_corner import meets
+from flats.rules import street_features
 
 ROOT = Path(__file__).resolve().parents[2]
 RULES = ROOT / "flats" / "config" / "window_rules.yaml"
@@ -155,6 +158,13 @@ class Glass:
     pieces: Mapping[str, tuple[tuple[str, int, bool], ...]]
     windows: Mapping[str, Mapping[str, float]]
     doors: Mapping[str, Mapping[str, Any]]
+    #: The walls whose windows have grids in them.
+    grids: tuple[str, ...] = ()
+
+    def _window(self, wall: str, name: str, how: str) -> float:
+        if how == "frame":
+            return self.windows[name]["frame"]
+        return street_features.load().grid_glass[name] if wall in self.grids else self.windows[name]["glass"]
 
     def has(self, wall: str, *, window: str, door: str, ground: bool = False) -> float:
         """Sq ft on ``wall`` that count the way a rule counts them (``door`` "none":
@@ -164,7 +174,7 @@ class Glass:
             if ground and not low:
                 continue
             if name in self.windows:
-                got += homes * self.windows[name]["frame" if window == "frame" else "glass"]
+                got += homes * self._window(wall, name, window)
                 continue
             d = self.doors[name]
             if door == "glass":
@@ -392,13 +402,20 @@ class Stand:
     front_street: tuple[str, ...]
     #: Ft of bare foundation along each wall, on average (:func:`bare_ground`).
     bare: Mapping[str, float] = field(default_factory=dict)
+    #: Whether the place's building has grids in the windows that face a street.
+    grids: bool = False
+
+    def of(self, glass: Glass) -> Glass:
+        """``glass`` as it stands here: with grids in its street walls, or none."""
+        return replace(glass, grids=self.street) if self.grids else glass
 
     def turned(self) -> Stand:
         """The plan turned end for end: every wall trades places with its opposite."""
         def flip(ws: Iterable[str]) -> tuple[str, ...]:
             got = {OPPOSITE[w] for w in ws}
             return tuple(w for w in WALLS if w in got)
-        return Stand(flip(self.street), flip(self.front_street), {OPPOSITE[w]: ft for w, ft in self.bare.items()})
+        bare = {OPPOSITE[w]: ft for w, ft in self.bare.items()}
+        return Stand(flip(self.street), flip(self.front_street), bare, self.grids)
 
     def group(self, name: str) -> tuple[str, ...]:
         if name == "street":
@@ -455,7 +472,7 @@ class Miss:
 def owed(rule: Rule, glass: Glass, at: Stand) -> list[tuple[Owe, Miss]]:
     """Each wall (or walls taken together) of ``glass`` standing ``at`` that
     ``rule`` reaches: what it has and what it owes, short or not."""
-    out = []
+    out, glass = [], at.of(glass)
     for o in rule.owes:
         walls = at.group(o.walls)
         area = dict(glass.ground if o.ground else glass.area)
@@ -801,7 +818,7 @@ def check(
         return Answer("unmeasured", why, rule)
     fr, at = pose
     bare, read = _bare(fr, row, ground)
-    at = replace(at, bare=bare)
+    at = replace(at, bare=bare, grids=street_features.grids(row.get("layer_id"), row.get("zone")) is not None)
     drawn = SIDE_DOOR if by_side_door(row) else STANDARD
     short = misses(rule, glass[drawn], at)
     near = nearly(rule, glass[drawn], at, rules.near)
@@ -844,7 +861,7 @@ def check(
                 continue
             wall = glass[name].area
             window = all(
-                sum(glass[name].has(w, window=o.window, door="none") for w in m.walls)
+                sum(at.of(glass[name]).has(w, window=o.window, door="none") for w in m.walls)
                 >= floor * sum(wall[w] + glass[name].wide_ft[w] * at.bare.get(w, 0.0) for w in m.walls)
                 for o, m in owed(less, glass[name], at) if o.share >= floor)
             if waived != YES and (window or not waived) and not misses(less, glass[name], at):

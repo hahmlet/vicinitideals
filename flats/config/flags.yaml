@@ -1489,6 +1489,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [END_DOOR]
+  WINDOW-GRIDS:
+    description: "This city's list of design features is met only with grids in every window that faces a street, sealed inside the glass, so the building ordered for this lot has them (flats/config/street_features.yaml). Every one of our buildings has 4 in trim on every window; grids are an option, taken only where a city requires them (Steph 2026-12-30, rulings.yaml 2026-12-30-trim-everywhere-grids-by-place). A note: the colour does not move"
+    kind: categorical
+    risk: possible
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Order the building with grids in its street-facing windows, about $350 to $550 for four windows (the factory, 2026-12-30; FOLLOWUPS 606)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [WINDOW_GRIDS]
   ENTRANCE-SIDE-DOOR:
     description: "Fits only with doors facing the side. The code makes the front doors face the street, the pod does not fit with its door face toward a street, and it fits turned sideways with its doors to a side yard (Steph 2026-11-10, rulings.yaml 2026-11-10-side-door-fit-yellow: YELLOW, never GREEN, not RED on this alone; the bounds are the street-facing fit and the fit it needed, feet). Also where the pod fits facing the street and only the steps at its doors fail there (rulings.yaml 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call; the bounds are then the steps check's own, inches or feet). Since Steph 2026-12-27 (2026-12-27-street-end-front-door) the building may carry a front door on its street end: this holds only where the place's text is not met by one such door on the building, or no plan with it was found that passes; the source says which"
     kind: parametric

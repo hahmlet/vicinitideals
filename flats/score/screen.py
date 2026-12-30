@@ -72,6 +72,7 @@ from flats.fit.slope import load_rules as slope_rules
 from flats.geom.edges import Tier as GeometryTier
 from flats.geom.durham_apron import DURHAM_APRON_MIN_CLEARANCE_FT
 from flats.rules import end_door as end_doors
+from flats.rules import street_features
 from flats.rules.conditions import CONDITIONS, Tier
 from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
@@ -376,6 +377,10 @@ CLOSER_LOOK_ENTRANCE_SIDE = "CLOSER_LOOK_ENTRANCE_SIDE"
 #: The colour does not move. The windows a place asks of that wall are the
 #: window check's (FOLLOWUPS 187).
 END_DOOR = "END_DOOR"
+#: The place's list of design features is met only with grids in the windows that
+#: face a street (``flats/config/street_features.yaml``; Steph 2026-12-30): a note
+#: of the building to order. The colour does not move.
+WINDOW_GRIDS = "WINDOW_GRIDS"
 #: The lot lies in more than one zoning district and its plan stands on
 #: another's ground, where the city's code has no rule that puts the whole lot
 #: in one (:func:`flats.ingest.quadfit.split_zone_checked`, FOLLOWUPS 76(b)).
@@ -7457,7 +7462,12 @@ def _end_door(rules: ZoneResolution, lot: LotFacts, design: Design) -> end_doors
     street-door rule, on a lot searched with one (:attr:`LotFacts.end_door`);
     never on one that was not."""
     got = end_doors.read(rules, design)
-    return got if lot.end_door or not got.passes else end_doors.Answer(why=END_DOOR_NO_PLAN)
+    if lot.end_door or got.place is None:
+        return got
+    own = got.place.features
+    near = "" if own is None or own.near_front_ft is None else (
+        f"; the home must also stand within {own.near_front_ft:g} ft of the front yard setback ({own.section})")
+    return end_doors.Answer(why=END_DOOR_NO_PLAN + near)
 
 
 def _cite(rules: ZoneResolution, field: str | None) -> str:
@@ -7848,6 +7858,8 @@ def _account(
     zone_flag = ZONE_FLAGS.get((rules.jurisdiction, rules.zone))
     if zone_flag is not None and lot.lot_sqft >= zone_flag[2]:
         flag(zone_flag[0], zone_flag[1], fact=rules.zone, source=zone_flag[3])
+    if (grids := street_features.grids(rules.jurisdiction, rules.zone)) is not None:
+        flag("WINDOW-GRIDS", WINDOW_GRIDS, source=f"{grids.section} wants {grids.wants} design features -- {grids.asks}")
     elements = roof_elements_owed(rules, design)
     if elements is not None:
         flag(
@@ -8166,6 +8178,7 @@ __all__ = [
     "CLOSER_LOOK_STEEP_COARSE",
     "CLOSER_LOOK_ENTRANCE_SIDE",
     "END_DOOR",
+    "WINDOW_GRIDS",
     "CLOSER_LOOK_ROOF_BOOK",
     "CLOSER_LOOK_ROOF_ELEMENTS",
     "CLOSER_LOOK_REVIEW_CONDITIONS",
