@@ -90,6 +90,17 @@ def test_paving_still_drawn_is_off_the_page_s_open_ground_once(off) -> None:
     assert _move(done) is done and _margin(_move(off)) == _margin(off)
 
 
+def test_paving_another_step_drew_goes_with_the_row(off) -> None:
+    """1S2E16CC  -09400, YELLOW: the drive its steps were read clear of was
+    drawn as nobody's, uncounted, and stayed under the moved stalls."""
+    ring = off.drawing[q.STRIP_ROUTE_KEY]["drive"]
+    bare = dataclasses.replace(off, drawing={k: v for k, v in off.drawing.items() if k != q.STRIP_ROUTE_KEY})
+    assert alley_apron.is_way(bare, off.lot, ring) and not alley_apron.is_way(bare, off.lot, off.drawing["court"])
+    route = {"building": off.drawing["building"], "drive": ring}
+    at = _move(dataclasses.replace(off, drawing={**bare.drawing, q.STRIP_ROUTE_KEY: route}))
+    assert at.drawing[alley_row.KEY] and not q.shown_drawing(at.drawing).get("drive")
+
+
 def _ground(pct_at):
     """A ground whose fall is ``pct_at(shape)`` under whatever stands on it."""
     from shapely import union_all

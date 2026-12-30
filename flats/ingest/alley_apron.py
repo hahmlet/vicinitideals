@@ -183,6 +183,15 @@ def held(plan: Mapping[str, Any] | None) -> Any | None:
     return None if apron is None or off or apron.intersection(court).area > side_drive.GRAZE_SQFT else apron
 
 
+def is_way(s: Any, lot: Any, ring: Any) -> bool:
+    """Whether ``ring``, a way in drawn by another step, is this paving: it was
+    drawn and not counted on YELLOW plans of rel39 (FOLLOWUPS 597)."""
+    drive = kept_plan.polygon(ring)
+    return drive is not None and any(
+        drive.symmetric_difference(Polygon(way)).area <= side_drive.GRAZE_SQFT for way in places(s, lot) or ()
+    )
+
+
 def shown(s: Any, ring: Ring) -> Any:
     """``s`` drawing ``ring`` as its way in, straight off its court."""
     from flats.ingest import quadfit as q
@@ -320,4 +329,4 @@ def checked(s: Any, lot: Any) -> Any:
     return hold(at, FLAG, CLOSER_LOOK_ALLEY_APRON, f"the stalls stand off the alley they back into: {short}")
 
 
-__all__ = ["APRON", "COUNTED", "FLAG", "checked", "counted", "drawn", "ground_kept", "held", "places", "shown"]
+__all__ = ["APRON", "COUNTED", "FLAG", "checked", "counted", "drawn", "ground_kept", "held", "is_way", "places", "shown"]

@@ -15787,7 +15787,7 @@ def _steps_route_shown(s: Screened) -> Screened:
         return s
     room = {k: v for k, v in room.items() if k != foundation_cap.DRIVE_RING}
     route = {"building": s.drawing.get("building"), "drive": [list(p) for p in ring]}
-    if alley_apron.held(s.drawing) is not None:
+    if alley_apron.held(s.drawing) is not None or alley_apron.is_way(s, s.screened_on or s.lot, ring):
         route |= {OFF_COURT: True, alley_apron.APRON: True}
     s = drive_spot_checked(
         dataclasses.replace(

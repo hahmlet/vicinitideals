@@ -40,6 +40,7 @@ from shapely.geometry import Polygon
 from flats.fit import kept_plan
 from flats.fit.slope import load_rules as slope_rules
 from flats.ingest import alley_apron, ground_barred, side_drive
+from flats.ingest.place_read import STRIP_ROUTE_KEY
 from flats.score.paper import lot_line_buffer_ft
 
 LAYER = "or/multnomah/portland"
@@ -90,7 +91,8 @@ def stands(s: Any, lot: Any) -> list[dict[str, Any]]:
         # Nothing but what the plan paves already: its court, and the way out.
         if Polygon(row).difference(court.union(Polygon(ring)).buffer(0.2)).area > side_drive.GRAZE_SQFT:
             continue
-        kept = {k: v for k, v in drawing.items() if k != side_drive.KEY and not (k == "strip_route" and (v or {}).get(alley_apron.APRON))}
+        # Its cars come in by no other ground than what was behind them.
+        kept = {k: v for k, v in drawing.items() if k not in (side_drive.KEY, STRIP_ROUTE_KEY)}
         out.append({**kept, "court": row, KEY: round(by_ft, 1)})
     return out
 
@@ -118,7 +120,7 @@ def moved(
     facts = s.facts
     if lot.layer_id != LAYER or s.signed.binds or facts is None or (s.drawing or {}).get("court_shape") == "L":
         return s
-    if ((s.drawing or {}).get(q.STRIP_ROUTE_KEY) or {}).get(alley_apron.COUNTED):
+    if ((s.drawing or {}).get(STRIP_ROUTE_KEY) or {}).get(alley_apron.COUNTED):
         return s  # its figures already give this paving: moved, they would be wrong
     measured = facts.site_grade_tried and terrain is not None
     if measured and (
