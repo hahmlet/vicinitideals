@@ -6178,6 +6178,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [RETAIL_LAND]
+  # FOLLOWUPS 605: raised by flats.ingest.holds.unsettled at assign.
+  ACCESS-FRONTAGE-90-UNSETTLED:
+    description: "Portland asks 90 ft of street of a deep site on Map 120-2, and the list of side neighbours that answered its exception (PCC 33.120.206.C.2.b) was found faulty, so the lot is yellow and not red until the neighbours are read again"
+    kind: categorical
+    risk: likely
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The neighbouring lots' zoning, home counts and areas read again against 33.120.206.C.2.b (FOLLOWUPS 605)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FRONTAGE_90_UNSETTLED]
   # FOLLOWUPS 543: the next three are raised by flats.ingest.retail_land at assign.
   GROUND-CLEANUP:
     description: "A car business, fuel station or dry cleaner works on this lot, did, or may have: the ground may be contaminated and need cleaning up before homes are built. Steph 2026-12-27: car businesses do not go green"

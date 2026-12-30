@@ -672,6 +672,13 @@ def assign(
     measured = {str(t).rstrip() for t in frame["TLID"]}
     say(f"bridge: {len(frame):,} rows, {len(measured):,} lots, designs {designs}")
 
+    # First: every later step reads these lots as the YELLOWs they are.
+    from flats.ingest import frontage_neighbours
+    from flats.ingest.holds import unsettled
+
+    frame, frontage_open = unsettled(frame, frontage_neighbours.records(), frontage_neighbours.FACT)
+    say(f"Portland's 90 ft of street: {len(frontage_open):,} lots RED on it put back to YELLOW, its exceptions are being checked")
+
     from flats.geom.roll import built_lots
     from flats.geom.roll import load_rules as roll_rules
     from flats.geom.roll import read as roll_read
@@ -1061,6 +1068,7 @@ def assign(
             "owner_held_lots": owner_held,
             "retail_held_lots": shop_lots[shops.RETAIL_LAND],
             "shop_lots": {k: v for k, v in shop_lots.items() if k != shops.RETAIL_LAND},
+            "frontage_90_unsettled_lots": frontage_open,
             "blocked_alley_lots": alley_red,
             "alley_noted_lots": alley_noted,
             "alley_unread_lots": alley_unread,

@@ -6,12 +6,15 @@ so the colour does not wait for the next scan: graves on part of a lot
 (:func:`flats.geom.roll.unsold_hold`). They all hold a row the same way: a RED
 row is left alone, any other goes YELLOW with one more reason and flag, and
 nothing else on it changes.
+
+One hold goes the other way (:func:`unsettled`): a lot RED only on a rule whose
+exception was answered from a list found faulty goes back to YELLOW.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from typing import Any
 
 from flats.ingest.lot_map import HOLD_COLUMNS
@@ -63,3 +66,84 @@ def held(frame: Any, holds: Mapping[str, str], flag_code: str, reason: str) -> t
             frame[c] = frame[c].astype(object)
             frame.loc[list(at), c] = [r[c] for r in at.values()]
     return frame, sorted(lots)
+
+
+#: Portland's 90 ft of street for a deep site (PCC 33.120.206.C,
+#: ``or/multnomah/portland/33.120/33.120.206.txt#L10-L18``), asked at the scan with
+#: its exception answered from ``pdx_frontage_neighbours.csv``. That list took every
+#: lot of one house for one that fails the exception, and some of them pass it
+#: (FOLLOWUPS 605), so no lot stands RED on it until the list is read again.
+FRONTAGE_CHECK = "min_frontage_ft"
+FRONTAGE_REASON, FRONTAGE_FLAG = "FRONTAGE_90_UNSETTLED", "ACCESS-FRONTAGE-90-UNSETTLED"
+FRONTAGE_WORDS = (
+    "The city's 90 ft street-width rule may stop four homes here; its exceptions are still being checked. Portland asks 90 ft "
+    "of street of a lot over 160 ft deep in this area, unless every lot beside it is built up enough or zoned for houses"
+)
+#: Misses of the one plan drawn, not of the lot: with the 90 ft missed no plan could
+#: pass, so none was looked for that clears them.
+OF_THE_PLAN = frozenset({"fire_access_ft", "front_setback_max_ft", "foundation_steps_cap"})
+#: The columns :func:`unsettled` writes besides :data:`HOLD_COLUMNS`.
+_BINDS = ("binds", "forms", "failing", "unchecked", "head", "dominant")
+
+
+def _checks(binds: Any) -> list[str]:
+    return [b["check"] for b in binds or ()]
+
+
+def _csv(text: Any) -> list[str]:
+    return [x for x in str(text).split(",") if x] if isinstance(text, str) else []
+
+
+def unsettled(frame: Any, lots: Collection[str], fact: str) -> tuple[Any, list[str]]:
+    """The assign ``frame`` with every row of ``lots`` that is RED on
+    :data:`FRONTAGE_CHECK`, its ``fact`` answered no by the list, put back to
+    YELLOW, and those lots. A row that misses anything else but the drawn plan's
+    own spot (:data:`OF_THE_PLAN`) stays RED, a row that is not RED is untouched,
+    and none can come out GREEN: each carries the flag."""
+    from flats.score import cites
+    from flats.score import flags as flag_plan
+
+    if not len(frame) or not {"binds", "observed"} <= set(frame.columns):
+        return frame, []
+    at: dict[Any, dict[str, Any]] = {}
+    for i in frame.index[(frame["colour"] == "red") & frame["TLID"].map(lambda t: str(t).rstrip() in lots)]:
+        text, told = frame.at[i, "binds"], frame.at[i, "observed"]
+        missed = set(_checks(json.loads(text))) if isinstance(text, str) and text else set()
+        facts = json.loads(told) if isinstance(told, str) and told else {}
+        if FRONTAGE_CHECK not in missed or missed - OF_THE_PLAN - {FRONTAGE_CHECK} or facts.get(fact) is not False:
+            continue
+        was = {c: frame.at[i, c] for c in (*HOLD_COLUMNS, *_BINDS) if c in frame} | {"design": frame.at[i, "design"]}
+        words = FRONTAGE_WORDS
+        if missed - {FRONTAGE_CHECK}:
+            words += ". The plan shown also misses other rules where it is drawn, and no better spot was looked for"
+        failing = [c for c in _csv(was.get("failing")) if c != FRONTAGE_CHECK]
+        row = {
+            **was, "colour": flag_plan.Colour.yellow.value, "binds": None, "failing": ",".join(failing),
+            **{c: "unknown" if was[c] == "red" else was[c] for c in ("triage", "if_signed")},
+            "unchecked": ",".join(dict.fromkeys([*_csv(was.get("unchecked")), FRONTAGE_CHECK])),
+            "head": (failing or [None])[0] if was.get("head") == FRONTAGE_CHECK else was.get("head"),
+            "dominant": None if was.get("dominant") == FRONTAGE_CHECK else was.get("dominant"),
+        }
+        flag = flag_plan.make(FRONTAGE_FLAG, FRONTAGE_REASON, {"lot": flag_plan.LOT}, source=words)
+        of_form = json.loads(flag_plan.dumps(cites.cited([flag])))
+        if isinstance(was.get("forms"), str) and was["forms"]:
+            forms = json.loads(was["forms"])
+            for name, form in forms.items():
+                if not isinstance(form, dict) or FRONTAGE_CHECK not in _checks(form.get("binds")):
+                    continue
+                left = [b for b in form["binds"] if b["check"] != FRONTAGE_CHECK]
+                if name == forms.get("kept"):
+                    left = []
+                form["binds"] = left
+                if not left:
+                    form["colour"] = flag_plan.Colour.yellow.value
+                    form["flags"] = [*(form.get("flags") or ()), *of_form]
+            row["forms"] = json.dumps(forms, separators=(",", ":"))
+        at[i] = hold(row, FRONTAGE_FLAG, FRONTAGE_REASON, words)
+    if at:
+        frame = frame.copy()
+        for c in (*HOLD_COLUMNS[1:], *(c for c in _BINDS if c in frame)):
+            frame[c] = frame[c].astype(object)
+            for i, r in at.items():
+                frame.at[i, c] = r[c]
+    return frame, sorted({str(r["TLID"]).rstrip() for r in at.values()})
