@@ -6114,6 +6114,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [INSTITUTION_OWNS_LOT]
+  # FOLLOWUPS 609: raised by flats.ingest.owner_holds at assign, on a lot that is not RED.
+  LOT-IN-INSTITUTION-SITE:
+    description: "A school, college, hospital or a church with a school owns the lot, and the city's case map draws it inside the owner's own land use site: four homes there need a conditional use review unless the lot can leave the site"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the case the flag names: the conditions of approval, the site's parking count and its water, sewer and storm service say whether the lot can leave the site by right (PCC 33.815.040.B.1, 33.820.080.B; rulings.yaml 2026-12-30-school-lot-inside-its-own-site-coordinator-call)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [LOT_IN_INSTITUTION_SITE]
   # FOLLOWUPS 543: raised by flats.ingest.retail_land at assign, on a lot that is not RED.
   RETAIL-LAND:
     description: "OpenStreetMap draws half the lot or more as shop ground: a shop, a strip of shops or their car park works here, or nobody has looked"

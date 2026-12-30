@@ -13995,3 +13995,37 @@
     - flats/ingest/window_check.py
     - flats/config/reader_holds.yaml
     - flats/ingest/second_building.py
+- id: 2026-12-30-school-lot-inside-its-own-site-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    A college owns a taxed house on an ordinary street, and the city's case map
+    draws the lot inside the college's own land use site. Is it an ordinary
+    home lot?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No:
+    YELLOW. In Portland's R zones a school, college, hospital or church is a
+    conditional use, and at most 2,000 sq ft of floor may be added to its site
+    without a review. Four homes are more. A lot may be taken out of the site
+    without a review, along its own lot line, but only if the site's conditions
+    of approval, its services and its parking count still hold, and nobody has
+    read those approvals.
+  effect: >-
+    LOT_IN_INSTITUTION_SITE (flag LOT-IN-INSTITUTION-SITE, YELLOW), at the
+    assign step. Amends 2026-12-24-institution-owner-of-record, whose let-off
+    for a taxed home or bare lot stands outside such a site. A site is the
+    owner's own where the owner holds two lots or more and over half the ground
+    in it, so a home merely drawn inside a campus case is not touched. A
+    church's lot is held only where the site holds a school too
+    (2026-10-06-church-school-is-school); churches without one stay screened
+    (2026-10-06-institutional-land-red).
+  source: coordinator call 2026-12-30 (lane college-site-609, FOLLOWUPS 609)
+  encoded_in:
+    - flats/config/owner_records.yaml
+    - flats/config/case_site_lots.csv
+    - flats/geom/owner_record.py
+    - flats/ingest/owner_holds.py
+    - flats/config/flags.yaml

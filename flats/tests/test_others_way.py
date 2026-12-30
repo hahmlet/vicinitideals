@@ -23,7 +23,7 @@ import pytest
 
 shapely = pytest.importorskip("shapely")
 
-from flats.geom import driveway_spacing  # noqa: E402
+from flats.geom import driveway_spacing, flag_lot  # noqa: E402
 from flats.geom import others_way as ow  # noqa: E402
 from flats.ingest import held_plan, moved_line, shared_drive, state_highway  # noqa: E402
 from flats.ingest.quadfit import envelope_for, lot_from_row, screen_lot  # noqa: E402
@@ -337,6 +337,52 @@ def test_two_ways_on_lines_that_meet_are_both_cut(flip) -> None:
     assert counts == {ow.MEASURED: 1, ow.LIKELY: 0}
     assert ow.of_row(row).hold == ()
     assert _same(_ground(row), shapely.box(X0, Y0, X0 + W - 12, Y0 + D - 10))
+
+
+#: Lots whose measured strip runs past the cut line's own neighbour (a rounded
+#: corner, a jog), as rel40 read them: ring corners and the way along it.
+PASSED = {
+    "1N128CD03000": (  # NW 139th Pl, 9.5 ft in, past the curve onto the other street
+        [(7608010.79, 690323.39), (7608006.55, 690146.86), (7607775.05, 690154.54), (7607775.91, 690220.13), (7607768.28, 690267.69),
+         (7607766.48, 690297.02), (7607768.28, 690314.39), (7607777.01, 690325.86), (7607789.04, 690330.73)],
+        (7607775.05, 690154.54, 7607768.28, 690314.39), 9.5,
+    ),
+    "1N128CD05600": (
+        [(7608314.56, 690490.67), (7608306.86, 690380.57), (7608302.4, 690372.93), (7608296.56, 690371.27), (7608133.17, 690376.23),
+         (7608141.56, 690496.21)],
+        (7608314.56, 690490.67, 7608306.86, 690380.57), 6.0,
+    ),
+    "1S2E02CC  -10101": (  # the jog is before the line, not after it
+        [(7680740.3, 676691.12), (7680739.27, 676646.13), (7680724.28, 676646.66), (7680720.71, 676486.63), (7680625.79, 676489.71),
+         (7680630.37, 676694.97)],
+        (7680724.28, 676646.66, 7680720.71, 676486.63), 15.0,
+    ),
+}
+
+
+@pytest.mark.parametrize("tlid", PASSED)
+def test_a_strip_that_runs_past_a_corner_leaves_a_whole_lot_line(tlid) -> None:
+    """The ring after the cut is the ground after the cut (FOLLOWUPS 611)."""
+    ring, line, depth = PASSED[tlid]
+    lot = shapely.Polygon(ring)
+    edges = [[*a, *b, "F"] for a, b in zip(ring, ring[1:] + ring[:1], strict=True)]
+    row = {"TLID": tlid, "lot_wkb": shapely.to_wkb(lot), "edges_json": json.dumps(edges), "area_sqft": lot.area}
+    assert ow.cut(row, _way(tlid=tlid, line=line, depth_ft=depth), area_excludes=False)
+    now = json.loads(row["edges_json"])
+    assert len(now) == len(edges), "the row's side tables count by the line"
+    assert all((a[2], a[3]) == (b[0], b[1]) for a, b in zip(now, now[1:] + now[:1], strict=True))
+    left = shapely.Polygon([e[:2] for e in now])
+    assert left.is_valid and left.symmetric_difference(_ground(row)).area < 5.0
+
+
+def test_a_corner_lot_beside_a_private_road_is_still_plainly_no_flag_lot() -> None:
+    ring, line, depth = PASSED["1N128CD03000"]
+    lot = shapely.Polygon(ring)
+    edges = [[*a, *b, "R" if k < 2 else "F"] for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True))]
+    row = {"TLID": "1N128CD03000", "lot_wkb": shapely.to_wkb(lot), "edges_json": json.dumps(edges)}
+    assert ow.cut(row, _way(tlid="1N128CD03000", line=line, depth_ft=depth), area_excludes=False)
+    got = flag_lot.observed_flag_lot(json.loads(row["edges_json"]), "or/washington/_unincorporated", "R-5")
+    assert got == {"flag_lot": False}
 
 
 def test_a_cleared_lot_and_a_lot_in_no_row_carry_nothing() -> None:

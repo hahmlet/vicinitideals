@@ -156,6 +156,13 @@ def test_sw_75th_by_1s101dc04000_is_held_by_its_paving_and_its_end() -> None:
     assert sum(p.geom.length for p in held) == pytest.approx(LANE.length, abs=60.0)
 
 
+def test_se_141st_is_no_way_for_a_truck() -> None:
+    """Mapped as a street and not there: five lots went RED to YELLOW on it (FOLLOWUPS 611)."""
+    mapped = LineString([(7684516.5, 666494.3), (7684486.4, 665625.1)])
+    assert narrow_paving.beside(mapped, fire_roads._stations(mapped), narrow_paving.thin(None, 20.0))[1:-1].all()
+    assert private_lanes.Ends().at(mapped.coords[-1]) == private_lanes.NONE
+
+
 def test_the_lot_page_calls_no_street_private() -> None:
     """Some rows are public streets whose mapped line runs onto a private lot
     (SE Stephens, NE 155th, SE Briarfield): their lots' words may not say

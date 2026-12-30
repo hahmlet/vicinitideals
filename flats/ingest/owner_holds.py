@@ -8,6 +8,8 @@ the assign rows, by :func:`flats.ingest.holds.held`: a RED row is left alone.
 * a lot an association owns, or a public body owns bare (``OWNER_NOT_PRIVATE``);
 * a lot a school, hospital, utility or railroad owns, unless it is an ordinary
   one the owner pays tax on (``INSTITUTION_OWNS_LOT``, FOLLOWUPS 506);
+* a lot inside its school's or hospital's own land use site, taxed or not
+  (``LOT_IN_INSTITUTION_SITE``, FOLLOWUPS 609);
 * a housing authority's land, RED taken away or not, built or bare
   (``HOUSING_AUTHORITY_LAND``, the scan's own reason: a row the scan already
   held for it is not held twice).
@@ -37,6 +39,7 @@ def plan(
     holds: dict[str, dict[str, str]] = {
         owner_record.OUTLINE_OWNER_DISAGREE: {}, owner_record.OWNER_NOT_PRIVATE: {},
         owner_record.INSTITUTION_OWNS_LOT: {}, owner_record.HOUSING_AUTHORITY_LAND: {},
+        owner_record.LOT_IN_INSTITUTION_SITE: {},
     }
     for (_county, tlid), (answer, was) in lifted.items():
         if answer == owner_record.OUTLINE:
@@ -47,6 +50,8 @@ def plan(
         if (found := owner_record.not_private(row, rules)) is not None:
             kind, why = found
             holds[_reason(kind)].setdefault(str(row["tlid"]).rstrip(), why)
+        if (site := owner_record.case_site(row, rules)) is not None:
+            holds[owner_record.LOT_IN_INSTITUTION_SITE][str(row["tlid"]).rstrip()] = site
     return holds
 
 
@@ -55,6 +60,7 @@ FLAGS = {
     owner_record.OWNER_NOT_PRIVATE: owner_record.NOT_PRIVATE_FLAG,
     owner_record.INSTITUTION_OWNS_LOT: owner_record.INSTITUTION_FLAG,
     owner_record.HOUSING_AUTHORITY_LAND: owner_record.HOUSING_FLAG,
+    owner_record.LOT_IN_INSTITUTION_SITE: owner_record.SITE_FLAG,
 }
 
 
