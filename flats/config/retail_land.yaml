@@ -391,6 +391,8 @@ looked:
   - {county: multnomah, tlid: "1N2E22CB  -04200", kind: cars_unclear, saw: "10310 NE Skidmore St, 20 to 25 vehicles round a house and long sheds on three photos"}
   - {county: multnomah, tlid: "1S2E04BA  -15900", kind: cars_unclear, saw: "8718 SE Stark St, about 11 vehicles round a small shop on both 2024 photos"}
   - {county: multnomah, tlid: "1S2E15BD  -10700", kind: cars_unclear, saw: "5135 SE 108th Ave, trucks, trailers and scrap on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E16AD  -03900", kind: cars_unclear, saw: "5210 SE 97TH AVE, five to seven old trucks and other vehicles, trailers and scrap around a large shed on the 2022 and 2024 photos"}
+  - {county: multnomah, tlid: "1N1E22DC  -09400", kind: office, saw: "3725 N GANTENBEIN AVE, a 1964 church in use, with its own car park"}
   - {county: clackamas, tlid: "21E12BB04900", kind: cars_unclear, saw: "14702 SE Rupert Dr, a workshop with trucks, about 8 vehicles on both 2024 photos; the county class is industrial"}
   - {county: clackamas, tlid: "34E20AD00302", kind: cars_unclear, saw: "110 NW 10th Ave, a shop with trucks and machines, may be a contractor on both 2024 photos"}
   - {county: multnomah, tlid: "1N1E15AB  -00600", kind: old_fuel, saw: "7434 N Vancouver Ave, a drive-up food place on both 2024 photos; the state tank list has a former fuel station here, 4 tanks"}
