@@ -11,6 +11,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 12E29AD06200,12E29AC03900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E29AD06600,12E29AD05600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 12E29BB02600,12E29BB02700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+12E29CA01500,12E29CA01502,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Shared lane from Lamphier St on lot 12E29CA01505, just west of our west line (its edge is 0 to about 1 ft off the line). Our building and stalls start about 5 ft inside. Not over our lot."
+12E29CA01500,12E29CA01503,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Shared lane from Lamphier St on lot 12E29CA01505, just west of our west line (its edge is 0 to about 1 ft off the line). Our building and stalls start about 5 ft inside. Not over our lot."
+12E29CA01500,12E29CA01504,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Shared lane from Lamphier St on lot 12E29CA01505, just west of our west line (its edge is 0 to about 1 ft off the line). Our building and stalls start about 5 ft inside. Not over our lot."
 12E29CA01900,12E29CA01802,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E29CA03300,12E29CA03601,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E29CA03300,12E29CA03603,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -30,11 +33,16 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 12E29CB15600,12E29CB13702,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 12E29CB15700,12E29CB13500,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 12E29CD02900,12E29CD02700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+12E29CD03000,12E29CD02700,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own drive west to Bell Ave.
+12E29CD03000,12E29CD03606,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own front on the Our Ct turnaround.
 12E30DA10400,12E30DA09702,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E30DB07100,12E30DB06900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E30DB07100,12E30DB07000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E31AA03700,12E31AA03803,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E31AB04000,12E31AB04100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+12E32AC03000,12E32AC03102,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Vivian Ln, a private lane on its west side."
+12E32AC03300,12E32AC03201,9.6,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own strip and Vivian Ln on its east side.
+12E32BB01200,12E32BA02300,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. 2,500 sq ft back garden strip of 6800 SE Jack Rd (12E32BA02200, same sale)."
 12E32BD00600,12E32BD00400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N119BD05600,1N119BD08400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E03DA  -00600,1N1E03DA  -01400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -432,6 +440,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E34BA  -06000,1N2E34BA  -06800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E34BA  -07200,1N2E34BA  -07300,8.2,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E34BA  -07300,1N2E34BA  -06900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E34BA  -07400,1N2E34BA  -06900,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,NE 108th Ave private drive on its east side; our lot fronts NE 107th Pl.
+1N2E34BA  -07400,1N2E34BA  -07300,8.2,"a way is mapped, it may run elsewhere",clear,2026-12-29,NE 108th Ave private drive on its east side; our lot fronts NE 107th Pl.
 1N2E34CA  -07700,1N2E34CA  -07802,11.6,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E34DC  -04800,1N2E34CD  -00500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E35AB  -06700,1N2E35AB  -08200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -862,6 +872,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E07AA  -08301,1S2E07AA  -08400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E07AB  -00800,1S2E07AB  -00700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E07AB  -05900,1S2E07AB  -06100,10.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E07BC  -00200,1S2E07BC  -01000,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. 1,779 sq ft yard sliver sold with 1S2E07BC -01100 (4545 SE Tibbetts). Partly in shade."
 1S2E07DC  -05900,1S2E07DC  -05202,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E07DC  -06000,1S2E07DC  -05005,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E07DC  -06000,1S2E07DC  -05006,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1140,6 +1151,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E14DD  -06900,1S2E23AA  -03400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15AA  -03600,1S2E15AA  -03849,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E15AA  -06800,1S2E15AB  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E15AB  -01600,1S2E15AB  -01800,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. Part of a public park, open to the rest of the park."
 1S2E15AB  -01700,1S2E15AB  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15AB  -10900,1S2E15AB  -11300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E15AC  -07001,1S2E15AC  -07102,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -1437,7 +1449,11 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S3E07DB  -03900,1S3E07DB  -04000,8.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E19CC  -00601,1S3E19CC  -00500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E01AC02400,21E01AC02590,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+21E01AC02700,21E01AC02590,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. 1,913 sq ft strip; the house on 21E01AC02500 is built over onto it and has its own drive to Briggs St."
+21E01BC06000,21E01BC06200,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own gravel drive to the road on its east.
 21E01CC05300,21E01CC05401,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+21E01DA04600,21E01DA05005,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Concrete drive west to Beech St between lots 05002 and 05003.
+21E01DB02801,21E01DB02900,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. Back yard of 13650 SE Briggs (21E01DB03000, same sale)."
 21E01DB03400,21E01DB02612,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E01DB03400,21E01DB02621,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E01DB03400,21E01DB03300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1453,6 +1469,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E01DB08100,21E01DB08708,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 21E01DB08300,21E01DB08703,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 21E01DB08300,21E01DB08704,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+21E01DB08600,21E01DB08703,10.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own paved 10 ft strip to Beech St.
 21E01DC00500,21E01DC00400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 21E01DC07900,21E01DC07901,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 21E01DC07900,21E01DC08100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -1470,12 +1487,15 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E02DA00800,21E02DA00801,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 21E02DA01800,21E02DA01900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E02DA02700,21E02DA02000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+21E02DA02800,21E02DA01900,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Private lane on its north side to Wabash Ave.
+21E02DA02800,21E02DA02000,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Private lane on its north side to Wabash Ave.
 21E02DA03100,21E02DA03300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E02DC06100,21E02DC06001,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E02DC06100,21E02DC06002,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E02DC06100,21E02DC06003,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E02DD00303,21E02DD00102,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E02DD05600,21E02DD04200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+21E11AB01900,21E11AB02003,8.3,"a way is mapped, it may run elsewhere",clear,2026-12-29,Private lane on its west side to Oak Grove Blvd.
 21E11AB02100,21E11AB02003,8.3,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E11AB02100,21E11AB02004,8.3,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E11AB02300,21E11AB02004,8.3,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1484,10 +1504,12 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E11AB06200,21E11AB06302,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E11AD04701,21E11AD04700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E11CA03201,21E11CA03203,0.0,,clear,2026-12-27,same property as the land in front
+21E11DA03600,21E11DA03701,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Paved private lane on 21E11DA03705 to Ruby Dr; about 5 ft of grass between it and our line.
 21E12AA08402,21E12AD00200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12AA08800,21E12AA01101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12AA08800,21E12AA08701,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E12AA08800,21E12AD00100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+21E12AB05000,21E12AB04901,0.0,no way is mapped to it,clear,2026-12-29,Driveway from the McCartney Ln turnaround on its north-west (shaded in Winter 2024; pavement seen on state 2022).
 21E12AC05300,21E12AC05504,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 21E12AD00701,21E12AD00601,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12AD00800,21E12AD00601,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1498,12 +1520,19 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E12AD01100,21E12AD00600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12AD01300,21E12AA01103,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E12AD01700,21E12AD05701,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+21E12AD05800,21E12AD05707,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own front on View Meadows Ln. The mapped drive on our lot is our lot's own.
+21E12AD05800,21E12AD05708,0.0,no way is mapped to it,clear,2026-12-29,Own strip to View Meadows Ln. The mapped drive on our lot is our lot's own.
 21E12BB02500,21E12BB12800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E12BB03400,21E12BB08500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+21E12BB04900,21E12BB03604,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Private lane on its east to Laurel Ln.
 21E12BB13000,21E12BB12800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E12BB13200,21E12BB12703,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+21E12BB13301,21E12BB12702,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Shared drive on its west side to Oak Grove Blvd.
+21E12BB13301,21E12BB12703,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Shared drive on its west side to Oak Grove Blvd.
 21E12BC00100,21E12BC02101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12BC00100,21E12BC02302,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+21E12BC05500,21E12BB07001,10.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own paved strip to Rupert Dr.
+21E12BC05700,21E12BC05900,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. Grass behind the apartments at 15026 SE Arista (21E12BC06300, same sale), open to their parking lot."
 21E12BC06000,21E12BC05900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12BC07001,21E12BC07000,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 21E12BD01601,21E12BD01600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1514,6 +1543,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E12BD04300,21E12BD04101,8.1,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E12CA01400,21E12CA01507,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12CA01400,21E12CA01508,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+21E12CA02400,21E12CA02402,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Paved lane on 21E12CA02401's strip, just south-west of our line (pavement edge about at the line). Our building is about 25 ft away."
 21E12CA02500,21E12CA02402,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12CA04600,21E12CA04902,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 21E12CA04600,21E12CA04903,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -1544,17 +1574,40 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E06BD00700,22E06BD02000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E06BD00700,22E06BD03300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 22E06CC04615,22E06CC04803,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+22E07AC01000,22E07AC00602,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own strip and shared lane to Thiessen Rd.
 22E07AC04407,22E07AC04405,10.4,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+22E07BC06400,22E07BC06701,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Drive over 22E07BC06700's strip to Meadowlark Ln.
+22E07BC06600,22E07BC06701,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Drive over 22E07BC06700's strip to Meadowlark Ln; pavement about 8 ft off our line.
+22E07BC06800,22E07BC06701,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Drive over 22E07BC06700's strip to Meadowlark Ln.
 22E07BD09000,22E07BD09100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+22E07CA05400,22E07CA05700,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. Back garden of 4700 SE Allan Rd (22E07CA05800, same sale), hedge or fence between."
+22E07CA05500,22E07CA05700,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. Back garden of 4700 SE Allan Rd (22E07CA05800, same sale), hedge or fence between."
+22E07CA06900,22E07CA08100,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own front on Thiessen Ct.
+22E07CA07000,22E07CA08000,0.0,no way is mapped to it,clear,2026-12-29,Own front on Thiessen Ct.
+22E07CA07000,22E07CA08100,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own front on Thiessen Ct.
+22E07CA07300,22E07CA07504,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own front at the end of Mahany Ct.
+22E07CB00500,22E07CB07600,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. New townhouse lot sold 2026-04, grass on the photos. The county map draws its private lane on its south-east side to Meadowlark Ln, not over us."
+22E07CB00500,22E07CB07700,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. New townhouse lot sold 2026-04, grass on the photos. The county map draws its private lane on its south-east side to Meadowlark Ln, not over us."
+22E07CB00500,22E07CB07800,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. New townhouse lot sold 2026-04, grass on the photos. The county map draws its private lane on its south-east side to Meadowlark Ln, not over us."
+22E07CB00800,22E07CB07800,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. New townhouse lot sold 2026-04, grass on the photos. The county map draws its private lane on its south-east side to Meadowlark Ln, not over us."
+22E07CB01000,22E07CB07800,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. New townhouse lot sold 2026-04, grass on the photos. The county map draws its private lane on its south-east side to Meadowlark Ln, not over us."
+22E07CB06200,22E07CB05614,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Shared drive from Martenson Ct just outside our north-west line (shaded in Winter 2024, clear on state 2024). Our stalls are about 20 ft away."
+22E07CB06200,22E07CB05615,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Shared drive from Martenson Ct just outside our north-west line (shaded in Winter 2024, clear on state 2024). Our stalls are about 20 ft away."
 22E07CC05900,22E07CC05803,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E07CD02900,22E07CD03500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+22E07CD05000,22E07CD05500,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. Back garden of 4818 SE Naef (22E07CD05100, same sale), fence on the line. The gravel track on our lot is our lot's own."
 22E07DD00252,22E07DD00400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08AB07800,22E08AB07600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08AC10500,22E08AD00604,6.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08AC10500,22E08AD00605,6.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08AC10500,22E08AD01600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E08AC10500,22E08AD01700,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+22E08AD00200,22E08AD00103,0.0,no way is mapped to it,clear,2026-12-29,Private lane (loop off Cypress Ave) on its east side.
+22E08AD00200,22E08AD00105,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Private lane (loop off Cypress Ave) on its east side.
+22E08AD00300,22E08AD00105,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Private lane (loop off Cypress Ave) on its east side.
+22E08AD00300,22E08AD00107,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Private lane (loop off Cypress Ave) on its east side.
 22E08AD00501,22E08AD00505,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+22E08AD00606,22E08AD00605,6.0,it has a strip of its own too narrow for a car,clear,2026-12-29,"Pjays Ct private lane and own drive, about 2 ft outside our east line. Its concrete side pad laps our south line by about 4 ft; that pad is not its way out, and our stalls stop about 2 ft short of it."
 22E08AD04100,22E08AD04107,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08AD04100,22E08AD04108,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08AD04102,22E08AD04108,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1562,6 +1615,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E08AD04102,22E08AD07000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08AD04102,22E08AD10500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 22E08AD04103,22E08AD04107,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+22E08AD05600,22E08AD07600,0.0,no way is mapped to it,clear,2026-12-29,New lot with its own front on Towers Terrace.
+22E08AD05600,22E08AD07700,0.0,no way is mapped to it,clear,2026-12-29,New lot with its own front on Towers Terrace.
+22E08AD05600,22E08AD07800,0.0,no way is mapped to it,clear,2026-12-29,New lot with its own front on Towers Terrace.
 22E08CA00500,22E08CA00601,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08CA00600,22E08CA00601,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08CA04900,22E08CA05700,5.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1569,7 +1625,12 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E08DA04005,22E08DA05314,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E08DC03400,22E08DC03501,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E09CB01100,22E09CB01400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+22E09CB01200,22E09CB01400,10.0,no way is mapped to it,clear,2026-12-29,"Own 10 ft strip to Clackamas Rd, used with 22E09CB01401's drive."
 22E16BB09300,22E16BB09400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+22E16BB09400,22E16BB09300,0.0,no way is mapped to it,clear,2026-12-29,Own front on the Down Ct lane.
+22E16BB09400,22E16BB09500,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own drive at the end of the Down Ct lane (tract 10100).
+22E16BC00511,22E16BC00600,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Own opening on Todd Ln, about 10 ft or more south of our line (shaded in Winter 2024, seen on state 2024)."
+22E16BC00800,22E16BC00700,0.0,no way is mapped to it,clear,2026-12-29,"Own front and opening on Todd Ln, cars parked there."
 22E16BC01000,22E16BC00700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E16BC01000,22E16BC00800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E16BD02010,22E16BD02106,10.1,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1579,6 +1640,10 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E17BD00700,22E17BD00902,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E17BD00802,22E17BD00800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E17CC01400,22E17CC01411,9.4,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+22E17DA00200,22E17DA00100,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own front on Cox Ln.
+22E17DA00200,22E17DA01590,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. 1,353 sq ft sliver that goes with 17340 Timothy Way (22E17DA01500, same sale)."
+22E17DA00300,22E17DA00401,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Lane from the Timothy Way turnaround (lot 00491).
+22E17DA00300,22E17DA01590,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. 1,353 sq ft sliver that goes with 17340 Timothy Way (22E17DA01500, same sale)."
 22E17DA00500,22E17DA00401,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E17DA01200,22E17DA00401,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E17DA01200,22E17DA00491,10.4,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -1591,6 +1656,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E18BD01400,22E18BD01303,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E18BD01400,22E18BD01501,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E18BD01400,22E18BD01502,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+22E18CA00900,22E18CA01202,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Gravel lane to Cook St.
 22E18DA02900,22E18DA02913,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E18DB04200,22E18DB04503,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E18DB04200,22E18DB04504,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1618,6 +1684,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E19BB03700,22E19BB03600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E19BC00800,22E19BC01001,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 22E19BC02600,22E19BC03900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+22E19BC02700,22E19BC03900,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. Garden of 4411 SE Glen Echo (22E19BC05300, same sale)."
 22E19BD00400,22E19BD00700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 22E19BD00500,22E19BD00600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E19BD00500,22E19BD00700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1625,6 +1692,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E19BD01501,22E19AC00607,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E19BD02100,22E19BD02601,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E19BD03000,22E19BD04700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+22E19BD03400,22E19BD04700,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. 15,753 sq ft at 4833 SE Glen Echo Ave, sold alone 2024-05; trees and grass, no drive from any side. How it is meant to be reached is not visible."
+22E19BD03500,22E19BD04700,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. 15,753 sq ft at 4833 SE Glen Echo Ave, sold alone 2024-05; trees and grass, no drive from any side. How it is meant to be reached is not visible."
 22E19CA00700,22E19CA01101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E19CA01000,22E19CA01101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E19CA01300,22E19CA01101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
