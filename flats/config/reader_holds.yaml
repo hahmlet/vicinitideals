@@ -403,3 +403,6 @@ lots:
   "1S117AD02700": {item: 619, why: "The drive is drawn onto SW Oscar Ln, a private road of the plat next door, and this lot is not part of that plat."}
   # Read among rel42's new GREENs, 2026-12-30 (batch 1, Read-42C).
   "22E18AA00800": {item: 628, why: "The drive is drawn about 10 feet from a private lane that meets McNary Road on the other side. The county asks 25 feet between driveways and lanes, counting both sides of the road. A spot further south may do", cite: ["or/clackamas/_unincorporated/roadway.220.txt#L25-L30", "or/clackamas/_unincorporated/roadway.220.txt#L39"]}
+  # One complex over three tax lots (batch 2, Read-42E, 2026-12-30).
+  "1N2E36CC  -06100": {ruling: 2026-12-23-others-way-off-the-lot, why: "One apartment complex built in 2015 stands across this lot and the ones beside it. Its buildings cross the side lines, and the drive to the next lot's parking runs across the back, so this lot cannot be cleared or built on alone"}
+  "1N2E36CC  -06200": {ruling: 2026-12-23-others-way-off-the-lot, why: "One apartment complex built in 2015 stands across this lot and the ones beside it. Its buildings cross the side lines, and the drive to the next lot's parking runs across the back, so this lot cannot be cleared or built on alone"}
