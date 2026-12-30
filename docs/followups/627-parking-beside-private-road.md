@@ -1,0 +1,9 @@
+# 627. Portland: parking nearer a private road than the building is
+
+**Tags:** [Claude] [scan: YES -- toward yellow, few lots]
+
+Found 2026-12-30 by the first reading of rel42 (../vicinitideals-worktrees/rel42.reading/batch1.read-A.csv). Portland 33.266.120.C.1.a: parking may not stand nearer a street than the building. The check reads Metro's streets, not the private roads in flats/config/side_lanes.jsonl (item 610), which Portland's text makes streets when they lie in a tract and serve two or more lots.
+
+Reach: 5 of rel42's first 46 Portland GREENs (1S1E27CD -01700, -01800; 1S2E03DA -03500; 1S2E10BB -01900; 1S2E12DA -00400), held by name; 610 held 5 more. Live run 175: 0 of 11,038 GREENs.
+
+**Fix:** the parking rule reads side_lanes.jsonl with the same `lanes` settings as the window check (window_rules.yaml), in placement so another spot is tried, then the named holds come off. A drive to one home is no street (Steph 2026-12-30). Check whether other places' parking rules need the same.
