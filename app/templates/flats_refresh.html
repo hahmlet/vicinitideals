@@ -72,6 +72,24 @@
     <div class="alert alert-muted" id="refresh-done">{{ done }}</div>
   {% endif %}
 
+  {% if refresh.checked_on %}
+  <div class="card" id="source-check" style="padding:14px;margin-bottom:16px">
+    <h3 style="margin:0 0 6px">What the source check of {{ refresh.checked_on }} found</h3>
+    {% if refresh.sources %}
+    <p class="muted" style="margin:0 0 8px;font-size:12px">The colours on the site come from our own copy, so nothing here moves a lot. It is what the next refresh will bring in, or have trouble reading.</p>
+    <table class="data-table" style="font-size:12px" id="source-check-table">
+      <thead><tr><th>Map</th><th>What was found</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for r in refresh.sources %}<tr data-finding="{{ r.finding }}"><td>{{ r.name[:1]|upper }}{{ r.name[1:] }}</td><td>{{ r.found }}</td><td class="muted">{{ r.detail }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted" style="margin:0;font-size:12px">Every source still matches our copy.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
   {% if not snapshots %}
     <div class="alert alert-warning">No county map copy has been registered.</div>
   {% endif %}

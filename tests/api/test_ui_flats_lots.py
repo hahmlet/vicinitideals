@@ -634,7 +634,7 @@ async def test_a_stale_copy_is_a_red_bar_on_both_pages(client: AsyncClient, sess
         assert "2833 SE 71ST AVE" in page.text
 
 
-async def test_a_source_that_moved_is_red_and_an_unanswered_one_is_amber(
+async def test_what_the_source_check_found_is_one_plain_line_with_the_list_on_the_copy_page(
     client: AsyncClient, session: AsyncSession
 ):
     await _login(client, session)
@@ -642,18 +642,29 @@ async def test_a_source_that_moved_is_red_and_an_unanswered_one_is_amber(
     await _checked(
         session,
         findings=[
-            {"key": "util_sewer_wood_village", "finding": "moved", "detail": "Invalid URL"},
+            {"key": "zoning_wilsonville", "finding": "count_drift", "detail": "426 features when the copy was taken, 496 now"},
             {"key": "zoning_portland", "finding": "unreachable", "detail": "ConnectError"},
+            {"key": "zoning_canby", "finding": "registry_changed", "detail": "the registry entry was edited"},
+            {"key": "overlay_fema_flood", "finding": "count_drift", "detail": "9,920 features when the copy was taken, 10,853 now"},
         ],
     )
     await session.commit()
 
-    page = await client.get("/flats/lots")
+    for url in ("/flats/lots", "/flats/lots/multnomah/1S2E08BA%20%20-09500"):
+        page = await client.get(url)
 
-    red = _banner(page.text, "red")
-    assert "util_sewer_wood_village" in red and "changed on its own side" in red
-    amber = _banner(page.text, "amber")
-    assert "zoning_portland" in amber and "did not answer" in amber
+        assert _banner(page.text, "red") == ""
+        amber = _banner(page.text, "amber")
+        assert amber.count("<p ") == 1 and "Wilsonville&#39;s zoning map has been updated since our copy" in amber
+        assert 'href="/flats/refresh#source-check"' in amber
+        for key in ("zoning_wilsonville", "zoning_canby", "overlay_fema_flood"):
+            assert key not in page.text
+
+    listed = (await client.get("/flats/refresh")).text.split('id="source-check-table"', 1)[1].split("</table>", 1)[0]
+    assert listed.count("<tr data-finding") == 2
+    assert "426 shapes in our copy, 496 now" in listed
+    assert "Portland&#39;s zoning map" in listed and "Did not answer this check" in listed
+    assert "Canby" not in listed and "FEMA" not in listed
 
 
 async def test_a_zone_code_nobody_ruled_on_is_named_in_amber_on_both_pages(

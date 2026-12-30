@@ -381,3 +381,25 @@ def test_an_unreachable_host_is_unreachable_not_a_crash(tmp_path: Path) -> None:
     (f,) = probe(pipe, doc, client(down))
 
     assert f.finding == "unreachable"
+
+
+def test_a_source_the_scans_read_again_is_compared_with_that_download(tmp_path: Path, monkeypatch) -> None:
+    """FEMA's flood map, 2026-12-29: the scans read a December download, the
+    registered copy names the October one, and the check called the flood map
+    changed on every page (FOLLOWUPS 599)."""
+    from flats.ingest import probe as module
+
+    pipe = pipeline(tmp_path)
+    doc = manifest(pipe, zoning_features=9_920)
+    doc["datasets"]["zoning_portland"]["retrieved_at"] = "2026-10-01T00:12:00Z"
+    county = Services()
+    county.counts[ZONING] = 10_853
+    assert by_key(probe(pipe, doc, client(county)))["zoning_portland"] == ["count_drift"]
+
+    monkeypatch.setitem(module.RE_READ, "zoning_portland", (10_853, "2026-12-07"))
+    assert by_key(probe(pipe, doc, client(county)))["zoning_portland"] == ["ok"]
+    county.counts[ZONING] = 12_000
+    assert by_key(probe(pipe, doc, client(county)))["zoning_portland"] == ["count_drift"], "a later change is still seen"
+    # A copy taken after that download speaks for itself again.
+    doc["datasets"]["zoning_portland"] |= {"retrieved_at": "2027-01-05T00:00:00Z", "features": 12_000}
+    assert by_key(probe(pipe, doc, client(county)))["zoning_portland"] == ["ok"]

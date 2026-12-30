@@ -17,11 +17,13 @@ refresh will fail; amber means something is waiting or unchecked. The rules:
 * red ``failed``   -- the newest snapshot attempt failed outright.
 * red ``incomplete`` -- the newest snapshot has a refused or failed dataset,
   or features it could not fetch. Deferred (terrain) and retired do not count.
-* red ``source_changed`` -- the newest probe found a layer moved, a field
-  gone, a count outside tolerance, or the registry edited since the copy.
-* red/amber ``unreachable`` -- a layer did not answer the probe: amber once,
-  red when the probe before it could not reach the same layer either. A site
-  being down is not evidence its data changed.
+* amber ``source_changed`` -- the newest probe found that a source has put out
+  something newer than the copy: a count outside tolerance, an edited layer, a
+  new quarterly release. One line for all of them, naming at most two.
+* amber ``source_unread`` -- a layer moved, lost a field the screen reads, or
+  answered neither of the last two probes: the next refresh cannot read it. A
+  layer that missed one probe is on the refresh page only (a site being down
+  for an hour is not news).
 * amber ``unruled_zones`` -- the copy in use holds a zone code nobody has
   ruled on. Since Steph's decision of 2026-09-22 (HUMAN_TODO 22) such a code
   no longer holds a refresh back: the county goes live and only that code's
@@ -29,11 +31,20 @@ refresh will fail; amber means something is waiting or unchecked. The rules:
   visible, so it names the code, the city and how many lots wait on it.
 * amber ``ruled_since`` -- a code that was unruled when the copy was screened
   and that today's rules hold; its lots move at the next re-screen.
-* amber ``new_release`` -- the probe saw a new RLIS archive on the portal and
-  no snapshot has been taken since.
 * amber ``waiting``  -- a candidate has sat unreviewed for more than
   :data:`CANDIDATE_WAIT_DAYS`.
 * amber ``unchecked`` -- no probe in the last :data:`PROBE_GAP_DAYS`.
+
+The two source notices are amber, never red: the colours shown were worked out
+from the copy, and nothing a source does afterwards moves them. They say it in
+plain words and link to the refresh page, which lists each source
+(:func:`source_rows`). Two things the probe can find are not said anywhere:
+
+* ``registry_changed`` -- we edited our own list of sources since the copy was
+  registered. That is not news about the county, it happens with most releases,
+  and on 2026-12-29 it named 40-odd layers on every page.
+* a count the scans already hold (:data:`flats.ingest.probe.RE_READ`), which a
+  probe row written before that table existed still carries.
 
 Everything is plain data (:class:`Snapshot`, :class:`Probe`) so the page can
 build it from ORM rows and the tests from literals.
@@ -43,9 +54,10 @@ from __future__ import annotations
 
 import datetime as dt
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any, Callable
 
-from flats.ingest.probe import CHANGED
+from flats.ingest.probe import RE_READ
 
 STALE_DAYS = 120
 CANDIDATE_WAIT_DAYS = 14
@@ -81,17 +93,155 @@ class Notice:
     level: str  # red | amber
     code: str
     text: str
+    #: The refresh page lists what this line sums up, so the banner links to it.
+    details: bool = False
+
+
+def long_day(day: dt.date) -> str:
+    """A date as a person writes it: October 1, 2026."""
+    return f"{day:%B} {day.day}, {day.year}"
+
+
+@lru_cache(maxsize=1)
+def _labels() -> dict[str, tuple[str, str]]:
+    """``{key: (label, what it provides)}`` from the source registry."""
+    from flats.ingest.sources import load_pipeline
+
+    try:
+        return {k: (d.label, d.provides.value) for k, d in load_pipeline().datasets.items()}
+    except Exception:  # noqa: BLE001 -- a banner must not fail the page
+        return {}
+
+
+#: Sources whose registry label would not mean much in a sentence.
+_NAMES = {
+    "zoning_washington_county": "Washington County's zoning map",
+    "rlis_zoning_metro": "Metro's regional zoning map",
+    "rlis_taxlots": "Metro's map of lots",
+    "overlay_fema_flood": "FEMA's flood map",
+    "transit_rail_stations": "the rail station map",
+    "transit_stops": "the bus stop map",
+    "transit_routes": "the bus route map",
+}
+
+
+def source_name(key: str) -> str:
+    """A source as a person names it, never its key: ``zoning_wilsonville`` ->
+    "Wilsonville's zoning map", ``util_sewer_milwaukie`` -> "the Milwaukie
+    sanitary mains map". Metro's archive is found under its web address."""
+    if key in _NAMES:
+        return _NAMES[key]
+    if key.startswith("http"):
+        return "Metro's map of lots and streets"
+    if key.startswith("zoning_"):
+        return f"{key.removeprefix('zoning_').replace('_', ' ').title()}'s zoning map"
+    label = _labels().get(key, ("", ""))[0].split(" (")[0]
+    # Said without a key even where the registry no longer lists it.
+    return f"the {label or key.replace('_', ' ')} map"
+
+
+#: The finding, as the refresh page's table says it.
+_FOUND = {
+    "count_drift": "The map has changed since our copy",
+    "new_release": "A newer version is out",
+    "moved": "No longer at the address we read it from",
+    "fields_missing": "No longer publishes something the screen reads",
+    "unreachable": "Did not answer this check",
+}
+#: Zoning first, then the lots, then the rest: what a line names when it
+#: cannot name everything.
+_WEIGHT = {"zoning": 0, "lots": 1}
+
+
+def _weight(key: str) -> tuple[int, str]:
+    kind = "lots" if key.startswith("http") else _labels().get(key, ("", ""))[1]
+    return _WEIGHT.get(kind or ("zoning" if key.startswith("zoning_") else ""), 2), key
+
+
+def _held_already(finding: dict[str, str]) -> bool:
+    """A count the scans already hold: the probe compared it with the copy's older download."""
+    count = RE_READ.get(finding.get("key", ""), (None, ""))[0]
+    return finding.get("finding") == "count_drift" and count is not None and f", {count:,} now" in finding.get("detail", "")
+
+
+def source_rows(probe: Probe | None) -> list[dict[str, str]]:
+    """What the newest check found, one row a source, for the refresh page.
+
+    Leaves out what is ``ok``, our own registry edits and the counts the scans
+    already hold; the module docstring says why."""
+    out = []
+    for f in probe.findings if probe is not None else ():
+        if f.get("finding") not in _FOUND or _held_already(f):
+            continue
+        detail = f.get("detail", "")
+        if f["finding"] == "count_drift":
+            detail = detail.replace(" features when the copy was taken, ", " shapes in our copy, ")
+        elif f["finding"] == "unreachable":
+            detail = ""  # the network's own error text says nothing to a reader
+        out.append({"key": f["key"], "finding": f["finding"], "name": source_name(f["key"]), "found": _FOUND[f["finding"]], "detail": detail})
+    return sorted(out, key=lambda r: _weight(r["key"]))
+
+
+def _named(keys: list[str]) -> str:
+    """At most two sources by name, and how many more."""
+    names = [source_name(k) for k in sorted(set(keys), key=_weight)]
+    if len(names) <= 2:
+        return " and ".join(names)
+    return f"{names[0]}, {names[1]} and {len(names) - 2} more"
+
+
+def _sentence(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def _source_notices(
+    current: Snapshot | None, newest: Probe, before: Probe | None, candidates: list[Snapshot]
+) -> list[Notice]:
+    """What the newest check found, in at most two short lines."""
+    # A check older than the copy in use compared some other copy.
+    if current is not None and current.snapshot_date > newest.ran_at:
+        return []
+    rows = source_rows(newest)
+    out: list[Notice] = []
+    newer = [r["key"] for r in rows if r["finding"] in ("count_drift", "new_release")]
+    # A refreshed copy taken since holds what was newer then.
+    if newer and not any(s.snapshot_date >= newest.ran_at for s in candidates):
+        taken = f" our copy of {long_day(current.snapshot_date)}" if current is not None else " our copy"
+        out.append(
+            Notice(
+                "amber",
+                "source_changed",
+                _sentence(f"{_named(newer)} {'has' if len(set(newer)) == 1 else 'have'} been updated since{taken}. The colours here use our copy."),
+                details=True,
+            )
+        )
+    missed = {f.get("key") for f in before.findings if f.get("finding") == "unreachable"} if before is not None else set()
+    unread = [
+        r["key"]
+        for r in rows
+        if r["finding"] in ("moved", "fields_missing") or (r["finding"] == "unreachable" and r["key"] in missed)
+    ]
+    if unread:
+        out.append(
+            Notice(
+                "amber",
+                "source_unread",
+                _sentence(f"{_named(unread)} could not be read at the last check. The colours here use our copy and are not affected."),
+                details=True,
+            )
+        )
+    return out
 
 
 def holes(manifest: dict[str, Any]) -> list[str]:
-    """Datasets the snapshot does not hold as declared: ``key (status)``."""
+    """Datasets the snapshot does not hold as declared: ``name (status)``."""
     out = []
     for key, entry in sorted((manifest.get("datasets") or {}).items()):
         status = entry.get("status")
         if status in _HOLES:
-            out.append(f"{key} ({status})")
+            out.append(f"{source_name(key)} ({status})")
         elif entry.get("unfetched_ids"):
-            out.append(f"{key} ({len(entry['unfetched_ids'])} features unfetched)")
+            out.append(f"{source_name(key)} ({len(entry['unfetched_ids'])} features unfetched)")
     return out
 
 
@@ -177,67 +327,18 @@ def assess(
     # A check that did not complete is not a check: it neither clears the
     # "unchecked" clock nor counts as a month the sources answered.
     if probes and probes[0].status == "failed":
-        why = next((f.get("detail") for f in probes[0].findings if f.get("detail")), "")
         amber.append(
             Notice(
                 "amber",
                 "check_failed",
-                f"The monthly source check on {probes[0].ran_at.isoformat()} did not complete"
-                + (f": {why}." if why else "."),
+                f"The monthly source check on {probes[0].ran_at.isoformat()} did not complete.",
             )
         )
     probes = _completed(probes)
     newest = probes[0] if probes else None
     if newest is not None:
-        changed = [f for f in newest.findings if f.get("finding") in CHANGED and f.get("finding") != "registry_changed"]
-        if changed:
-            keys = sorted({f["key"] for f in changed})
-            shown = ", ".join(keys[:3]) + (f" and {len(keys) - 3} more" if len(keys) > 3 else "")
-            red.append(
-                Notice(
-                    "red",
-                    "source_changed",
-                    f"A county source changed on its own side ({shown}; checked {newest.ran_at.isoformat()}). "
-                    "The copy in use is unaffected, but the next refresh will need attention.",
-                )
-            )
-        # Our side, not the county's: the registry no longer describes the copy.
-        edited = sorted({f["key"] for f in newest.findings if f.get("finding") == "registry_changed"})
-        if edited:
-            shown = ", ".join(edited[:3]) + (f" and {len(edited) - 3} more" if len(edited) > 3 else "")
-            red.append(
-                Notice(
-                    "red",
-                    "registry_changed",
-                    f"The list of county sources was changed after the copy was taken ({shown}; "
-                    f"checked {newest.ran_at.isoformat()}). The copy in use does not hold them; the next refresh will.",
-                )
-            )
-        down = sorted({f["key"] for f in newest.findings if f.get("finding") == "unreachable"})
-        if down:
-            before = probes[1] if len(probes) > 1 else None
-            twice = before is not None and any(
-                f.get("finding") == "unreachable" and f.get("key") in down for f in before.findings
-            )
-            shown = ", ".join(down[:3]) + (f" and {len(down) - 3} more" if len(down) > 3 else "")
-            (red if twice else amber).append(
-                Notice(
-                    "red" if twice else "amber",
-                    "unreachable",
-                    f"{shown} did not answer the {'last two monthly checks' if twice else 'monthly check'} "
-                    f"({newest.ran_at.isoformat()}). The copy in use is unaffected.",
-                )
-            )
-        fresh = [f for f in newest.findings if f.get("finding") == "new_release"]
-        if fresh and not any(s.snapshot_date >= newest.ran_at for s in candidates):
-            amber.append(
-                Notice(
-                    "amber",
-                    "new_release",
-                    "Metro has published a new quarterly RLIS release since the copy was taken "
-                    f"(seen {newest.ran_at.isoformat()}). A refresh can start.",
-                )
-            )
+        before = probes[1] if len(probes) > 1 else None
+        amber += _source_notices(current, newest, before, candidates)
         if (today - newest.ran_at).days > PROBE_GAP_DAYS:
             amber.append(
                 Notice(

@@ -318,6 +318,9 @@ class RefreshNotices:
     notices: list[rules.Notice]
     footer: str
     current: FlatsSnapshot | None
+    #: What the newest completed source check found, for the refresh page.
+    sources: list[dict[str, str]]
+    checked_on: str | None
 
     @property
     def level(self) -> str | None:
@@ -393,7 +396,10 @@ async def refresh_notices(session: AsyncSession, *, today: dt.date | None = None
         today=today,
         ruled=_ruled_now,
     )
+    checked = next((p for p in rule_probes if p.status != "failed"), None)
     return RefreshNotices(
+        sources=rules.source_rows(checked),
+        checked_on=rules.long_day(checked.ran_at) if checked is not None else None,
         notices=notices,
         footer=rules.footer(_as_rule_snapshot(current) if current else None, rule_probes),
         current=current,
