@@ -18,6 +18,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Waiting on your answer
 
+- **Portland streets the city doesn't maintain:** 171 green lots front only such a street, where Portland bans fourplexes and has just renewed the ban for 2027. State law may be on your side, but the permit desk will probably say no. Turn them yellow? Pick: yes.
 - **Gresham:** allow a Gresham-only version with more glass in the back wall and a window in the far end wall, if the price is reasonable? Glass is all that holds back 407 lots there, and Gresham has no greens today. Pick: yes.
 
 ## For you to do, when you like
