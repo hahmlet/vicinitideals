@@ -10,3 +10,7 @@ Found 2026-12-29 (Moves-39) reading rel39's moves.
 4. **Three stalls facing one is never tried** on lots like 1N331DB00700: 19 REDs fail on parking share or width alone, at most 14 could pass. Size before building.
 
 Also from rel39: the "alleys nobody has read" count should skip lots whose drive meets a street, but a drawing does not record what its drive meets (text in rel39.handoff.md).
+
+**Built 2026-12-30** (../vicinitideals-worktrees/second-look-601.handoff.md). Of the 156 only 17 are within the second look's 18 ft limit. Item 4: at most 3 of 19 could pass, likely none; not built.
+
+**Left:** 225 more lots are RED on the hose alone beside a road whose width or end is in doubt, with no past plan to try again. By the rulings a doubtful road is YELLOW, not RED: look at a sample first (wrong REDs only, no GREEN at stake).
