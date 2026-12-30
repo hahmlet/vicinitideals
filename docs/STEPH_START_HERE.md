@@ -1,19 +1,19 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-28, evening. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-29, late evening. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
-- **Live now (December 28, second release of the day):** 15,165 green lots, 29,553 yellow, 543,097 red.
-- **Parking is now proven on the Portland greens that were in doubt.** Every green with parking beside the building has a layout where a car can turn around. About 2,250 kept their green on a better layout; about 50 turned yellow.
-- **How sure are we?** All 71 new greens were read by eye: 67 right, and the other 4 were held yellow before going live. 60 of the redrawn plans were read: all right.
-- **Skip for now: 19 lots show green but turn yellow in the next release.**
-  - A thin strip of someone else's land lies between the lot and its street: 1S2E10AB -05500, 1S2E10AB -06800, 1S2E11CB -03200, 1S2E11DA -07400, 1S2E14AC -02600, 1S2E14BD -01700, 1S2E15AA -04400, 1S2E15AB -10900, 1S2E15AC -10200, 1S2E15BA -01700, 1S2E15BA -01800, 1S2E15BD -00400.
-  - They need the extra end-wall windows but aren't true corner lots: 1N1E22DC -09400, 1N1E14AB -02000, 1S3E06CA -08800, 22E09BC02702, 1N119DB03600, 1S120DD00600, 1S1E19DC -07400.
-- **Still being checked:** at least 18 greens on private lanes that may be too narrow or too long for a fire truck, and about 29 measured on an aerial photo that sits a few feet out of place.
-- **Next release:** those checks, a second look at lots red because of parking or back steps, 18 lots with a curved street edge that turn green, and a faster way to load each release.
-- **After that:** the check for a second building of four on Portland lots. In the trial, 6 of 60 lots had room for 8 homes.
-- **Also running:** the suburb street-parking count (now expected December 29 or later, information only), and tests to make the scans faster.
+- **Live now (December 29):** 15,110 green lots, 29,829 yellow, 542,876 red.
+- **The 19 lots you were told to skip are now yellow on the site.** So are three more found since: 1S2E16CC -13300, 1S201BC08400 and 1S123DD10400.
+- **This release:** 49 lots turned green and 104 lost their green. About 80 of those are on a street or private lane too narrow, or a dead end too long, for a fire truck.
+- **Price per home:** 174 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
+- **How sure are we?** Of 13 new greens read at the end, 12 were right and 1 was held yellow before going live. Of 32 redrawn plans looked at on photos, all were right.
+- **Faster:** loading a release took 13 minutes, down from 51. The slow filters on the Lots page now take about a second.
+- **Still being checked (green on the site today):** 51 lots, nearly all in Clackamas County, where a neighbour's driveway might cross the lot, and about 29 measured on an aerial photo that sits a few feet out of place.
+- **Next release:** those two checks, and a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
+- **Suburb street-parking count:** finished. For information only; it changes no colours.
+- **Ignore the banner on the lot pages** that lists technical map names. Nothing in it affects a green lot. Plain wording is coming.
 
 ## Waiting on your answer
 
@@ -29,12 +29,12 @@ Nothing right now.
 
 ## Decided 2026-12-28
 
-- An alley that exists only on the map (unincorporated Clackamas County): where it is fenced off or built on and no car can use it, the lot uses its street. Two people read the photos each time. 12E29CA07700 and 12E29CA07800 turn green in the next release.
+- An alley that exists only on the map (unincorporated Clackamas County): where it is fenced off or built on and no car can use it, the lot uses its street. Two people read the photos each time. 12E29CA07700 and 12E29CA07800 are now green.
 - A public footpath beside a lot doesn't make it yellow by itself. Portland's zoning code does count a footpath as a street, so there the building and parking must still keep the usual distance from it.
 
 ## Decided 2026-12-27
 
-- A second building of four: build the check that proves it fits, in Portland's apartment and commercial zones only. It ships after the next big release, and changes no colours.
+- A second building of four: build the check that proves it fits, in Portland's apartment and commercial zones only. Live December 29; it changes no colours.
 - A school or preschool that only rents rooms in someone else's building: stays yellow.
 - Price per home shows two numbers: the best estimate (over the homes shown to fit, four today) and the theoretical maximum. The $100,000 filter uses the best estimate.
 - A former gas station that is now a food shop stays yellow.
