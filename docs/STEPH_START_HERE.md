@@ -7,7 +7,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 - **Live now (December 30):** 14,918 green lots, 30,033 yellow, 542,864 red.
 - **This release:** 197 greens turned yellow and 5 lots turned green. 171 of the 197 are the Portland lots on streets nobody public maintains. 20 sit beside a shared private road where our wall may need more window, 5 belong to a college, and 1 has an unconfirmed driveway spacing.
 - **How sure are we?** In the last check of 100 live greens, 97 were right, 1 was wrong (15765 SE Ruby Dr) and 2 could not be settled. All 5 new greens were read and are right.
-- **Next release:** about 187 greens found doubtful since will turn yellow, about 20 of them at $100,000 a home or less. The main reasons are private roads beside the building, more unmaintained Portland streets, and neighbours' driveways on the lot. It also carries a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
+- **Next release:** about 180 greens found doubtful since will turn yellow, about 20 of them at $100,000 a home or less. The main reasons are private roads beside the building, more unmaintained Portland streets, and neighbours' driveways on the lot. It also carries a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
 - **Release after that:** work meant to win greens back, mostly in Portland and Oregon City.
 - **New rules on January 1:** the state law change opens no new lots for us. The new Portland and Washington County area codes are read and nothing in them is stricter for four homes. The Clackamas side is being read.
 - **Price per home:** 176 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
