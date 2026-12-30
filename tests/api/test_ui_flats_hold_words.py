@@ -110,6 +110,24 @@ def test_a_footpath_beside_the_lot_reads_in_words() -> None:
     assert not leftover_codes(shown) and not _OURS.findall(shown), shown
 
 
+@pytest.mark.unit
+def test_a_lot_whose_road_is_a_parks_says_so_in_its_own_words() -> None:
+    """16134 SE Powell Blvd, rear (FOLLOWUPS 619): the page names the road and whose land it is on."""
+    from flats.ingest import public_road as pr
+
+    for source in (
+        f"The only street this lot has is a private road (162ND AVE) on land that belongs to {pr.OWNERS['public']}, "
+        f"not a public street, so a right to use it is not assumed. {pr.ASK}",
+        pr.UNREAD,
+    ):
+        [row] = ui._flag_rows({"flags": [{"code": pr.FLAG, "key": "lot", "by": pr.REASON, "source": source}]})
+        shown = plain(row["what"])
+        assert "private road" in shown and "before buying" in shown and row["counts"]
+        assert not leftover_codes(shown) and not _OURS.findall(shown), shown
+    words = ui._said_reason(pr.REASON, "yellow")
+    assert "park" in words and not _OURS.findall(words)
+
+
 def _named() -> dict[str, list[str]]:
     """Each kind the records or the map rule out, with the notes its lots carry."""
     tiers = yaml.safe_load(roll.CONFIG.read_text(encoding="utf-8"))["tiers"]

@@ -7376,7 +7376,9 @@
     streets, the hold is released and the lot carries the note
     ACCESS-ROAD-RIGHT-ASSUMED (severity 1, never holds a green). Where the
     city does not count private drives as streets (Canby, Tualatin, Gresham,
-    Cornelius) or says nothing (Fairview) the hold stays.
+    Cornelius) or says nothing (Fairview) the hold stays. Narrowed 2026-12-30 by
+    2026-12-30-road-on-public-land: a road on a public body's, a school's or a
+    utility's own land carries no assumed right.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/ingest/quadfit.py
@@ -14152,3 +14154,31 @@
     - flats/fit/fire.py
     - flats/ingest/tied_streets.py
     - flats/ingest/quadfit.py
+- id: 2026-12-30-road-on-public-land
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lot's only way in is a private road, and the road's own parcel belongs to
+    a city, a county, a park district, a school or a utility. Is the right to
+    use it assumed, as on a road that serves private lots?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No.
+    Steph's 2026-12-05 "Assume the right exists" was asked of private roads that
+    serve private lots. A park's or a school's own road is not one, so the right
+    is unread and the lot is YELLOW, never GREEN.
+  effect: >-
+    Asked at the assign step of every lot that is not RED (reason
+    ROAD_ON_PUBLIC_LAND). Held where every street line it has is such a road, or
+    where the drive as drawn opens onto one. The owner is the owner of record's
+    kind in flats/config/owner_records.csv; hospitals, railroads and housing
+    authorities are read the same way. A public street is never asked, whoever
+    holds the ground under it, and an association's road is not asked. Of the 3
+    GREEN lots of run 174 beside such a road, only the rear of 16134 SE Powell
+    Blvd (1S2E12DA  -01300, the entrance road into Powell Butte park) is held:
+    13032 SE Ramona St and 18855 SW Madeline St drive out to their own public
+    street. FOLLOWUPS 619.
+  source: coordinator call 2026-12-30 (lane public-road-owner-619, FOLLOWUPS 619)
+  encoded_in:
+    - flats/ingest/public_road.py
+    - flats/config/flags.yaml

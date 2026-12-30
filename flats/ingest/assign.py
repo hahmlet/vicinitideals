@@ -56,6 +56,10 @@ for each lot it cannot colour, why:
 * a lot whose only way in is a **mapped alley no car can get through** is RED
   (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``); one whose alley is only
   grass, or could not be seen, carries a note (``ALLEY_SURFACE``);
+* a lot whose only street, or whose drive as drawn, is a **private road on a public
+  body's, a school's or a utility's own land** (a park's entrance road) is held YELLOW
+  (:mod:`flats.ingest.public_road`, FOLLOWUPS 619, ``ROAD_ON_PUBLIC_LAND``): the right
+  to use it is not assumed there;
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -894,6 +898,12 @@ def assign(
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
 
+    from flats.ingest import public_road
+
+    both, public_road_held, road_read = public_road.run(both, quadfit_dir)
+    say(f"roads on public land: {len(public_road_held):,} lots held YELLOW, their way in is a public body's or an institution's own road"
+        + ("" if road_read else " -- NO STREET MAP OR TAX LOTS TO READ, so every lot on an assumed right is"))
+
     from flats.ingest import blocked_alley
 
     both, alley_red = blocked_alley.red(both, blocked_alley.load())
@@ -999,6 +1009,7 @@ def assign(
             "county_drive_lots": drive_notes,
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
+            "public_road_held_lots": public_road_held,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
             "windows": windows,
@@ -1079,6 +1090,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
     if a.get("reader_held_lots"):
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
+    if a.get("public_road_held_lots"):
+        out.append(f"  - ROAD_ON_PUBLIC_LAND (held YELLOW, the way in is a public body's or an institution's own road): {len(a['public_road_held_lots']):,}")
     if a.get("state_waiver"):
         out.append(
             "- RED only on a roof, porch or wall-offset rule the city must waive on request (a note, still RED): "

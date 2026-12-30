@@ -246,6 +246,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [ROAD_RIGHT_ASSUMED]
+  # FOLLOWUPS 619: raised by flats.ingest.public_road at assign, on a lot that is not RED.
+  ACCESS-ROAD-PUBLIC-LAND:
+    description: "The lot's only street, or the street its drive as drawn opens onto, is a private road on a tax lot whose owner of record is a public body, a school, a hospital, a utility, a railroad or a housing authority, and not a public street: a park's entrance road, a school's drive. The assumed right to use a private road (rulings.yaml 2026-12-05-private-road-right-assumed) is about roads that serve private lots, so here the right is unread. Coordinator 2026-12-30 (rulings.yaml 2026-12-30-road-on-public-land): yellow, never green"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "The owner says in writing that homes on the lot may use the road, or the title report shows a recorded right to it"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [ROAD_ON_PUBLIC_LAND]
   ACCESS-DRIVEWAY-SPACING:
     description: "Every street the lot fronts spaces a new driveway from intersections or other driveways farther than the lot allows, or the drawn drive opens on a state highway, where the state's driveway spacing cannot be shown met"
     kind: categorical
