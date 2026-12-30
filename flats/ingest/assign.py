@@ -60,6 +60,10 @@ for each lot it cannot colour, why:
   map, is held YELLOW (:mod:`flats.ingest.maintained_street`, FOLLOWUPS 608,
   ``STREET_NOT_MAINTAINED``), and so is one whose street that map does not answer
   for (``STREET_UPKEEP_UNREAD``);
+* a GREEN lot that works **only as four townhouses, each on its own new lot**, in a
+  Portland business zone is asked the street line each new lot must have, off its drawn
+  plan (:mod:`flats.ingest.unit_lots`, FOLLOWUPS 615): held YELLOW where one of the four
+  has none (``NEW_LOT_NO_STREET_LINE``) or nothing measured it;
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -927,6 +931,19 @@ def assign(
     law_day = date.fromisoformat(meta["law_on"]) if meta.get("law_on") else law_on()
     places, waiver_rules = state_waiver.places_of(lot_rows), state_waiver.load_rules()
 
+    # A plan GREEN only as four townhouses needs a street line for each new lot. Without
+    # quadfit's lot table nothing measures it, and it is held (FOLLOWUPS 615).
+    from flats.ingest import unit_lots
+
+    lot_rules = unit_lots.load_rules()
+    lot_lines = (window_check.street_table(quadfit_dir, need)
+                 if (need := unit_lots.lots(both, lot_rules)) and quadfit_dir is not None and (quadfit_dir / window_check.LOTS).is_file()
+                 else {})
+    both, new_lots = unit_lots.run(both, lot_lines, lot_rules)
+    say(f"new lots' street line: {len(new_lots[unit_lots.NO_LINE]):,} lots held YELLOW, their four townhouses would not each touch a street; "
+        f"{len(new_lots[unit_lots.UNREAD]):,} more not measured; {len(new_lots['passed']):,} pass; "
+        f"{len(new_lots['not_as_townhomes']):,} GREEN as an apartment building alone (no color changes)")
+
     # After every hold: it asks only what is still GREEN (FOLLOWUPS 187).
     windows: dict[str, Any] | None = None
     if quadfit_dir is not None and (quadfit_dir / window_check.LOTS).is_file():
@@ -1014,6 +1031,7 @@ def assign(
             "street_upkeep_lots": unkept,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
+            "new_lot_lines": new_lots,
             "windows": windows,
             "state_waiver": waivers,
             "church_lots": church_lots,
@@ -1076,6 +1094,9 @@ def describe(meta: dict[str, Any]) -> list[str]:
             out.append(f"  - {reason} (held YELLOW, by the owner of record): {len(lots):,}")
     if a.get("recorded_area_held_lots"):
         out.append(f"  - PLAN_NEEDS_UNPROVEN_GROUND (held YELLOW, drawn larger than recorded): {len(a['recorded_area_held_lots']):,}")
+    for reason in ("NEW_LOT_NO_STREET_LINE", "NEW_LOT_STREET_LINE_UNREAD"):
+        if held_ := (a.get("new_lot_lines") or {}).get(reason):
+            out.append(f"  - {reason} (held YELLOW, works only as townhouses on their own lots): {len(held_):,}")
     if a.get("retail_held_lots"):
         out.append(f"  - RETAIL_LAND (held YELLOW, on ground the map draws as shops): {len(a['retail_held_lots']):,}")
     for reason, lots in (a.get("shop_lots") or {}).items():

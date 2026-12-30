@@ -5933,32 +5933,11 @@ crossrefs:
       Chapter 33.251)" line printed under those two rows of the 33.120 use tables, which is why
       they land beside the parking geometry read from the same page. The pod is factory-built and
       is neither a manufactured dwelling nor sited in a park.
-  "33.613":
-    outcome: later
-    note: >-
-      Lots in Commercial/Mixed Use Zones. The sentence this screen reads -- "There is no required
-      minimum lot size for development of land in commercial/mixed use zones" -- is followed by
-      one sending lot *creation* to this chapter. Creating a lot is not a test an existing lot has
-      to pass to be built on, and CR, CM1, CM2, CM3, CE and CX are encoded on the development
-      half of that pair. The campus institutional zones state both halves outright, which is what
-      shows the split is the code's and not a reading of it. Parked rather than closed: no pod in
-      flats/config/pods declares plat: unit_lots, so this screen never creates a lot. The day one
-      does, this is a fetch.
-  "33.614":
-    outcome: later
-    note: >-
-      "Lot size regulations are in Chapters 33.614 and 33.615", the whole of what 33.140 says
-      about lot size in the employment and industrial zones. Land-division chapters, same shape
-      as 33.613 in the commercial chapter: how a lot may be created, not a minimum a built lot
-      has to meet. EX is encoded exempt on that sentence. Parked with 33.613 for the same reason:
-      no pod declares plat: unit_lots today.
-  "33.612":
-    outcome: later
-    note: >-
-      Lots in Multi-Dwelling Zones. 33.120.205 says only "The creation of new lots is subject to
-      the lot size standards listed in Chapter 33.612" -- the multi-dwelling twin of the 33.613
-      sentence above, and parked for the same reason: it is how a lot may be made, not a minimum
-      a built lot has to meet, and no pod declares plat: unit_lots. (FOLLOWUPS 105, 2026-11-08.)
+  # 33.612, 33.613 and 33.614 (how a new lot is made) were ruled "later" here until
+  # 2026-12-30. They are held and read now: they bind no lot being built on, so every
+  # minimum-lot answer stands, and they bind a plan that works only as four townhouses on
+  # new lots (flats/config/unit_lots.yaml, FOLLOWUPS 615). 33.615 is not read: the
+  # industrial zones allow no homes.
 
   # --- FOLLOWUPS 105 (2026-11-08): every remaining binding reference followed one layer down ---
   "33.248":
@@ -6246,6 +6225,19 @@ code:
     # (pdx-drift, 2026-11-09). Plain prints Table 610-2 a column at a time
     # (RF's cells, then R20's, ...), not row by row.
     extraction: plain
+  # What each NEW lot of an ordinary land division must be, outside the
+  # single-dwelling zones. Read for a plan GREEN only as four townhouses, each
+  # home on its own lot: 10 ft of front lot line per lot
+  # (flats/config/unit_lots.yaml, asked at the assign step; FOLLOWUPS 615).
+  - id: "33.612"
+    url: https://www.portland.gov/sites/default/files/code/612-md-lots_0.pdf
+    title: Chapter 33.612 Lots in Multi-Dwelling and IR Zones
+  - id: "33.613"
+    url: https://www.portland.gov/sites/default/files/code/613-comm-lots.pdf
+    title: Chapter 33.613 Lots in Commercial/Mixed Use and CI Zones
+  - id: "33.614"
+    url: https://www.portland.gov/sites/default/files/code/614-emp-lots_0.pdf
+    title: Chapter 33.614 Lots in Employment Zones
   - id: "33.120"
     url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
     title: Chapter 33.120 Multi-Dwelling Zones

@@ -261,11 +261,12 @@ def test_the_parked_plat_rulings_hold_only_while_no_pod_splits_a_lot(
 ) -> None:
     """The guard the reservation above was really asking for.
 
-    Three references across two cities -- WVDC 450, PCC 33.613 and 33.614 --
-    are parked on one fact about the catalog rather than on anything in the
-    codes: every pod sits on one lot, so no land division ever happens and a
-    land-division chapter cannot reach it. Declare a pod with `plat:
-    unit_lots` and all three become fetches on the same day. This fails then,
+    WVDC 450 is parked on one fact about the catalog rather than on anything in
+    the code: every pod sits on one lot, so no land division ever happens and a
+    land-division chapter cannot reach it. (PCC 33.613 and 33.614 were parked
+    beside it until 2026-12-30: a lot that works only as townhouses does divide,
+    FOLLOWUPS 615, flats/config/unit_lots.yaml.) Declare a pod with `plat:
+    unit_lots` and it becomes a fetch on the same day. This fails then,
     which is the point of writing it down here rather than in a note.
     """
     from flats.designs.model import Plat, load_catalog

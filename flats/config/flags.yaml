@@ -6288,6 +6288,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PLAN_NEEDS_UNPROVEN_GROUND]
+  # FOLLOWUPS 615: raised by flats.ingest.unit_lots at assign, on a GREEN lot.
+  NEW-LOT-STREET-LINE:
+    description: "The plan works only as four townhouses, each home on its own new lot, and the code asks each new lot for a length of street line that the plan as drawn does not give all four, or that could not be measured; the flag's own words say which"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person draws four lots that each touch the street for the length asked, or a plan with the row along the street; the lengths and their code lines are in flats/config/unit_lots.yaml"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [NEW_LOT_NO_STREET_LINE, NEW_LOT_STREET_LINE_UNREAD]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

@@ -13940,3 +13940,29 @@
   encoded_in:
     - flats/ingest/maintained_street.py
     - flats/geom/street_upkeep.py
+- id: 2026-12-30-new-lots-front-lot-line-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {county: multnomah, city: portland}
+  question: >-
+    A plan works only as four townhouses, each home on its own new lot. Portland's business
+    zones make each new lot touch a street for 10 ft (PCC 33.613.100), and nothing tested it.
+    What may stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. It applies Steph's
+    2026-10-15-townhomes-separate-lots: an unread standard for the new lots is never GREEN.
+    Each of the four homes, as drawn, must have 10 ft of street line straight out from its
+    own ground, clear of the parking and the drive. If not all four do, or it cannot be
+    measured, the lot is YELLOW, never RED: lots of another shape could still be drawn. A
+    plan that also works as one apartment building needs no new lots and stays GREEN. The
+    single-dwelling and multi-dwelling zones are not asked: there the state's middle housing
+    land division makes lots that need no street line.
+  effect: >-
+    Flag NEW-LOT-STREET-LINE, reasons NEW_LOT_NO_STREET_LINE and NEW_LOT_STREET_LINE_UNREAD,
+    at the assign step, no scan. Zones CR, CM1, CM2, CM3, CE, CX, CI1, CI2 (33.613), EX
+    (33.614) and IR (33.612). FOLLOWUPS 615.
+  source: coordinator call 2026-12-30 (lane portland-unit-lots-615, FOLLOWUPS 615)
+  encoded_in:
+    - flats/config/unit_lots.yaml
+    - flats/ingest/unit_lots.py
+    - flats/ingest/finished_forms.py
