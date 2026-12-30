@@ -172,3 +172,43 @@ def test_the_batch_asks_each_finished_answer(green, monkeypatch) -> None:  # noq
     assert row["colour"] == "green"
     assert json.loads(row["foundation_cap"])[ws.KEY] == {"tried": 1, "moved_ft": 4.0, "turned_deg": 90.0}
     assert asked[0] is None and asked[-1].spot_any_angle
+
+
+def test_a_spot_whose_doors_face_where_the_code_does_not_let_them_is_no_place_to_look() -> None:
+    """1S3E06CA  -08800: twelve whole screens of spots its windows passed and its doors did not."""
+    asked = []
+
+    def doors(s, ring, end):
+        asked.append(end)
+        return False
+
+    out = _checked(_plan(), lambda asked: pytest.fail("its doors face no street"), doors=doors)
+    assert asked and out.foundation[ws.KEY] == {"tried": 0}
+
+
+def test_the_looking_stops_when_the_lot_has_had_its_share() -> None:
+    seen = []
+
+    def screen(asked):
+        seen.append(asked)
+        return _there(asked, Colour.yellow)
+
+    out = _checked(_plan(), screen, spent=lambda: len(seen) >= 2)
+    assert len(seen) == 2 and out.foundation[ws.KEY] == {"tried": 1, "spent": True}
+
+
+def test_the_doors_are_read_on_the_building_where_it_would_stand(green) -> None:  # noqa: F811
+    """As :func:`quadfit.drawn_door_turned` reads a drawn plan, whatever street the plan's front was."""
+    seen = []
+
+    def turned(s, plan):
+        seen.append((s.front_deg, plan["building"][0], plan["court"]))
+        return plan["building"][0][0] > 50
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(quadfit, "drawn_door_turned", turned)
+        assert quadfit.doors_allowed_at(green, [(10, 0), (20, 0)], False)
+        assert not quadfit.doors_allowed_at(green, [(60, 0), (70, 0)], False)
+        mp.setattr(quadfit.end_door, "wall_of", lambda s, plan: None)
+        assert not quadfit.doors_allowed_at(green, [(10, 0), (20, 0)], True)
+    assert seen == [(None, [10.0, 0.0], None), (None, [60.0, 0.0], None)]

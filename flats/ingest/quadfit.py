@@ -105,7 +105,7 @@ from flats.fit.frontage import (
 from flats.fit.outdoor import largest_square, open_ground
 from flats.fit.raster import GRID_FT
 from flats.fit.rectangle import Fit, Fitter, only_orientation
-from flats.fit.searches import Searches, Work, exact, kept, rings
+from flats.fit.searches import WORK_MAX, Searches, Work, exact, kept, rings
 from flats.fit.slope import FINE, TEN_M, load_rules as slope_rules
 from flats.fit.street_angles import first_look, line_bearings
 from flats.fit.street_ends import end_yards
@@ -7871,6 +7871,21 @@ def entrance_drawn_checked(
 #: Feet between the points read along a door face
 #: (:func:`doors_far_from_vehicle`).
 DOOR_LOOK_FT = 1.0
+
+
+def doors_allowed_at(s: Screened, ring: Sequence[Sequence[float]], end: bool) -> bool:
+    """Whether the building of ``s`` stood on ``ring``, its court not drawn, has
+    its front doors where the zone lets them face as :func:`drawn_door_turned`
+    reads a plan, on any street its front could be; with ``end``, one of them on
+    its street end. Where to look for a plan, never an answer (:mod:`flats.ingest.window_spot`)."""
+    plan = {**(s.drawing or {}), "building": [[float(p[0]), float(p[1])] for p in ring], "court": None}
+    s = dataclasses.replace(s, front_deg=None)  # the plan found there names its own front
+    if end:
+        return end_door.wall_of(s, plan) is not None
+    if end_door.stands(s):
+        facts = dataclasses.replace(s.lot.facts, end_door=False, entrance_side_fit=None)
+        s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, facts=facts), screened_on=None)
+    return not drawn_door_turned(s, plan)
 
 
 def doors_far_from_vehicle(s: Screened, drawing: Mapping[str, Any] | None = None) -> bool:
@@ -23334,9 +23349,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             streets = [(e.x1, e.y1, e.x2, e.y2) for e in lines]
             return door_plans.tried(last(s), design, HOME_DOOR_FLAG, streets, townhouse_doors, TOWNHOUSE_HOMES, there)
 
-        def on_its_own(here: QuadfitLot, design: Design) -> Screened:
+        def on_its_own(here: QuadfitLot, design: Design, work: Work | None = None) -> Screened:
             # Every search but the past plan's, whose lot this is not.
-            (one,) = strips(known_plan._afresh(here, Work()), [design])
+            (one,) = strips(known_plan._afresh(here, work or Work()), [design])
             return last(one)
 
         def unstripped(marked: QuadfitLot, design: Design, rules: Any) -> Screened:
@@ -23384,9 +23399,12 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 s = strip_turns_checked(s, lot, design, rules=_WORKER["rules"], again=unstripped)
                 # And one GREEN whose plan has too little window for its place is
                 # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).
+                looking = Work()
                 s = window_spot.checked(
                     s, design, window_spot.lines_of(row), windows, lambda one: row_for(hose_said(one)),
-                    functools.partial(on_its_own, lot), lambda one: end_door_rule.read(one.rules, one.design).passes,
+                    functools.partial(on_its_own, lot, work=looking),
+                    lambda one: end_door_rule.read(one.rules, one.design).passes,
+                    doors=doors_allowed_at, spent=lambda work=looking: work.done >= WORK_MAX,
                 )
                 answers.append((s, row_for(hose_said(s))))
         # A GREEN lot's townhouses, said to work part way, screened to the end
