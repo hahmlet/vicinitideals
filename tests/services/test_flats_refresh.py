@@ -640,6 +640,36 @@ async def test_two_runs_of_one_copy_put_a_move_to_the_rules_or_the_screen_never_
     assert by_rules.status == "candidate"
 
 
+async def test_a_run_under_a_law_not_yet_in_force_is_refused_even_with_an_override(
+    session: AsyncSession, tmp_path
+) -> None:
+    """The 2027 state rules (FOLLOWUPS 249) may be scanned early; the run waits for the day, in Oregon."""
+    w = await _world(session, tmp_path)
+    july = w["july"]
+    july.checks = _clean_checks()
+    session.add(july)
+    await session.flush()
+    rerun = await _rescreen(session, july, 2, 5)
+    rerun.params = {**(rerun.params or {}), "law_on": "2027-01-01"}
+    await session.flush()
+    await drift(session, from_run=2, to_run=5)
+
+    # Eleven at night on December 31 in Oregon is already January 1 in UTC.
+    eve = dt.datetime(2027, 1, 1, 7, 0, tzinfo=dt.UTC)
+    for override in (None, "Steph is in a hurry"):
+        with pytest.raises(PromotionError, match="not before"):
+            await promote_run(session, 5, by="Steph", override=override, now=eve)
+    candidate = await candidate_run(session, w["sept"].id)
+    candidate.params = {**(candidate.params or {}), "law_on": "2027-01-01"}
+    await session.flush()
+    with pytest.raises(PromotionError, match="not before"):
+        await promote(session, w["sept"].id, by="Steph", override="now", now=eve)
+    assert rerun.status == "candidate" and (await run_in_use(session, july.id)).id == 2
+
+    done = await promote_run(session, 5, by="Steph", now=dt.datetime(2027, 1, 1, 8, 0, tzinfo=dt.UTC))
+    assert done.run.id == 5 and done.run.status == "complete"
+
+
 async def test_a_re_screen_is_promoted_through_the_gate_and_the_run_it_replaces_stays(
     session: AsyncSession, tmp_path
 ) -> None:

@@ -3,7 +3,7 @@
 
 A city with no OAR 660-023-0090 riparian programme "must apply a 100-foot
 setback to Middle Housing developed along a riparian corridor" (OAR
-660-046-0010(3)(a)(A)(iii), flats/provenance/docs/or/660/660-046-0010.txt#L38-L39).
+660-046-0010(3)(a)(A)(iii), flats/provenance/docs/or/660/660-046-0010.txt#L30).
 Middle Housing is the homes themselves, a "Quadplex" among them, and a setback
 is a siting standard (660-046-0020), so what has to stand 100 ft off is the
 building, not the lot. s5o flags the lot (quadfit's overlays.yaml
@@ -48,8 +48,11 @@ AREA_FT = 100.0
 ROUNDING_FT = 0.5
 PREFIX = "state_riparian_"
 #: Not measured from the plan: Molalla's row also stands for the city's own
-#: Water Resources overlay (MDC 17-2.4.030), whose map is not held.
-KEPT = frozenset({"state_riparian_molalla"})
+#: Water Resources overlay (MDC 17-2.4.030), whose map is not held. Estacada's
+#: streams (a Medium City from 2027-01-01) are not in :data:`FILE` yet, and
+#: ground it covers without them would let a lot go beside a stream; the script
+#: reads them, so the next build of the file can take Estacada off this list.
+KEPT = frozenset({"state_riparian_molalla", "state_riparian_estacada"})
 #: Everything the drawing puts on the ground (its ``room`` is the window the
 #: search found, not something built).
 RINGS = ("building", "lane", "court", "drive")

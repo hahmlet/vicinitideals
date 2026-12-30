@@ -413,6 +413,26 @@ class PromotionError(ValueError):
     """The promotion (or rollback, or drift) cannot be done the way it was asked."""
 
 
+def law_not_yet(run: FlatsRun, now: dt.datetime) -> None:
+    """Refuse a run screened under a law that is not in force yet.
+
+    A scan may be run ahead of an effective date (``FLATS_LAW_ON``; the
+    state's 2027 middle-housing rules, FOLLOWUPS 249) so its answer is ready
+    on the day. It must not go live before that day, and unlike a gate code
+    this has no override. The day turns at midnight in Oregon, not UTC."""
+    from zoneinfo import ZoneInfo
+
+    pinned = (run.params or {}).get("law_on")
+    if not pinned:
+        return
+    here = now.astimezone(ZoneInfo("America/Los_Angeles")).date()
+    if dt.date.fromisoformat(str(pinned)) > here:
+        raise PromotionError(
+            f"run {run.id} was screened under the law of {pinned}, and in Oregon it is {here.isoformat()}; "
+            f"it can go live on {pinned}, not before"
+        )
+
+
 class PromotionBlocked(PromotionError):
     """The gate is not clean and no override was written."""
 
@@ -677,6 +697,7 @@ async def promote(
     run = await candidate_run(session, snapshot_id)
     if run is None:
         raise PromotionError(f"nothing has been loaded from snapshot {snapshot_id}; load a candidate run first")
+    law_not_yet(run, now)
     standing = blocks(snapshot)
     if standing and not (override and override.strip()):
         raise PromotionBlocked(standing)
@@ -795,6 +816,7 @@ async def promote_run(
             f"{'missing' if snapshot is None else snapshot.status}; a re-screen is promoted on the copy in use "
             f"(a candidate copy is promoted whole, with --snapshot)"
         )
+    law_not_yet(run, now)
     previous = await run_in_use(session, snapshot.id)
     standing = blocks(snapshot, run)
     if standing and not (override and override.strip()):

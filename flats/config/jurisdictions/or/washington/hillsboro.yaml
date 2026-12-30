@@ -4262,6 +4262,11 @@ zones:
     # Table 12.21.450-1 is titled "Development Standards in the SR-6 Zone"
     # on both pages; it sits in 12.21.400 R-6 and no SR-6 zone exists in
     # Table 12.01.200-1. Read as a misprint for R-6.
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 6000
+      cite: "Hillsboro CDC Table 12.21.450-1, Minimum Lot Size, single detached dwelling, duplex, or triplex"
+      quote: "or/washington/hillsboro/12.21/12.21.450.txt#L4-L7,L12"
     min_lot_sqft:
       value: 7000
       cite: Hillsboro CDC Table 12.21.450-1, Minimum Lot Size, Quadplex or Cottage Cluster
@@ -4444,6 +4449,11 @@ zones:
       value: true
       cite: Hillsboro CDC Table 12.21.520-1, Housing Types Permitted in the R-4.5 Zone (Quadplex P)
       quote: "or/washington/hillsboro/12.21/12.21.520.txt#L5-L6,L11"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 4500
+      cite: "Hillsboro CDC Table 12.21.550-1, Minimum Lot Size, single detached dwelling or duplex"
+      quote: "or/washington/hillsboro/12.21/12.21.550.txt#L4-L7,L10"
     min_lot_sqft:
       value: 7000
       cite: Hillsboro CDC Table 12.21.550-1, Minimum Lot Size, Quadplex or Cottage Cluster
@@ -4676,6 +4686,11 @@ zones:
       value: true
       cite: Hillsboro CDC Table 12.21.620-1, Housing Types Permitted in the SCR-LD Zone (Quadplex P)
       quote: "or/washington/hillsboro/12.21/12.21.620.txt#L5-L6,L11"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3600
+      cite: "Hillsboro CDC Table 12.21.650-1, Minimum Lot Size, single detached dwelling or duplex"
+      quote: "or/washington/hillsboro/12.21/12.21.650.txt#L4-L9"
     min_lot_sqft:
       value: 7000
       cite: Hillsboro CDC Table 12.21.650-1, Minimum Lot Size, Quadplex or Cottage Cluster
@@ -5064,6 +5079,11 @@ zones:
       value: conditions
       cite: Hillsboro CDC 12.80.040, Development Review (Type II, 12.80.040 E) on criteria that reach the pod only as code standards (H.1-H.6), but "the Review Authority may impose conditions on the approval of a Development Review application to ensure compliance with the approval criteria" (12.80.040 I); Steph 2026-10-14, a review that may add conditions is YELLOW
       quote: "or/washington/hillsboro/12.80/12.80.040.txt#L10-L11,L40,L86-L87"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3000
+      cite: "Hillsboro CDC Table 12.21.850-1, Minimum Lot Size, single detached dwelling or duplex"
+      quote: "or/washington/hillsboro/12.21/12.21.850.txt#L5-L9"
     min_lot_sqft:
       value: 7000
       cite: Hillsboro CDC Table 12.21.850-1, Minimum Lot Size, Quadplex or Cottage Cluster
@@ -5355,6 +5375,11 @@ zones:
       value: true
       cite: Hillsboro CDC Table 12.22.120-1, Housing Types Permitted in the MR-1 Zone (Quadplex P)
       quote: "or/washington/hillsboro/12.22/12.22.120.txt#L5-L6,L11"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 4500
+      cite: "Hillsboro CDC Table 12.22.150-1, Minimum Lot Size, single detached dwelling or duplex"
+      quote: "or/washington/hillsboro/12.22/12.22.150.txt#L4-L7,L10"
     min_lot_sqft:
       value: 7000
       cite: Hillsboro CDC Table 12.22.150-1, Minimum Lot Size, Quadplex or Cottage Cluster
@@ -6129,6 +6154,11 @@ zones:
       value: true
       cite: Hillsboro CDC Table 12.22.420-1, Housing Types Permitted in the SCR-MD Zone (Quadplex P)
       quote: "or/washington/hillsboro/12.22/12.22.420.txt#L5-L6,L11"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 2000
+      cite: "Hillsboro CDC Table 12.22.460-1, Minimum Lot Size, single detached dwelling or duplex"
+      quote: "or/washington/hillsboro/12.22/12.22.460.txt#L4-L8"
     min_lot_sqft:
       value: 7000
       cite: Hillsboro CDC Table 12.22.460-1, Minimum Lot Size, Quadplex or Cottage Cluster
@@ -6650,7 +6680,7 @@ zones:
       encoded); two-story minimum; no parking between building and street.
   SCC-SC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/hillsboro/12.23/12.23.410.txt#L3 "high intensity commercial and community service Uses". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     cite_default:
@@ -6826,7 +6856,7 @@ zones:
       (the within-800-ft row, held everywhere, which the pod fails); 75 ft.
   SCC-MM:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/hillsboro/12.23/12.23.510.txt#L3 "a mixture of commercial and community service uses oriented City-wide". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     cite_default:
@@ -6997,7 +7027,7 @@ zones:
   # ------------------------------------------------------------------
   MU-N:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L237 "The MU-N zone implements the Mixed-Use Comprehensive Plan designation". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     cite_default:
@@ -7378,7 +7408,7 @@ zones:
       pod fails everywhere; 70 ft; 200 sq ft of usable open space a unit.
   MU-VTC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L954 "The MU-VTC zone implements the MU Comprehensive Plan designation.". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     cite_default:
@@ -8004,7 +8034,7 @@ zones:
       encoded.
   UC-MU:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not shown to be "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L2062 "implements either the MU-UR Mixed-Use - Urban Residential Plan designation, the MU-UE ... or the MU-I". Unsure by the text, so the conservative answer:
     # 660-046-0010(2)(a) relief stops here.
     residential_use: false

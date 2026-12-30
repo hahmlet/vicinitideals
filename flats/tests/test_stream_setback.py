@@ -1,7 +1,7 @@
 """The state's 100 ft riparian setback measured from the plan drawn
 (:mod:`flats.ingest.stream_setback`, FOLLOWUPS 349, rulings.yaml
 2026-12-23-state-riparian-from-the-plan): OAR 660-046-0010(3)(a)(A)(iii)
-(flats/provenance/docs/or/660/660-046-0010.txt#L38-L39) sets the homes back,
+(flats/provenance/docs/or/660/660-046-0010.txt#L30) sets the homes back,
 not the lot."""
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ def _stream(x: float) -> LineString:
 # --- which flags, on which lots -------------------------------------------
 
 
-def test_every_state_riparian_flag_but_molallas_is_measured() -> None:
+def test_every_state_riparian_flag_but_molallas_and_estacadas_is_measured() -> None:
     keys = {p.key for p in PERMITS if stream_setback.measured_by_plan(p.key)}
     assert keys == {
         "state_riparian_nhd",

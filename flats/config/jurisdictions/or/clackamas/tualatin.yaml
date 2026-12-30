@@ -3621,7 +3621,7 @@ zones:
       yellow, never red.
   MUC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/tualatin/57.muc.txt#L7 "suitable for a mix of office, retail commercial, and high-density housing". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     section: ["57."]

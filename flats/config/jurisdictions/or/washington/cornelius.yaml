@@ -2324,6 +2324,11 @@ zones:
         fact: inside_mapped_use_area
         cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 6000
+      cite: "Cornelius CMC 18.20.050 (A)(1), minimum lot size, detached single-unit dwelling, duplex, and triplex"
+      quote: "or/washington/cornelius/18.20/18.20.050.txt#L13-L14"
     min_lot_sqft:
       value: 7000
       cite: Cornelius CMC 18.20.050 (A)(1), minimum lot size, quadplex and cottage cluster
@@ -2446,7 +2451,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.20.060 (F)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
+      quote: "or/660/660-046-0220.txt#L8,L29,L61-L62"
       variants:
         - value: true
           when: [unit_lots]
@@ -2607,7 +2612,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.25.060 (F)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
+      quote: "or/660/660-046-0220.txt#L8,L29,L61-L62"
       variants:
         - value: true
           when: [unit_lots]
@@ -2680,6 +2685,11 @@ zones:
         fact: inside_mapped_use_area
         cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3100
+      cite: "Cornelius CMC 18.35.050 (A)(1), minimum lot size, detached single-unit dwelling and duplex"
+      quote: "or/washington/cornelius/18.35/18.35.050.txt#L15-L16"
     min_lot_sqft:
       value: 7000
       cite: Cornelius CMC 18.35.050 (A)(1), minimum lot size, quadplex and cottage cluster
@@ -2786,7 +2796,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.35.060 (J)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
+      quote: "or/660/660-046-0220.txt#L8,L29,L61-L62"
       variants:
         - value: true
           when: [unit_lots]
@@ -2839,6 +2849,11 @@ zones:
         fact: inside_mapped_use_area
         cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3100
+      cite: "Cornelius CMC 18.70.050 (A), minimum lot size, detached single-unit dwelling and duplex"
+      quote: "or/washington/cornelius/18.70/18.70.050.txt#L9-L10"
     min_lot_sqft:
       value: 7000
       cite: Cornelius CMC 18.70.050 (A), minimum lot size, quadplex and cottage cluster
@@ -2943,7 +2958,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.70.060 (G)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
+      quote: "or/660/660-046-0220.txt#L8,L29,L61-L62"
       variants:
         - value: true
           when: [unit_lots]

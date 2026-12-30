@@ -289,7 +289,7 @@ pytestmark = pytest.mark.unit
 # 8 -> 22 silent on 2026-12-05 (flats/holds-reading, coverage wave 2): Oregon City R-10, R-8,
 # R-6, R-5, R-3.5 and West Linn R-40, R-20, R-15, R-10, R-7, R-5, R-4.5, R-3, R-2.1
 # parking_lot_line_buffer_ft exempt: true. Each quotes OAR 660-046-0220(2)(e)(E) (a Large City
-# applies the house's parking landscaping standards to a quadplex, or/660/660-046-0220.txt#L79-L80)
+# applies the house's parking landscaping standards to a quadplex, or/660/660-046-0220.txt#L64-L65)
 # and sends the reader through `via` to the city text that spares the house the strip. The state
 # sentence states no exemption in words, so the rows sit on the open list for review, which is
 # where a two-part reading belongs (coordinator call 2026-12-05-oar-strip-same-as-house).

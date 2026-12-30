@@ -1914,7 +1914,7 @@ zones:
       Table 240-1 reads N on Household Living and on Group Living in both manufacturing columns. Light Manufacturing is the looser of the two on retail and office and is no different on housing. The row that answers is Household Living, which 710.100 defines as "the residential occupancy of a dwelling unit or a structure by a household" with an average stay of thirty days or more. It names no housing type and excludes none, so a four-unit attached townhome is inside it -- which is how the non-residential zones speak about dwellings at all. The residential zones do the opposite and list types by name. The definition is quoted at or/multnomah/wood-village/710/710.100.txt#L1,L5-L7.
   TC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/multnomah/wood-village/235/235.300.txt#L9 "compatibility of adjacent uses within the mixed use context (Town Center Zone)". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     entrance_faces_street:
@@ -2227,9 +2227,9 @@ zones:
       # OAR 660-046-0220(2)(e)(E), read 2026-12-13 (lane parking-strips-36,
       # FOLLOWUPS 36 part 5): a Large City "must apply the same off-street
       # parking surfacing, dimensional, landscaping, access, and circulation
-      # standards that apply to single-family detached dwellings in the same
+      # standards that apply to single-unit detached dwellings in the same
       # zone". Wood Village is a Large City, "a city with a population over
-      # 1,000 within a metropolitan service district" (or/660/660-046-0020.txt#L56).
+      # 1,000 within Metro" (or/660/660-046-0020.txt#L69).
       # This zone permits the detached house (WVDC 210.310 Table 210-2 "Detached
       # House" Y, 210/210.310.txt#L8-L10), and 350.065(A) takes "residential parking areas
       # subject to the standards of Section 350.050 through 350.055" out of
@@ -2250,7 +2250,7 @@ zones:
       cite: "OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; WVDC 350.065(A), the Table 350-2 strip does not reach residential parking areas under 350.050-350.055 (350.055(A): houses); WVDC 210.310 Table 210-2, Detached House a permitted type"
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-13'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/multnomah/wood-village/350/350.065.txt#L5-L6"
     cite_default:
       cite: WVDC 210.310 Table 210-2 (housing types), 210.320 Table 210-3 (development standards),
@@ -2441,9 +2441,9 @@ zones:
       # OAR 660-046-0220(2)(e)(E), read 2026-12-13 (lane parking-strips-36,
       # FOLLOWUPS 36 part 5): a Large City "must apply the same off-street
       # parking surfacing, dimensional, landscaping, access, and circulation
-      # standards that apply to single-family detached dwellings in the same
+      # standards that apply to single-unit detached dwellings in the same
       # zone". Wood Village is a Large City, "a city with a population over
-      # 1,000 within a metropolitan service district" (or/660/660-046-0020.txt#L56).
+      # 1,000 within Metro" (or/660/660-046-0020.txt#L69).
       # This zone permits the detached house (WVDC 210.310 Table 210-2 "Detached
       # House" Y, 210/210.310.txt#L8-L10), and 350.065(A) takes "residential parking areas
       # subject to the standards of Section 350.050 through 350.055" out of
@@ -2464,7 +2464,7 @@ zones:
       cite: "OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; WVDC 350.065(A), the Table 350-2 strip does not reach residential parking areas under 350.050-350.055 (350.055(A): houses); WVDC 210.310 Table 210-2, Detached House a permitted type"
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-13'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/multnomah/wood-village/350/350.065.txt#L5-L6"
     cite_default:
       cite: WVDC 210.310 Table 210-2 (housing types), 210.320 Table 210-3 (development standards),
@@ -2655,9 +2655,9 @@ zones:
       # OAR 660-046-0220(2)(e)(E), read 2026-12-13 (lane parking-strips-36,
       # FOLLOWUPS 36 part 5): a Large City "must apply the same off-street
       # parking surfacing, dimensional, landscaping, access, and circulation
-      # standards that apply to single-family detached dwellings in the same
+      # standards that apply to single-unit detached dwellings in the same
       # zone". Wood Village is a Large City, "a city with a population over
-      # 1,000 within a metropolitan service district" (or/660/660-046-0020.txt#L56).
+      # 1,000 within Metro" (or/660/660-046-0020.txt#L69).
       # This zone permits the detached house (WVDC 220.310 Table 220-2 "Detached
       # House" Y, 220/220.310.txt#L8-L10), and 350.065(A) takes "residential parking areas
       # subject to the standards of Section 350.050 through 350.055" out of
@@ -2678,7 +2678,7 @@ zones:
       cite: "OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; WVDC 350.065(A), the Table 350-2 strip does not reach residential parking areas under 350.050-350.055 (350.055(A): houses); WVDC 220.310 Table 220-2, Detached House a permitted type"
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-13'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/multnomah/wood-village/350/350.065.txt#L5-L6"
     cite_default:
       cite: WVDC 220.310 Table 220-2 (housing types), 220.320 Table 220-3 (development standards),
@@ -2830,9 +2830,9 @@ zones:
       # OAR 660-046-0220(2)(e)(E), read 2026-12-13 (lane parking-strips-36,
       # FOLLOWUPS 36 part 5): a Large City "must apply the same off-street
       # parking surfacing, dimensional, landscaping, access, and circulation
-      # standards that apply to single-family detached dwellings in the same
+      # standards that apply to single-unit detached dwellings in the same
       # zone". Wood Village is a Large City, "a city with a population over
-      # 1,000 within a metropolitan service district" (or/660/660-046-0020.txt#L56).
+      # 1,000 within Metro" (or/660/660-046-0020.txt#L69).
       # This zone permits the detached house (WVDC 220.310 Table 220-2 "Detached
       # House" Y, 220/220.310.txt#L8-L10), and 350.065(A) takes "residential parking areas
       # subject to the standards of Section 350.050 through 350.055" out of
@@ -2853,7 +2853,7 @@ zones:
       cite: "OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; WVDC 350.065(A), the Table 350-2 strip does not reach residential parking areas under 350.050-350.055 (350.055(A): houses); WVDC 220.310 Table 220-2, Detached House a permitted type"
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-12-13'
-      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      quote: "or/660/660-046-0220.txt#L8,L29,L64-L65"
       via: "or/multnomah/wood-village/350/350.065.txt#L5-L6"
     cite_default:
       cite: WVDC 220.310 Table 220-2 (housing types), 220.320 Table 220-3 (development standards),

@@ -571,9 +571,12 @@ pytestmark = pytest.mark.unit
 # "NOT ENCODED: 9.095(A)" comment is gone (-1, already encoded) and Sherwood's "READ AND NOT
 # ENCODED" comment over 16.92 Landscaping is new (+1): 322 -> 321 -> 322.
 # 2026-12-13 (rel20 pack): parallel-read-92 (+1) with parking-strips-36/-36b (-1 +1): 323.
+# 323 -> 324 comments on 2026-12-21 (state-cutover-r27, FOLLOWUPS 249): the state layer's parity
+# note records that the townhouse-row parity on the split-plat path is not encoded; the city's own
+# figure stands there, the cautious side.
 # 162 -> 163 notes on 2026-12-23 (FOLLOWUPS 398): Happy Valley MURM's note lists the townhouse
 # density, minimum densities and stepped heights left out of a zone that cannot be GREEN.
-EXPECTED ={"notes": 163, "comments": 323, "tests": 22}
+EXPECTED ={"notes": 163, "comments": 324, "tests": 22}
 # 21 -> 22 tests on 2026-12-23 (FOLLOWUPS 356): test_lot_table.py quotes the old table's "city not encoded".
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table

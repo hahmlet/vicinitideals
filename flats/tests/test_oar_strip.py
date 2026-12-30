@@ -1,8 +1,8 @@
 """The planted parking strip against OAR 660-046-0220(2)(e)(E) (2026-12-05).
 
 A Large City "must apply the same off-street parking surfacing, dimensional,
-landscaping, access, and circulation standards that apply to single-family
-detached dwellings in the same zone" (or/660/660-046-0220.txt#L79-L80).
+landscaping, access, and circulation standards that apply to single-unit
+detached dwellings in the same zone" (or/660/660-046-0220.txt#L64-L65).
 Steph held strips as a yellow question (2026-10-04) because that rule might
 strike them. Read per city (coordinator call
 2026-12-05-oar-strip-same-as-house):

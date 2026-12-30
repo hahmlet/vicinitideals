@@ -1,7 +1,7 @@
 """Hold the federal map's streams, rivers and lakes near the lots s5o flags for
 the state's 100 ft riparian setback (FOLLOWUPS 349).
 
-OAR 660-046-0010(3)(a)(A)(iii) (flats/provenance/docs/or/660/660-046-0010.txt#L38-L39)
+OAR 660-046-0010(3)(a)(A)(iii) (flats/provenance/docs/or/660/660-046-0010.txt#L30)
 asks a 100 ft setback "to Middle Housing developed along a riparian corridor".
 quadfit flags the lot (Lot Analysis/quadfit/config/overlays.yaml, the
 ``state_riparian_*`` rows); :mod:`flats.ingest.stream_setback` measures the plan
@@ -30,7 +30,7 @@ import json
 from pathlib import Path
 
 #: Each overlay row's raw layer, as ``overlay_<layer>.geojson``.
-LINES = ("state_riparian_nhd", "clackamas_wqra_nhd", "nhd_flowline_canby", "nhd_flowline_sandy")
+LINES = ("state_riparian_nhd", "clackamas_wqra_nhd", "nhd_flowline_canby", "nhd_flowline_sandy", "nhd_flowline_estacada")
 AREAS = ("state_riparian_nhd_area", "clackamas_wqra_nhd_area", "nhd_river_area", "state_riparian_nhd_lake")
 #: Streams on Metro's, Washington County's, the federal network's, Gresham's and
 #: West Linn's own maps.

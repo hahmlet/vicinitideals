@@ -388,9 +388,11 @@ def test_the_three_state_documents_that_caught_it_are_line_stable() -> None:
     moved, they are the ones state law is quoted from, and a quote into them is
     a line number that has to mean today what it meant when it was written."""
     store = ProvenanceStore()
-    assert len(store.load("or/oar.660-046-0020.txt").text.splitlines()) == 226
-    assert len(store.load("or/oar.660-046-0220.txt").text.splitlines()) == 287
+    # 2026-12-12 (lane state-cutover-249): all three re-fetched as the text in
+    # force 2027-01-01, and every quote into them re-cited.
+    assert len(store.load("or/oar.660-046-0020.txt").text.splitlines()) == 246
+    assert len(store.load("or/oar.660-046-0220.txt").text.splitlines()) == 265
     assert (
         len(store.load("or/clackamas/johnson-city/ors.197a.420.txt").text.splitlines())
-        == 343
+        == 425
     )

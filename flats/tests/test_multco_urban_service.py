@@ -9,8 +9,12 @@ Urban Services Boundary (Comprehensive Plan Vol. 2, Appendix B, Map AB-1, rev.
 04/2025), traced 2026-12-13 to the INSIDE edge of its red line, plus the two
 MR4 tax lots Table 1 lists as added in 1983.
 
-What is guarded: the relief is a variant that only a held fact opens (unknown
-or outside keeps the county's per-unit figure); the tracing carries its drawn
+THE RELIEF ENDED WITH THE 2026 TEXT (state-cutover-r27). From 2027-01-01 the
+7,000 tier is gone and county land counts only as "urban unincorporated lands"
+(ORS 197A.015(12)), which this line does not answer: no standard reads it.
+
+What is guarded: inside or outside, the county's per-unit figure stands; the
+tracing carries its drawn
 provenance; the Table 1 lots are inside; Interlachen, which the map draws east
 of the line, is outside.
 """
@@ -69,23 +73,19 @@ def test_the_county_declares_the_area_for_its_three_zones() -> None:
 @pytest.mark.parametrize(
     ("zone", "county"), [("LR5", 18000), ("LR7", 20000), ("MR4", 16000)]
 )
-def test_the_state_cap_opens_only_inside(zone: str, county: int) -> None:
+def test_the_county_figure_stands_inside_and_outside(zone: str, county: int) -> None:
     rules = RuleSet(load_rules())
-    inside = rules.resolve(MULTCO, zone, (FACT,)).values["min_lot_sqft"]
-    outside = rules.resolve(MULTCO, zone, ()).values["min_lot_sqft"]
-    assert inside.value == 7000
-    assert outside.value == county
+    for facts in ((FACT,), ()):
+        assert rules.resolve(MULTCO, zone, facts).values["min_lot_sqft"].value == county
+    assert not load_rules()[MULTCO].zones[zone].values["min_lot_sqft"].variants
 
 
-def test_the_variant_quotes_the_state_rule_as_printed() -> None:
-    for zone in ("LR5", "LR7", "MR4"):
-        (v,) = load_rules()[MULTCO].zones[zone].values["min_lot_sqft"].variants
-        assert v.when == (FACT,)
-        assert v.prov.quote == "or/660/660-046-0220.txt#L22-L26"
-    assert "may be no greater than 7,000 square feet" in _text("or/660/660-046-0220.txt#L26")
-    assert _text("or/660/660-046-0020.txt#L58") == (
-        "Sufficient urban services means areas that are within an urban service district boundary."
-    )
+def test_the_2027_text_no_longer_says_what_the_relief_rested_on() -> None:
+    siting = " ".join(ProvenanceStore().text_path("or/660/660-046-0220.txt").read_text(encoding="utf-8").split())
+    words = " ".join(ProvenanceStore().text_path("or/660/660-046-0020.txt").read_text(encoding="utf-8").split())
+    assert "may be no greater than 7,000 square feet" not in siting
+    assert "urban service district boundary" not in words
+    assert _text("or/660/660-046-0020.txt#L76").startswith("Urban unincorporated lands as defined in")
 
 
 @pytest.mark.parametrize("tlid", sorted(LOTS))

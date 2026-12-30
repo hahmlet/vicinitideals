@@ -146,6 +146,11 @@ SILENTLY_UNREAD = frozenset(
         # (`front_max_place.settled`: where the maximum is not measured to
         # the facade no building is placed for it), not by a flats/score module.
         "setback_front_max_measure",
+        # 2026-12-12 (state-cutover-249, OAR 660-046-0220(2)(a)(B) in force
+        # 2027-01-01): the zone's detached-house minimum is read by the
+        # resolver's state parity rule (`Parity`, named from _state.yaml),
+        # which clips `min_lot_sqft` to it; no flats/score module names it.
+        "detached_min_lot_sqft",
     }
 )
 

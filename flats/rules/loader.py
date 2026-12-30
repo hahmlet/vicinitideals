@@ -73,6 +73,7 @@ from flats.rules.model import (
     Incorporation,
     Layer,
     LotWidthShare,
+    Parity,
     Preempt,
     Provenance,
     Reading,
@@ -3032,6 +3033,63 @@ def _parse_set_aside(
     return tuple(out)
 
 
+def _parse_parity(
+    raw: Any, layer_cite: Mapping[str, Any] | None, *, where: str, problems: list[str]
+) -> tuple[Parity, ...]:
+    """The ``parity:`` list: a standard clipped to another of the same zone's
+    (see :class:`Parity`). Each carries its own citation and quote."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        problems.append(f"{where}.parity: expected a list")
+        return ()
+    keys = {"field", "ceiling", "large_city_only", "residential_use_only", "kinds", "unless", "effective"}
+    out = []
+    for n, item in enumerate(raw):
+        here = f"{where}.parity[{n}]"
+        if not isinstance(item, dict) or set(item) - keys - set(_PROV_KEYS) - set(_REVIEW_KEYS):
+            problems.append(f"{here}: expected field, ceiling, scope flags and provenance")
+            continue
+        try:
+            a, b = field(str(item.get("field"))), field(str(item.get("ceiling")))
+        except KeyError as exc:
+            problems.append(f"{here}: {exc.args[0]}")
+            continue
+        if a.kind != b.kind or a.is_maximum is not False or b.is_maximum is not False:
+            problems.append(
+                f"{here}: {a.name} and {b.name} must be minimums of one kind -- "
+                f"clipping a floor to a floor is the only shape this states"
+            )
+            continue
+        prov_src: dict[str, Any] = dict(layer_cite or {})
+        prov_src.update({k: item[k] for k in _PROV_KEYS if k in item})
+        if not prov_src.get("quote"):
+            problems.append(f"{here}: a parity rule needs the quote of the sentence that states it")
+            continue
+        try:
+            prov = Provenance(**_prov_args(prov_src))
+        except Exception as exc:  # pydantic's message names the missing key
+            problems.append(f"{here}: {_terse(exc)}")
+            continue
+        effective = item.get("effective")
+        if effective is not None and (isinstance(effective, datetime) or not isinstance(effective, date)):
+            problems.append(f"{here}: effective must be a date, got {effective!r}")
+            continue
+        out.append(
+            Parity(
+                field=a.name,
+                ceiling=b.name,
+                large_city_only=bool(item.get("large_city_only", False)),
+                residential_use_only=bool(item.get("residential_use_only", False)),
+                kinds=tuple(str(k) for k in item.get("kinds") or ()),
+                unless=tuple(str(k) for k in item.get("unless") or ()),
+                effective=effective,
+                prov=prov,
+            )
+        )
+    return tuple(out)
+
+
 def _parse_zone(
     zname: str,
     zraw: Mapping[str, Any],
@@ -3169,7 +3227,8 @@ def law_in_force(layers: Mapping[str, Layer], on: date) -> dict[str, Layer]:
 
     The latest amendment in force wins; the replaced block keeps the whole
     ``amended`` list (so a page can still say what changed and when) and
-    names the one it is in ``in_force``. A layer with nothing in force is
+    names the one it is in ``in_force``. A state parity rule not yet in force
+    is dropped (:class:`Parity`). A layer the date changes nothing on is
     returned as it was.
     """
     out: dict[str, Layer] = {}
@@ -3185,21 +3244,34 @@ def law_in_force(layers: Mapping[str, Layer], on: date) -> dict[str, Layer]:
                 update={"amended": zone.amended, "in_force": latest.id}
             )
             changed = True
-        out[layer_id] = layer.model_copy(update={"zones": zones}) if changed else layer
+        update: dict[str, Any] = {"zones": zones} if changed else {}
+        parity = tuple(p for p in layer.parity if p.in_force(on))
+        if parity != layer.parity:
+            update["parity"] = parity
+        out[layer_id] = layer.model_copy(update=update) if update else layer
     return out
 
 
 def amendments_in_force(layers: Mapping[str, Layer]) -> list[str]:
-    """``layer:zone:id`` for every amendment the loaded corpus applies.
+    """``layer:zone:id`` for every amendment the loaded corpus applies, and
+    ``layer:parity:field:date`` for every dated state parity rule.
 
     What a run key needs: two runs on different dates screen the same lots
     differently exactly when this list differs, and not otherwise.
     """
     return sorted(
-        f"{layer_id}:{code}:{zone.in_force}"
-        for layer_id, layer in layers.items()
-        for code, zone in layer.zones.items()
-        if zone.in_force
+        [
+            f"{layer_id}:{code}:{zone.in_force}"
+            for layer_id, layer in layers.items()
+            for code, zone in layer.zones.items()
+            if zone.in_force
+        ]
+        + [
+            f"{layer_id}:parity:{rule.field}:{rule.effective.isoformat()}"
+            for layer_id, layer in layers.items()
+            for rule in layer.parity
+            if rule.effective
+        ]
     )
 
 
@@ -3276,6 +3348,7 @@ def load_layer(path: Path, root: Path, problems: list[str]) -> Layer | None:
             ),
             lot_zones=_parse_lot_zones(raw.get("lot_zones"), zones, where=where, problems=problems),
             set_aside=_parse_set_aside(raw.get("set_aside"), zones, where=where, problems=problems),
+            parity=_parse_parity(raw.get("parity"), layer_cite, where=where, problems=problems),
         )
     except Exception as exc:
         problems.append(f"{where}: {_terse(exc)}")
