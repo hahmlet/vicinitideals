@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from flats.foundation import doors
@@ -38,6 +38,8 @@ END_TOL_FT = 1.0
 #: The drawing's key for the street end shown (:func:`shown`), read by the
 #: window check (FOLLOWUPS 187).
 KEY = "end_door"
+#: The foundation facts' key for why no GREEN plan came of it (:func:`missed`).
+TRIED = "end_door_tried"
 #: A street line this near parallel to a long wall, on that wall's side of the
 #: building, is a street the wall faces: read wide, so that no long wall on a
 #: corner is missed.
@@ -202,6 +204,39 @@ def shown(s: Any) -> Any:
     return dataclasses.replace(s, drawing={**s.drawing, KEY: mark})
 
 
+def missed(side: Any | None) -> dict[str, Any]:
+    """Why ``side``, a lot screened with a front door on the street end, is no
+    GREEN plan with it: whether one ``fits``, and of one that does its
+    ``colour``, whether that end ``faces`` the street and its steps were
+    measured at the door there (``steps``), what it fails, what holds it, and
+    the same of the one apartment building where the plan shown is townhouses,
+    which no place's end door serves. A record for the row (FOLLOWUPS 605):
+    515 lots stood on their street-facing door alone in run 173, and the row
+    said nothing of the other plan. Colours nothing."""
+    if side is None or not (side.drawing or {}).get("fits"):
+        return {"fits": False}
+    loud = flag_plan.colour_rules().yellow_at_severity
+
+    def held(binds: Iterable[Mapping[str, Any]], flags: Iterable[Any]) -> dict[str, Any]:
+        return {
+            "binds": [{k: b.get(k) for k in ("check", "observed", "threshold")} for b in binds],
+            "holds": sorted({f.code for f in flags if flag_plan.severity_of(f) >= loud}),
+        }
+
+    out: dict[str, Any] = {
+        "fits": True,
+        "colour": side.signed.colour.value,
+        "faces": looks(side) is not None,
+        "steps": (side.foundation or {}).get("door_face_rule") == doors.STREET_END,
+        **held((b.as_json() for b in side.signed.binds), side.signed.flags),
+    }
+    building = (getattr(side, "forms", None) or {}).get("apartment")
+    if building:
+        flags = map(flag_plan.Flag.from_json, building.get("flags") or ())
+        out["apartment"] = {"colour": building["colour"], **held(building.get("binds") or (), flags)}
+    return out
+
+
 def checked(
     lot: Any,
     designs: Sequence[Any],
@@ -217,7 +252,8 @@ def checked(
     and screened whole there (:func:`flats.ingest.end_spot.stood`): GREEN and
     proven, that plan is taken. Else the answer is taken where it is YELLOW and
     stands that end to the street: it then says what holds the lot besides its
-    door. A RED takes any YELLOW. A lot with a GREEN is never asked, so none can lose one here."""
+    door. A RED takes any YELLOW. A lot with a GREEN is never asked, so none can lose one here.
+    Why the end door made no GREEN is kept on the row (:func:`missed`)."""
     out = list(got)
     if lot.facts.end_door:
         return out
@@ -226,12 +262,13 @@ def checked(
             continue
         here = marked(lot, s.lot.facts.entrance_side_fit)
         side = again(here, design)
-        if side is None or not (side.drawing or {}).get("fits"):
+        why = missed(side)
+        if not why["fits"]:
+            out[i] = end_spot.noted(s, why, TRIED)
             continue
         colour = side.signed.colour
         if colour is flag_plan.Colour.green:
-            if _proven(side):
-                out[i] = shown(side)
+            out[i] = shown(side) if _proven(side) else end_spot.noted(s, why, TRIED)
             continue
         looked = None
         if leaves is not None:
@@ -246,9 +283,10 @@ def checked(
             looks(side) is not None or s.signed.colour is flag_plan.Colour.red
         ):
             out[i] = shown(side)
+        out[i] = end_spot.noted(out[i], why, TRIED)
         if looked is not None:
             out[i] = end_spot.noted(out[i], looked)
     return out
 
 
-__all__ = ["KEY", "checked", "looks", "marked", "shown", "stands", "wall_of"]
+__all__ = ["KEY", "TRIED", "checked", "looks", "marked", "missed", "shown", "stands", "wall_of"]

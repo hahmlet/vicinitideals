@@ -20892,7 +20892,12 @@ def outdoor_square(
         return _largest_left(here, got, side, street, front_ft, fit, [(drawn.building, drawn.court)])
     if side_drive and fit.column:
         return None
-    drawn = _court_drawn(here, design, got, fit, fitter, env, street)
+    # An end-on plan asked for on one spot (:mod:`flats.ingest.end_spot`) is
+    # measured there: its first place is what left no square (FOLLOWUPS 605).
+    # A plan GREEN on it is measured again as it is kept (`kept_checked`).
+    room = design.stairs
+    stand = stair_slide.stand_at(room.spot) if facts.end_door and room is not None and room.spot else None
+    drawn = _court_drawn(here, design, got, fit, fitter, env, street, stand)
     if drawn is None:
         return None
     # A plan the fit passed only on the tolerance draws a room a cell or so
@@ -20969,12 +20974,14 @@ def _court_drawn(
     fitter: Fitter,
     env: Envelope,
     street: tuple[tuple[float, float, float, float], ...],
+    stand: StairLot | None = None,
 ) -> Any:
     """The plan drawn with its pavement (:attr:`flats.fit.draw.Drawing.paved`
     and ``rows``): building at the street end, lane beside it, the court's
     stalls and aisle behind the standoff, for :func:`outdoor_square` and
     :func:`parking_frontage`. A court reached across a side yard (a side
-    street or a side alley, no lane) is a side drive. None where the
+    street or a side alley, no lane) is a side drive. On the spot ``stand``
+    keeps where one is named and the plan stands there. None where the
     drawing finds no room."""
     facts = here.facts
     alley, corner = facts.alley, facts.corner
@@ -21019,6 +21026,7 @@ def _court_drawn(
         stretch=(
             alley_stretch(here, design, got, env, fit) if fit.court_across_ft is not None else None
         ),
+        **({} if stand is None else {"stair_lot": stand}),
         **_column_draw(design, got, alley, fit, here),
     )
 
@@ -21519,12 +21527,19 @@ def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
 def yard_left(s: Screened, what: str) -> bool:
     """Whether ``s``'s own drawing leaves what the check ``what`` asks of the
     yards, by the screen's own measure, for :mod:`flats.ingest.end_spot`: the
-    outdoor square the zone states. A court beside the building is all paved."""
+    outdoor square the zone states (a court beside the building is all paved),
+    or no parking where a Portland plan district bars it."""
     from flats.ingest.turned import outdoor_square as square_with
 
+    if what == end_spot.BAND:
+        bare = dataclasses.replace(s.signed, flags=tuple(f for f in s.signed.flags if f.code != PLAN_PARKING))
+        got = plan_parking_checked(dataclasses.replace(s, screening=bare, signed=bare), s.lot)
+        return all(f.code != PLAN_PARKING for f in got.signed.flags) and not got.signed.binds
     side = s.rules.get("open_space_min_dimension_ft")
-    if what != end_spot.SQUARE or side is None:
+    if what != end_spot.SQUARE or side is None or s.facts is None:
         return False
+    # Measured here, never what an earlier drawing left on the facts.
+    s = dataclasses.replace(s, facts=dataclasses.replace(s.facts, outdoor_square_drawn_ft=None))
     if s.fit.beside:
         got = square_with(s, None)
         left = None if got is None else got[0]
