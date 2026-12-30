@@ -19,8 +19,8 @@ tax roll, permits, demolitions, a photo someone read) and answers one of three:
 bought to be torn down). It stands BESIDE the county's value. On 197 vacant
 lots sold in 2025 neither figure clearly beat the other (both typically off by
 about 40 percent), but where the two agree the county's value is much closer.
-The one place it replaces the county's figure is a parking lot, where county
-values run far too low.
+The one place it can take the place of the county's figure is a parking lot, where
+many county values run far too low, and only where it is the higher (FOLLOWUPS 620).
 """
 
 from __future__ import annotations

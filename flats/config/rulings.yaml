@@ -13725,7 +13725,9 @@
   effect: >-
     A label and a filter, never a colour. A lot the records cannot settle says
     "vacant, not confirmed", never vacant. On any other vacant lot the county's value
-    stays the figure and the nearby sales stand beside it. FOLLOWUPS 550.
+    stays the figure and the nearby sales stand beside it. FOLLOWUPS 550. Where a
+    parking lot's county value is the higher, it is the price:
+    2026-12-30-price-is-the-highest-figure-coordinator-call.
   source: Steph 2026-12-27 (FOLLOWUPS 550)
   encoded_in:
     - flats/ingest/vacant.py
@@ -14152,3 +14154,25 @@
     - flats/fit/fire.py
     - flats/ingest/tied_streets.py
     - flats/ingest/quadfit.py
+- id: 2026-12-30-price-is-the-highest-figure-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    The records give a lot more than one price: the county's value, land sales near a
+    parking lot, and what the lot itself sold for lately. Which is its price per home?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. The highest. A
+    vacant parking lot takes the nearby land sales only where they say more than the
+    county, and a sale of the lot itself in the two years before the county copy is the
+    lowest price shown. One deal for several lots is shared out by their county values.
+  effect: >-
+    The price per home, its filter and its sort; both prices Steph asked for (best
+    estimate and theoretical maximum) are over that figure. Never a colour. Eight GREEN
+    car parks were shown for less than their county value. FOLLOWUPS 620.
+  source: coordinator call 2026-12-30 (lane price-floor-620, FOLLOWUPS 620)
+  encoded_in:
+    - flats/config/price.yaml
+    - flats/score/price.py
+    - flats/ingest/lot_prices.py
+    - app/services/flats_price.py

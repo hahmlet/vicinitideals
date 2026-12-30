@@ -7,6 +7,7 @@ is held to these same answers in ``tests/api/test_ui_flats_price.py``.
 
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 
 from flats.score import price as p
@@ -106,3 +107,33 @@ def test_the_real_rules_state_caps_for_a_known_zone():
 
 def caps_zone(layer: str, caps: dict) -> str:
     return next(z for (lid, z), c in caps.items() if lid == layer and c.unit_lot_sqft is not None)
+
+
+def test_the_larger_of_the_county_value_and_a_floor_is_the_price():
+    """FOLLOWUPS 620: 2830 NE 111th's county value was $384,500 and the page showed nearby
+    sales' $219,132; 8707 SE 92nd sold for $400,000 and the page showed the county's $175,936."""
+    floors = (p.NEARBY_LAND_SALES, p.RECENT_SALE)
+
+    def quote(county=None, near=None, sale=None):
+        facts = {"assessor": {"total_value": county}, "nearby_sales": {"amount": near, "as_of": "2026-05"},
+                 "recent_sale": {"amount": sale, "month": "2025-11"}}
+        return p.quote_for(facts, county_as_of="county copy", floors=floors)
+
+    assert (quote(384_500, 219_132).amount, quote(384_500, 219_132).source) == (384_500, "County real market value")
+    got = quote(40_000, near=800_000)
+    assert (got.amount, got.source, got.as_of) == (800_000, "Nearby land sales", "2026-05")
+    got = quote(175_936, sale=400_000)
+    assert (got.amount, got.source, got.as_of) == (400_000, "Recent sale of this lot", "2025-11")
+    assert quote(300_000, near=500_000, sale=450_000).source == "Nearby land sales"
+    assert quote(500_000, sale=450_000).source == quote(450_000, sale=450_000).source == "County real market value"
+    # A lot the county does not value is priced by what it sold for; with nothing held, no price.
+    assert quote(0, sale=90_000).amount == 90_000 and quote() is None
+    # Not asked for, not used.
+    assert p.quote_for({"assessor": {"total_value": 1}, "recent_sale": {"amount": 9}}).amount == 1
+
+
+def test_a_sale_is_recent_for_two_years_before_the_county_copy():
+    assert CFG.recent_sale_months == 24
+    assert p.sale_since(date(2026, 10, 1), 24) == "202410"
+    assert p.sale_since(date(2026, 1, 31), 24) == "202401"
+    assert p.sale_since(date(2026, 1, 31), 1) == "202512"

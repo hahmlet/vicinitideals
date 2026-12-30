@@ -110,6 +110,9 @@ def test_the_answers_steph_gave_and_what_stays_held():
         "big_store", "shared", "unclear", "car_business", "car_business",
     ]
     assert kind["1N2E22BB  -04100"] == kind["1S2E01BB  -08200"] == "not_a_shop"  # a truck yard, an empty warehouse
+    # FOLLOWUPS 620: three churches, a nursing home and a veterans' hall park on these.
+    for tlid in ("1N2E34BC  -09600", "1N2E27BD  -03500", "1N2E33CA  -12900", "1S2E15DA  -02700", "1S2E21CD  -03700"):
+        assert kind[tlid] == "car_park", tlid
 
 
 ROLL = {"LANDVAL": 300_000.0, "BLDGVAL": 200_000.0, "BLDGSQFT": 2_000.0, "STATECLASS": "201"}

@@ -3575,10 +3575,14 @@ async def _lot_occupancy(session: DBSession, lot_id: int) -> dict[str, Any] | No
         return None if value is None else float(value)
 
     coverage = num(row.coverage)
+    vacancy = _vacancy(await session.get(FlatsLotVacant, lot_id)) if row.label == "vacant" else None
+    # A lot newer records show is built on, or being built on, is never called
+    # vacant (FOLLOWUPS 620): the second look's answer stands for the map's.
+    label = "not_vacant" if vacancy and vacancy["status"] == "not_vacant" else row.label
     return {
-        "label": row.label,
-        "short": OCCUPANCY_SHORT.get(row.label, row.label),
-        "words": OCCUPANCY_WORDS.get(row.label, row.label),
+        "label": label,
+        "short": vacancy["short"] if vacancy else OCCUPANCY_SHORT.get(row.label, row.label),
+        "words": vacancy["words"] if vacancy else OCCUPANCY_WORDS.get(row.label, row.label),
         "disagreement": row.disagreement,
         "disagreement_words": OCCUPANCY_DISAGREEMENT_WORDS.get(row.disagreement or "", row.disagreement),
         "building_count": row.building_count,
@@ -3591,7 +3595,7 @@ async def _lot_occupancy(session: DBSession, lot_id: int) -> dict[str, Any] | No
         "year_built": row.year_built,
         "roll_building_sqft": num(row.roll_building_sqft),
         "source": row.source,
-        "vacancy": _vacancy(await session.get(FlatsLotVacant, lot_id)) if row.label == "vacant" else None,
+        "vacancy": vacancy,
         "never_a_colour": True,
     }
 
@@ -4657,19 +4661,24 @@ async def _county_as_of(session: DBSession, snapshot_id: int | None) -> str:
     return f"{release}county copy of {snap.snapshot_date.isoformat()}"
 
 
-#: A recorded amount under this is a transfer on paper ($0, $1), not a price.
-_MIN_SALE = Decimal(1000)
-
-
 def _last_sale(roll: Mapping[str, Any]) -> dict[str, Any] | None:
     """The county's last recorded sale as an amount and a month, or ``None``
-    when the roll holds no real price. Shown beside the price per home, never used in it."""
+    when the roll holds no real price. Shown beside the price per home; what a
+    recent one does to the price is ``flats.lot_prices.recent_sale``."""
     amount = price_calc.as_decimal(roll.get("sale_price"))
-    if amount is None or amount < _MIN_SALE:
+    if amount is None or amount < price_calc.MIN_SALE:
         return None
     digits = str(roll.get("sale_date") or "").strip()
     month = f"{digits[:4]}-{digits[4:6]}" if digits.isdigit() and len(digits) in (6, 8) else ""
     return {"amount": float(amount), "month": month}
+
+
+def _recent_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
+    """What the lot sold for lately, off its price row: its share where one deal
+    took in several lots. ``None`` where it did not sell."""
+    if row is None or row.recent_sale is None:
+        return None
+    return {"amount": float(row.recent_sale), "month": row.recent_sale_month or "", "lots": row.recent_sale_lots or 1}
 
 
 def _price_label(
@@ -4679,23 +4688,29 @@ def _price_label(
     as_of: str,
     vacant: FlatsLotVacant | None = None,
     second: FlatsLotHomes | None = None,
+    stored: FlatsLotPrice | None = None,
 ) -> dict[str, Any]:
-    """The lot's price per home and how it was reached, for the page. A vacant
-    parking lot is priced off nearby land sales where there are enough.
-    ``second``: what was found when a second building was looked for."""
+    """The lot's price per home and how it was reached, for the page. Nearby land
+    sales can raise a vacant parking lot's price, and the lot's own recent sale any
+    lot's (FOLLOWUPS 620). ``second``: what was found when a second building was
+    looked for. ``stored``: the lot's price row, for that sale."""
     facts = lot.facts or {}
     near = _nearby_sales(vacant)
-    sources = price_calc.PRICE_SOURCES
+    floors: list[price_calc.PriceSource] = []
     parking = bool(vacant and vacant.parking)
     if parking and near:
         facts = {**facts, "nearby_sales": near}
-        sources = (price_calc.NEARBY_LAND_SALES, *sources)
+        floors.append(price_calc.NEARBY_LAND_SALES)
+    sold = _recent_sale(stored)
+    if sold:
+        facts = {**facts, "recent_sale": sold}
+        floors.append(price_calc.RECENT_SALE)
     zone = (_pocket_of(facts) or lot.jurisdiction, lot.zone or "")
     placed = colour <= 1
     proven = flats_price.proven_homes(second, lot.area_sqft, green=colour == 0)
     got = price_calc.price_per_home(
         lot.area_sqft, facts, cfg, cap=_zone_caps().get(zone), placed=placed, proven=proven, county_as_of=as_of,
-        sources=sources,
+        floors=floors,
     )
     if got.per_home is not None:
         text = f"${got.per_home:,.0f}"
@@ -4720,6 +4735,9 @@ def _price_label(
         "sale_price": roll.get("sale_price"),
         "sale_date": _roll_date(roll["sale_date"]) if roll.get("sale_date") else "",
         "last_sale": _last_sale(roll),
+        # A sale in the two years before the county copy: the lowest price shown.
+        "recent_sale": sold,
+        "sale_used": bool(got.quote and got.quote.source == price_calc.RECENT_SALE.name),
         # What nearby land sales say, beside the county's value (vacant lots only).
         "nearby": near,
         "nearby_per_home": near["amount"] / got.homes if near and got.homes else None,
@@ -4742,6 +4760,7 @@ def _lot_row(
     price: Mapping[str, Any] | None = None,
     vacant: FlatsLotVacant | None = None,
     second: FlatsLotHomes | None = None,
+    stored: FlatsLotPrice | None = None,
 ) -> dict[str, Any]:
     facts = lot.facts or {}
     words = _RULE_COLOUR_WORDS if any(r.get("ruled") for r in results) else _COLOUR_WORDS
@@ -4768,7 +4787,8 @@ def _lot_row(
         "results": results,
         "quadfit": facts.get("quadfit") or {},
         "href": _lot_href(lot.county, lot.tlid),
-        "price": _price_label(lot, colour, price["cfg"], price["as_of"], vacant, second) if price is not None else None,
+        "price": _price_label(lot, colour, price["cfg"], price["as_of"], vacant, second, stored)
+        if price is not None else None,
     }
 
 
@@ -4855,10 +4875,17 @@ async def _lot_rows(
         row.lot_id: row
         for row in (await session.execute(select(FlatsLotHomes).where(FlatsLotHomes.lot_id.in_(ids)))).scalars()
     } if ids else {}
+    prices = {
+        row.lot_id: row
+        for row in (await session.execute(select(FlatsLotPrice).where(FlatsLotPrice.lot_id.in_(ids)))).scalars()
+    } if ids else {}
     open_marks = await _tree_mark_rows(session, ids, open_only=True)
     cards = []
     for lot, verdict, colour_rank in lots:
-        card = _lot_row(lot, verdict, colour_rank, by_lot.get(lot.id, []), price, vacant.get(lot.id), second.get(lot.id))
+        card = _lot_row(
+            lot, verdict, colour_rank, by_lot.get(lot.id, []), price,
+            vacant.get(lot.id), second.get(lot.id), prices.get(lot.id),
+        )
         card["vacancy"] = _vacancy(vacant[lot.id]) if lot.id in vacant else None
         _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
         card["price"]["homes_words"] = _price_homes_words(card)
@@ -5826,6 +5853,7 @@ async def _lot_view(
         await session.get(FlatsLotVacant, lot.id),
         # An open tree mark takes the lot out of GREEN, and a second building with it.
         None if open_marks.get(lot.id) else await session.get(FlatsLotHomes, lot.id),
+        await session.get(FlatsLotPrice, lot.id),
     )
     _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
     card["price"]["homes_words"] = _price_homes_words(card)

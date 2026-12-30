@@ -7,6 +7,8 @@ slow inputs are worked out once, here, and stored one narrow row per lot:
 
 * the price (the first positive source in :data:`flats.score.price.PRICE_SOURCES`),
   with the name of the source and its as-of date;
+* what the lot itself sold for in the two years before the copy, its month, and
+  how many lots went in the one deal (:func:`sales_sql`, FOLLOWUPS 620);
 * the lot's area, copied beside it so the page never has to read the wide lot row;
 * the zone's density limits, including a per-lot maximum and whether the
   homes-per-acre limit is measured on net area; and
@@ -26,7 +28,17 @@ from typing import Any, Mapping, Sequence
 
 from flats.encode.load import load_trusted
 from flats.rules.resolver import RuleSet
-from flats.score.price import PRICE_SOURCES, PriceSource, ZoneCap, zone_caps
+from flats.score.price import (
+    MIN_SALE,
+    PRICE_SOURCES,
+    SALE_DATE_PATH,
+    SALE_PRICE_PATH,
+    PriceSource,
+    ZoneCap,
+    sale_since,
+    settings,
+    zone_caps,
+)
 
 #: A number as the facts spell it: digits with an optional fraction.
 _NUMBER = r"^[0-9]+(\.[0-9]+)?$"
@@ -55,10 +67,43 @@ def county_as_of(rlis_release: str | None, snapshot_date: Any) -> str:
     return f"{release}county copy of {snapshot_date.isoformat()}"
 
 
+#: The county's value of a lot, by which a joint sale is shared out.
+_VALUE_PATH = ("assessor", "total_value")
+
+
+def sales_sql() -> str:
+    """Each lot's recent sale into ``tmp_recent_sales``. Parameters: $1 snapshot
+    id, $2 the oldest month (YYYYMM) that counts.
+
+    The roll writes the whole price on every lot of a deal, so lots on one tax map
+    (the lot number, the last five characters, dropped) with the same price in the
+    same month are one deal, shared out by the county's value of each. A deal whose
+    lots the county values at nothing is not shared: each keeps the whole price."""
+    price, sold, value = (f"(l.facts #>> {_path(p)})" for p in (SALE_PRICE_PATH, SALE_DATE_PATH, _VALUE_PATH))
+    return f"""
+        INSERT INTO tmp_recent_sales (lot_id, amount, month, lots)
+        SELECT id, round(CASE WHEN lots > 1 AND together > 0 THEN price * value / together ELSE price END, 2),
+               left(month, 4) || '-' || right(month, 2), lots
+        FROM (
+            SELECT id, price, month, value, count(*) OVER deal AS lots, sum(value) OVER deal AS together
+            FROM (
+                SELECT l.id, l.county, left(l.tlid, -5) AS map, left({sold}, 6) AS month,
+                       CASE WHEN {price} ~ {_quote(_NUMBER)} THEN {price}::numeric END AS price,
+                       CASE WHEN {value} ~ {_quote(_NUMBER)} THEN {value}::numeric ELSE 0 END AS value
+                FROM flats.lots l
+                WHERE l.snapshot_id = $1 AND {sold} ~ '^[0-9]{{6}}([0-9]{{2}})?$' AND left({sold}, 6) >= $2::text
+            ) sold
+            WHERE price >= {MIN_SALE}
+            WINDOW deal AS (PARTITION BY county, map, month, price)
+        ) dealt
+    """
+
+
 def fill_sql(sources: Sequence[PriceSource] = PRICE_SOURCES, *, only_run: bool = False) -> str:
     """The upsert for one snapshot's lots. Parameters: $1 snapshot id, $2 the
     county copy's as-of text, and (with ``only_run``) $3 the run whose lots to
-    refresh. Reads the zone limits from ``tmp_zone_caps``."""
+    refresh. Reads the zone limits from ``tmp_zone_caps`` and the recent sales from
+    ``tmp_recent_sales``."""
     lateral = ", ".join(
         f"CASE WHEN (l.facts #>> {_path(s.amount_path)}) ~ {_quote(_NUMBER)} "
         f"THEN (l.facts #>> {_path(s.amount_path)})::numeric END AS a{i}"
@@ -75,11 +120,13 @@ def fill_sql(sources: Sequence[PriceSource] = PRICE_SOURCES, *, only_run: bool =
     return f"""
         INSERT INTO flats.lot_prices
             (lot_id, snapshot_id, amount, source, as_of, area_sqft, net_area_sqft,
-             cap_du_per_acre, cap_unit_lot_sqft, cap_max_units, cap_du_per_acre_net)
+             cap_du_per_acre, cap_unit_lot_sqft, cap_max_units, cap_du_per_acre_net,
+             recent_sale, recent_sale_month, recent_sale_lots)
         SELECT l.id, l.snapshot_id, {amount}, {source}, {as_of}, l.area_sqft,
                CASE WHEN (l.facts ->> 'net_area_sqft') ~ {_quote(_NUMBER)}
                     THEN (l.facts ->> 'net_area_sqft')::numeric END,
-               c.du_per_acre, c.unit_lot_sqft, c.max_units, COALESCE(c.du_per_acre_net, false)
+               c.du_per_acre, c.unit_lot_sqft, c.max_units, COALESCE(c.du_per_acre_net, false),
+               s.amount, s.month, s.lots
         FROM flats.lots l
         CROSS JOIN LATERAL (SELECT {lateral}) a
         LEFT JOIN tmp_zone_caps c
@@ -88,6 +135,7 @@ def fill_sql(sources: Sequence[PriceSource] = PRICE_SOURCES, *, only_run: bool =
                       THEN l.facts -> 'snapshot_zone' ->> 'of' END,
                  l.jurisdiction)
          AND c.zone = l.zone
+        LEFT JOIN tmp_recent_sales s ON s.lot_id = l.id AND s.amount > 0
         WHERE l.snapshot_id = $1 {scope}
         ON CONFLICT (lot_id) DO UPDATE SET
             snapshot_id = EXCLUDED.snapshot_id,
@@ -99,7 +147,10 @@ def fill_sql(sources: Sequence[PriceSource] = PRICE_SOURCES, *, only_run: bool =
             cap_du_per_acre = EXCLUDED.cap_du_per_acre,
             cap_unit_lot_sqft = EXCLUDED.cap_unit_lot_sqft,
             cap_max_units = EXCLUDED.cap_max_units,
-            cap_du_per_acre_net = EXCLUDED.cap_du_per_acre_net
+            cap_du_per_acre_net = EXCLUDED.cap_du_per_acre_net,
+            recent_sale = EXCLUDED.recent_sale,
+            recent_sale_month = EXCLUDED.recent_sale_month,
+            recent_sale_lots = EXCLUDED.recent_sale_lots
     """
 
 
@@ -133,6 +184,13 @@ async def refresh(
             for (layer, zone), cap in caps.items()
         ],
     )
+    await conn.execute("DROP TABLE IF EXISTS pg_temp.tmp_recent_sales")
+    await conn.execute(
+        "CREATE TEMP TABLE tmp_recent_sales (lot_id bigint PRIMARY KEY, amount numeric, month text, lots integer) "
+        "ON COMMIT DROP"
+    )
+    # Every lot of the copy, not only this run's: a deal may take in lots the run left alone.
+    await conn.execute(sales_sql(), snapshot_id, sale_since(snap["snapshot_date"], settings().recent_sale_months))
     sql = fill_sql(sources, only_run=run_id is not None)
     args: list[Any] = [snapshot_id, as_of] + ([run_id] if run_id is not None else [])
     status = await conn.execute(sql, *args)

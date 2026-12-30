@@ -14,7 +14,12 @@
 # default_per_home_max
 #                The Lots page filter's starting amount ($ per home). Steph
 #                2026-12-27: "For now, make it $100k per home" (was 30000).
+# recent_sale_months
+#                A sale of the lot this many months or fewer before the county copy's
+#                date sets the lowest price shown (FOLLOWUPS 620): the county's value
+#                lags what the lot just sold for.
 homes_shown: 4
+recent_sale_months: 24
 pod_sqft: 4500
 road_share_pct: 25
 road_from_pods: 3
