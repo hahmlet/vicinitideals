@@ -502,7 +502,16 @@ lots:
   "1S2E15AA  -00700": {item: 576, why: "one driveway on the line serves the front parking of this lot and of 12012 SE Holgate Blvd next door, and a roof joins the two buildings across the line. One owner may hold both lots, which nobody has checked, and the plan does not allow for it"}
   "1S2E15AA  -00800": {item: 576, why: "one driveway on the line serves the front parking of this lot and of 12014 SE Holgate Blvd next door, and a roof joins the two buildings across the line. One owner may hold both lots, which nobody has checked, and the plan does not allow for it"}
   # A stream the screen does not read in Estacada (FOLLOWUPS 249): the state's 100 ft setback reaches Estacada from 2027-01-01.
-  "34E20AC01400": {item: 249, why: "a stream on the federal map runs about 56 ft from this lot, and from January 1, 2027 the state asks for 100 ft between new homes like these and a stream in Estacada; nobody has checked the plan against it", cite: ["or/660/660-046-0010.txt#L38-L39"]}
+  "34E20AC01400": {item: 249, why: "From January 13, 2027 the city no longer allows four homes in this zone. Also, a stream on the federal map runs about 56 ft from this lot, and from January 1, 2027 the state asks for 100 ft between new homes like these and a stream in Estacada; nobody has checked the plan against it", cite: ["or/660/660-046-0010.txt#L38-L39"]}
+  # Estacada strikes the fourplex from C-1 and R-2 (its Ord. 2026-012, FOLLOWUPS 612; the coordinator's call, 2026-12-30). 34E20AC01400 above is the eighth.
+  # They come off when the lots are screened at the law day 2027-01-13 or later; then the rule itself makes them RED.
+  "34E20DB00200": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone."}
+  "34E20AD00302": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone."}
+  "34E20DB00102": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone."}
+  "34E20AD00100": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone."}
+  "34E28A 01101": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone."}
+  "34E29AB01700": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone."}
+  "34E29AB01300": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone."}
   # A private lane that only OpenStreetMap shows runs beside these (Glass-Check, FOLLOWUPS 610; the coordinator's call, 2026-12-30). rel42's window
   # check reads such lanes itself and these rows go with it. The five about parking stay by name.
   "12E28BA00800": {item: 610, why: "A private lane that is not this lot's own driveway runs along the side of this lot. The county may count it as a street, and then the end wall facing it needs more windows than the plan has", cite: ["or/clackamas/_unincorporated/zdo.202.definitions.txt#L469", "or/clackamas/_unincorporated/zdo.202.definitions.txt#L583", "or/clackamas/_unincorporated/zdo.845.txt#L23"]}
