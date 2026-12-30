@@ -87,8 +87,9 @@ def test_every_place_and_every_held_text_answers_some_zone(corpus) -> None:
         ("or/washington/hillsboro", "R-7", False),
         ("or/multnomah/gresham", "LDR-5", False),
         ("or/clackamas/milwaukie", "DMU", False),
-        # Five listed design features on the street end, which has only trim.
-        ("or/clackamas/oregon-city", "R-6", False),
+        # Five listed design features on the street end (test_street_features.py).
+        ("or/clackamas/oregon-city", "R-6", True),
+        ("or/clackamas/oregon-city", "MUC-1", False),
         ("or/clackamas/milwaukie", "R-MD", False),
     ],
 )

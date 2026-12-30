@@ -14125,3 +14125,38 @@
     - flats/fit/fire.py
     - flats/ingest/tied_streets.py
     - flats/ingest/quadfit.py
+- id: 2026-12-30-trim-everywhere-grids-by-place
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    Oregon City wants five of its listed design features on the front of a
+    fourplex. The building reaches five with 4 in trim on every window and grids
+    in every window that faces a street. Make both changes, and on which
+    buildings?
+  ruling: >-
+    "Oregon City is yes and we would make those changes universal to all
+    buildings". Then, the same day, asked "trim everywhere, with grids only where
+    a city requires them?": "sure". The second answer narrows the first: the trim
+    stays on every building everywhere, the grids are an option for a place.
+  effect: >-
+    Every window of every version of the building has 4 in trim, and any city's
+    design list that names it counts it. Grids, sealed inside the glass, are in
+    the street-facing windows only, only where the place's list is met no other
+    way, today Oregon City's alone; the lot page says so (WINDOW-GRIDS, a note).
+    Where a place with grids counts clear glass they take 10 percent of it, the
+    most the factory gives. An end-on fourplex on one lot in Oregon City's home
+    zones is GREEN where it stands within 5 ft of its front yard setback, off
+    today's lot line, and passes everything else; as townhouses it stays YELLOW.
+    FOLLOWUPS 606.
+  source: >-
+    Steph 2026-12-30 (chat, through the coordinator), docs/followups/606; the
+    factory's glass figures of the same day
+  encoded_in:
+    - flats/config/street_features.yaml
+    - flats/rules/street_features.py
+    - flats/config/end_door.yaml
+    - flats/rules/end_door.py
+    - flats/ingest/end_door.py
+    - flats/ingest/window_check.py
+    - flats/score/screen.py
