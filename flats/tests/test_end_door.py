@@ -87,8 +87,9 @@ def test_every_place_and_every_held_text_answers_some_zone(corpus) -> None:
         ("or/washington/hillsboro", "R-7", False),
         ("or/multnomah/gresham", "LDR-5", False),
         ("or/clackamas/milwaukie", "DMU", False),
-        # Five listed design features on the street end, which has only trim.
-        ("or/clackamas/oregon-city", "R-6", False),
+        # Five listed design features on the street end (test_street_features.py).
+        ("or/clackamas/oregon-city", "R-6", True),
+        ("or/clackamas/oregon-city", "MUC-1", False),
         ("or/clackamas/milwaukie", "R-MD", False),
     ],
 )
@@ -400,6 +401,28 @@ def test_a_lot_shown_as_townhouses_is_asked_as_its_one_building(corpus, end_on) 
     # Screened as townhouses alone, there is no such building to ask.
     out, asked = _checked(end_on, dataclasses.replace(town, forms=None), _as(end_on, Colour.green))
     assert out.signed.colour is Colour.yellow and not asked
+
+
+def test_an_end_door_place_is_screened_as_that_building_or_not_taken(end_on) -> None:
+    """(598) A spot that meets the window rule only by home 1's end door must be drawn with that door."""
+    from flats.score import paper
+
+    green, seen = _as(end_on, Colour.green), []
+
+    def asked(side):
+        def again(lot, design):
+            seen.append((lot.facts.end_door, paper._DOORS_TO_THE_SIDE.get()))
+            return side
+
+        lot = dataclasses.replace(end_on.lot, facts=dataclasses.replace(end_on.lot.facts, end_door=False))
+        return end_door.asked(lot, end_on.design, again)
+
+    out = asked(green)
+    assert out.signed.colour is Colour.green and end_door.KEY in out.drawing
+    # Not where its steps were not measured at that door, nor where that end looks at no street.
+    assert asked(dataclasses.replace(green, foundation=None)) is None
+    assert asked(dataclasses.replace(green, drawing={**end_on.drawing, "building": _ring(0.0)})) is None
+    assert set(seen) == {(True, True)} and not paper._DOORS_TO_THE_SIDE.get()
 
 
 def test_a_place_whose_text_is_not_met_is_never_asked(corpus, end_on) -> None:

@@ -63,6 +63,87 @@ glass_estimate_within: 0.05
 # the cautious answer.
 not_a_street: [freeway, connector, limited, rail]
 
+# PRIVATE LANES ONLY OPENSTREETMAP SHOWS (FOLLOWUPS 610; flats/config/side_lanes.jsonl).
+# Metro's street file misses many private roads, so a wall facing one was never asked for
+# windows. Beside a lane the place's own text makes a street, a GREEN has to pass with
+# the lane a street and without it, and the worse answer is kept.
+#   from_lots: how many lots the lane has to serve. A drive to ONE house is no street
+#     here (coordinator, 2026-12-30; rulings.yaml
+#     2026-12-30-private-lane-beside-a-lot-coordinator-call); put 1 to count it. A lane with a
+#     name, or drawn as a road, counts whatever is counted along it. `never`: the
+#     place's window rule reaches no private lane.
+#   one_lot: other_land. The place's words reach a way to a single lot where it runs over
+#     somebody else's land, whatever from_lots says.
+#   ground: any | tract. `tract`: only one on ground of its own, or on no tax lot, not one
+#     across another lot's land by easement.
+# A place with a window share and no line here stops the run.
+lanes:
+  or/multnomah/portland:
+    from_lots: 2
+    ground: tract
+    cite: flats/provenance/docs/or/multnomah/portland/33.910/33.910.030.txt#L838
+    quote: "A right-of-way that is not dedicated or deeded to the public will be in a tract."
+    note: "a Street is a right-of-way (L998). 33.654.150 B lets a street's parts next to a public street, and an alley, lie in an easement, and an alley is no street lot line (L555)"
+  or/multnomah/_unincorporated:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/multnomah/_unincorporated/39.2000.definitions.txt#L1085-L1087
+    quote: "The entire right-of-way of any public or private way that provides ingress to, or egress from property by vehicles"
+  or/multnomah/troutdale:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/multnomah/troutdale/1/1.020.txt#L525
+    quote: "Street, Private. A thoroughfare or street providing a means of access to a property or properties"
+  or/multnomah/gresham:
+    from_lots: never
+    cite: flats/provenance/docs/or/multnomah/gresham/3/3.0103.txt#L1094
+    quote: "The portion of a public right"
+  or/washington/_unincorporated:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/368/368.001.txt#L13
+    quote: "any public or private way"
+    note: "the county defines no street. Its window rule stands beside a frontage 'on a public or private street' (302/302-7.txt#L49), and CDC 106-1.4 sends an undefined term to state law. Section 409-2.1 A asks its standards of a private street for three lots, or for a flag lot, and names smaller ones as private streets too"
+  or/washington/hillsboro:
+    from_lots: 2
+    ground: tract
+    cite: flats/provenance/docs/or/washington/hillsboro/12.01/12.01.500.txt#L565
+    quote: "A right-of-way or tract intended for motor vehicle, pedestrian or bicycle travel and/or access to abutting property."
+  or/washington/beaverton:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/washington/beaverton/bdc.90.definitions.txt#L1425-L1426
+    quote: "frontage on a private street, or access easement, the front lot line shall be the boundary of the private street or the access easement."
+    note: "the window rule itself reads 'all public or private street-facing facades' (bdc.60.05.design-review-standards.txt#L2556-L2558)"
+  or/washington/forest-grove:
+    from_lots: 3
+    ground: any
+    cite: flats/provenance/docs/or/washington/forest-grove/fgdc.art12.txt#L1088
+    quote: "A public or private way that is created to provide ingress or egress for persons to three or more lots"
+    note: "a way for one or two lots is a DRIVEWAY (L625)"
+  or/washington/sherwood:
+    from_lots: never
+    cite: flats/provenance/docs/or/washington/sherwood/sdc.16.14.residential-design.txt#L146-L147
+    quote: "adjacent to a public right-of-way or public accessway"
+  or/clackamas/_unincorporated:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.202.definitions.txt#L469
+    quote: "A public or private way created to provide ingress to, or egress from, one or more lots, parcels, areas or tracts of land"
+    one_lot: other_land
+    note: "'street' and 'access drive' (a private way for two lots, L39) are the same as 'road'. 'One or more lots' reaches a way to a single lot over another's land; a home's own drive on its own land is a 'driveway', the ground between a road and its parking (L165), and no road"
+  or/clackamas/milwaukie:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/milwaukie/19/19.201.txt#L669
+    quote: "A right-of-way that is not dedicated or deeded to the public is usually in a tract or easement."
+  or/clackamas/wilsonville:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/wilsonville/4/4.001.txt#L283
+    quote: "each abut a street or private drive"
+    note: "a Street is a public way (L603) and a private street is a Private Drive (L610): the window rule says street-facing, so this is the cautious reading"
+
 # ONE ROW PER RULE. `layer` and `zones` ("*" is every zone; the first row naming
 # the zone wins). `form`: the row reaches only lots kept as that form.
 #   owes: each a wall group, a share and what counts

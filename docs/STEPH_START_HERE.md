@@ -4,29 +4,38 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Where things stand
 
-- **Live now (December 29):** 15,110 green lots, 29,829 yellow, 542,876 red.
-- **The 19 lots you were told to skip are now yellow on the site.** So are three more found since: 1S2E16CC -13300, 1S201BC08400 and 1S123DD10400.
-- **This release:** 49 lots turned green and 104 lost their green. About 80 of those are on a street or private lane too narrow, or a dead end too long, for a fire truck.
-- **Price per home:** 174 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
-- **How sure are we?** Of 13 new greens read at the end, 12 were right and 1 was held yellow before going live. Of 32 redrawn plans looked at on photos, all were right.
-- **Faster:** loading a release took 13 minutes, down from 51. The slow filters on the Lots page now take about a second.
-- **Neighbours' driveways:** 51 greens, nearly all in Clackamas County, had never been checked for a neighbour's driveway crossing the lot. All 51 are now read on photos: none does.
-- **Still being checked (green on the site today):** about 29 lots measured on an aerial photo that sits a few feet out of place.
-- **Next release:** that check, and a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
-- **Suburb street-parking count:** finished. For information only; it changes no colours.
-- **Ignore the banner on the lot pages** that lists technical map names. Nothing in it affects a green lot. Plain wording is coming.
+- **Live now (December 30):** 14,918 green lots, 30,033 yellow, 542,864 red.
+- **This release:** 197 greens turned yellow and 5 lots turned green. 171 of the 197 are the Portland lots on streets nobody public maintains. 20 sit beside a shared private road where our wall may need more window, 5 belong to a college, and 1 has an unconfirmed driveway spacing.
+- **How sure are we?** In the last check of 100 live greens, 97 were right, 1 was wrong (15765 SE Ruby Dr) and 2 could not be settled. All 5 new greens were read and are right.
+- **Next release:** about 180 greens found doubtful since will turn yellow, about 20 of them at $100,000 a home or less. The main reasons are private roads beside the building, more unmaintained Portland streets, and neighbours' driveways on the lot. It also carries a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
+- **Release after that:** work meant to win greens back, mostly in Portland and Oregon City.
+- **New rules on January 1:** the state law change opens no new lots for us. The new Portland and Washington County area codes are read and nothing in them is stricter for four homes. Unincorporated Clackamas County now wants front doors to face the nearest street: up to 55 greens may turn yellow. Estacada stops allowing four homes in two zones on January 13: 8 of its 10 greens are lost.
+- **Price per home:** 176 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
+- **Plain wording:** the banner and the notes on lot pages no longer show technical map names.
 
 ## Waiting on your answer
 
-Nothing right now.
+- **Gresham:** allow a Gresham-only version with more glass in the back wall and a window in the far end wall, if the price is reasonable? Glass is all that holds back 407 lots there, and Gresham has no greens today. Pick: yes.
+- **Gresham permits:** your test permit's 119 files hold no parking study. From the 29 housing design reviews since 2021, download only the files that could be a parking study, or everything (about 3 GB, one night)? Pick: only the likely ones.
+- **Selling the homes one by one in Portland:** from January 1, fourplexes on commercial and mixed-use land can no longer use the simple route to split into four for-sale lots. They can still be built, and sold as condos. 569 greens are on such land. Add a note and a filter for it? Pick: yes, no colour change.
+- **A driveway to one house beside our building:** does it count as a street, so that our wall facing it needs windows? 166 greens depend on it, such as 6511 SE Queen Rd and 7872 SE Southgate St, Milwaukie. Pick: no, they stay green.
+- **Trim material:** wood or fibre cement? Other kinds, such as PVC, foam or pressed wood, run into limits in some cities. Pick: wood, because the codes name it outright.
+- **Lots inside a church's approved site in Portland:** 60 greens, such as 5431 NE 20th Ave and 3728 SE 34th Ave; about 16 cost $100,000 a home or less. Four homes there need either a city review or the lot formally separated from the church's site, and nobody has read the church's approvals. Turn them yellow? Pick: yes. Church land stays in the screen either way.
 
 ## For you to do, when you like
 
+- **One Oregon City document:** the council adopted new geologic hazard rules (file LEG 26-04) this fall. Its meeting packet site doesn't allow automated reading, so I need a person to download it. It should be in a City Commission packet from November or early December. Put the PDF in the Files for Agent folder. 191 greens are in Oregon City, and about 110 more are expected.
+- **Gresham permit list:** a request for every permit since 2005 (address, type, dates, units) is drafted for you to send through https://greshamoregon.justfoia.com/publicportal/home/newrequest. The first 30 minutes of the city's time are free, and the draft asks for a price first.
 - **State approval of the plans.** You want this with or without Oregon Homes, so the building can go anywhere in the state.
   - It would settle the building-code review of the home itself. It would not replace a city's zoning rules, except through Oregon Homes. Foundations on sloped ground, and each site, are still reviewed locally.
   - By our reading, each different footprint is its own plan: rows of 4, 3, 2 and 1 homes would be four plans. Fewer sizes and one fixed set of windows keep it cheaper.
   - The first thing to settle is which of two state routes fits, because walls left open for inspection on site may rule out the factory-building route. You or your architect or engineer can ask plans.prefab@dcbs.oregon.gov.
 - **Oregon Homes (state rule from January 1).** Ask a land-use lawyer, someone who permits fourplexes in Portland or Gresham, and a factory builder or architect with state-approved plans. It changes no colours until you say so. Details: [558](followups/558-oregon-homes-path.md).
+
+## Decided 2026-12-30
+
+- Portland lots whose only street isn't maintained by the city, county or state: yellow (171 lots). The city bans fourplexes there and has renewed the ban for 2027; state law may overrule it.
+- Every building gets 4-inch trim on all windows, in every city (about $210 to $260 a building). Window grids only where a city's rules ask for them, like Oregon City, on the street side only (about $350 to $550 more on a side-door building with one street).
 
 ## Decided 2026-12-28
 

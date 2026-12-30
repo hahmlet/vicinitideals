@@ -10,7 +10,21 @@ one that does holds the same cells read plainly (FOLLOWUPS 289).
 
 from __future__ import annotations
 
+import os
 from typing import Any
+
+#: How much of the elevation files GDAL may keep unpacked in a process, in MB.
+#: Its own rule is a twentieth of the machine's memory, for every worker: some
+#: 0.7 GB each on a 14 GB laptop, more on the server, which no lot uses again
+#: (FOLLOWUPS 574). A lot's ground is a few blocks of 1 MB.
+BLOCKS_MB = 64
+
+
+def keep_few_blocks() -> None:
+    """Hold GDAL to :data:`BLOCKS_MB`, unless the environment already says how
+    much. GDAL asks once, when it first reads, so this is called before. A
+    block let go is read from the file again: the elevations are the same."""
+    os.environ.setdefault("GDAL_CACHEMAX", str(BLOCKS_MB))
 
 
 def elevations(ds: Any, win: Any) -> Any:
@@ -30,4 +44,4 @@ def elevations(ds: Any, win: Any) -> Any:
     return ds.read(1, window=win, boundless=True, fill_value=np.nan, masked=False).astype(np.float64)
 
 
-__all__ = ["elevations"]
+__all__ = ["BLOCKS_MB", "elevations", "keep_few_blocks"]

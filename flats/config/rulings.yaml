@@ -42,7 +42,6 @@
     width, parking placement, driveway approach and court landscaping rules
     are still read and applied to the pod's parking.
   source: Steph 2026-08-26 (memory feedback_required_vs_regulated.md)
-
 - id: 2026-08-31-unstated-aisle-can-be-green
   kind: ruling
   date: 2026-08-31
@@ -61,7 +60,6 @@
     verdict. A real miss on the assumed court is still red.
   source: Steph's call 2026-08-31, commit f5129f49 (memory project_flats_parking.md)
   encoded_in: [Lot Analysis/quadfit/config/footprints.yaml]
-
 - id: 2026-09-03-coarse-elevation-may-grade-green
   kind: ruling
   date: 2026-09-03
@@ -72,7 +70,6 @@
     The coarse elevation map may answer the slope check; a slope_source
     column records which map answered on every lot.
   source: docs/HUMAN_TODO.md item 2, "DECIDED YES, BUILT AND RUN 2026-09-03"
-
 - id: 2026-09-08-charge-parking-aisle
   kind: ruling
   date: 2026-09-08
@@ -85,7 +82,6 @@
     it has them, else the design's assumption.
   source: Steph 2026-09-08 (memory project_flats_parking.md)
   encoded_in: [flats/score/paper.py]
-
 - id: 2026-09-10-height-is-a-variable
   kind: ruling
   date: 2026-09-10
@@ -100,7 +96,6 @@
     design range), not asked as a yes/no question.
   source: Steph 2026-09-10 (memory project_flats_height_dial.md)
   encoded_in: [flats/encode/height.py]
-
 - id: 2026-09-18-four-stalls-enough
   kind: ruling
   date: 2026-09-18
@@ -113,7 +108,6 @@
     colour, never inside it. A city cap below four is a refusal.
   source: Steph 2026-09-18, docs/HUMAN_TODO.md item 18 (memory feedback_flats_stall_bands.md)
   encoded_in: [flats/config/pods/pod56x36.yaml]
-
 - id: 2026-09-19-orientation-choice-order
   kind: ruling
   date: 2026-09-19
@@ -133,7 +127,6 @@
     More parking is not a goal.
   source: Steph 2026-09-19, docs/HUMAN_TODO.md item 21 (memory feedback_flats_stall_bands.md)
   encoded_in: [flats/geom/corner.py]
-
 - id: 2026-09-20-read-every-zone-code-once
   kind: ruling
   date: 2026-09-20
@@ -147,7 +140,6 @@
     Each jurisdiction file carries a zone_rulings block naming every
     unencoded code and its reason.
   source: docs/HUMAN_TODO.md item 22 ("You ruled on 2026-09-20 ...")
-
 - id: 2026-09-22-new-zone-code-warns
   kind: ruling
   date: 2026-09-22
@@ -160,7 +152,6 @@
     A never-seen code is warn-only on a refresh; only those lots sit at
     UNKNOWN (ZONE_NOT_ENCODED) while the rest of the county goes live.
   source: docs/HUMAN_TODO.md item 22, "DECIDED 2026-09-22" (memory feedback_flats_data_source.md)
-
 - id: 2026-09-25-tight-fit-green
   kind: ruling
   date: 2026-09-25
@@ -174,7 +165,6 @@
     flag (below the yellow line).
   source: Steph 2026-09-25 (flats/config/slack.yaml; memory project_quadfit_alley_access.md)
   encoded_in: [flats/config/slack.yaml, flats/config/flags.yaml, flats/score/screen.py]
-
 - id: 2026-09-28-partial-alley
   kind: ruling
   date: 2026-09-28
@@ -199,7 +189,6 @@
     its court backing onto the neighbour, needs its own aisle.
   source: Steph 2026-09-28 (memory feedback_partial_alley_ruling.md), commit 59533da1
   encoded_in: [flats/geom/alley.py, flats/score/paper.py, flats/fit/draw.py, flats/ingest/quadfit.py]
-
 - id: 2026-09-29-stated-number-governs
   kind: ruling
   date: 2026-09-29
@@ -216,7 +205,6 @@
     is measured and applied. Cities are not asked whether a figure is a
     misprint.
   source: Steph 2026-09-29, docs/HUMAN_TODO.md item 25C (memory feedback_flats_reading_rules_2026_09_29.md)
-
 - id: 2026-09-29-no-minimum-stated-sets-none
   kind: ruling
   date: 2026-09-29
@@ -230,7 +218,6 @@
     Steph 2026-09-29, docs/HUMAN_TODO.md item 25C;
     flats/config/jurisdictions/or/washington/_unincorporated.yaml (TO zones)
   encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
-
 - id: 2026-09-29-definitions-literal
   kind: ruling
   date: 2026-09-29
@@ -247,7 +234,6 @@
     Steph 2026-09-29, docs/HUMAN_TODO.md item 25C;
     flats/config/jurisdictions/or/washington/_unincorporated.yaml (R-25+ NB)
   encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
-
 - id: 2026-09-29-post-2027-world
   kind: ruling
   date: 2026-09-29
@@ -264,7 +250,6 @@
     Steph 2026-09-29, docs/HUMAN_TODO.md item 25D;
     flats/config/jurisdictions/or/_state.yaml (FOLLOWUPS 21)
   encoded_in: [flats/config/jurisdictions/or/_state.yaml]
-
 - id: 2026-12-12-state-cutover-on-2027-01-01
   kind: ruling
   date: 2026-12-12
@@ -280,7 +265,6 @@
     it is read one by one at the move read before release. No extra weekly
     cycle. Oregon Homes (FOLLOWUPS 21c) is not part of this.
   source: Steph 2026-12-12 (Duet question batch 2, item 2.1), docs/followups/249-state-cutover-2027.md, docs/followups/21-post-2027-world.md
-
 - id: 2026-09-29-front-design-rules-held
   kind: ruling
   date: 2026-09-29
@@ -293,7 +277,6 @@
   effect: Districts with front-design rules were held back from a plain yes.
   source: docs/HUMAN_TODO.md item 25B (answered 2026-09-29)
   superseded_by: 2026-10-14-unchecked-design-details
-
 - id: 2026-09-30-through-lots
   kind: ruling
   date: 2026-09-30
@@ -308,7 +291,6 @@
     A city rule naming the access street governs (conservatively where its
     fact is unmeasured); a free choice keeps whichever end fits.
   source: Steph 2026-09-30 (memory feedback_access_rulings_2026_09_30.md)
-
 - id: 2026-09-30-private-roads
   kind: ruling
   date: 2026-09-30
@@ -322,7 +304,6 @@
     A private road is a way in for parking everywhere; it sets setbacks only
     where the city's code counts it.
   source: Steph 2026-09-30 (memory feedback_access_rulings_2026_09_30.md), commit dbc2cc40
-
 - id: 2026-09-30-state-middle-housing-path
   kind: ruling
   date: 2026-09-30
@@ -341,7 +322,6 @@
     not RED.
   source: docs/FOLLOWUPS.md item 21(b), "DECIDED A 2026-09-30"
   encoded_in: [flats/config/jurisdictions/or/_state.yaml]
-
 - id: 2026-09-30-transit-show-not-screen
   kind: ruling
   date: 2026-09-30
@@ -354,7 +334,6 @@
     The lot page shows transit distances and the reform's reach; the pod
     keeps four stalls and the screen never reads the reach.
   source: Steph 2026-09-30 (memory feedback_transit_distance.md)
-
 - id: 2026-10-01-fire-access-150ft-red
   kind: ruling
   date: 2026-10-01
@@ -370,7 +349,6 @@
     Steph 2026-10-01, FOLLOWUPS 28 (memory project_flats_fire_access.md;
     flats/config/jurisdictions/or/_state.yaml)
   encoded_in: [flats/config/jurisdictions/or/_state.yaml, flats/fit/fire.py]
-
 - id: 2026-10-01-gravel-roads-not-fire-roads
   kind: ruling
   date: 2026-10-01
@@ -380,7 +358,6 @@
   effect: The hose route is not measured from a gravel or unimproved road.
   source: Steph answered 2026-10-01 (memory project_flats_fire_access.md)
   encoded_in: [flats/fit/fire.py, flats/fit/fire_roads.py, flats/geom/street_surface.py]
-
 - id: 2026-10-01-pod-ground-floor-12ft
   kind: ruling
   date: 2026-10-01
@@ -392,7 +369,6 @@
     minimum of 12 ft or less is met.
   source: Steph 2026-10-01 (flats/config/pods/pod56x36.yaml, pod80x25.yaml)
   encoded_in: [flats/config/pods/pod56x36.yaml, flats/config/pods/pod80x25.yaml]
-
 - id: 2026-10-02-no-variances
   kind: ruling
   date: 2026-10-02
@@ -407,7 +383,6 @@
     the bind for a later review.
   source: Steph 2026-10-02 (flats/config/colour.yaml; memory feedback_flats_flag_plan_rulings.md)
   encoded_in: [flats/config/colour.yaml]
-
 - id: 2026-10-02-flag-below-three-stays-green
   kind: ruling
   date: 2026-10-02
@@ -418,7 +393,6 @@
     yellow_at_severity is 3: a flag below it rides along on a GREEN lot.
   source: Steph 2026-10-02 (flats/config/colour.yaml)
   encoded_in: [flats/config/colour.yaml, flats/config/flags.yaml]
-
 - id: 2026-10-02-colour-as-if-signed
   kind: ruling
   date: 2026-10-02
@@ -427,7 +401,6 @@
   ruling: The colour shown stays "as if signed".
   effect: The map shows each lot's colour as though its readings were signed.
   source: Steph 2026-10-02, FOLLOWUPS 37 (memory feedback_flats_flag_plan_rulings.md)
-
 - id: 2026-10-02-near-miss-one-foot-red
   kind: ruling
   date: 2026-10-02
@@ -443,7 +416,6 @@
     already GREEN with FIT-TIGHT.
   source: Steph 2026-10-02 and 2026-10-03 (flats/config/colour.yaml)
   encoded_in: [flats/config/colour.yaml]
-
 - id: 2026-10-02-minimum-density-a-flag
   kind: ruling
   date: 2026-10-02
@@ -454,7 +426,6 @@
     The DENSITY-MIN flag is proposed at severity 2, below the yellow line.
   source: Steph 2026-10-02 (flats/config/flags.yaml DENSITY-MIN; memory feedback_flats_flag_plan_rulings.md)
   encoded_in: [flats/config/flags.yaml]
-
 - id: 2026-10-02-existing-lot-dedicates-nothing
   kind: ruling
   date: 2026-10-02
@@ -467,7 +438,6 @@
     Net area is the lot less the constrained land the code lists; no road
     or tract dedication is deducted from an existing lot.
   source: Steph 2026-10-02, FOLLOWUPS 30 (memory project_flats_net_area.md), commit 995f0007
-
 - id: 2026-10-02-corner-access-side-street
   kind: ruling
   date: 2026-10-02
@@ -483,7 +453,6 @@
     and no front-street lane is planned when a side street exists.
   source: Steph 2026-10-02 (memory feedback_corner_side_street_access.md)
   superseded_by: 2026-10-05-corner-access-quieter-front
-
 - id: 2026-10-02-three-point-turn
   kind: ruling
   date: 2026-10-02
@@ -495,7 +464,6 @@
     driven out.
   source: Steph 2026-10-02, FOLLOWUPS 36 (memory project_flats_parking_queue_36.md)
   encoded_in: [flats/config/court_turns.json]
-
 - id: 2026-10-03-dead-end-last-resort
   kind: ruling
   date: 2026-10-03
@@ -507,7 +475,6 @@
     extension near the end.
   source: Steph 2026-10-03, FOLLOWUPS 36 (memory project_flats_parking_queue_36.md), commit 1723db45
   encoded_in: [flats/config/court_turns.json]
-
 - id: 2026-10-04-planted-strips-yellow
   kind: ruling
   date: 2026-10-04
@@ -521,7 +488,6 @@
     A plan that binds only on the strip is re-screened without it and, if it
     then binds nothing, is YELLOW with PARKING-STRIP-UNCONFIRMED (severity 5).
   source: Steph 2026-10-04 (memory project_flats_parking_queue_36.md), commit 1d3c89cb
-
 - id: 2026-10-04-slope-grade-bands
   kind: ruling
   date: 2026-10-04
@@ -535,7 +501,6 @@
     YELLOW), over 15% RED.
   source: Steph 2026-10-04 (flats/config/slope.yaml; memory project_flats_slope.md)
   encoded_in: [flats/config/slope.yaml]
-
 - id: 2026-10-04-steep-ground-before-placement
   kind: ruling
   date: 2026-10-04
@@ -547,7 +512,6 @@
     a fit lost to it is steep_ground, RED, with no zoning relief.
   source: Steph 2026-10-04 (flats/config/slope.yaml)
   encoded_in: [flats/config/slope.yaml]
-
 - id: 2026-10-04-ignore-short-banks
   kind: ruling
   date: 2026-10-04
@@ -557,7 +521,6 @@
   effect: A steep patch falling under 4 ft top to bottom inside the lot is regraded, not lost.
   source: Steph 2026-10-04 (flats/config/slope.yaml)
   encoded_in: [flats/config/slope.yaml]
-
 - id: 2026-10-05-fire-hose-from-curb
   kind: ruling
   date: 2026-10-05
@@ -572,7 +535,6 @@
     FIRE-HOSE-START (severity 1, stays red).
   source: Steph 2026-10-05, FOLLOWUPS 29 (memory project_flats_fire_curb.md; flats/config/pipeline.yaml)
   encoded_in: [flats/config/pipeline.yaml, flats/config/flags.yaml]
-
 - id: 2026-10-05-unmeasured-street-narrow
   kind: ruling
   date: 2026-10-05
@@ -584,7 +546,6 @@
     (20 ft, OFC 503.2.1).
   source: Steph 2026-10-05 (memory project_flats_fire_curb.md; flats/config/pipeline.yaml)
   encoded_in: [flats/config/pipeline.yaml]
-
 - id: 2026-10-05-corner-access-quieter-front
   kind: ruling
   date: 2026-10-05
@@ -600,7 +561,6 @@
     measured_access sets corner_access_street to front (why front_quieter)
     on such lots; otherwise the side street serves.
   source: Steph 2026-10-05, FOLLOWUPS 41(i) (memory project_flats_street_class.md), commits b03dcd88, 972caa17
-
 - id: 2026-10-06-institutional-land-red
   kind: ruling
   date: 2026-10-06
@@ -618,7 +578,6 @@
     every scan; churches and charities stay screened.
   source: Steph 2026-10-06, FOLLOWUPS 47 (flats/config/institutional.yaml; memory feedback_institutional_land.md)
   encoded_in: [flats/config/institutional.yaml, flats/geom/institutional.py]
-
 - id: 2026-10-06-church-school-is-school
   kind: ruling
   date: 2026-10-06
@@ -628,7 +587,6 @@
   effect: Church-run schools are RED like any school; the church itself stays screened.
   source: Steph 2026-10-06 (flats/config/institutional.yaml)
   encoded_in: [flats/config/institutional.yaml]
-
 - id: 2026-10-06-hca-allowance-declined
   kind: ruling
   date: 2026-10-06
@@ -637,7 +595,6 @@
   ruling: '"Leave it"'
   effect: No disturbance allowance is credited inside a habitat conservation area.
   source: Steph 2026-10-06, docs/FOLLOWUPS.md item 42
-
 - id: 2026-10-06-fema-fringe-stays-yellow
   kind: ruling
   date: 2026-10-06
@@ -646,7 +603,6 @@
   ruling: '"we aren''t customizing for flood zones"'
   effect: A lot in the FEMA flood fringe stays YELLOW; no flood-specific carve or RED is added.
   source: Steph, docs/FOLLOWUPS.md item 42 (the item gives no day for this ruling; dated with its 2026-10-06 round)
-
 - id: 2026-10-05-landslide-slopes-declined
   kind: ruling
   date: 2026-10-05
@@ -659,7 +615,6 @@
     Declined: Steph agreed to leave it (FOLLOWUPS item 38 records "DECLINED").
   effect: Landslide-area slopes stay assumed absent; no landslide layer is built.
   source: Steph 2026-10-05, docs/FOLLOWUPS.md item 38
-
 - id: 2026-10-06-maybe-list-declined
   kind: ruling
   date: 2026-10-06
@@ -668,7 +623,6 @@
   ruling: Declined (FOLLOWUPS item 42 records "RULED, never re-offer").
   effect: Probable wetlands and hydric soils are not screened or carved.
   source: Steph 2026-10-06, docs/FOLLOWUPS.md item 42
-
 - id: 2026-10-07-coarse-steep-yellow
   kind: ruling
   date: 2026-10-07
@@ -682,7 +636,6 @@
     YELLOW with SLOPE-STEEP-COARSE (severity 7).
   source: Steph 2026-10-07, FOLLOWUPS 49(h) (flats/config/slope.yaml), commit 2dacbe1c
   encoded_in: [flats/config/slope.yaml, flats/config/flags.yaml]
-
 - id: 2026-10-08-by-right-only
   kind: ruling
   date: 2026-10-08
@@ -697,7 +650,6 @@
     review-gated zones on 2026-10-10), with their standards kept.
   source: Steph 2026-10-08 (memory feedback_by_right_only.md)
   superseded_by: 2026-10-14-review-tiers
-
 - id: 2026-10-09-tracts-and-zero-value-red
   kind: ruling
   date: 2026-10-09
@@ -709,7 +661,6 @@
     and charities stay checked.
   source: Steph 2026-10-09, FOLLOWUPS 59 (flats/config/roll_red.yaml)
   encoded_in: [flats/config/roll_red.yaml, flats/geom/roll.py]
-
 - id: 2026-10-09-zero-value-with-address-screened
   kind: ruling
   date: 2026-10-09
@@ -721,7 +672,6 @@
   effect: Only $0 parcels with no address fall in the no_address red tier.
   source: Steph 2026-10-09 (flats/config/roll_red.yaml)
   encoded_in: [flats/config/roll_red.yaml]
-
 - id: 2026-10-09-zero-value-near-new-houses-screened
   kind: ruling
   date: 2026-10-09
@@ -735,7 +685,6 @@
     map page within 500 ft were built since 2021.
   source: Steph 2026-10-09 (flats/config/roll_red.yaml keep_checked_when_block_built)
   encoded_in: [flats/config/roll_red.yaml]
-
 - id: 2026-10-09-unranked-corner-yellow
   kind: ruling
   date: 2026-10-09
@@ -750,7 +699,6 @@
     plan itself stays red.
   source: Steph 2026-10-09 (flats/config/flags.yaml; memory feedback_unranked_corner_yellow.md), commit c98be01d
   encoded_in: [flats/config/flags.yaml, flats/ingest/quadfit.py]
-
 - id: 2026-10-09-quiet-street-both-agree
   kind: ruling
   date: 2026-10-09
@@ -762,7 +710,6 @@
     say residential or local; any disagreement leaves it unranked (yellow).
   source: Steph 2026-10-09, FOLLOWUPS 60 (memory feedback_unranked_corner_yellow.md; flats/config/pipeline.yaml)
   encoded_in: [flats/config/pipeline.yaml]
-
 - id: 2026-10-09-bend-is-one-street
   kind: ruling
   date: 2026-10-09
@@ -777,7 +724,6 @@
     ONE-STREET-BEND flag.
   source: Steph 2026-10-09, FOLLOWUPS 63 (flats/config/flags.yaml; memory feedback_unranked_corner_yellow.md)
   encoded_in: [flats/config/flags.yaml]
-
 - id: 2026-10-10-price-per-home-label
   kind: ruling
   date: 2026-10-10
@@ -791,7 +737,6 @@
   source: Steph 2026-10-10, amount 2026-12-27, FOLLOWUPS 66 and 550 (flats/config/price.yaml)
   encoded_in: [flats/config/price.yaml]
   superseded_by: 2026-12-27-price-over-homes-shown-to-fit
-
 - id: 2026-10-14-existing-buildings-stay-green
   kind: ruling
   date: 2026-10-14
@@ -805,7 +750,6 @@
     class, not a wrong answer. The already-ruled exceptions (institutional
     land, tracts, $0 parcels) stay RED.
   source: Steph 2026-10-14 (memory feedback_existing_buildings_stay_green.md)
-
 - id: 2026-10-14-review-tiers
   kind: ruling
   date: 2026-10-14
@@ -829,7 +773,6 @@
     (2026-10-15-clear-objective-green-flag).
   source: Steph 2026-10-14, FOLLOWUPS 79 (memory feedback_rulings_2026_10_14.md), commit 3504f7fe
   encoded_in: [flats/config/flags.yaml]
-
 - id: 2026-10-15-clear-objective-green-flag
   kind: ruling
   date: 2026-10-15
@@ -880,7 +823,6 @@
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/config/jurisdictions/or/multnomah/fairview.yaml
     - flats/config/jurisdictions/or/washington/cornelius.yaml
-
 - id: 2026-10-14-unchecked-design-details
   kind: ruling
   date: 2026-10-14
@@ -894,7 +836,6 @@
     the share of window a place asks of a wall, and for nothing else, by
     2026-12-27-window-miss-turns-yellow: that is checked, and a miss is YELLOW.
   source: Steph 2026-10-14 (memory feedback_rulings_2026_10_14.md)
-
 - id: 2026-10-14-split-zones
   kind: ruling
   date: 2026-10-14
@@ -908,7 +849,6 @@
     is YELLOW with ZONE-SPLIT naming the district.
   source: Steph 2026-10-14, FOLLOWUPS 76(b) (flats/config/split_zone.yaml)
   encoded_in: [flats/config/split_zone.yaml, flats/geom/split_zone.py]
-
 - id: 2026-10-14-road-dedication
   kind: ruling
   date: 2026-10-14
@@ -923,7 +863,6 @@
   effect: The dedication or centre-line strip comes off the buildable area before the fit.
   source: Steph 2026-10-14 (memory feedback_rulings_2026_10_14.md)
   encoded_in: [flats/geom/dedication.py]
-
 - id: 2026-10-14-protected-historic-red
   kind: ruling
   date: 2026-10-14
@@ -947,7 +886,6 @@
     - flats/config/pipeline.yaml
     - flats/config/historic/protection.yaml
     - flats/geom/historic_lists.py
-
 - id: 2026-11-06-historic-surveyed-yellow
   kind: ruling
   date: 2026-11-06
@@ -969,7 +907,6 @@
   encoded_in:
     - flats/config/historic/protection.yaml
     - flats/geom/historic_lists.py
-
 - id: 2026-10-14-frontage-cap-any-street
   kind: ruling
   date: 2026-10-14
@@ -982,7 +919,6 @@
     parking_area_frontage_any_street holds the cap on every street line the
     lot has, read against one street line at a time.
   source: Steph 2026-10-14, FOLLOWUPS 80(a) (memory feedback_rulings_2026_10_14.md), commits 3504f7fe, 667f57e9
-
 - id: 2026-10-15-townhomes-separate-lots
   kind: ruling
   date: 2026-10-15
@@ -1028,7 +964,6 @@
     - flats/config/jurisdictions/or/multnomah/troutdale.yaml
     - scripts/flats_load_bridge.py
     - "Lot Analysis/quadfit/config/rules.yaml"
-
 - id: 2026-10-21-existing-taxlots-are-lots-of-record
   kind: ruling
   date: 2026-10-21
@@ -1073,7 +1008,6 @@
     - flats/config/jurisdictions/or/clackamas/canby.yaml
     - flats/config/jurisdictions/or/multnomah/portland.yaml
     - flats/config/jurisdictions/or/multnomah/_unincorporated.yaml
-
 - id: 2026-11-01-trees-ignored-entered-per-lot
   kind: ruling
   date: 2026-11-01
@@ -1100,7 +1034,6 @@
     history. No canopy map is built or watched. Until built the tree-only
     lots stay YELLOW. Build: FOLLOWUPS 140.
   source: Steph 2026-11-01 (chat), docs/followups/140-johnson-creek-trees.md
-
 - id: 2026-12-13-wilsonville-open-space-state-law-wins
   kind: ruling
   date: 2026-12-13
@@ -1119,7 +1052,6 @@
     No change from the coordinator call already built (FOLLOWUPS 260): lots
     held only by the 25% open-space set-aside stay GREEN with a note.
   source: Steph 2026-12-13 (Duet question batch 3, item 3.1; duet-outbox.md confirm batch C1-C5)
-
 - id: 2026-12-13-canby-design-points-evaluate
   kind: ruling
   date: 2026-12-13
@@ -1141,7 +1073,6 @@
     ../vicinitideals-worktrees/canby-design-points.md; the result goes back
     to Steph before any colour changes.
   source: Steph 2026-12-13 (Duet question batch 3, item 3.2; duet-outbox.md confirm batch C1-C5)
-
 - id: 2026-12-13-multnomah-pockets-portland-corner-test
   kind: ruling
   date: 2026-12-13
@@ -1156,7 +1087,6 @@
     Steph 2026-12-13 (A): keep it; Portland's corner test applies.
   effect: No change.
   source: Steph 2026-12-13 (Duet question batch 3, item 3.3; duet-outbox.md confirm batch C1-C5)
-
 - id: 2026-12-13-king-city-fourplex-not-multi-family
   kind: ruling
   date: 2026-12-13
@@ -1173,7 +1103,6 @@
   effect: >-
     No King City lot is green either way today, so nothing moves now.
   source: Steph 2026-12-13 (Duet question batch 3, item 3.4; duet-outbox.md confirm batch C1-C5)
-
 - id: 2026-12-13-hillsboro-driveway-engineer-sight-green
   kind: ruling
   date: 2026-12-13
@@ -1192,7 +1121,6 @@
     Any measured sight rule still binds. Built today as held yellow: needs a
     build and a small scan, and every gained green is read before release.
   source: Steph 2026-12-13 (Duet question batch 3, item 3.5; duet-outbox.md confirm batch C1-C5)
-
 - id: 2026-12-12-gresham-downtown-storage-closet
   kind: ruling
   date: 2026-12-12
@@ -1213,7 +1141,6 @@
     No change: the about 44 downtown Gresham lots stay green; the storage
     requirement is not held against any lot.
   source: Steph 2026-12-12 (Duet question batch 1, Q1.1; question-triage.md batch 1)
-
 - id: 2026-12-12-greenway-permit-yellow-oregon-city
   kind: ruling
   date: 2026-12-12
@@ -1241,7 +1168,6 @@
     - flats/rules/resource_overlays.py
     - flats/config/reason_cites.yaml
     - Lot Analysis/quadfit/config/overlays.yaml
-
 - id: 2026-12-12-greenway-permit-yellow-milwaukie
   kind: ruling
   date: 2026-12-12
@@ -1272,7 +1198,6 @@
     - flats/config/jurisdictions/or/clackamas/milwaukie.yaml
     - flats/config/reason_cites.yaml
     - Lot Analysis/quadfit/config/overlays.yaml
-
 - id: 2026-12-12-multnomah-future-street-plan-ignored
   kind: ruling
   date: 2026-12-12
@@ -1292,7 +1217,6 @@
     No change: the lots are screened as normal. The Duet errand for the plan
     maps (duet-tracker D11) is dropped.
   source: Steph 2026-12-12 (Duet question batch 1, Q1.3; question-triage.md batch 1)
-
 - id: 2026-12-12-gresham-dead-end-ten-homes-yellow
   kind: ruling
   date: 2026-12-12
@@ -1318,7 +1242,6 @@
     - flats/geom/minor_access.py
     - flats/score/screen.py
     - flats/config/flags.yaml
-
 - id: 2026-12-12-gresham-bent-corner-drawing-tool
   kind: ruling
   date: 2026-12-12
@@ -1334,7 +1257,6 @@
     The lots stay held YELLOW until the drawing tool settles each one; no
     colour changes until it is built.
   source: Steph 2026-12-12 (Duet question batch 2, item 2.4), docs/followups/192-rulings-1114-lane.md
-
 - id: 2026-12-12-portland-curve-corner-total-turn
   kind: ruling
   date: 2026-12-12
@@ -1353,7 +1275,6 @@
   source: Steph 2026-12-12 (Duet question batch 1, Q1.5; question-triage.md batch 1)
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/portland.yaml
-
 - id: 2026-12-05-outside-ugb-red
   kind: ruling
   date: 2026-12-05
@@ -1389,7 +1310,6 @@
     rather than per lot.
   source: Steph 2026-12-05 (chat)
   encoded_in: [flats/config/unscreened.yaml, flats/ingest/unscreened.py, flats/ingest/assign.py, flats/ingest/normalize.py, flats/config/flags.yaml]
-
 - id: 2026-12-13-parallel-stalls-along-back-wall
   kind: ruling
   date: 2026-12-13
@@ -1418,7 +1338,6 @@
     drives' courts among them) is never kept.
   source: Steph 2026-12-13, answer to the court-size-92 questions (docs/followups/92-parking-layout-generator.md, commit 9da2af3c2)
   encoded_in: [flats/score/parallel_court.py, flats/config/court_turns_parallel.json, flats/ingest/quadfit.py, flats/config/flags.yaml]
-
 - id: 2026-12-13-tandem-not-sellable
   kind: ruling
   date: 2026-12-13
@@ -1435,7 +1354,6 @@
     the car's own stall, every other stall taken).
   source: Steph 2026-12-13, answer to the court-size-92 questions (docs/followups/92-parking-layout-generator.md, commit 9da2af3c2)
   encoded_in: [flats/score/parallel_court.py]
-
 - id: 2026-12-13-building-fixed
   kind: ruling
   date: 2026-12-13
@@ -1455,7 +1373,6 @@
 # ---------------------------------------------------------------------------
 # County and city
 # ---------------------------------------------------------------------------
-
 - id: 2026-07-24-lake-oswego-excluded
   kind: ruling
   date: 2026-07-24
@@ -1474,7 +1391,6 @@
     (docs/HUMAN_TODO.md item 16).
   source: Lot Analysis/quadfit/config/rules.yaml (memory project_flats_lake_oswego_switched_off.md)
   encoded_in: [flats/config/jurisdictions/or/clackamas/lake-oswego.yaml]
-
 - id: 2026-12-05-lake-oswego-red
   kind: ruling
   date: 2026-12-05
@@ -1502,7 +1418,6 @@
     each with its reason on the JURISDICTION-OFF flag.
   source: Steph 2026-12-05 (chat)
   encoded_in: [flats/config/unscreened.yaml, flats/ingest/assign.py, flats/config/flags.yaml]
-
 - id: 2026-12-05-small-cities-yellow
   kind: ruling
   date: 2026-12-05
@@ -1529,7 +1444,6 @@
     plain JURISDICTION-NOT-ENCODED flag.
   source: Steph 2026-12-05 (chat)
   encoded_in: [flats/config/unscreened.yaml, flats/ingest/assign.py, flats/config/flags.yaml]
-
 - id: 2026-09-13-portland-alley-is-aisle
   kind: ruling
   date: 2026-09-13
@@ -1545,7 +1459,6 @@
     Steph 2026-09-13 (flats/config/jurisdictions/or/multnomah/portland.yaml;
     memory project_quadfit_alley_access.md), commit 1e0c6c81
   encoded_in: [flats/config/jurisdictions/or/multnomah/portland.yaml]
-
 - id: 2026-09-26-portland-corner-front-guidance
   kind: ruling
   date: 2026-09-26
@@ -1560,7 +1473,6 @@
   effect: Portland's corner lots front the shorter lot line, as its code says.
   source: Steph 2026-09-26 (memory project_flats_corner_front.md), commit ca52f76a
   encoded_in: [flats/geom/corner.py]
-
 - id: 2026-09-30-portland-aisle-20ft
   kind: ruling
   date: 2026-09-30
@@ -1574,7 +1486,6 @@
     one way and two way, in place of the 24 ft national floor.
   source: Steph 2026-09-30, HUMAN_TODO 3, FOLLOWUPS 22 (flats/config/jurisdictions/or/multnomah/portland.yaml)
   encoded_in: [flats/config/jurisdictions/or/multnomah/portland.yaml]
-
 - id: 2026-09-30-portland-maintained-street
   kind: ruling
   date: 2026-09-30
@@ -1588,9 +1499,37 @@
     "assume every lot qualifies. The only lots that wouldn't would be
     islanded private streets which is silly. All private streets we care
     about are connected to maintained streets."
-  effect: Every Portland lot is treated as fronting a maintained street; the rule is not encoded.
+  effect: >-
+    A Portland lot is treated as fronting a maintained street unless the city's
+    map says otherwise, and a private road as joining one. Narrowed 2026-12-30 by 2026-12-30-portland-unmaintained-street-yellow:
+    a lot whose only street the city's map marks as private upkeep on public
+    land is YELLOW, and so is one on a private road beside or nearest to such a
+    street. This entry still governs every other lot on a private road.
   source: Steph 2026-09-30, docs/HUMAN_TODO.md item 17
-
+- id: 2026-12-30-portland-unmaintained-street-yellow
+  kind: ruling
+  date: 2026-12-30
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland bars a fourplex on a lot whose only street no city, county or
+    state maintains. The city publishes a map of such streets, not known on
+    2026-09-30, and 171 GREEN lots front only on one. It renewed the ban for
+    2027 although a state law may overrule it. Do they stay GREEN or turn YELLOW?
+  ruling: '"Yellow"'
+  effect: >-
+    YELLOW, not RED: a fourplex zone lot (R20 to R2.5) whose only street the
+    city's map (PortlandMaps BDS_Layers 56) marks as private upkeep on public
+    land. Narrows 2026-09-30-portland-maintained-street for those lots. The
+    assign step reads a dated copy of the map (flats/ingest/maintained_street.py),
+    so the 171 are no longer held by name.
+  source: Steph 2026-12-30, in chat with the coordinator, FOLLOWUPS 608
+  encoded_in:
+    - flats/ingest/maintained_street.py
+    - flats/geom/street_upkeep.py
+    - flats/config/areas/or/multnomah/portland/street-upkeep.geojson
+    - flats/config/flags.yaml
 - id: 2026-10-04-portland-constrained-sites-red
   kind: ruling
   date: 2026-10-04
@@ -1609,7 +1548,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/portland.yaml
     - flats/config/jurisdictions/or/multnomah/_unincorporated.yaml
-
 - id: 2026-09-30-clackamas-floodplain-district-assumed-absent
   kind: ruling
   date: 2026-09-30
@@ -1625,7 +1563,6 @@
   effect: The prohibition is not encoded; fetching the district map stays queued as the check.
   source: Steph 2026-09-30, docs/HUMAN_TODO.md item 17
   superseded_by: 2026-11-18-clackamas-flood-ban-red
-
 - id: 2026-10-09-clackamas-design-review-zones-red
   kind: ruling
   date: 2026-10-09
@@ -1642,7 +1579,6 @@
     to PMD and VA.
   source: Steph 2026-10-09, docs/FOLLOWUPS.md item 52
   superseded_by: 2026-10-14-review-tiers
-
 - id: 2026-09-18-milwaukie-one-stall-per-home
   kind: ruling
   date: 2026-09-18
@@ -1655,7 +1591,6 @@
   ruling: '"4 is enough to sell" -- one stall per home sells.'
   effect: Milwaukie's greens stand, with "four of four" written beside the colour.
   source: Steph 2026-09-18, docs/HUMAN_TODO.md item 5
-
 - id: 2026-10-09-milwaukie-dmu-optional-review
   kind: ruling
   date: 2026-10-09
@@ -1670,7 +1605,6 @@
   effect: An optional review is by-right; DMU is screened on its standards.
   source: Steph 2026-10-09, docs/FOLLOWUPS.md item 52 (memory feedback_by_right_only.md)
   encoded_in: [flats/config/jurisdictions/or/clackamas/milwaukie.yaml]
-
 - id: 2026-10-09-gladstone-portland-avenue-yellow
   kind: ruling
   date: 2026-10-09
@@ -1687,7 +1621,6 @@
     FACT-ALONG-PORTLAND-AVENUE.
   source: Steph 2026-10-09, docs/FOLLOWUPS.md item 52 (flats/config/jurisdictions/or/clackamas/gladstone.yaml)
   encoded_in: [flats/config/jurisdictions/or/clackamas/gladstone.yaml, flats/config/flags.yaml]
-
 - id: 2026-10-08-estacada-staff-review-by-right
   kind: ruling
   date: 2026-10-08
@@ -1699,7 +1632,6 @@
   ruling: The 16.132.015 planning-staff review is by-right.
   effect: The zones are screened on their standards; the staff check does not refuse them.
   source: docs/FOLLOWUPS.md ("only the 16.132.015 planning-staff review, which Steph ruled by-right"); memory feedback_by_right_only.md
-
 - id: 2026-10-08-estacada-ncr-named-streets
   kind: ruling
   date: 2026-10-08
@@ -1718,7 +1650,6 @@
     the traced 2024 TSP Figure 12 too (2026-12-07-estacada-ncr-collectors-tsp).
   source: Steph 2026-10-08 (flats/config/jurisdictions/or/clackamas/estacada.yaml)
   encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
-
 - id: 2026-10-08-canby-no-state-fourplex-backstop
   kind: ruling
   date: 2026-10-08
@@ -1732,7 +1663,6 @@
     rows (Steph confirmed this reading 2026-10-08).
   effect: Canby is screened on its own code with no state middle-housing relief for the pod.
   source: Steph 2026-10-08 (memory feedback_by_right_only.md)
-
 - id: 2026-10-08-sandy-no-state-fourplex-backstop
   kind: ruling
   date: 2026-10-08
@@ -1746,7 +1676,6 @@
     rows (Steph confirmed this reading 2026-10-08).
   effect: Sandy is screened on its own code with no state middle-housing relief for the pod.
   source: Steph 2026-10-08 (memory feedback_by_right_only.md)
-
 - id: 2026-09-01-wilsonville-pws-driveways-route-only
   kind: ruling
   date: 2026-09-01
@@ -1770,7 +1699,6 @@
   source: flats/config/jurisdictions/or/clackamas/wilsonville.yaml (pws.201.2.23 card, 2026-09-01; driveway_spacing.yaml FOLLOWUPS 178)
   encoded_in: [flats/config/driveway_spacing.yaml, flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
   superseded_by: 2026-12-05-wilsonville-driveway-rules-every-lot
-
 - id: 2026-09-13-wilsonville-alley-readings
   kind: ruling
   date: 2026-09-13
@@ -1787,7 +1715,6 @@
   effect: A Wilsonville lot that abuts an alley takes its access from the alley.
   source: Steph 2026-09-13 (flats/config/jurisdictions/or/clackamas/wilsonville.yaml)
   encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
-
 - id: 2026-10-02-wilsonville-pdi-rsia-project-site
   kind: ruling
   date: 2026-10-02
@@ -1802,7 +1729,6 @@
   effect: PDI-RSIA stays refused.
   source: Steph 2026-10-02 (flats/config/jurisdictions/or/clackamas/wilsonville.yaml)
   encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
-
 - id: 2026-09-13-west-linn-alley-access
   kind: ruling
   date: 2026-09-13
@@ -1814,7 +1740,6 @@
   effect: parking_alley_access_required holds on a West Linn lot that abuts an alley.
   source: Steph 2026-09-13 (flats/config/jurisdictions/or/clackamas/west-linn.yaml)
   encoded_in: [flats/config/jurisdictions/or/clackamas/west-linn.yaml]
-
 - id: 2026-10-06-west-linn-fish-bearing-streams
   kind: ruling
   date: 2026-10-06
@@ -1825,7 +1750,6 @@
   ruling: '"ignore"'
   effect: No wider fish-bearing stream buffer is applied.
   source: Steph 2026-10-06, docs/FOLLOWUPS.md item 42
-
 - id: 2026-10-02-tualatin-townhouse-lot-size
   kind: ruling
   date: 2026-10-02
@@ -1840,7 +1764,6 @@
   effect: min_lot_sqft 10,000 for the pod in RH/HR, with no unit-lot variant.
   source: Steph 2026-10-02 (flats/config/jurisdictions/or/clackamas/tualatin.yaml)
   encoded_in: [flats/config/jurisdictions/or/clackamas/tualatin.yaml]
-
 - id: 2026-09-29-hillsboro-story-math
   kind: ruling
   date: 2026-09-29
@@ -1857,7 +1780,6 @@
     (flats/config/jurisdictions/or/washington/hillsboro.yaml;
     memory feedback_flats_reading_rules_2026_09_29.md)
   encoded_in: [flats/config/jurisdictions/or/washington/hillsboro.yaml]
-
 - id: 2026-10-09-hillsboro-anx-yellow
   kind: ruling
   date: 2026-10-09
@@ -1870,7 +1792,6 @@
   effect: ANX lots stay YELLOW.
   source: Steph 2026-10-09, docs/FOLLOWUPS.md item 52 (memory feedback_by_right_only.md)
   encoded_in: [flats/config/jurisdictions/or/washington/hillsboro.yaml]
-
 - id: 2026-09-29-beaverton-upaa-not-a-hold
   kind: ruling
   date: 2026-09-29
@@ -1889,7 +1810,6 @@
     clause is recorded as a known unknown.
   source: Steph 2026-09-29, docs/HUMAN_TODO.md item 25C (flats/config/jurisdictions/or/washington/beaverton.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/beaverton.yaml]
-
 - id: 2026-10-01-beaverton-utility-easement
   kind: ruling
   date: 2026-10-01
@@ -1906,7 +1826,6 @@
   effect: The street-line easement yard is screened at 10 ft (green) and 5 ft (yellow).
   source: Steph 2026-10-01, FOLLOWUPS 17(e) (flats/config/easements.yaml)
   encoded_in: [flats/config/easements.yaml]
-
 - id: 2026-10-02-beaverton-common-driveway
   kind: ruling
   date: 2026-10-02
@@ -1924,7 +1843,6 @@
   effect: The drive and FEMA's floodplain are deducted from net developable area.
   source: Steph 2026-10-02 (flats/config/jurisdictions/or/washington/beaverton.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/beaverton.yaml]
-
 - id: 2026-10-05-oregon-city-utility-easement
   kind: ruling
   date: 2026-10-05
@@ -1938,7 +1856,6 @@
   effect: The street-line easement yard is screened at 10 ft (green) and 5 ft (yellow).
   source: Steph 2026-10-05, FOLLOWUPS 43 (flats/config/easements.yaml)
   encoded_in: [flats/config/easements.yaml]
-
 - id: 2026-10-14-oregon-city-road-zone-standin
   kind: ruling
   date: 2026-10-14
@@ -1956,7 +1873,6 @@
     OC-ROAD-ZONE-STANDIN at severity 2 (a green lot stays green).
   source: Steph 2026-10-14, FOLLOWUPS 82 (flats/config/flags.yaml; flats/config/jurisdictions/or/clackamas/oregon-city.yaml), commit 5c4051cc
   encoded_in: [flats/config/jurisdictions/or/clackamas/oregon-city.yaml, flats/config/flags.yaml]
-
 - id: 2026-10-01-cornelius-fourplex-not-multi-family
   kind: ruling
   date: 2026-10-01
@@ -1968,7 +1884,6 @@
   effect: A-2 holds the figures that are not the multi-family ones.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-cornelius-parking-out-of-yards
   kind: ruling
   date: 2026-10-01
@@ -1980,7 +1895,6 @@
   effect: parking_required_yard_prohibited holds the stalls and aisle out of every required yard.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-cornelius-stall-9ft
   kind: ruling
   date: 2026-10-01
@@ -1992,7 +1906,6 @@
   effect: The stall is held at 9 ft wide, 20 ft long.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-cornelius-corner-front-narrowest
   kind: ruling
   date: 2026-10-01
@@ -2007,7 +1920,6 @@
   effect: front_lot_line_corner is the shortest frontage.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-cornelius-solar-shade-warning
   kind: ruling
   date: 2026-10-01
@@ -2024,7 +1936,6 @@
     page that never moves the colour.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-cornelius-no-covered-parking
   kind: ruling
   date: 2026-10-01
@@ -2038,7 +1949,6 @@
     the state spares the one-lot quadplex.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-cornelius-cc-refused
   kind: ruling
   date: 2026-10-01
@@ -2051,7 +1961,6 @@
   effect: CC is refused.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-cornelius-gmu-townhouse-only
   kind: ruling
   date: 2026-10-01
@@ -2066,7 +1975,6 @@
   effect: GMU is screened on the townhouse path only, behind an untraced subdistrict figure.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-cornelius-one-home-line-cancelled
   kind: ruling
   date: 2026-10-01
@@ -2081,7 +1989,6 @@
   effect: The one-home line does not refuse the pod.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/cornelius.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml]
-
 - id: 2026-10-01-tigard-townhome-split-lots
   kind: ruling
   date: 2026-10-01
@@ -2097,7 +2004,6 @@
     each rowhouse lot.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/tigard.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
-
 - id: 2026-10-01-tigard-mu-empty-cell-no-limit
   kind: ruling
   date: 2026-10-01
@@ -2110,7 +2016,6 @@
   effect: MUC's blank lot size, width, setback and height cells set no limit.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/tigard.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
-
 - id: 2026-10-01-tigard-triangle-one-lane-drive
   kind: ruling
   date: 2026-10-01
@@ -2123,7 +2028,6 @@
   effect: driveway_one_lane_ft 10 -- the lane beside the building is drawn at 10 ft, not 12.
   source: Steph 2026-10-01 (flats/config/jurisdictions/or/washington/tigard.yaml)
   encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
-
 - id: 2026-09-08-fairview-open-space
   kind: ruling
   date: 2026-09-08
@@ -2135,7 +2039,6 @@
   effect: The conservative reading is held; it costs nothing.
   source: Steph 2026-09-08 (flats/config/jurisdictions/or/multnomah/fairview.yaml)
   encoded_in: [flats/config/jurisdictions/or/multnomah/fairview.yaml]
-
 - id: 2026-08-06-portland-ricap11-ci1-housing
   kind: adopted_change
   date: 2026-08-06
@@ -2155,7 +2058,6 @@
     https://efiles.portlandoregon.gov/record/18006154/file/document pp. 12, 77, 79, 95;
     found by Steph in the council materials 2026-10-15
   encoded_in: [flats/config/jurisdictions/or/multnomah/portland.yaml]
-
 - id: 2026-09-08-pod-has-no-garage
   kind: ruling
   date: 2026-09-08
@@ -2174,7 +2076,6 @@
     charge a lot for. A test fails if a design appears that parks under the
     building.
   source: docs/HUMAN_TODO.md, "The one ruling that closes sixty-six numbers -- ANSWERED 2026-09-08"
-
 - id: 2026-09-30-oregon-city-two-approaches-requirement
   kind: ruling
   date: 2026-09-30
@@ -2192,7 +2093,6 @@
     The city rule is read as a requirement of two approaches for the pod.
     Where state law preempts it, see 2026-10-10-oregon-city-encode-approach-rule-with-override.
   source: Steph 2026-09-30 (page-check flag #1), docs/FOLLOWUPS.md item 24
-
 - id: 2026-10-10-oregon-city-encode-approach-rule-with-override
   kind: ruling
   date: 2026-10-10
@@ -2212,7 +2112,6 @@
     moves, to be proven by an Oregon City bound. Not on main when this entry
     was written, so no encoded_in is claimed.
   source: Steph 2026-10-10, docs/FOLLOWUPS.md item 24
-
 - id: 2026-10-14-split-zone-near-miss-real-shortfall
   kind: ruling
   date: 2026-10-14
@@ -2230,7 +2129,6 @@
     rows red -> yellow, nothing else changes colour.
   source: docs/FOLLOWUPS.md item 76 (the item gives no day for the ruling; dated with its BUILT 2026-10-14 note)
   encoded_in: [flats/fit/rectangle.py]
-
 - id: 2026-10-16-design-review-default-red
   kind: ruling
   date: 2026-10-16
@@ -2255,7 +2153,6 @@
     (2026-10-15-clear-objective-green-flag) -- the bound moved 161 MR-1, 3 MR-2
     and 27 HDR lots yellow -> green that way.
   source: Steph 2026-10-16, docs/FOLLOWUPS.md item 52
-
 - id: 2026-10-20-gresham-pod-drive-is-shared-access
   kind: ruling
   date: 2026-10-20
@@ -2282,7 +2179,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/gresham.yaml
     - flats/config/footnotes/or/multnomah/gresham.yaml
-
 - id: 2026-10-20-gresham-corner-front-by-depth
   kind: ruling
   date: 2026-10-20
@@ -2308,7 +2204,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/gresham.yaml
     - flats/geom/corner.py
-
 - id: 2026-10-20-gresham-through-front-best-guess
   kind: ruling
   date: 2026-10-20
@@ -2336,7 +2231,6 @@
     - flats/config/jurisdictions/or/multnomah/gresham.yaml
     - flats/geom/corner.py
     - flats/config/flags.yaml
-
 - id: 2026-10-20-gresham-cmf-corridor-mapped
   kind: ruling
   date: 2026-10-20
@@ -2381,7 +2275,6 @@
     - flats/config/pipeline.yaml
     - flats/geom/corridor.py
     - flats/config/footnotes/or/multnomah/gresham.yaml
-
 - id: 2026-10-21-gresham-rockwood-setbacks
   kind: ruling
   date: 2026-10-21
@@ -2407,7 +2300,6 @@
   encoded_in:
     - flats/config/footnotes/or/multnomah/gresham.yaml
     - flats/config/caps.json
-
 - id: 2026-10-21-big-lot-density-one-pod
   kind: ruling
   date: 2026-10-21
@@ -2433,7 +2325,6 @@
     density-floor cards on big lots on these grounds.
   source: Steph 2026-10-21 (chat), docs/FOLLOWUPS.md item 106
   encoded_in: [flats/score/screen.py]
-
 - id: 2026-10-21-pod-roof-flat
   kind: ruling
   date: 2026-10-21
@@ -2452,7 +2343,6 @@
     Encoding follows in the design-district chunks (docs/FOLLOWUPS.md item
     109; plan docs/flats/design_districts_plan.md).
   source: Steph 2026-10-21 (chat), docs/FOLLOWUPS.md item 109
-
 - id: 2026-10-21-frontage-share-measured-as-coded
   kind: ruling
   date: 2026-10-21
@@ -2488,7 +2378,6 @@
     - flats/config/jurisdictions/or/washington/beaverton.yaml
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
     - flats/config/jurisdictions/or/multnomah/gresham.yaml
-
 - id: 2026-10-21-wide-lot-frontage-more-pods
   kind: ruling
   date: 2026-10-21
@@ -2514,7 +2403,6 @@
     drive; flag FRONTAGE-MORE-BUILDINGS.
   source: Steph 2026-10-21 (chat), docs/FOLLOWUPS.md item 109
   encoded_in: [flats/score/screen.py, flats/config/flags.yaml]
-
 - id: 2026-10-21-king-city-all-four-doors
   kind: ruling
   date: 2026-10-21
@@ -2649,7 +2537,6 @@
     - flats/config/jurisdictions/or/multnomah/gresham.yaml
     - flats/geom/street_class.py
     - flats/config/pipeline.yaml
-
 - id: 2026-10-22-oregon-city-residence-per-unit
   kind: ruling
   date: 2026-10-22
@@ -2675,7 +2562,6 @@
   encoded_in:
     - flats/score/screen.py
     - flats/config/jurisdictions/or/clackamas/oregon-city.yaml
-
 - id: 2026-10-22-sandy-row-houses-not-multi-family
   kind: ruling
   date: 2026-10-22
@@ -2699,7 +2585,6 @@
   source: Steph 2026-10-22 (chat), docs/FOLLOWUPS.md item 109
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/sandy.yaml
-
 - id: 2026-10-22-washco-open-space-off-site
   kind: ruling
   date: 2026-10-22
@@ -2722,7 +2607,6 @@
   source: Steph 2026-10-22 (chat), docs/FOLLOWUPS.md item 109
   encoded_in:
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
-
 - id: 2026-10-30-bethany-asc1-green-with-flag
   kind: ruling
   date: 2026-10-30
@@ -2748,7 +2632,6 @@
     no lot carries it (FOLLOWUPS 130).
   source: Steph 2026-10-30 (chat), docs/followups/130-bethany-asc1.md
   encoded_in: [flats/config/flags.yaml, flats/config/jurisdictions/or/washington/_unincorporated.yaml, flats/score/screen.py]
-
 - id: 2026-10-31-raleigh-hills-asc-u-yellow-with-flag
   kind: ruling
   date: 2026-10-31
@@ -2777,7 +2660,6 @@
     - flats/config/areas/or/washington/_unincorporated/raleigh-hills-asc-u.geojson
     - flats/config/flags.yaml
     - flats/score/screen.py
-
 - id: 2026-10-31-metzger-unnamed-outlines-yellow
   kind: ruling
   date: 2026-10-31
@@ -2798,7 +2680,6 @@
   source: Steph 2026-10-31 (chat), docs/followups/139-metzger-unnamed-outlines.md
   encoded_in:
     - flats/config/areas/or/washington/_unincorporated/washington-plan-rule-unmeasured-lots.geojson
-
 - id: 2026-10-31-east-hillsboro-city-standards-are-an-overlay
   kind: ruling
   date: 2026-10-31
@@ -2823,7 +2704,6 @@
     - flats/config/areas/or/washington/_unincorporated/washington-plan-rule-unmeasured-lots.geojson
     - flats/config/areas/or/washington/_unincorporated/east-hillsboro-city-standards.geojson
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
-
 - id: 2026-10-31-east-hillsboro-r24-zone-unsettled-yellow-with-flag
   kind: ruling
   date: 2026-10-31
@@ -2850,7 +2730,6 @@
     - flats/config/areas/or/washington/_unincorporated/east-hillsboro-city-standards.geojson
     - flats/config/areas/or/washington/_unincorporated/hillsboro-comprehensive-plan-land-use.layer21.json
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
-
 - id: 2026-11-01-johnson-creek-trees-cleared-by-canopy-map
   kind: ruling
   date: 2026-11-01
@@ -2880,7 +2759,6 @@
     YELLOW. Build: FOLLOWUPS 140.
   source: Steph 2026-11-01 (chat), docs/followups/140-johnson-creek-trees.md
   superseded_by: 2026-11-01-trees-ignored-entered-per-lot
-
 - id: 2026-11-03-stall-width-city-minimum
   kind: ruling
   date: 2026-11-03
@@ -2898,7 +2776,6 @@
     width as encoded from its code; 9 ft stays only where the code sets 9 ft
     or sets nothing. Build: FOLLOWUPS 142(b).
   source: Steph 2026-11-03 (chat), docs/followups/142-placement-and-stall-width.md
-
 - id: 2026-11-03-long-lot-parking-later
   kind: ruling
   date: 2026-11-03
@@ -2913,7 +2790,6 @@
     No new parking layout now; those lots stay as screened until FOLLOWUPS
     92 is taken up.
   source: Steph 2026-11-03 (chat), docs/followups/142-placement-and-stall-width.md
-
 - id: 2026-11-03-green-plan-beats-yellow-preferred
   kind: ruling
   date: 2026-11-03
@@ -2932,7 +2808,6 @@
     plan must pass everything, nothing is waived. Closes FOLLOWUPS 80
     question on 1S113BA07700.
   source: Steph 2026-11-03 (chat), docs/followups/80-item64-round2-readings.md
-
 - id: 2026-11-04-pdx-epa-rear-parking-half-area
   kind: ruling
   date: 2026-11-04
@@ -2953,7 +2828,6 @@
     inside it (Table 266-5 5 ft perimeter setback, Table 266-3 location).
     FOLLOWUPS 68.
   source: Steph 2026-11-04 (chat), docs/followups/68-portland-maps-120.md
-
 - id: 2026-11-04-pdx-site-frontage-one-street
   kind: ruling
   date: 2026-11-04
@@ -2971,7 +2845,6 @@
     sites on Map 120-2 deeper than 160 ft; the 10 percent adjustment before
     2032 is not taken (no variances). FOLLOWUPS 68.
   source: Steph 2026-11-04 (chat), docs/followups/68-portland-maps-120.md
-
 - id: 2026-11-04-min-floor-area-more-pods
   kind: ruling
   date: 2026-11-04
@@ -5341,7 +5214,6 @@
     - flats/config/flags.yaml
     - flats/score/screen.py
     - app/api/routers/ui_flats.py
-
 - id: 2026-11-30-washington-special-area-map-2015
   kind: ruling
   date: 2026-11-30
@@ -5407,7 +5279,6 @@
     the porch unread (tigard.yaml NOT ENCODED note). Not live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml, flats/rules/fields.py]
-
 - id: 2026-11-30-alley-as-street-yellow-happy-valley
   kind: ruling
   date: 2026-11-30
@@ -5439,7 +5310,6 @@
     to YELLOW is red-to-yellow only and waits in Someday. Not live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/clackamas/happy-valley.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
-
 - id: 2026-11-30-alley-as-street-yellow-wood-village
   kind: ruling
   date: 2026-11-30
@@ -5467,7 +5337,6 @@
     until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/multnomah/wood-village.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
-
 - id: 2026-11-30-alley-as-street-yellow-king-city
   kind: ruling
   date: 2026-11-30
@@ -5494,7 +5363,6 @@
     live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/washington/king-city.yaml, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
-
 - id: 2026-11-30-troutdale-single-house-setbacks-yellow
   kind: ruling
   date: 2026-11-30
@@ -5538,7 +5406,6 @@
     to YELLOW is red-to-yellow only and waits in Someday. Not live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
-
 - id: 2026-11-30-wilsonville-front-yard-averaging-flag
   kind: ruling
   date: 2026-11-30
@@ -5565,7 +5432,6 @@
     taken. Not live until released.
   source: Steph 2026-11-30 (chat, the 232 triage answers via the coordinator's rulings-1130b brief)
   encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml, flats/rules/fields.py, flats/score/screen.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
-
 - id: 2026-11-30-tigard-no-apartment-election
   kind: ruling
   date: 2026-11-30
@@ -5589,7 +5455,6 @@
     2026-11-30-tigard-rowhouse-porch-red. Not live until released.
   source: Steph 2026-11-30 (chat, answers to the rulings-1130b lane's questions via the coordinator)
   encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
-
 - id: 2026-11-30-tigard-plan-district-porch-red
   kind: ruling
   date: 2026-11-30
@@ -5615,7 +5480,6 @@
     2026-11-30-tigard-rowhouse-porch-red. Not live until released.
   source: Steph 2026-11-30 (chat, answers to the rulings-1130b lane's questions via the coordinator)
   encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
-
 - id: 2026-11-30-tigard-no-balcony-substitute
   kind: ruling
   date: 2026-11-30
@@ -5636,7 +5500,6 @@
     released.
   source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 3)
   encoded_in: [flats/config/jurisdictions/or/washington/tigard.yaml]
-
 - id: 2026-11-30-troutdale-mdr-tc-single-house-frontage-yellow
   kind: ruling
   date: 2026-11-30
@@ -5662,7 +5525,6 @@
     SINGLE-HOUSE-SETBACKS. Not live until released.
   source: coordinator call 2026-11-30 (not a Steph ruling; rulings-1130b lane question 5)
   encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/rules/fields.py, flats/score/screen.py, flats/ingest/quadfit.py, flats/config/flags.yaml, app/api/routers/ui_flats.py]
-
 - id: 2026-11-30-troutdale-ttd-visual-runway
   kind: ruling
   date: 2026-11-30
@@ -5714,7 +5576,6 @@
     - flats/config/jurisdictions/or/multnomah/troutdale.yaml
     - flats/config/areas/or/multnomah/troutdale/airport-surface.geojson
     - flats/rules/conditions.py
-
 - id: 2026-11-30-gladstone-narrowest-width
   kind: ruling
   date: 2026-11-30
@@ -5739,7 +5600,6 @@
     MEASURE-ROW-WIDTH-UNREAD.
   source: Steph 2026-11-30 (chat, via coordinator)
   encoded_in: [flats/config/jurisdictions/or/clackamas/gladstone.yaml]
-
 - id: 2026-11-30-estacada-shared-drive-easement
   kind: ruling
   date: 2026-11-30
@@ -5762,7 +5622,6 @@
     review stand).
   source: Steph 2026-11-30 (chat, via coordinator)
   encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
-
 - id: 2026-11-30-canby-fire-road-26
   kind: ruling
   date: 2026-11-30
@@ -5786,7 +5645,6 @@
     The district's rural area outside the city keeps the state's width.
   source: Coordinator 2026-11-30 (cards-clack-2 brief), on the cards-clack hand-off question 1
   encoded_in: [flats/config/fire_roads.yaml, flats/fit/fire_roads.py, flats/ingest/quadfit.py]
-
 - id: 2026-11-30-north-bethany-springville-53ft
   kind: ruling
   date: 2026-11-30
@@ -5812,7 +5670,6 @@
     Springville loses the extra 8 ft of depth; it can only lose GREEN.
   source: FLATS coordinator 2026-11-30 (chat to the cards-wash worker), not a Steph ruling
   encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
-
 - id: 2026-12-10-north-bethany-road-a-39ft
   kind: ruling
   date: 2026-12-10
@@ -5837,7 +5694,6 @@
     lot fronting Shackelford loses 2 ft of depth; it can only lose GREEN.
   source: FLATS cards-live-wash worker 2026-12-10 (card-readings work order 7), coordinator call by analogy, not a Steph ruling
   encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
-
 - id: 2026-12-04-cedar-mill-asc12-98ft
   kind: ruling
   date: 2026-12-04
@@ -5866,7 +5722,6 @@
     GREEN. It can only lose GREEN; roughly 0-5 lots are in reach.
   source: Steph 2026-12-04 (chat, FOLLOWUPS 245 item 8); built by the coordinator's cedar-mill-roads brief
   encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml, flats/config/areas/or/washington/_unincorporated/cedar-mill-asc12-road.geojson]
-
 - id: 2026-11-30-beaverton-downtown-unmeasured-yellow
   kind: ruling
   date: 2026-11-30
@@ -5907,7 +5762,6 @@
     - flats/rules/conditions.py
     - flats/rules/fields.py
     - flats/score/paper.py
-
 - id: 2026-11-30-gresham-townhouse-offset-red
   kind: ruling
   date: 2026-11-30
@@ -5947,8 +5801,6 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/score/relief.py
-
-
 - id: 2026-12-04-clackamas-pue-never-red-alone
   kind: ruling
   date: 2026-12-04
@@ -5977,7 +5829,6 @@
     misses at the code's own yards too. Only RED -> YELLOW moves.
   source: coordinator 2026-12-04 (clack-assumed-yellow brief), from ../vicinitideals-worktrees/rel16-read-lost-clack.md doubtful finding A
   encoded_in: [flats/config/easements.yaml]
-
 - id: 2026-12-04-road-width-range
   kind: ruling
   date: 2026-12-04
@@ -6048,7 +5899,6 @@
     - flats/rules/resource_overlays.py
     - flats/config/areas/or/clackamas/gladstone/willamette-greenway-1976-100ft.geojson
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
-
 - id: 2026-12-05-estacada-currin-creek-half-channel
   kind: ruling
   date: 2026-12-05
@@ -6077,7 +5927,6 @@
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
-
 - id: 2026-12-05-west-linn-curb-cut-5ft
   kind: ruling
   date: 2026-12-05
@@ -6101,7 +5950,6 @@
     side line.
   source: coordinator 2026-12-05 (coverage wave 1, cov-clack-a), FOLLOWUPS 222 west-linn
   encoded_in: [flats/config/driveway_lot_line.yaml]
-
 - id: 2026-12-05-west-linn-driveway-line-of-sight-green
   kind: ruling
   date: 2026-12-05
@@ -6121,7 +5969,6 @@
     driveway notes.
   source: coordinator 2026-12-05 (coverage wave 1, cov-clack-a), FOLLOWUPS 222 west-linn
   encoded_in: [flats/config/jurisdictions/or/clackamas/west-linn.yaml]
-
 - id: 2026-12-05-gladstone-sight-row-width
   kind: ruling
   date: 2026-12-05
@@ -6168,7 +6015,6 @@
     - flats/ingest/quadfit.py
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
   superseded_by: 2026-12-07-gladstone-sight-each-street-own-side
-
 - id: 2026-12-05-gresham-minor-access-by-measure
   kind: ruling
   date: 2026-12-05
@@ -6207,7 +6053,6 @@
     - flats/geom/minor_access.py
     - flats/geom/street_end.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-05-building-line-sliver-sherwood
   kind: ruling
   date: 2026-12-05
@@ -6232,7 +6077,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/washington/sherwood.yaml
     - flats/fit/draw.py
-
 - id: 2026-12-05-building-line-sliver-fairview
   kind: ruling
   date: 2026-12-05
@@ -6257,7 +6101,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/fairview.yaml
     - flats/fit/draw.py
-
 - id: 2026-12-05-building-line-sliver-cornelius
   kind: ruling
   date: 2026-12-05
@@ -6282,7 +6125,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/washington/cornelius.yaml
     - flats/fit/draw.py
-
 - id: 2026-12-05-gresham-sidewalk-in-strip
   kind: ruling
   date: 2026-12-05
@@ -6316,7 +6158,6 @@
   encoded_in:
     - flats/ingest/quadfit.py
     - flats/tests/test_sidewalk_easement.py
-
 - id: 2026-12-05-king-city-flood-area-red
   kind: ruling
   date: 2026-12-05
@@ -6353,7 +6194,6 @@
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
-
 - id: 2026-12-05-cooper-mountain-unmapped-holds
   kind: ruling
   date: 2026-12-05
@@ -6389,7 +6229,6 @@
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
     - flats/rules/conditions.py
-
 - id: 2026-12-05-king-city-regulating-plan-yellow
   kind: ruling
   date: 2026-12-05
@@ -6415,7 +6254,6 @@
     - flats/config/jurisdictions/or/washington/king-city.yaml
     - flats/rules/conditions.py
   superseded_by: 2026-12-05-king-city-regulating-plan-traced
-
 - id: 2026-12-05-milwaukie-county-facilities
   kind: ruling
   date: 2026-12-05
@@ -6447,7 +6285,6 @@
     - flats/config/road_ranges.yaml
     - flats/geom/dedication.py
     - flats/geom/street_class.py
-
 - id: 2026-12-05-troutdale-front-yard-averaging-flag
   kind: ruling
   date: 2026-12-05
@@ -6474,7 +6311,6 @@
     front_yard_averaging comment left for the hand-off.
   source: coordinator call 2026-12-05 (not a Steph ruling; reason-cites follow-up 2)
   encoded_in: [flats/config/jurisdictions/or/multnomah/troutdale.yaml, flats/config/flags.yaml]
-
 - id: 2026-12-05-freeway-line-worse-of-two
   kind: ruling
   date: 2026-12-05
@@ -6500,7 +6336,6 @@
     worse-of-two choice itself has an entry to cite (reason-cites follow-up 3).
   source: coordinator call 2026-12-05 (not a Steph ruling; reason-cites follow-up 3)
   encoded_in: [flats/ingest/quadfit.py, flats/config/flags.yaml]
-
 - id: 2026-12-05-wilsonville-future-street-reach
   kind: ruling
   date: 2026-12-05
@@ -6538,7 +6373,6 @@
     - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
     - flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
     - flats/geom/drawn.py
-
 - id: 2026-12-05-wilsonville-built-future-streets
   kind: ruling
   date: 2026-12-05
@@ -6575,7 +6409,6 @@
   encoded_in:
     - flats/config/areas/or/clackamas/wilsonville/future-streets.geojson
     - flats/geom/drawn.py
-
 - id: 2026-12-05-cooper-mountain-layers-held
   kind: ruling
   date: 2026-12-05
@@ -6616,7 +6449,6 @@
     - flats/config/areas/or/washington/beaverton/cooper-mountain-nature-park.geojson
     - flats/config/areas/or/washington/beaverton/cooper-mountain-resource-overlay.geojson
     - flats/rules/conditions.py
-
 - id: 2026-12-05-king-city-regulating-plan-traced
   kind: ruling
   date: 2026-12-05
@@ -6648,7 +6480,6 @@
     - flats/config/jurisdictions/or/washington/king-city.yaml
     - flats/config/areas/or/washington/king-city/kingston-terrace-reserved.geojson
     - flats/rules/conditions.py
-
 - id: 2026-12-05-gateway-lane-between-coordinator-call
   kind: ruling
   date: 2026-12-05
@@ -6729,7 +6560,6 @@
     - flats/config/jurisdictions/or/multnomah/portland.yaml
     - flats/config/areas/or/multnomah/portland/north-interstate-building-line-lots.geojson
     - flats/geom/pdx_plan_rules.py
-
 - id: 2026-12-05-oar-strip-same-as-house
   kind: ruling
   date: 2026-12-05
@@ -6765,7 +6595,6 @@
     - flats/config/jurisdictions/or/clackamas/oregon-city.yaml
     - flats/rules/fields.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-05-oar-strip-same-as-house-west-linn
   kind: ruling
   date: 2026-12-05
@@ -6785,7 +6614,6 @@
   effect: parking_lot_line_buffer_ft exempt true in R-40, R-20, R-15, R-10, R-7, R-5, R-4.5, R-3, R-2.1.
   source: coordinator call 2026-12-05 (lane holds-reading, coverage wave 2)
   encoded_in: [flats/config/jurisdictions/or/clackamas/west-linn.yaml]
-
 - id: 2026-12-05-oar-strip-stands-clackamas
   kind: ruling
   date: 2026-12-05
@@ -6805,7 +6633,6 @@
   effect: parking_lot_line_buffer_binds true in MR1, MR2, HDR, RCHDR, C3, CC, OC, RCC.
   source: coordinator call 2026-12-05 (lane holds-reading, coverage wave 2)
   encoded_in: [flats/config/jurisdictions/or/clackamas/_unincorporated.yaml]
-
 - id: 2026-12-05-historic-own-register-places
   kind: ruling
   date: 2026-12-05
@@ -6835,7 +6662,6 @@
     fairview. Gladstone, Milwaukie and Beaverton stay yellow (no list held).
   source: coordinator call 2026-12-05 (lane holds-reading, sub-lane holds-hist, coverage wave 2)
   encoded_in: [flats/config/historic/protection.yaml, flats/geom/historic_lists.py]
-
 - id: 2026-12-05-driveway-spacing-cross-street-width
   kind: ruling
   date: 2026-12-05
@@ -6874,7 +6700,6 @@
   encoded_in:
     - flats/geom/driveway_spacing.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-05-roll-tract-carries-the-drive
   kind: ruling
   date: 2026-12-05
@@ -6905,7 +6730,6 @@
   encoded_in:
     - Lot Analysis/quadfit/s4_edges.py
     - flats/geom/roll.py
-
 - id: 2026-12-05-driveway-spacing-street-end
   kind: ruling
   date: 2026-12-05
@@ -6951,7 +6775,6 @@
     - flats/geom/driveway_spacing.py
     - flats/config/driveway_spacing.yaml
     - flats/ingest/quadfit.py
-
 - id: 2026-12-13-driveway-spacing-street-end-three-readings
   kind: ruling
   date: 2026-12-13
@@ -6995,7 +6818,6 @@
   source: lane proposal 2026-12-13 (street-end-247, FOLLOWUPS 247 (c)), coordinator confirmed 2026-12-17; not a Steph ruling
   encoded_in:
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-13-private-road-frontage-read-local
   kind: ruling
   date: 2026-12-13
@@ -7041,7 +6863,6 @@
     - flats/geom/driveway_spacing.py
     - flats/config/driveway_spacing.yaml
     - flats/ingest/quadfit.py
-
 - id: 2026-12-19-driveway-spacing-part-frontage
   kind: ruling
   date: 2026-12-19
@@ -7084,7 +6905,6 @@
 # ---------------------------------------------------------------------------
 # Steph rulings 2026-12-05 (FOLLOWUPS 245 batch, question tool)
 # ---------------------------------------------------------------------------
-
 - id: 2026-12-05-planted-strip-designed-in-unincorporated
   kind: ruling
   date: 2026-12-05
@@ -7120,7 +6940,6 @@
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
-
 - id: 2026-12-05-planted-strip-designed-in-hillsboro
   kind: ruling
   date: 2026-12-05
@@ -7156,7 +6975,6 @@
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/config/jurisdictions/or/washington/hillsboro.yaml
-
 - id: 2026-12-05-planted-strip-designed-in-tualatin
   kind: ruling
   date: 2026-12-05
@@ -7192,7 +7010,6 @@
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/tualatin.yaml
-
 - id: 2026-12-05-planted-strip-designed-in-gladstone
   kind: ruling
   date: 2026-12-05
@@ -7228,7 +7045,6 @@
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
-
 - id: 2026-12-05-fire-dead-end-held
   kind: ruling
   date: 2026-12-05
@@ -7242,7 +7058,6 @@
   effect: >-
     Confirms the built FIRE-DEAD-END hold (about 801 lots YELLOW). No change.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
-
 - id: 2026-12-05-west-linn-access-strip-close-calls
   kind: ruling
   date: 2026-12-05
@@ -7264,7 +7079,6 @@
     nothing is held (as before).
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in: [flats/geom/access_strip.py, flats/ingest/quadfit.py, flats/score/screen.py, flats/config/flags.yaml]
-
 - id: 2026-12-05-west-linn-access-strip-margin
   kind: ruling
   date: 2026-12-05
@@ -7294,7 +7108,6 @@
     AREA-ACCESS-STRIP-UNSEEN). Only West Linn GREEN -> YELLOW moves.
   source: coordinator 2026-12-05 (lane rulings-1205-shapes, FOLLOWUPS 245)
   encoded_in: [flats/geom/access_strip.py, flats/score/screen.py]
-
 - id: 2026-12-05-gateway-side-drive-is-between
   kind: ruling
   date: 2026-12-05
@@ -7327,7 +7140,6 @@
     - flats/geom/pdx_plan_parking.py
     - flats/ingest/quadfit.py
     - flats/score/screen.py
-
 - id: 2026-12-05-private-road-right-assumed
   kind: ruling
   date: 2026-12-05
@@ -7355,7 +7167,6 @@
     - flats/ingest/quadfit.py
     - flats/score/screen.py
     - flats/config/flags.yaml
-
 - id: 2026-12-05-odd-shapes-screen-decides
   kind: ruling
   date: 2026-12-05
@@ -7373,7 +7184,6 @@
     rear or side lot line settles it, that definition governs.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in: [flats/config/lot_lines.yaml, Lot Analysis/quadfit/s4_edges.py, Lot Analysis/quadfit/s5_envelope.py, flats/ingest/quadfit.py, flats/geom/envelope.py, flats/score/screen.py, flats/config/flags.yaml]
-
 - id: 2026-12-05-odd-shapes-geometric-rule
   kind: ruling
   date: 2026-12-05
@@ -7408,7 +7218,6 @@
     (the full re-screen).
   source: coordinator 2026-12-05 (lane rulings-1205-shapes, FOLLOWUPS 245)
   encoded_in: [flats/config/lot_lines.yaml, Lot Analysis/quadfit/s4_edges.py]
-
 - id: 2026-12-06-odd-lot-width-measured
   kind: ruling
   date: 2026-12-06
@@ -7437,7 +7246,6 @@
     Takes effect at the next s4 run.
   source: Steph 2026-12-06 (chat, question tool)
   encoded_in: [Lot Analysis/quadfit/lotdims.py, Lot Analysis/quadfit/s4_edges.py]
-
 - id: 2026-12-06-odd-lot-width-reading
   kind: ruling
   date: 2026-12-06
@@ -7471,7 +7279,6 @@
     drawn with the measured line, 2026-12-06.
   source: coordinator 2026-12-06 (lane rulings-1205-shapes)
   encoded_in: [Lot Analysis/quadfit/lotdims.py]
-
 - id: 2026-12-06-regular-lot-width-faults
   kind: ruling
   date: 2026-12-06
@@ -7509,7 +7316,6 @@
     measured width, 2026-12-06 (lane regular-width-faults).
   source: coordinator 2026-12-06 (lane regular-width-faults)
   encoded_in: [Lot Analysis/quadfit/lotdims.py]
-
 - id: 2026-12-06-jogged-front-one-line
   kind: ruling
   date: 2026-12-06
@@ -7550,7 +7356,6 @@
     margin lies within the step. Lane jog-front.
   source: coordinator 2026-12-06 (lane jog-front)
   encoded_in: [Lot Analysis/quadfit/lotdims.py]
-
 - id: 2026-12-05-milwaukie-townhouse-porch-red
   kind: ruling
   date: 2026-12-05
@@ -7582,7 +7387,6 @@
     (19.505.1.txt#L163,L238-L255,L268). Not live until released.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in: [flats/config/jurisdictions/or/clackamas/milwaukie.yaml, flats/ingest/porch.py, flats/score/screen.py, flats/rules/fields.py]
-
 - id: 2026-12-05-sandy-townhouse-porch-red
   kind: ruling
   date: 2026-12-05
@@ -7613,7 +7417,6 @@
     2026-12-05-sandy-porch-reaches-one-lot). Not live until released.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in: [flats/config/jurisdictions/or/clackamas/sandy.yaml, flats/ingest/quadfit.py, flats/score/screen.py, flats/score/relief.py, flats/rules/fields.py, flats/config/flags.yaml]
-
 - id: 2026-12-05-sandy-porch-reaches-one-lot
   kind: ruling
   date: 2026-12-05
@@ -7638,7 +7441,6 @@
     with no unless/only_when, so both plans fail beside a transit street.
   source: coordinator call 2026-12-05 (lane rulings-1205-b), by analogy with 2026-12-05-sandy-townhouse-porch-red
   encoded_in: [flats/config/jurisdictions/or/clackamas/sandy.yaml]
-
 - id: 2026-12-05-wilsonville-pd-only-held
   kind: ruling
   date: 2026-12-05
@@ -7669,7 +7471,6 @@
     4.123.txt#L3). Not live until released.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in: [flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
-
 - id: 2026-12-05-washco-parking-lot-definition
   kind: ruling
   date: 2026-12-05
@@ -7834,7 +7635,6 @@
   encoded_in:
     - flats/score/screen.py
     - flats/config/flags.yaml
-
 - id: 2026-12-05-private-drive-is-a-corner
   kind: ruling
   date: 2026-12-05
@@ -7849,7 +7649,6 @@
     Confirms what lane driveway-unread-2 aa2a5bbff built (about 740 Portland
     readings). No change.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
-
 - id: 2026-12-05-wilsonville-driveway-rules-every-lot
   kind: ruling
   date: 2026-12-05
@@ -7882,7 +7681,6 @@
     live until released.
   source: Steph 2026-12-05 (chat, question tool; FOLLOWUPS 245)
   encoded_in: [flats/config/driveway_spacing.yaml, flats/config/jurisdictions/or/clackamas/wilsonville.yaml]
-
 - id: 2026-12-06-hillsboro-assigned-stalls
   kind: ruling
   date: 2026-12-06
@@ -7922,7 +7720,6 @@
 # ---------------------------------------------------------------------------
 # 2026-12-07 (FOLLOWUPS 245 q29, q16, q27, q14; lane rulings-1207)
 # ---------------------------------------------------------------------------
-
 - id: 2026-12-07-washco-walkway-ignore-unless-mapped
   kind: ruling
   date: 2026-12-07
@@ -7959,7 +7756,6 @@
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
     - flats/rules/conditions.py
     - flats/config/flags.yaml
-
 - id: 2026-12-07-washco-other-unmapped-accessways-coordinator-call
   kind: ruling
   date: 2026-12-07
@@ -7986,7 +7782,6 @@
   source: coordinator call 2026-12-07 (lane rulings-1207; the coordinator accepted the lane's reading by analogy with Steph's q29)
   encoded_in:
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
-
 - id: 2026-12-07-fire-dead-end-held-again
   kind: ruling
   date: 2026-12-07
@@ -8002,7 +7797,6 @@
     Re-confirms 2026-12-05-fire-dead-end-held and 2026-11-10-fire-long-dead-end-yellow:
     the FIRE-DEAD-END hold stands (YELLOW, never GREEN). Nothing is built.
   source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q16)
-
 - id: 2026-12-07-no-drive-as-placed-red
   kind: ruling
   date: 2026-12-07
@@ -8031,7 +7825,6 @@
     - flats/score/screen.py
     - flats/config/reason_cites.yaml
     - app/api/routers/ui_flats.py
-
 - id: 2026-12-07-untyped-street-both-agree
   kind: ruling
   date: 2026-12-07
@@ -8065,7 +7858,6 @@
     - flats/config/driveway_spacing.yaml
 
 # --- Steph 2026-12-07, second batch (question tool; FOLLOWUPS 245 q19, q12, q18, q3) ---
-
 - id: 2026-12-07-hollywood-subdistrict-a-fourplex-green-flag
   kind: ruling
   date: 2026-12-07
@@ -8108,7 +7900,6 @@
     - flats/config/areas/or/multnomah/portland/hollywood-min-far.geojson
     - flats/rules/conditions.py
     - flats/config/flags.yaml
-
 - id: 2026-12-07-gresham-bulb-held
   kind: ruling
   date: 2026-12-07
@@ -8127,7 +7918,6 @@
   effect: >-
     Nothing is built: a dead end ending in a bulb stays held as it is today.
   source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q12)
-
 - id: 2026-12-07-northwest-excused-building-counts-flag
   kind: ruling
   date: 2026-12-07
@@ -8162,7 +7952,6 @@
     - flats/geom/pdx_plan_rules.py
     - flats/ingest/quadfit.py
     - flats/config/flags.yaml
-
 - id: 2026-12-10-pdx-main-street-active-use-as-today
   kind: ruling
   date: 2026-12-10
@@ -8197,7 +7986,6 @@
   encoded_in:
     - flats/geom/pdx_overlays.py
     - flats/config/flags.yaml
-
 - id: 2026-12-07-pdx-design-corner-red
   kind: ruling
   date: 2026-12-07
@@ -8240,7 +8028,6 @@
     - app/api/routers/ui_flats.py
 
 # --- Steph 2026-12-07, third batch (question tool; FOLLOWUPS 245 q28, q13, q11, q7) ---
-
 - id: 2026-12-07-washco-townhomes-not-single-family
   kind: ruling
   date: 2026-12-07
@@ -8260,7 +8047,6 @@
     Nothing changes: the reading wash-408-5 encoded in
     flats/config/jurisdictions/or/washington/_unincorporated.yaml stands.
   source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q28)
-
 - id: 2026-12-07-gresham-widening-sidewalk-overlap
   kind: ruling
   date: 2026-12-07
@@ -8278,7 +8064,6 @@
   effect: >-
     Nothing changes: flats/ingest/quadfit.py sidewalk_in_strip stands.
   source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q13)
-
 - id: 2026-12-07-gladstone-sight-each-street-own-side
   kind: ruling
   date: 2026-12-07
@@ -8314,7 +8099,6 @@
     - flats/geom/sight_triangle.py
     - flats/rules/model.py
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
-
 - id: 2026-12-07-sandy-transit-keep-bus-streets
   kind: ruling
   date: 2026-12-07
@@ -8336,7 +8120,6 @@
   source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q7)
 
 # --- Steph 2026-12-07, fourth batch (FOLLOWUPS 245 q2, q15, q17, q21; lane rulings-1207) ---
-
 - id: 2026-12-07-gresham-trails-ignore-unless-traced
   kind: ruling
   date: 2026-12-07
@@ -8362,7 +8145,6 @@
     later, a lot is held only where a traced trail reaches the drawn
     building, parking or drive.
   source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q2)
-
 - id: 2026-12-07-hillsboro-apartment-zones-open-space-nothing
   kind: ruling
   date: 2026-12-07
@@ -8378,7 +8160,6 @@
   effect: >-
     Nothing changes; no lot moves.
   source: Steph 2026-12-07 (question tool; FOLLOWUPS 245 q15)
-
 - id: 2026-12-07-beaverton-tie-owner-chooses
   kind: ruling
   date: 2026-12-07
@@ -8409,7 +8190,6 @@
   encoded_in:
     - flats/score/screen.py
     - flats/config/jurisdictions/or/washington/beaverton.yaml
-
 - id: 2026-12-07-fairview-demolition-delay-green-flag
   kind: ruling
   date: 2026-12-07
@@ -8440,7 +8220,6 @@
     - app/api/routers/ui_flats.py
 
 # --- Steph 2026-12-07, fifth batch (lane rulings-1207) ---
-
 - id: 2026-12-07-beaverton-frequent-tie-owner-chooses
   kind: ruling
   date: 2026-12-07
@@ -8468,7 +8247,6 @@
   encoded_in:
     - flats/score/screen.py
     - flats/config/jurisdictions/or/washington/beaverton.yaml
-
 - id: 2026-12-09-beaverton-parapet-yellow
   kind: ruling
   date: 2026-12-09
@@ -8546,7 +8324,6 @@
     The driveway area still excepts CMU: (C) speaks of intersections only.
   source: coordinator call 2026-12-09 (lane washington-cities-cards)
   encoded_in: [flats/config/jurisdictions/or/washington/cornelius.yaml, flats/geom/sight_triangle.py, flats/rules/model.py, flats/rules/loader.py]
-
 - id: 2026-12-07-canby-street-side-15-drive-elsewhere
   kind: ruling
   date: 2026-12-07
@@ -8577,7 +8354,6 @@
     - flats/ingest/quadfit.py
     - flats/rules/fields.py
     - flats/config/jurisdictions/or/clackamas/canby.yaml
-
 - id: 2026-12-07-canby-townhouse-density-cap-off
   kind: ruling
   date: 2026-12-07
@@ -8608,7 +8384,6 @@
   source: Steph 2026-12-07 (question tool; coordinator fifth batch)
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/canby.yaml
-
 - id: 2026-12-07-small-creek-drainage-trust-federal
   kind: ruling
   date: 2026-12-07
@@ -8629,7 +8404,6 @@
     Nothing changes on this branch: lakes-drainage's title3_offmap_nhd_drained
     stands (about 230 lots lose a closer look there).
   source: Steph 2026-12-07 (question tool; coordinator fifth batch)
-
 - id: 2026-12-07-small-creek-drainage-trust-federal-troutdale
   kind: ruling
   date: 2026-12-07
@@ -8768,7 +8542,6 @@
   encoded_in:
     - flats/geom/driveway_spacing.py
     - flats/config/driveway_spacing.yaml
-
 - id: 2026-12-07-private-drive-corner-20-ft
   kind: ruling
   date: 2026-12-07
@@ -8793,7 +8566,6 @@
   source: Steph 2026-12-07 (question tool, via coordinator)
   encoded_in:
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-07-t-intersection-across-held
   kind: ruling
   date: 2026-12-07
@@ -9077,7 +8849,6 @@
 # ---------------------------------------------------------------------------
 # 2026-12-08 (lane reread-gaps; question tool)
 # ---------------------------------------------------------------------------
-
 - id: 2026-12-08-wilsonville-drive-throat-no-stalls
   kind: ruling
   date: 2026-12-08
@@ -9109,7 +8880,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
     - flats/ingest/quadfit.py
-
 - id: 2026-12-08-estacada-ncr-eagle-creek-side-only
   kind: ruling
   date: 2026-12-08
@@ -9142,7 +8912,6 @@
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/ingest/quadfit.py
     - flats/rules/fields.py
-
 - id: 2026-12-08-estacada-airport-private-use-released
   kind: ruling
   date: 2026-12-08
@@ -9172,7 +8941,6 @@
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/rules/conditions.py
     - flats/config/flags.yaml
-
 - id: 2026-12-08-pdx-unmapped-watercourse-50ft
   kind: ruling
   date: 2026-12-08
@@ -9209,7 +8977,6 @@
     - flats/config/reason_cites.yaml
 
 # --- Steph 2026-12-09 (question tool; lane rulings-1209) ---
-
 - id: 2026-12-10-gresham-through-frontage-main-street
   kind: ruling
   date: 2026-12-10
@@ -9243,7 +9010,6 @@
   source: Steph 2026-12-10 (question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/score/screen.py
-
 - id: 2026-12-09-washco-outdoor-area-each-dwelling
   kind: ruling
   date: 2026-12-09
@@ -9277,7 +9043,6 @@
   source: coordinator call 2026-12-09 (lane washco-reread, recording washco-mixed-use's reading of 2026-12-08)
   encoded_in:
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
-
 - id: 2026-12-10-neighbour-driveway-gap-flag
   kind: ruling
   date: 2026-12-10
@@ -9314,7 +9079,6 @@
     - flats/config/flags.yaml
     - flats/config/reason_cites.yaml
     - flats/config/driveway_spacing.yaml
-
 - id: 2026-12-10-beaverton-parking-curb-owed
   kind: ruling
   date: 2026-12-10
@@ -9342,7 +9106,6 @@
   source: Steph 2026-12-10 (question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/config/jurisdictions/or/washington/beaverton.yaml
-
 - id: 2026-12-10-washco-to-parking-landscaping-designed-in
   kind: ruling
   date: 2026-12-10
@@ -9374,7 +9137,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
     - flats/rules/conditions.py
-
 - id: 2026-12-11-king-city-corner-front-max-both-streets
   kind: ruling
   date: 2026-12-11
@@ -9407,7 +9169,6 @@
   encoded_in:
     - flats/config/jurisdictions/or/washington/king-city.yaml
     - flats/score/screen.py
-
 - id: 2026-12-11-clackamas-planned-hct-bands-yellow
   kind: ruling
   date: 2026-12-11
@@ -9440,7 +9201,6 @@
     - flats/config/areas/or/clackamas/_unincorporated/major-transit-streets-unclassified.geojson
     - flats/geom/major_transit.py
     - flats/score/screen.py
-
 - id: 2026-12-11-estacada-driveway-12ft-row
   kind: ruling
   date: 2026-12-11
@@ -9470,7 +9230,6 @@
   source: Steph 2026-12-11 (question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
-
 - id: 2026-12-11-multnomah-urban-service-district-map-first
   kind: ruling
   date: 2026-12-11
@@ -9505,7 +9264,6 @@
     - flats/config/jurisdictions/or/multnomah/_unincorporated.yaml
     - flats/config/areas/or/multnomah/gresham/urban-services-boundary.geojson
   source: Steph 2026-12-11 (question tool; FOLLOWUPS 245)
-
 - id: 2026-12-09-wilsonville-corner-side-yard
   kind: ruling
   date: 2026-12-09
@@ -9543,7 +9301,6 @@
   source: Steph 2026-12-09 (question tool; coverage-triage Q1, FOLLOWUPS 232)
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
-
 - id: 2026-12-09-pdx-t-across-let-through
   kind: ruling
   date: 2026-12-09
@@ -9576,7 +9333,6 @@
   encoded_in:
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-09-gresham-large-lot-subdivision-green-flag
   kind: ruling
   date: 2026-12-09
@@ -9608,7 +9364,6 @@
     - flats/config/flags.yaml
     - flats/config/jurisdictions/or/multnomah/gresham.yaml
     - app/api/routers/ui_flats.py
-
 - id: 2026-12-11-hillsboro-t-across-let-through
   kind: ruling
   date: 2026-12-11
@@ -9643,7 +9398,6 @@
   encoded_in:
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-11-oregon-city-t-across-let-through
   kind: ruling
   date: 2026-12-11
@@ -9672,7 +9426,6 @@
   encoded_in:
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-11-beaverton-plex-t-across-let-through
   kind: ruling
   date: 2026-12-11
@@ -9706,7 +9459,6 @@
   encoded_in:
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-11-clackamas-county-t-across-held
   kind: ruling
   date: 2026-12-11
@@ -9731,7 +9483,6 @@
     No change: about 42 county lots (R10 22, R7 13, others 7) facing an
     arterial's T stay driveway spacing unread (YELLOW).
   source: coordinator call 2026-12-11 (lane ttops-outside-pdx)
-
 - id: 2026-12-11-sherwood-t-across-held
   kind: ruling
   date: 2026-12-11
@@ -9751,7 +9502,6 @@
   effect: >-
     No change: 1 Sherwood lot (MDRL) stays driveway spacing unread (YELLOW).
   source: coordinator call 2026-12-11 (lane ttops-outside-pdx)
-
 - id: 2026-12-11-gresham-t-across-let-through
   kind: ruling
   date: 2026-12-11
@@ -9779,7 +9529,6 @@
   source: Steph 2026-12-11 (question tool)
   encoded_in:
     - flats/config/driveway_spacing.yaml
-
 - id: 2026-12-11-west-linn-t-across-let-through
   kind: ruling
   date: 2026-12-11
@@ -9807,7 +9556,6 @@
   source: Steph 2026-12-11 (question tool)
   encoded_in:
     - flats/config/driveway_spacing.yaml
-
 - id: 2026-12-11-gladstone-t-across-let-through
   kind: ruling
   date: 2026-12-11
@@ -9835,7 +9583,6 @@
   source: Steph 2026-12-11 (question tool)
   encoded_in:
     - flats/config/driveway_spacing.yaml
-
 - id: 2026-12-11-fairview-t-across-let-through
   kind: ruling
   date: 2026-12-11
@@ -9863,7 +9610,6 @@
   source: Steph 2026-12-11 (question tool)
   encoded_in:
     - flats/config/driveway_spacing.yaml
-
 - id: 2026-12-11-beaverton-t-across-let-through
   kind: ruling
   date: 2026-12-11
@@ -9891,7 +9637,6 @@
   source: Steph 2026-12-11 (question tool)
   encoded_in:
     - flats/config/driveway_spacing.yaml
-
 - id: 2026-12-09-gresham-side-wall-articulation-menu
   kind: ruling
   date: 2026-12-09
@@ -9927,7 +9672,6 @@
   source: coordinator call 2026-12-09 (lane gresham-pdx-cards, coverage wave 2 L1)
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/gresham.yaml
-
 - id: 2026-12-10-driveway-grade-held-yellow
   kind: ruling
   date: 2026-12-10
@@ -9966,7 +9710,6 @@
     - flats/config/jurisdictions/or/clackamas/sandy.yaml
     - flats/config/jurisdictions/or/clackamas/happy-valley.yaml
     - flats/score/screen.py
-
 - id: 2026-12-10-drive-cross-slope-green-with-flag
   kind: ruling
   date: 2026-12-10
@@ -9993,7 +9736,6 @@
     - flats/score/screen.py
     - flats/ingest/quadfit.py
     - flats/config/flags.yaml
-
 - id: 2026-12-11-wilsonville-split-plat-open-space-override
   kind: ruling
   date: 2026-12-11
@@ -10140,7 +9882,6 @@
   source: coordinator call 2026-12-12 (lane catalog-findings, on the design-catalog-20 hand-off)
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/west-linn.yaml
-
 - id: 2026-12-13-forest-grove-tct-buffer-by-review
   kind: ruling
   date: 2026-12-13
@@ -10177,7 +9918,6 @@
   encoded_in: [flats/config/jurisdictions/or/washington/forest-grove.yaml]
 
 # --- Coordinator calls 2026-12-13 (lane greenway-105; FOLLOWUPS 105 Ch. 28, FOLLOWUPS 263 D15) ---
-
 - id: 2026-12-13-wilsonville-greenway-yellow
   kind: ruling
   date: 2026-12-13
@@ -10211,7 +9951,6 @@
     - flats/rules/resource_overlays.py
     - flats/config/areas/or/clackamas/wilsonville/willamette-river-greenway.geojson
     - scripts/flats_wilsonville_greenway_2023.py
-
 - id: 2026-12-13-west-linn-greenway-yellow
   kind: ruling
   date: 2026-12-13
@@ -10240,7 +9979,6 @@
   encoded_in:
     - flats/rules/resource_overlays.py
     - flats/config/areas/or/clackamas/west-linn/ch28-river-protection-hca.geojson
-
 - id: 2026-12-12-bent-frontage-is-one-street
   kind: ruling
   date: 2026-12-12
@@ -10270,7 +10008,6 @@
   source: coordinator call 2026-12-12 (lane curve-entrance, FOLLOWUPS 261), conservative reading where the code text is silent
   encoded_in:
     - flats/ingest/quadfit.py
-
 - id: 2026-12-13-oar-strip-same-as-house-wood-village
   kind: ruling
   date: 2026-12-13
@@ -10303,7 +10040,6 @@
   source: coordinator call 2026-12-13 (lane parking-strips-36, FOLLOWUPS 36 part 5), by analogy to 2026-12-05-oar-strip-same-as-house
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/wood-village.yaml
-
 - id: 2026-12-14-steps-inch-not-a-failure
   kind: ruling
   date: 2026-12-14
@@ -10333,7 +10069,6 @@
     - flats/config/flags.yaml
     - flats/config/reason_cites.yaml
     - app/api/routers/ui_flats.py
-
 - id: 2026-12-13-steps-judgement-clear-objective
   kind: ruling
   date: 2026-12-13
@@ -10375,7 +10110,6 @@
     - flats/ingest/quadfit.py
     - flats/ingest/foundation_cap.py
     - flats/config/flags.yaml
-
 - id: 2026-12-14-fg-city-street-widest-width
   kind: ruling
   date: 2026-12-14
@@ -10420,7 +10154,6 @@
     - flats/ingest/quadfit.py
     - flats/config/areas/or/washington/forest-grove/road-owner.geojson
     - flats/config/jurisdictions/or/washington/forest-grove.yaml
-
 - id: 2026-12-14-pdx-stairs-each-entrance
   kind: ruling
   date: 2026-12-14
@@ -10463,7 +10196,6 @@
     - flats/rules/step_projections.py
     - flats/ingest/quadfit.py
     - flats/ingest/foundation_cap.py
-
 - id: 2026-12-14-multco-pockets-stairs-each-entrance
   kind: ruling
   date: 2026-12-14
@@ -10492,7 +10224,6 @@
   source: FLATS coordinator 2026-12-14 (call made in the coordinator's lane brief to pdx-stairs-1214; not asked of Steph)
   encoded_in:
     - flats/config/step_projections.yaml
-
 - id: 2026-12-15-steps-and-fit-share-the-half-foot
   kind: ruling
   date: 2026-12-15
@@ -10522,7 +10253,6 @@
   source: coordinator call 2026-12-15 (rel19-fix move reader, finding 1)
   encoded_in:
     - flats/ingest/foundation_cap.py
-
 - id: 2026-12-18-steps-on-the-drive-share-the-fits-half-foot
   kind: ruling
   date: 2026-12-18
@@ -10555,7 +10285,6 @@
   source: coordinator call 2026-12-18 (rel21b move read, finding 1; lane rel21b-read-fixes)
   encoded_in:
     - flats/ingest/foundation_cap.py
-
 - id: 2026-12-17-judged-at-a-legal-position
   kind: ruling
   date: 2026-12-17
@@ -10592,7 +10321,6 @@
   encoded_in:
     - flats/ingest/quadfit.py
     - flats/ingest/passing_plan.py
-
 - id: 2026-12-17-tight-fit-covers-planted-strip
   kind: ruling
   date: 2026-12-17
@@ -10666,7 +10394,6 @@
     - flats/config/flags.yaml
     - flats/config/reason_cites.yaml
     - app/api/routers/ui_flats.py
-
 - id: 2026-12-18-molalla-parking-sizes-from-the-zoning-code
   kind: ruling
   date: 2026-12-18
@@ -10697,7 +10424,6 @@
   source: coordinator call 2026-12-18 (lane molalla-streets hand-off, question 1)
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/molalla.yaml
-
 - id: 2026-12-18-molalla-pwds-archive-edition
   kind: ruling
   date: 2026-12-18
@@ -10720,7 +10446,6 @@
   source: coordinator call 2026-12-18 (lane molalla-streets hand-off, question 2); Duet asked to check
   encoded_in:
     - flats/config/jurisdictions/or/clackamas/molalla.yaml
-
 - id: 2026-12-18-gladstone-multifamily-five-plus
   kind: ruling
   date: 2026-12-18
@@ -10769,7 +10494,6 @@
     - flats/config/reason_cites.yaml
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
     - app/api/routers/ui_flats.py
-
 - id: 2026-12-19-private-drive-corner-read-lowest
   kind: ruling
   date: 2026-12-19
@@ -10925,7 +10649,6 @@
     - flats/ingest/quadfit.py
     - flats/ingest/front_max_place.py
     - flats/geom/pdx_transit.py
-
 - id: 2026-12-19-pdx-drive-setback-street-class-and-transit-coordinator-call
   kind: ruling
   date: 2026-12-19
@@ -11020,7 +10743,6 @@
   encoded_in:
     - flats/ingest/quadfit.py
     - flats/config/flags.yaml
-
 - id: 2026-12-21-portland-width-rectangle-measured-lots
   kind: ruling
   date: 2026-12-21
@@ -11059,7 +10781,6 @@
     - flats/ingest/quadfit.py
     - flats/score/screen.py
     - flats/config/jurisdictions/or/multnomah/portland.yaml
-
 - id: 2026-12-21-oregon-city-front-yard-parking-width-as-drawn
   kind: ruling
   date: 2026-12-21
@@ -11094,7 +10815,6 @@
   encoded_in:
     - flats/ingest/quadfit.py
     - flats/fit/kept_plan.py
-
 - id: 2026-12-22-front-yard-full-width-silent-codes
   kind: ruling
   date: 2026-12-22
@@ -11136,7 +10856,6 @@
     - flats/config/jurisdictions/or/clackamas/west-linn.yaml
     - flats/config/jurisdictions/or/clackamas/estacada.yaml
     - flats/config/jurisdictions/or/clackamas/gladstone.yaml
-
 - id: 2026-12-22-alley-width-measured
   kind: ruling
   date: 2026-12-22
@@ -11164,7 +10883,6 @@
   encoded_in:
     - flats/geom/cross_alley.py
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-22-one-class-all-round
   kind: ruling
   date: 2026-12-22
@@ -11188,7 +10906,6 @@
   encoded_in:
     - flats/geom/one_class_around.py
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-22-canby-uncoloured-street-local
   kind: ruling
   date: 2026-12-22
@@ -11215,7 +10932,6 @@
   encoded_in:
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
-
 - id: 2026-12-22-cornelius-industrial-streets-by-figure
   kind: ruling
   date: 2026-12-22
@@ -11242,7 +10958,6 @@
   encoded_in:
     - flats/config/driveway_spacing.yaml
     - flats/config/areas/or/washington/cornelius/street-class.geojson
-
 - id: 2026-12-23-frontage-share-from-widened-line
   kind: ruling
   date: 2026-12-23
@@ -11275,7 +10990,6 @@
     - flats/fit/frontage.py
     - flats/ingest/quadfit.py
     - flats/rules/fields.py
-
 - id: 2026-12-23-strip-between-lot-and-street
   kind: ruling
   date: 2026-12-23
@@ -11333,7 +11047,6 @@
     - flats/ingest/quadfit.py
     - flats/config/strip_lines.jsonl
     - flats/config/street_strips.csv
-
 - id: 2026-12-23-others-way-off-the-lot
   kind: ruling
   date: 2026-12-23
@@ -11384,7 +11097,6 @@
     - flats/config/others_ways_likely.csv
     - flats/config/others_ways.yaml
     - scripts/flats_others_ways.py
-
 - id: 2026-12-22-shared-court-needs-a-plat-since-2006
   kind: ruling
   date: 2026-12-22
@@ -11422,7 +11134,6 @@
     - flats/geom/shared_court.py
     - flats/ingest/shared_court.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-22-lot-width-whichever-front
   kind: ruling
   date: 2026-12-22
@@ -11455,7 +11166,6 @@
     - flats/geom/any_front_width.py
     - flats/config/any_front_width.yaml
     - flats/ingest/quadfit.py
-
 - id: 2026-12-23-recorded-pavement-sight-coordinator-call
   kind: ruling
   date: 2026-12-23
@@ -11521,7 +11231,6 @@
     - flats/ingest/held_plan.py
     - flats/ingest/each_reading.py
     - flats/config/flags.yaml
-
 - id: 2026-12-23-cemeteries-are-institutional-land
   kind: ruling
   date: 2026-12-23
@@ -11553,7 +11262,6 @@
     - flats/geom/cemetery.py
     - flats/ingest/cemetery.py
     - flats/ingest/assign.py
-
 - id: 2026-12-23-state-highway-drive-yellow
   kind: ruling
   date: 2026-12-23
@@ -11581,7 +11289,6 @@
     - flats/ingest/state_highway.py
     - flats/config/state_highways.yaml
     - flats/config/areas/or/state-highways.geojson
-
 - id: 2026-12-23-washington-habitat-on-the-lot
   kind: ruling
   date: 2026-12-23
@@ -11619,7 +11326,6 @@
     - flats/rules/resource_overlays.py
     - flats/config/areas/or/washington/_unincorporated/federal-streams-off-the-drainage-maps.geojson
     - scripts/flats_washington_streams_off_map.py
-
 - id: 2026-12-23-state-riparian-from-the-plan
   kind: ruling
   date: 2026-12-23
@@ -11657,7 +11363,6 @@
     - flats/ingest/quadfit.py
     - flats/config/areas/or/state-riparian-near-flagged-lots.geojson
     - scripts/flats_state_riparian_near.py
-
 - id: 2026-12-23-clackamas-corridor-measured
   kind: ruling
   date: 2026-12-23
@@ -11694,7 +11399,6 @@
     - flats/ingest/quadfit.py
     - flats/config/areas/or/clackamas/_unincorporated/zdo-709-corridors-measured.geojson
     - scripts/flats_clackamas_wqra_measured.py
-
 - id: 2026-12-23-clackamas-drive-2ft-whole-drive
   kind: ruling
   date: 2026-12-23
@@ -11717,7 +11421,6 @@
     stays 2026-11-05-side-yard-parking-silent-codes.
   source: coordinator call 2026-12-23 (lane drive-gap-clackamas-354, FOLLOWUPS 354)
   encoded_in: [flats/config/driveway_lot_line.yaml]
-
 - id: 2026-12-23-corner-front-measured-street-line
   kind: ruling
   date: 2026-12-23
@@ -11756,7 +11459,6 @@
     corner reading, as before.
   source: coordinator 2026-12-23 (FOLLOWUPS 361, lane front-street-361)
   encoded_in: [flats/geom/front_line.py, flats/geom/corner.py, flats/ingest/quadfit.py]
-
 - id: 2026-12-23-corner-class-from-the-spacing-reading
   kind: ruling
   date: 2026-12-23
@@ -11796,7 +11498,6 @@
     - flats/config/driveway_spacing.yaml
     - flats/geom/driveway_spacing.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-23-fire-turning-circle
   kind: ruling
   date: 2026-12-23
@@ -11825,7 +11526,6 @@
     code's size, so most of its circles are not read by this.
   source: coordinator call 2026-12-23 (lane truck-circle-358, FOLLOWUPS 358)
   encoded_in: [flats/fit/turning_circle.py, flats/ingest/quadfit.py]
-
 - id: 2026-12-23-side-yard-only-means-no-passing-plan
   kind: ruling
   date: 2026-12-23
@@ -11845,7 +11545,6 @@
     in flats/config/side_yard_silent.yaml. FOLLOWUPS 362.
   source: coordinator 2026-12-23 (lane side-yard-only-362, FOLLOWUPS 362), reading 2026-11-05-side-yard-parking-silent-codes
   encoded_in: [flats/ingest/each_reading.py, flats/config/side_yard_silent.yaml]
-
 - id: 2026-12-23-long-street-line-holds-a-drive
   kind: ruling
   date: 2026-12-23
@@ -11887,7 +11586,6 @@
     - flats/geom/own_line.py
     - flats/geom/driveway_spacing.py
     - flats/config/driveway_spacing.yaml
-
 - id: 2026-12-23-drawn-drive-on-the-allowed-street
   kind: ruling
   date: 2026-12-23
@@ -11912,7 +11610,6 @@
     - flats/ingest/busier_street.py
     - flats/ingest/quadfit.py
     - flats/ingest/drive_elsewhere.py
-
 - id: 2026-12-23-milwaukie-bicycle-street-width
   kind: ruling
   date: 2026-12-23
@@ -11943,7 +11640,6 @@
     - flats/config/jurisdictions/or/clackamas/milwaukie.yaml
     - flats/geom/dedication.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-23-lot-short-by-an-inch-yellow
   kind: ruling
   date: 2026-12-23
@@ -11978,7 +11674,6 @@
     - flats/score/lot_inch.py
     - flats/score/screen.py
     - flats/config/flags.yaml
-
 - id: 2026-12-23-drive-beside-a-corner-lots-rear-line
   kind: ruling
   date: 2026-12-23
@@ -12004,7 +11699,6 @@
     - flats/config/driveway_lot_line.yaml
     - flats/geom/driveway_lot_line.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-23-estacada-parking-curb
   kind: ruling
   date: 2026-12-23
@@ -12027,7 +11721,6 @@
     0; the other zones' street yards are already deeper).
   source: coordinator call 2026-12-23 (lane rear-line-drive-387, FOLLOWUPS 387)
   encoded_in: [flats/config/jurisdictions/or/clackamas/estacada.yaml]
-
 - id: 2026-12-23-zero-value-old-block-yellow
   kind: ruling
   date: 2026-12-23
@@ -12061,7 +11754,6 @@
     - flats/ingest/assign.py
     - flats/ingest/holds.py
     - flats/config/flags.yaml
-
 - id: 2026-12-23-portland-doors-public-and-transit-street
   kind: ruling
   date: 2026-12-23
@@ -12096,7 +11788,6 @@
     - flats/ingest/door_transit.py
     - flats/ingest/quadfit.py
     - flats/score/screen.py
-
 - id: 2026-12-23-fire-truck-on-the-widened-street
   kind: ruling
   date: 2026-12-23
@@ -12133,7 +11824,6 @@
     - flats/ingest/widened_street.py
     - flats/ingest/quadfit.py
     - flats/score/screen.py
-
 - id: 2026-12-23-doors-face-a-street-across-their-own-yard
   kind: ruling
   date: 2026-12-23
@@ -12184,7 +11874,6 @@
     - flats/config/door_street.yaml
     - flats/ingest/far_doors.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-23-a-door-wall-has-20-ft-of-street-ahead-of-it
   kind: ruling
   date: 2026-12-23
@@ -12223,7 +11912,6 @@
     - flats/geom/door_far.py
     - flats/ingest/quadfit.py
     - flats/score/paper.py
-
 - id: 2026-12-23-owner-of-record-before-red
   kind: ruling
   date: 2026-12-23
@@ -12264,7 +11952,6 @@
     - flats/ingest/institutional.py
     - flats/ingest/assign.py
     - flats/config/flags.yaml
-
 - id: 2026-12-24-washington-drainage-hazard-no-height-release
   kind: ruling
   date: 2026-12-24
@@ -12301,7 +11988,6 @@
   encoded_in:
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
-
 - id: 2026-12-23-drive-wider-than-the-aisle
   kind: ruling
   date: 2026-12-23
@@ -12329,7 +12015,6 @@
   encoded_in:
     - flats/ingest/side_drive.py
     - flats/ingest/quadfit.py
-
 - id: 2026-12-24-institution-owner-of-record
   kind: ruling
   date: 2026-12-24
@@ -12369,7 +12054,6 @@
     - flats/ingest/owner_holds.py
     - flats/ingest/assign.py
     - flats/config/flags.yaml
-
 - id: 2026-12-23-east-corridor-whole-frontage-coordinator-call
   kind: ruling
   date: 2026-12-23
@@ -12406,7 +12090,6 @@
     - flats/geom/pdx_plan_parking.py
     - flats/ingest/pdx_lane_past.py
     - flats/ingest/pdx_behind.py
-
 - id: 2026-12-23-sherwood-streets-by-the-adopted-map
   kind: ruling
   date: 2026-12-23
@@ -12439,7 +12122,6 @@
     - flats/config/driveway_spacing.yaml
     - flats/config/jurisdictions/or/washington/sherwood.yaml
     - flats/geom/street_class.py
-
 - id: 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call
   kind: ruling
   date: 2026-12-24
@@ -12465,7 +12147,6 @@
     - flats/ingest/side_door_steps.py
     - flats/ingest/quadfit.py
     - flats/config/flags.yaml
-
 - id: 2026-12-24-washco-townhouse-front-busy-streets
   kind: ruling
   date: 2026-12-24
@@ -13025,7 +12706,6 @@
     - flats/geom/utility_ground.py
     - flats/ingest/clear_of_utility.py
     - flats/fit/draw.py
-
 - id: 2026-12-24-drawn-pieces-clear-of-steep-ground
   kind: ruling
   date: 2026-12-24
@@ -13366,7 +13046,6 @@
     - flats/ingest/others_ground.py
     - flats/ingest/quadfit.py
 # --- The other answers of 2026-12-27, comments on the start-here page (lane answers-1227) ---
-
 - id: 2026-12-27-small-shop-if-the-value-is-in-the-land
   kind: ruling
   date: 2026-12-27
@@ -13397,7 +13076,6 @@
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
     - flats/ingest/assign.py
-
 - id: 2026-12-27-shop-below-homes-stays-green-coordinator-call
   kind: ruling
   date: 2026-12-27
@@ -13418,7 +13096,6 @@
   encoded_in:
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
-
 - id: 2026-12-27-car-business-stays-yellow
   kind: ruling
   date: 2026-12-27
@@ -13441,7 +13118,6 @@
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
     - flats/ingest/assign.py
-
 - id: 2026-12-27-own-lot-inside-a-shopping-centre-red
   kind: ruling
   date: 2026-12-27
@@ -13465,7 +13141,6 @@
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 543 and 553)
   encoded_in:
     - flats/config/roll_red.yaml
-
 - id: 2026-12-27-blocked-alley-red
   kind: ruling
   date: 2026-12-27
@@ -13490,7 +13165,6 @@
     - flats/config/blocked_alleys.yaml
     - flats/ingest/blocked_alley.py
     - flats/ingest/assign.py
-
 - id: 2026-12-27-mown-grass-alley-is-open-coordinator-call
   kind: ruling
   date: 2026-12-27
@@ -13517,7 +13191,6 @@
     - flats/config/blocked_alleys.yaml
     - flats/config/reader_holds.yaml
     - flats/ingest/blocked_alley.py
-
 - id: 2026-12-27-deep-sewer-easement-yellow
   kind: ruling
   date: 2026-12-27
@@ -13537,7 +13210,6 @@
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 533)
   encoded_in:
     - flats/config/reader_holds.yaml
-
 - id: 2026-12-27-clackamas-drive-like-a-house
   kind: ruling
   date: 2026-12-27
@@ -13563,7 +13235,6 @@
     - flats/config/county_drive.yaml
     - flats/ingest/county_drive.py
     - flats/ingest/assign.py
-
 - id: 2026-12-27-clackamas-drive-in-a-side-yard-allowed
   kind: ruling
   date: 2026-12-27
@@ -13586,7 +13257,6 @@
   encoded_in:
     - flats/config/side_yard_silent.yaml
     - flats/ingest/silent_drive.py
-
 - id: 2026-12-27-parking-count-moves-no-colour
   kind: ruling
   date: 2026-12-27
@@ -13603,7 +13273,6 @@
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 549)
 
 # --- end of lane answers-1227 ---
-
 - id: 2026-12-27-street-end-front-door
   kind: ruling
   date: 2026-12-27
@@ -13869,7 +13538,6 @@
   source: Steph 2026-12-27, in chat (FOLLOWUPS 560)
   encoded_in:
     - flats/config/window_rules.yaml
-
 - id: 2026-12-27-car-park-of-the-building-next-door-coordinator-call
   kind: ruling
   date: 2026-12-27
@@ -13893,7 +13561,6 @@
   encoded_in:
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
-
 - id: 2026-12-27-former-gas-station-yellow
   kind: ruling
   date: 2026-12-27
@@ -13913,7 +13580,6 @@
   encoded_in:
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
-
 - id: 2026-12-27-preschool-and-day-care-is-a-school
   kind: ruling
   date: 2026-12-27
@@ -13942,7 +13608,6 @@
   encoded_in:
     - flats/config/roll_red.yaml
     - flats/config/reader_holds.yaml
-
 - id: 2026-12-27-price-over-homes-shown-to-fit
   kind: ruling
   date: 2026-12-27
@@ -13983,7 +13648,6 @@
     - app/services/flats_price.py
     - flats/config/second_building.yaml
     - flats/ingest/second_building.py
-
 - id: 2026-12-28-footpath-is-nothing
   kind: ruling
   date: 2026-12-28
@@ -14082,7 +13746,8 @@
     300 ft in Portland and Canby), the lot is YELLOW, never RED for this. The
     truck may still stop at the last point it can reach, so a lot the hose
     reaches from a street the truck can use keeps its colour. A lane nobody has
-    measured reads as it did.
+    measured is held YELLOW too (2026-12-30-unmeasured-private-lane; until then
+    it read as good enough).
   effect: >-
     flats/config/private_lanes.csv holds each stretch looked at: its paving, and
     what its end shows. flats/fit/narrow_paving.py `thin` takes the widths
@@ -14125,6 +13790,56 @@
     - flats/fit/fire.py
     - flats/ingest/tied_streets.py
     - flats/ingest/quadfit.py
+- id: 2026-12-30-unmeasured-private-lane
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lane that runs over private lots, so the lot map draws no street strip
+    for it and no city keeps its width, has not been measured on an aerial.
+    May a lot be GREEN because the fire truck reaches it along that lane?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No.
+    Unmeasured is not wide enough. The truck may use the lane only up to where
+    it leaves the public street; a lot the hose reaches only from farther along
+    it is YELLOW, never RED for this. The same at a lane's end on a private lot
+    that nobody has looked at, past the place's dead-end length. A width at or
+    over the clear width, recorded or read on an aerial by two readers
+    (flats/config/private_lanes.csv), or an end seen with room to turn, lifts
+    the hold for that stretch.
+  effect: >-
+    flats/fit/fire_roads.py `LANE_UNREAD` (FIRE-NARROW-STREET) and
+    `DEAD_END_UNSURE` (FIRE-DEAD-END). Counted on run 173: no GREEN lot of
+    15,093 rests on such a lane, 598 YELLOW lots do, so lanes are measured when
+    a lot needs one. FOLLOWUPS 587. Set off by 1S101DC04000, 14 ft of lane.
+  source: coordinator call 2026-12-30 (lane lane-measure-587, FOLLOWUPS 587)
+  encoded_in:
+    - flats/geom/private_lanes.py
+    - flats/fit/fire_roads.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-30-doubted-private-road-fire-yellow
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lot is screened with and without a street line that only a private road on
+    other land makes, and the worse is kept. Without it the fire hose is too
+    long; with it the hose reaches. Is the lot RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30 on how to apply three Steph rulings
+    (2026-11-10-narrow-street-fire-yellow, 2026-11-10-fire-long-dead-end-yellow,
+    and RED only where proven); Steph may overrule. No: YELLOW. The doubt is
+    whether the road makes a yard, not whether a truck can stand on it. RED
+    stays where the hose is too long from that road as well, or the truck
+    cannot use it. Never GREEN.
+  effect: >-
+    Flag LOT-READING-UNSETTLED. Asked after the whole screen, of a lot RED on
+    the hose alone, so no GREEN or YELLOW lot can move. The yards stay the worse
+    reading's. FOLLOWUPS 601.
+  source: coordinator call 2026-12-30 (lane lane-measure-587, FOLLOWUPS 601)
+  encoded_in:
+    - flats/ingest/doubted_road.py
+    - flats/ingest/quadfit.py
 - id: 2026-12-30-east-corridor-parking-behind-building-coordinator-call
   kind: ruling
   date: 2026-12-30
@@ -14162,3 +13877,155 @@
     - flats/geom/pdx_plan_parking.py
     - flats/ingest/end_spot.py
     - flats/ingest/quadfit.py
+- id: 2026-12-30-trim-everywhere-grids-by-place
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    Oregon City wants five of its listed design features on the front of a
+    fourplex. The building reaches five with 4 in trim on every window and grids
+    in every window that faces a street. Make both changes, and on which
+    buildings?
+  ruling: >-
+    "Oregon City is yes and we would make those changes universal to all
+    buildings". Then, the same day, asked "trim everywhere, with grids only where
+    a city requires them?": "sure". The second answer narrows the first: the trim
+    stays on every building everywhere, the grids are an option for a place.
+  effect: >-
+    Every window of every version of the building has 4 in trim, and any city's
+    design list that names it counts it. Grids, sealed inside the glass, are in
+    the street-facing windows only, only where the place's list is met no other
+    way, today Oregon City's alone; the lot page says so (WINDOW-GRIDS, a note).
+    Where a place with grids counts clear glass they take 10 percent of it, the
+    most the factory gives. An end-on fourplex on one lot in Oregon City's home
+    zones is GREEN where it stands within 5 ft of its front yard setback, off
+    today's lot line, and passes everything else; as townhouses it stays YELLOW.
+    FOLLOWUPS 606.
+  source: >-
+    Steph 2026-12-30 (chat, through the coordinator), docs/followups/606; the
+    factory's glass figures of the same day
+  encoded_in:
+    - flats/config/street_features.yaml
+    - flats/rules/street_features.py
+    - flats/config/end_door.yaml
+    - flats/rules/end_door.py
+    - flats/ingest/end_door.py
+    - flats/ingest/window_check.py
+    - flats/score/screen.py
+- id: 2026-12-30-portland-maintained-frontage-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope:
+    county: multnomah
+  question: >-
+    How much of a Portland lot must front a maintained street, and what of a
+    street the city's map does not answer for?
+  ruling: >-
+    The code gives no length: frontage is "the part of a site that abuts a
+    street", and one maintained street is enough. A lot passes with 20 ft of
+    street line straight in front of a maintained street, or all the street line
+    it has where that is less (a flag lot's pole, the end of a dead-end street).
+    A maintained stretch that only touches the lot's corner, a street that is not
+    on the map, and one the map gives to a county or the parks bureau without
+    saying who keeps it up are unread: YELLOW.
+  effect: >-
+    Thirteen of the 14 lots that touch only the end of a maintained street front
+    wholly on the part nobody keeps up and are YELLOW; 6101 SE 122nd Ave fronts
+    125 ft of SE 122nd Ave and stays GREEN. The 7 lots on SE Roswell St and SE
+    36th Ave are YELLOW: those streets lie in the City of Milwaukie, which the
+    code's list of who can accept a street (33.910.030) does not name. The
+    unincorporated pockets Portland's code governs carry the same sentence and
+    are asked the same way.
+  source: FOLLOWUPS 608 build, 2026-12-30; not yet put to Steph
+  encoded_in:
+    - flats/ingest/maintained_street.py
+    - flats/geom/street_upkeep.py
+- id: 2026-12-30-new-lots-front-lot-line-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {county: multnomah, city: portland}
+  question: >-
+    A plan works only as four townhouses, each home on its own new lot. Portland's business
+    zones make each new lot touch a street for 10 ft (PCC 33.613.100), and nothing tested it.
+    What may stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. It applies Steph's
+    2026-10-15-townhomes-separate-lots: an unread standard for the new lots is never GREEN.
+    Each of the four homes, as drawn, must have 10 ft of street line straight out from its
+    own ground, clear of the parking and the drive. If not all four do, or it cannot be
+    measured, the lot is YELLOW, never RED: lots of another shape could still be drawn. A
+    plan that also works as one apartment building needs no new lots and stays GREEN. The
+    single-dwelling and multi-dwelling zones are not asked: there the state's middle housing
+    land division makes lots that need no street line.
+  effect: >-
+    Flag NEW-LOT-STREET-LINE, reasons NEW_LOT_NO_STREET_LINE and NEW_LOT_STREET_LINE_UNREAD,
+    at the assign step, no scan. Zones CR, CM1, CM2, CM3, CE, CX, CI1, CI2 (33.613), EX
+    (33.614) and IR (33.612). FOLLOWUPS 615.
+  source: coordinator call 2026-12-30 (lane portland-unit-lots-615, FOLLOWUPS 615)
+  encoded_in:
+    - flats/config/unit_lots.yaml
+    - flats/ingest/unit_lots.py
+    - flats/ingest/finished_forms.py
+- id: 2026-12-30-private-lane-beside-a-lot-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A private lane or shared drive that Metro's street file does not hold runs along a
+    side of a lot. Does the wall facing it owe the windows a street's does?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. Where the
+    place's own text makes such a way a street, the lot is checked with the lane a street
+    and without it, and the worse answer kept. A drive to ONE house is not a street, unless
+    a place's text plainly says so; the lots that would turn YELLOW if it were are listed for Steph.
+  effect: >-
+    Which lane is a street, by place, is `lanes` in window_rules.yaml, each cited: from two
+    lots in unincorporated Clackamas, Washington and Multnomah Counties, Beaverton,
+    Milwaukie, Troutdale and Wilsonville; from three in Forest Grove; from two and only on
+    ground of its own in Portland and Hillsboro; never in Gresham and Sherwood, whose
+    words say public. A lane with a name, or drawn as a road, counts anywhere but those two. Clackamas County's "road" is a way to "one or more lots", so a way
+    to one home over somebody else's land counts there; a home's drive on its own land is its
+    "driveway" and does not. The window check alone reads these lanes.
+    Five Portland lots whose parking stands nearer such a lane than the building does are held by name (reader_holds.yaml). FOLLOWUPS 610.
+  source: coordinator call 2026-12-30 (lane window-lanes-610, FOLLOWUPS 610)
+  encoded_in:
+    - flats/config/window_rules.yaml
+    - flats/config/side_lanes.jsonl
+    - flats/ingest/side_lanes.py
+    - flats/ingest/window_check.py
+    - flats/config/reader_holds.yaml
+    - flats/ingest/second_building.py
+- id: 2026-12-30-school-lot-inside-its-own-site-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    A college owns a taxed house on an ordinary street, and the city's case map
+    draws the lot inside the college's own land use site. Is it an ordinary
+    home lot?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No:
+    YELLOW. In Portland's R zones a school, college, hospital or church is a
+    conditional use, and at most 2,000 sq ft of floor may be added to its site
+    without a review. Four homes are more. A lot may be taken out of the site
+    without a review, along its own lot line, but only if the site's conditions
+    of approval, its services and its parking count still hold, and nobody has
+    read those approvals.
+  effect: >-
+    LOT_IN_INSTITUTION_SITE (flag LOT-IN-INSTITUTION-SITE, YELLOW), at the
+    assign step. Amends 2026-12-24-institution-owner-of-record, whose let-off
+    for a taxed home or bare lot stands outside such a site. A site is the
+    owner's own where the owner holds two lots or more and over half the ground
+    in it, so a home merely drawn inside a campus case is not touched. A
+    church's lot is held only where the site holds a school too
+    (2026-10-06-church-school-is-school); churches without one stay screened
+    (2026-10-06-institutional-land-red).
+  source: coordinator call 2026-12-30 (lane college-site-609, FOLLOWUPS 609)
+  encoded_in:
+    - flats/config/owner_records.yaml
+    - flats/config/case_site_lots.csv
+    - flats/geom/owner_record.py
+    - flats/ingest/owner_holds.py
+    - flats/config/flags.yaml

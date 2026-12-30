@@ -297,7 +297,9 @@ pytestmark = pytest.mark.unit
 # 2026-12-07-canby-townhouse-density-cap-off): Canby R-1.5 max_density_du_per_acre exempt: true
 # on unit_lots; 16.18.030 (A)(3) prints the 13 an acre for two-, three- and four-family dwellings
 # only (16.18/16.18.030.txt#L16). The plex path was already exempt by the state layer.
-EXPECTED = {"stated": 512, "numeric": 333, "marker": 0, "dash": 2, "silent": 28}
+# 512 -> 513 stated on 2026-12-30 (FOLLOWUPS 612): Happy Valley MUR-S min_lot_width_ft on unit_lots;
+# Ord. 607 gives the zone R-5's lot width and R-5's note 2 with it (amended/ord607.txt#L685-L686).
+EXPECTED = {"stated": 513, "numeric": 333, "marker": 0, "dash": 2, "silent": 28}
 # 2026-12-13 (lane fg-tct): Forest Grove TCT opened for townhouses on unit lots (stated +6,
 # 506 -> 512): min_lot_sqft, min_lot_width_ft, min_lot_depth_ft and max_coverage_pct (Table
 # 3-11 prints none), min_density_du_per_acre under half an acre (footnote [7]) and

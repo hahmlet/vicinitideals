@@ -1,0 +1,431 @@
+county,tlid,site,case,lots,share
+multnomah,1N1E07DA  -10000,church,CU 092-75,2,1.0
+multnomah,1N1E07DA  -13000,church,CU 092-75,2,1.0
+multnomah,1N1E08CA  -11800,church,PC 06-111361,4,0.7
+multnomah,1N1E08CA  -12600,church,PC 06-111361,4,0.7
+multnomah,1N1E08CA  -12700,church,PC 06-111361,4,0.7
+multnomah,1N1E08CA  -12800,church,PC 06-111361,4,0.7
+multnomah,1N1E08CB  -09600,church_school,EA 23 - 045712 APPT,4,1.0
+multnomah,1N1E08CB  -09700,church_school,EA 23 - 045712 APPT,4,1.0
+multnomah,1N1E08CB  -09900,church_school,EA 23 - 045712 APPT,4,1.0
+multnomah,1N1E08CC  -06300,church_school,EA 23 - 045712 APPT,4,1.0
+multnomah,1N1E08CD  -05300,church,PR 19 - 238513 LUCS,2,1.0
+multnomah,1N1E08CD  -05301,church,PR 19 - 238513 LUCS,2,1.0
+multnomah,1N1E08DC  -00300,church,LUR 99-00201,2,1.0
+multnomah,1N1E09DC  -14100,school,LUR 01-636,2,1.0
+multnomah,1N1E09DC  -15401,school,LU 07-121263,2,1.0
+multnomah,1N1E14AC  -07700,church,CU 017-90,2,1.0
+multnomah,1N1E14AC  -07800,church,CU 017-90,2,1.0
+multnomah,1N1E15AC  -09100,church_school,LU 03-120496,2,1.0
+multnomah,1N1E15AC  -09101,church_school,LU 03-120496,2,1.0
+multnomah,1N1E15CC  -01400,church,LU 10-121945,5,1.0
+multnomah,1N1E15CC  -01500,church,LU 10-121945,5,1.0
+multnomah,1N1E15CC  -01600,church,LU 10-121945,5,1.0
+multnomah,1N1E15CC  -01700,church,LU 10-121945,5,1.0
+multnomah,1N1E15CC  -01800,church,LU 10-121945,5,1.0
+multnomah,1N1E16AC  -10500,church,CU 55-89,2,1.0
+multnomah,1N1E16AC  -10501,church,CU 55-89,2,1.0
+multnomah,1N1E17AB  -07700,church,LUR 99-00201,2,1.0
+multnomah,1N1E17BB  -06300,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E17BB  -06400,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E17BB  -06500,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E17BB  -06600,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E17BB  -06700,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E17BB  -06800,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AA  -02400,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AA  -02700,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AA  -08000,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AA  -08100,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AA  -08700,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AA  -08800,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AA  -08900,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AB  -00500,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AB  -00700,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AB  -00800,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E18AB  -07300,school,LU 24 - 077764 AD,47,1.0
+multnomah,1N1E22AC  -00900,church,CU 97-69,3,1.0
+multnomah,1N1E22AC  -01000,church,CU 97-69,3,1.0
+multnomah,1N1E22AC  -01900,church,CU 97-69,3,1.0
+multnomah,1N1E22CB  -02000,church,PC 04-21556,2,1.0
+multnomah,1N1E22CB  -02100,church,PC 04-21556,2,1.0
+multnomah,1N1E22DD  -02300,church,CU 067-87,5,1.0
+multnomah,1N1E22DD  -02400,church,CU 067-87,5,1.0
+multnomah,1N1E22DD  -02500,church,CU 067-87,5,1.0
+multnomah,1N1E22DD  -02600,church,CU 067-87,5,1.0
+multnomah,1N1E22DD  -02700,church,CU 067-87,5,1.0
+multnomah,1N1E22DD  -04000,church,LUR 94-00504,2,1.0
+multnomah,1N1E22DD  -04100,church,LUR 94-00504,2,1.0
+multnomah,1N1E23AA  -03000,church,CU 058-66,2,0.66
+multnomah,1N1E23AA  -03500,church,CU 058-66,2,0.66
+multnomah,1N1E23AA  -07900,church,CU 60-68,2,0.75
+multnomah,1N1E23AA  -08300,church,CU 60-68,2,0.75
+multnomah,1N1E23BA  -01200,church,PC 06-139479,2,0.65
+multnomah,1N1E23BA  -01300,church,PC 06-139479,2,0.65
+multnomah,1N1E23BC  -00100,church_school,LU 08-156321,3,1.0
+multnomah,1N1E23BC  -00200,church_school,LU 08-156321,3,1.0
+multnomah,1N1E23BC  -00900,church,CU 051-61,3,1.0
+multnomah,1N1E23BC  -01000,church,HL 50-89,2,1.0
+multnomah,1N1E23BC  -01200,church_school,LU 08-156321,3,1.0
+multnomah,1N1E23CB  -21200,church,LUR 97-00596,3,1.0
+multnomah,1N1E23CB  -21600,church,LUR 97-00596,3,1.0
+multnomah,1N1E23CB  -21700,church,LUR 97-00596,3,1.0
+multnomah,1N1E24AD  -18200,church,CU 055-85,2,1.0
+multnomah,1N1E24AD  -18300,church,CU 055-85,2,1.0
+multnomah,1N1E25AC  -08100,church,PC 06-130439,2,1.0
+multnomah,1N1E25AC  -09600,church,PC 06-130439,2,1.0
+multnomah,1N1E26AA  -00300,church_school,PC 3935C,2,1.0
+multnomah,1N1E26AA  -15500,church_school,PC 3935C,2,1.0
+multnomah,1N1E26BB  -00400,school,CU 088-87,6,1.0
+multnomah,1N1E26BB  -00500,school,CU 088-87,6,1.0
+multnomah,1N1E26BB  -00600,school,CU 088-87,6,1.0
+multnomah,1N1E26BB  -00700,school,CU 088-87,6,1.0
+multnomah,1N1E26BB  -01000,school,CU 088-87,6,1.0
+multnomah,1N1E26BB  -01100,school,CU 088-87,6,1.0
+multnomah,1N1E26DC  -07900,church,LU 11-102682 AD,2,1.0
+multnomah,1N1E26DC  -11300,church,LU 11-102682 AD,2,1.0
+multnomah,1N1E27AB  -11800,church,LU 16-135054 CU,5,1.0
+multnomah,1N1E27AB  -11900,church,LU 16-135054 CU,5,1.0
+multnomah,1N1E27AB  -12000,church,LU 16-135054 CU,5,1.0
+multnomah,1N1E27AB  -12400,church,LU 16-135054 CU,5,1.0
+multnomah,1N1E27AB  -12500,church,LU 16-135054 CU,5,1.0
+multnomah,1N1E27AD  -02000,church,CU 33-89,4,1.0
+multnomah,1N1E27AD  -02100,church,CU 33-89,4,1.0
+multnomah,1N1E27AD  -02200,church,CU 33-89,4,1.0
+multnomah,1N1E27AD  -02300,church,CU 33-89,4,1.0
+multnomah,1N1E31C   -00300,church,LU 02-106635,11,1.0
+multnomah,1N1E31C   -00301,church,LU 02-106635,11,1.0
+multnomah,1N1E33AC  -06700,church,LU 04-68474,4,1.0
+multnomah,1N1E33AC  -06800,church,LU 04-68474,4,1.0
+multnomah,1N1E33AC  -06900,church,LU 04-68474,4,1.0
+multnomah,1N1E33AC  -07000,church,LU 04-68474,4,1.0
+multnomah,1N1E33DB  -01800,church,LU 24 - 037602 HR,2,1.0
+multnomah,1N1E33DB  -01900,church,LU 24 - 037602 HR,2,1.0
+multnomah,1N1E33DB  -04600,church_school,PR 25 - 044299 NU,3,1.0
+multnomah,1N1E33DB  -05400,church_school,PR 25 - 044299 NU,3,1.0
+multnomah,1N1E33DB  -05500,church_school,PR 25 - 044299 NU,3,1.0
+multnomah,1N1E33DB  -07600,church,CU 050-72,2,1.0
+multnomah,1N1E33DB  -07700,church,CU 050-72,2,1.0
+multnomah,1N1E35CD  -05100,church,LU 18-174083 CU,3,1.0
+multnomah,1N1E35CD  -05200,church,LU 18-174083 CU,3,1.0
+multnomah,1N1E35DC  -05300,church,LU 18-174083 CU,3,1.0
+multnomah,1N1E35DD  -14700,school,LU 18-276459 CUMS AD,3,1.0
+multnomah,1N1E35DD  -19700,school,LU 18-276459 CUMS AD,3,1.0
+multnomah,1N1E36AB  -04300,church,LU 18-178272 CU AD,5,1.0
+multnomah,1N1E36AB  -04400,church,LU 18-178272 CU AD,5,1.0
+multnomah,1N1E36AB  -13500,church,LU 18-178272 CU AD,5,1.0
+multnomah,1N1E36AB  -13600,church,LU 18-178272 CU AD,5,1.0
+multnomah,1N1E36AB  -13700,church,LU 18-178272 CU AD,5,1.0
+multnomah,1N1E36BD  -14100,church,CU 082-75,2,1.0
+multnomah,1N1E36BD  -14200,church,CU 082-75,2,1.0
+multnomah,1N1E36CC  -10600,school,LU 18-276459 CUMS AD,3,1.0
+multnomah,1N1W01CB  -09900,church,CU 110-79,3,1.0
+multnomah,1N1W01CB  -11600,church,CU 110-79,3,1.0
+multnomah,1N1W01CB  -11700,church,CU 110-79,3,1.0
+multnomah,1N1W36BC  -00600,school,PR 24 - 034082 LUCS,8,1.0
+multnomah,1N1W36BC  -00700,school,PR 24 - 034082 LUCS,8,1.0
+multnomah,1N1W36BC  -00800,school,PR 24 - 034082 LUCS,8,1.0
+multnomah,1N1W36BC  -00900,school,PR 17-242569 NU,5,1.0
+multnomah,1N1W36BC  -01001,school,PR 24 - 034082 LUCS,8,1.0
+multnomah,1N1W36BC  -01002,school,PR 24 - 034082 LUCS,8,1.0
+multnomah,1N1W36BC  -01200,school,PR 24 - 034082 LUCS,8,1.0
+multnomah,1N1W36BC  -01300,school,PR 24 - 034082 LUCS,8,1.0
+multnomah,1N1W36BC  -01400,school,PR 24 - 034082 LUCS,8,1.0
+multnomah,1N2E18DA  -03400,church,LUR 92-00644,2,1.0
+multnomah,1N2E19AB  -00300,church_school,EA 21 - 001982 APPT,4,1.0
+multnomah,1N2E19AB  -00400,church_school,EA 21 - 001982 APPT,4,1.0
+multnomah,1N2E19AB  -01200,church_school,EA 21 - 001982 APPT,4,1.0
+multnomah,1N2E19AB  -02400,church_school,EA 21 - 001982 APPT,4,1.0
+multnomah,1N2E19BB  -04000,church_school,LU 20 - 219656 AD,3,1.0
+multnomah,1N2E20AC  -11800,church,MCF  83-08-1,2,1.0
+multnomah,1N2E20AC  -11900,church,MCF  83-08-1,2,1.0
+multnomah,1N2E21CC  -06000,church,CU 080-87,2,1.0
+multnomah,1N2E21DC  -00100,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00101,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00102,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00103,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00104,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00105,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00106,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00107,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00108,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00109,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00110,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00111,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00112,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00113,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00200,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00300,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00600,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00700,church_school,PR 06-180939,19,1.0
+multnomah,1N2E21DC  -00800,church_school,PR 06-180939,19,1.0
+multnomah,1N2E22AC  -03500,church,LUR 95-00167,5,1.0
+multnomah,1N2E22AC  -03600,church,LUR 95-00167,5,1.0
+multnomah,1N2E22AC  -03900,church,LUR 95-00167,5,1.0
+multnomah,1N2E22AC  -04000,church,LUR 95-00167,5,1.0
+multnomah,1N2E22AC  -04300,church,LUR 95-00167,5,1.0
+multnomah,1N2E25AA  -00200,church,MDZ 019-86,2,1.0
+multnomah,1N2E25AA  -00300,church,MDZ 019-86,2,1.0
+multnomah,1N2E26CC  -04800,church,LU 02-126627,2,1.0
+multnomah,1N2E26CC  -04900,church,LU 02-126627,2,1.0
+multnomah,1N2E26DC  -06600,church_school,EA 11-121723 PC,8,1.0
+multnomah,1N2E26DC  -07100,church_school,EA 11-121723 PC,8,1.0
+multnomah,1N2E26DC  -07200,church_school,EA 11-121723 PC,8,1.0
+multnomah,1N2E26DC  -07300,church_school,EA 11-121723 PC,8,1.0
+multnomah,1N2E26DC  -07400,church_school,EA 11-121723 PC,8,1.0
+multnomah,1N2E26DC  -07500,church_school,EA 11-121723 PC,8,1.0
+multnomah,1N2E26DC  -07700,church_school,EA 11-121723 PC,8,1.0
+multnomah,1N2E26DC  -07800,church_school,EA 11-121723 PC,8,1.0
+multnomah,1N2E26DC  -08000,church,EA 25 - 103503 APPT,2,1.0
+multnomah,1N2E27BC  -05500,church,LUR 97-1241,3,1.0
+multnomah,1N2E27BC  -05600,church,LUR 97-1241,3,1.0
+multnomah,1N2E27BC  -05700,church,LUR 97-1241,3,1.0
+multnomah,1N2E27BD  -03500,church,LUR 98-00218,2,1.0
+multnomah,1N2E27BD  -03600,church,LUR 98-00218,2,1.0
+multnomah,1N2E28    -00200,church,LUR 99-00150,2,1.0
+multnomah,1N2E28DA  -00200,church,LUR 99-00150,2,1.0
+multnomah,1N2E30AD  -14600,church,LU 22 - 172717 CU,3,1.0
+multnomah,1N2E30AD  -14700,church,LU 22 - 172717 CU,3,1.0
+multnomah,1N2E30AD  -16100,church,LU 22 - 172717 CU,3,1.0
+multnomah,1N2E31CA  -09100,church,LU 10-124782 AD,3,0.59
+multnomah,1N2E31CA  -09200,church,LU 10-124782 AD,3,0.59
+multnomah,1N2E31CA  -12100,church,LU 10-124782 AD,3,0.59
+multnomah,1N2E31CB  -17200,church,CU 84-86,2,1.0
+multnomah,1N2E31CB  -17300,church,CU 84-86,2,1.0
+multnomah,1N2E31CC  -02000,church,CU 037-81,3,0.93
+multnomah,1N2E31CC  -02100,church,CU 037-81,3,0.93
+multnomah,1N2E31CD  -15200,church,CU 037-81,3,0.93
+multnomah,1N2E31DC  -15400,church,PC 3665C,2,0.63
+multnomah,1N2E31DC  -15500,church,PC 3665C,2,0.63
+multnomah,1N2E31DD  -03000,church,4205,2,0.83
+multnomah,1N2E31DD  -03100,church,4205,2,0.83
+multnomah,1N2E32AC  -01500,church,EA 08-150063,2,1.0
+multnomah,1N2E32AD  -10500,church,EA 08-150063,2,1.0
+multnomah,1N2E32DA  -03100,church,LUR 94-00584,2,1.0
+multnomah,1N2E32DA  -03200,church,LUR 94-00584,2,1.0
+multnomah,1N2E32DA  -09600,church,EA 17-254548 PC,10,0.87
+multnomah,1N2E32DC  -01000,church,LUR 00-196,3,1.0
+multnomah,1N2E32DC  -16500,church,LUR 00-196,3,1.0
+multnomah,1N2E32DD  -07700,church,LUR 00-196,3,1.0
+multnomah,1N2E33CA  -02700,school,CU 014-83,11,1.0
+multnomah,1N2E33CA  -03000,school,CU 014-83,11,1.0
+multnomah,1N2E33CA  -12900,church,PC 3884C,2,0.74
+multnomah,1N2E33CA  -13000,church,PC 3884C,2,0.74
+multnomah,1N2E35BD  -09100,hospital,MCF 17-77,2,1.0
+multnomah,1N2E35BD  -09200,hospital,MCF 17-77,2,1.0
+multnomah,1N2E35CC  -03000,church,MCF  20-85,2,1.0
+multnomah,1N2E35CC  -06300,church,MCF  20-85,2,1.0
+multnomah,1N2E36CA  -00100,church,PC 01-172,4,1.0
+multnomah,1N2E36CA  -00200,church,PC 01-172,4,1.0
+multnomah,1N2E36CA  -00300,church,PC 01-172,4,1.0
+multnomah,1N2E36CA  -00400,church,PC 01-172,4,1.0
+multnomah,1S1E01AC  -10700,church,CU 032-71,2,1.0
+multnomah,1S1E01AC  -10800,church,CU 032-71,2,1.0
+multnomah,1S1E01BD  -14100,church,LU 03-150029,3,1.0
+multnomah,1S1E01BD  -14200,church,LU 03-150029,3,1.0
+multnomah,1S1E01BD  -14300,church,LU 03-150029,3,1.0
+multnomah,1S1E01CA  -10100,church,CU 107-86,2,1.0
+multnomah,1S1E01CA  -10200,church,CU 107-86,2,1.0
+multnomah,1S1E01DA  -06100,church,PC 01-141,5,1.0
+multnomah,1S1E01DA  -06200,church,PC 01-141,5,1.0
+multnomah,1S1E01DA  -06900,church,PC 01-141,5,1.0
+multnomah,1S1E01DA  -07000,church,PC 01-141,5,1.0
+multnomah,1S1E01DA  -07100,church,PC 01-141,5,1.0
+multnomah,1S1E02AC  -06800,church,CU 061-80,6,0.93
+multnomah,1S1E02AC  -06900,church,CU 061-80,6,0.93
+multnomah,1S1E02AC  -07000,church,CU 061-80,6,0.93
+multnomah,1S1E02AC  -14000,church,LUR 99-00723,3,1.0
+multnomah,1S1E02AC  -14100,church,LUR 99-00723,3,1.0
+multnomah,1S1E02AC  -16300,church,LUR 99-00723,3,1.0
+multnomah,1S1E02AD  -06100,church,CU 061-80,6,0.93
+multnomah,1S1E02AD  -06200,church,CU 061-80,6,0.93
+multnomah,1S1E02AD  -06300,church,CU 061-80,6,0.93
+multnomah,1S1E02AD  -16800,church,CU 037-82,2,1.0
+multnomah,1S1E02AD  -21300,church,CU 037-82,2,1.0
+multnomah,1S1E04AA  -00600,church,LUR 00-643,3,1.0
+multnomah,1S1E04AA  -00900,church,LUR 00-643,3,1.0
+multnomah,1S1E04AA  -01100,church,LUR 00-643,3,1.0
+multnomah,1S1E04AA  -03300,church,LU 05-164781,5,1.0
+multnomah,1S1E04AA  -03400,church,LU 05-164781,5,1.0
+multnomah,1S1E04AA  -03500,church,LU 05-164781,5,1.0
+multnomah,1S1E04AA  -03700,church,LU 05-164781,5,1.0
+multnomah,1S1E04AA  -03900,church,LU 05-164781,5,1.0
+multnomah,1S1E04AD  -00800,church,LU 21 - 048445 DZ,2,1.0
+multnomah,1S1E04BA  -06900,church,LUR 94-00576,2,1.0
+multnomah,1S1E04BA  -07900,church,LU 04-34791,3,0.97
+multnomah,1S1E06BB  -00100,church,LU 02-106635,11,1.0
+multnomah,1S1E06BB  -00101,church,LU 02-106635,11,1.0
+multnomah,1S1E08BA  -01700,church_school,LU 17-162196 CUMS,4,1.0
+multnomah,1S1E08BA  -01900,church_school,LU 17-162196 CUMS,4,1.0
+multnomah,1S1E08BA  -04900,church_school,LU 17-162196 CUMS,4,1.0
+multnomah,1S1E08BA  -05000,church_school,LU 17-162196 CUMS,4,1.0
+multnomah,1S1E09DD  -00700,church,CU 083-83,4,1.0
+multnomah,1S1E09DD  -00800,church,CU 083-83,4,1.0
+multnomah,1S1E09DD  -01000,church,CU 083-83,4,1.0
+multnomah,1S1E09DD  -01200,church,CU 083-83,4,1.0
+multnomah,1S1E10CC  -06300,church,LUR 91-00256,5,0.97
+multnomah,1S1E11AB  -00400,school,09-134675 CU AD,2,1.0
+multnomah,1S1E11AB  -00800,school,09-134675 CU AD,2,1.0
+multnomah,1S1E12DB  -02900,church,CU 029-63,2,1.0
+multnomah,1S1E13DA  -03400,school,PR 06-149233,2,1.0
+multnomah,1S1E13DA  -07800,school,PR 17-147875 NCU,33,0.93
+multnomah,1S1E15BB  -01200,church,LUR 91-00256,5,0.97
+multnomah,1S1E15BB  -01500,church,LUR 91-00256,5,0.97
+multnomah,1S1E15BB  -01600,church,CU 002-83,2,1.0
+multnomah,1S1E15BB  -01700,church,CU 002-83,2,1.0
+multnomah,1S1E16CC  -09400,church,LUR 99-00404,2,1.0
+multnomah,1S1E16CC  -09500,church,LUR 99-00404,2,1.0
+multnomah,1S1E17    -00100,church,LU 07-107019,2,1.0
+multnomah,1S1E17AB  -07900,church,CU 089-66,2,1.0
+multnomah,1S1E17AB  -08000,church,CU 089-66,2,1.0
+multnomah,1S1E17AB  -08100,church,LU 09-155625 CU AD,4,0.93
+multnomah,1S1E17AB  -09100,church,LU 09-155625 CU AD,4,0.93
+multnomah,1S1E17AD  -09200,church,LU 07-107019,2,1.0
+multnomah,1S1E18BD  -03400,church,LUR 93-00850,2,1.0
+multnomah,1S1E18BD  -03500,church,LUR 93-00850,2,1.0
+multnomah,1S1E18CA  -08400,church,CU 055-79,2,1.0
+multnomah,1S1E18CA  -08500,church,CU 055-79,2,1.0
+multnomah,1S1E19AA  -00203,church,LU 14-234299 CU EN AD,4,1.0
+multnomah,1S1E19AA  -01000,church_school,LUR 95-00344,4,1.0
+multnomah,1S1E19AA  -02400,church_school,LUR 95-00344,4,1.0
+multnomah,1S1E19AA  -02500,church,LU 14-234299 CU EN AD,4,1.0
+multnomah,1S1E19AA  -03300,church_school,LUR 95-00344,4,1.0
+multnomah,1S1E19AA  -04000,church_school,LUR 95-00344,4,1.0
+multnomah,1S1E19AA  -04700,school,LU 13-150689 CU,4,1.0
+multnomah,1S1E19AA  -04800,school,LU 13-150689 CU,4,1.0
+multnomah,1S1E19AA  -04900,school,LU 13-150689 CU,4,1.0
+multnomah,1S1E19AA  -05000,school,LU 13-150689 CU,4,1.0
+multnomah,1S1E19AC  -03100,church,LUR 01-678,3,1.0
+multnomah,1S1E19AC  -04000,church,LUR 01-678,3,1.0
+multnomah,1S1E19AC  -04100,church,LUR 01-678,3,1.0
+multnomah,1S1E19AD  -00600,church,CU 78-61,2,1.0
+multnomah,1S1E19AD  -00700,church,CU 78-61,2,1.0
+multnomah,1S1E19CB  -02900,church,LUR 98-00718,2,1.0
+multnomah,1S1E19CB  -03000,church,LUR 98-00718,2,1.0
+multnomah,1S1E20AA  -03300,church,PR 26 - 090774 LC,7,1.0
+multnomah,1S1E20AA  -03400,church,PR 26 - 090774 LC,7,1.0
+multnomah,1S1E20AA  -03500,church,PR 26 - 090774 LC,7,1.0
+multnomah,1S1E20AA  -03600,church,PR 26 - 090774 LC,7,1.0
+multnomah,1S1E20AA  -03700,church,PR 26 - 090774 LC,7,1.0
+multnomah,1S1E20AA  -03800,church,PR 26 - 090774 LC,7,1.0
+multnomah,1S1E20AA  -03900,church,PR 26 - 090774 LC,7,1.0
+multnomah,1S1E20CA  -13700,church,CU 062-69,4,0.88
+multnomah,1S1E20CA  -13800,church,CU 062-69,4,0.88
+multnomah,1S1E20CA  -14000,church,CU 062-69,4,0.88
+multnomah,1S1E20CA  -14600,church,CU 062-69,4,0.88
+multnomah,1S1E21CB  -04800,school,LUR 97-01182,2,1.0
+multnomah,1S1E21CB  -05800,school,LUR 97-01182,2,1.0
+multnomah,1S1E21CD  -06000,church_school,VZ 295-78,2,1.0
+multnomah,1S1E21CD  -08500,church_school,VZ 295-78,2,1.0
+multnomah,1S1E23CA  -05100,church_school,LU 11-180993 CU,7,1.0
+multnomah,1S1E23CA  -06400,church_school,LU 11-180993 CU,7,1.0
+multnomah,1S1E23CA  -06500,church_school,LU 11-180993 CU,7,1.0
+multnomah,1S1E23CA  -06600,church_school,LU 11-180993 CU,7,1.0
+multnomah,1S1E23CA  -06700,church_school,LU 11-180993 CU,7,1.0
+multnomah,1S1E23DB  -11800,church,LU 19-113985 CU,4,0.88
+multnomah,1S1E23DB  -11900,church,LU 19-113985 CU,4,0.88
+multnomah,1S1E23DB  -12000,church,LU 19-113985 CU,4,0.88
+multnomah,1S1E23DB  -12100,church,LU 19-113985 CU,4,0.88
+multnomah,1S1E23DB  -16800,church_school,LU 11-180993 CU,7,1.0
+multnomah,1S1E23DB  -16900,church_school,LU 11-180993 CU,7,1.0
+multnomah,1S1E24AD  -10700,church_school,LU 24 - 030888 CU AD,7,1.0
+multnomah,1S1E24AD  -11100,church_school,LU 24 - 030888 CU AD,7,1.0
+multnomah,1S1E24AD  -11200,church_school,LU 24 - 030888 CU AD,7,1.0
+multnomah,1S1E24AD  -11300,church_school,LU 24 - 030888 CU AD,7,1.0
+multnomah,1S1E24AD  -11600,church_school,LU 24 - 030888 CU AD,7,1.0
+multnomah,1S1E24AD  -11700,church_school,LU 24 - 030888 CU AD,7,1.0
+multnomah,1S1E24AD  -11800,church_school,LU 24 - 030888 CU AD,7,1.0
+multnomah,1S1E27CA  -00700,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CA  -01000,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CA  -01100,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CA  -01200,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CA  -01300,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CA  -01400,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CA  -01600,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CD  -00100,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CD  -01001,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CD  -01002,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E27CD  -01700,school,PR 26 - 019989 RC,20,1.0
+multnomah,1S1E28AD  -02700,church,PC 01-198,2,1.0
+multnomah,1S1E28AD  -02800,church,PC 01-198,2,1.0
+multnomah,1S1E28DA  -00300,school,LU 17-285608 CU,15,0.99
+multnomah,1S1E28DA  -04300,school,LU 17-285608 CU,15,0.99
+multnomah,1S1E28DA  -04400,school,LU 17-285608 CU,15,0.99
+multnomah,1S1E28DA  -04500,school,LU 17-285608 CU,15,0.99
+multnomah,1S1E28DA  -04600,school,LU 17-285608 CU,15,0.99
+multnomah,1S1E28DD  -00500,school,PR 05-122953,2,1.0
+multnomah,1S1E28DD  -00600,school,PR 05-122953,2,1.0
+multnomah,1S1E29CB  -04500,church_school,LU 02-122613,5,1.0
+multnomah,1S1E29CC  -05100,church_school,LU 02-122613,5,1.0
+multnomah,1S1E29CC  -05300,church_school,LU 02-122613,5,1.0
+multnomah,1S1E29CC  -05400,church_school,LU 02-122613,5,1.0
+multnomah,1S1E30AD  -09200,church,EA 21 - 001959 APPT,2,1.0
+multnomah,1S1E30AD  -10100,church,EA 21 - 001959 APPT,2,1.0
+multnomah,1S1E31CC  -08800,church,PC 01-063,2,0.84
+multnomah,1S1E31CC  -08900,church,PC 01-063,2,0.84
+multnomah,1S2E01AD  -02800,church,MCF CS 7-90,2,1.0
+multnomah,1S2E01AD  -02900,church,MCF CS 7-90,2,1.0
+multnomah,1S2E04AC  -07200,church,CU 69-90,8,1.0
+multnomah,1S2E04AC  -07300,church,CU 69-90,8,1.0
+multnomah,1S2E04AC  -07400,church,CU 69-90,8,1.0
+multnomah,1S2E04AC  -07500,church,CU 69-90,8,1.0
+multnomah,1S2E04AC  -08600,church,CU 69-90,8,1.0
+multnomah,1S2E04AC  -08700,church,CU 69-90,8,1.0
+multnomah,1S2E04AC  -08800,church,CU 69-90,8,1.0
+multnomah,1S2E04CA  -00100,church,CU 69-90,8,1.0
+multnomah,1S2E04DB  -00700,church_school,PC 05-170124,2,1.0
+multnomah,1S2E04DB  -00701,church_school,PC 05-170124,2,1.0
+multnomah,1S2E04DC  -02700,church_school,LU 13-195785 CU,5,1.0
+multnomah,1S2E04DC  -02800,church_school,LU 13-195785 CU,5,1.0
+multnomah,1S2E04DC  -02900,church_school,LU 13-195785 CU,5,1.0
+multnomah,1S2E04DC  -03100,church_school,LU 13-195785 CU,5,1.0
+multnomah,1S2E04DC  -05100,church_school,LU 13-195785 CU,5,1.0
+multnomah,1S2E05AB  -06900,church,PC 02-127334,5,0.73
+multnomah,1S2E05AB  -07000,church,PC 02-127334,5,0.73
+multnomah,1S2E05AB  -07100,church,PC 02-127334,5,0.73
+multnomah,1S2E05AB  -08901,church,CU 023-90,3,1.0
+multnomah,1S2E05AB  -09000,church,CU 023-90,3,1.0
+multnomah,1S2E05AB  -09100,church,CU 023-90,3,1.0
+multnomah,1S2E05AB  -09200,church,PC 02-127334,5,0.73
+multnomah,1S2E05AB  -09300,church,PC 02-127334,5,0.73
+multnomah,1S2E06AB  -11300,church,CU 031-64,4,1.0
+multnomah,1S2E06AB  -11800,church,CU 031-64,4,1.0
+multnomah,1S2E06AB  -12000,church,CU 031-64,4,1.0
+multnomah,1S2E06AB  -12100,church,CU 031-64,4,1.0
+multnomah,1S2E06AC  -16300,school,CU 21-77,2,1.0
+multnomah,1S2E06AC  -16400,school,CU 21-77,2,1.0
+multnomah,1S2E06BC  -12900,church,LU 24 - 013057 CU AD,4,1.0
+multnomah,1S2E06BC  -13000,church,LU 24 - 013057 CU AD,4,1.0
+multnomah,1S2E06BC  -13100,church,LU 24 - 013057 CU AD,4,1.0
+multnomah,1S2E06BC  -13200,church,LU 24 - 013057 CU AD,4,1.0
+multnomah,1S2E08CA  -18200,church,PC 3970C,2,1.0
+multnomah,1S2E08CA  -21300,church,PC 3970C,2,1.0
+multnomah,1S2E08DA  -06002,church,LUR 97-00998,2,1.0
+multnomah,1S2E10CA  -00800,church,PC 00-010,2,1.0
+multnomah,1S2E10CA  -00900,church,PC 00-010,2,1.0
+multnomah,1S2E10CC  -06900,church,MCF CS 5-79,2,0.92
+multnomah,1S2E10CC  -07100,church,MCF CS 5-79,2,0.92
+multnomah,1S2E11BA  -00600,church,LUR 99-00734,3,1.0
+multnomah,1S2E11BA  -00700,church,LUR 99-00734,3,1.0
+multnomah,1S2E15AB  -09700,church,LUR 00-761,2,0.87
+multnomah,1S2E15AB  -09801,church,LUR 99-00231,2,1.0
+multnomah,1S2E15AB  -09802,church,LUR 99-00231,2,1.0
+multnomah,1S2E16CA  -13500,church,LUR 00-382,2,1.0
+multnomah,1S2E16CA  -14200,church,CU 084-64,4,1.0
+multnomah,1S2E16CB  -11500,church,EA 17-248621 APPT,4,1.0
+multnomah,1S2E16CB  -11600,church,EA 17-248621 APPT,4,1.0
+multnomah,1S2E16CB  -12700,church,CU 92-90,2,1.0
+multnomah,1S2E17BB  -14000,church,PR 12-143332 ZCL,2,1.0
+multnomah,1S2E17BB  -14100,church,PR 12-143332 ZCL,2,1.0
+multnomah,1S2E17CA  -13600,church,PC 04-42951,6,0.8
+multnomah,1S2E17CA  -13700,church,PC 04-42951,6,0.8
+multnomah,1S2E18DB  -10900,church_school,LUR 97-01148,6,0.92
+multnomah,1S2E18DB  -11000,church_school,LUR 97-01148,6,0.92
+multnomah,1S2E18DB  -11100,church_school,LUR 97-01148,6,0.92
+multnomah,1S2E18DB  -11200,church_school,LUR 97-01148,6,0.92
+multnomah,1S2E18DB  -11300,church_school,LUR 97-01148,6,0.92
+multnomah,1S2E18DB  -11400,church_school,LUR 97-01148,6,0.92
+multnomah,1S2E20AB  -06000,church,CU 118-81,4,1.0
+multnomah,1S2E20AB  -06100,church,CU 118-81,4,1.0
+multnomah,1S2E20AB  -06300,church,CU 118-81,4,1.0
+multnomah,1S2E22BC  -00400,church,EA 18-165658 PC,2,1.0
+multnomah,1S2E22BD  -01500,church,EA 18-165658 PC,2,1.0

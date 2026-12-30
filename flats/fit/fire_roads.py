@@ -54,6 +54,13 @@ one. Two kinds of street are not, by the fire code's own words:
   own (:attr:`Piece.gravel`), which the screen holds YELLOW with
   FIRE-GRAVEL-STREET.
 
+* a stretch standing ON a private lot, where the fabric has no gap to read, and
+  whose paving nobody has measured (:func:`lane_spans`, :data:`LANE_UNREAD`;
+  rulings.yaml 2026-12-30-unmeasured-private-lane): held as the narrow streets
+  are, until a city's record or an aerial (:mod:`flats.geom.private_lanes`) says
+  it is wide enough. A dead end out there that nobody has looked at is one whose
+  room to turn is unclear (:data:`UNSURE`).
+
 A city's adopted fire code amendment states its own length, and the stated
 number governs its lots: Portland's 31.30.010.B lets a dead end run "more
 than 300 feet in length" before it needs a turnaround
@@ -325,6 +332,26 @@ def row_spans(
     return _runs(at, held, line.length)
 
 
+def lane_spans(
+    line: LineString, tree: shapely.STRtree, measured: StreetEdges, paved_ft: float = MIN_WIDTH_FT
+) -> list[tuple[float, float]]:
+    """The stretches of ``line`` that stand on a private lot (:data:`ON_LOT_FT`)
+    with no width of ``measured`` -- a city's record, or an aerial's
+    (:func:`flats.geom.private_lanes.widths`) -- of ``paved_ft`` or more beside
+    them. The fabric has no gap to read there, so nothing says a truck fits
+    (FOLLOWUPS 587; rulings.yaml 2026-12-30-unmeasured-private-lane)."""
+    at = _stations(line)
+    on = np.zeros(len(at), dtype=bool)
+    pts = shapely.line_interpolate_point(line, at)
+    near, _ = tree.query(pts, predicate="dwithin", distance=ON_LOT_FT)
+    on[near] = True
+    if on.any():
+        idx = np.flatnonzero(on)
+        width = measured.width_beside(shapely.get_coordinates(pts[idx]), np.asarray([line] * len(idx), dtype=object))
+        on[idx[np.nan_to_num(width, nan=-1.0) >= paved_ft]] = False
+    return _runs(at, on, line.length)
+
+
 def _to_the_ends(said: np.ndarray, at: np.ndarray) -> np.ndarray:
     """``said`` at the stations ``at``, with what is said nearest each end of
     the line said to the end too, where no more than :data:`GRAVEL_MOUTH_FT`
@@ -357,13 +384,15 @@ def _split(
     paved: Sequence[tuple[float, float]] = (),
     gravel: Sequence[tuple[float, float]] = (),
     unsure: Sequence[tuple[float, float]] = (),
+    unread: Sequence[tuple[float, float]] = (),
 ) -> list[tuple[LineString, str]]:
     """``line`` in pieces, each labelled with the first it is in of:
     ``spans`` (:data:`NARROW`), ``gravel`` (:data:`GRAVEL`), ``unsure``
     (:data:`GRAVEL_UNSURE`), ``held`` (:data:`NARROW_ROW`), ``paved``
-    (:data:`NARROW_PAVED`); else ``""``."""
+    (:data:`NARROW_PAVED`), ``unread`` (:data:`LANE_UNREAD`); else ``""``."""
     ranked = (
         (NARROW, spans), (GRAVEL, gravel), (GRAVEL_UNSURE, unsure), (NARROW_ROW, held), (NARROW_PAVED, paved),
+        (LANE_UNREAD, unread),
     )
     cuts = sorted({0.0, line.length, *(x for _, got in ranked for s in got for x in s)})
     labels: list[tuple[float, float, str]] = []
@@ -397,6 +426,9 @@ NARROW_ROW = "narrow_row"
 #: wide its right-of-way (:mod:`flats.fit.narrow_paving`, FOLLOWUPS 515): held
 #: as :data:`NARROW_ROW` is.
 NARROW_PAVED = "narrow_paving"
+#: A stretch on a private lot whose paving nobody has measured
+#: (:func:`lane_spans`, FOLLOWUPS 587): held as :data:`NARROW_ROW` is.
+LANE_UNREAD = "lane_unread"
 #: Cut off from the network beyond a :data:`NARROW_ROW` stretch, as
 #: :data:`CUT_OFF` is beyond a narrow one: walked and driven as that stretch.
 CUT_OFF_ROW = "cut_off_row"
@@ -458,8 +490,9 @@ def _room_to_turn(
     fabric does not close the end (no lot of any kind ahead within
     :data:`CLOSED_AHEAD_FT`: the edge of the map, open land) or the end
     stands on a private lot (a private road on a tract): the fabric says
-    nothing, and the road keeps the reading it had, unless an aerial was
-    looked at (:class:`flats.geom.private_lanes.Ends`, FOLLOWUPS 587).
+    nothing. The first keeps the reading it had; the second is asked of the
+    aerials looked at (:class:`flats.geom.private_lanes.Ends`, FOLLOWUPS 587),
+    and is :data:`UNSURE` where nobody has looked (:func:`build_all`).
     """
     coords = np.asarray(road.coords)[:, :2]
     end = coords[0]
@@ -564,11 +597,12 @@ def build(
     thin: StreetEdges | None = None,
     rough: street_surface.Beside | None = None,
     ends: private_lanes.Ends | None = None,
+    measured: StreetEdges | None = None,
 ) -> list[Piece]:
     """:func:`build_all` for one dead-end length."""
     return build_all(
         lines, kinds, links, fabric, private, lengths=(dead_end_ft,), release=release, row_ft=row_ft,
-        edges=edges, paved_ft=paved_ft, thin=thin, rough=rough, ends=ends,
+        edges=edges, paved_ft=paved_ft, thin=thin, rough=rough, ends=ends, measured=measured,
     )[dead_end_ft]
 
 
@@ -587,6 +621,7 @@ def build_all(
     thin: StreetEdges | None = None,
     rough: street_surface.Beside | None = None,
     ends: private_lanes.Ends | None = None,
+    measured: StreetEdges | None = None,
 ) -> dict[float, list[Piece]]:
     """The truck roads ``lines`` (their RLIS TYPE in ``kinds``) in pieces,
     each standing or walked, for each dead-end length in ``lengths`` (the
@@ -620,7 +655,13 @@ def build_all(
 
     ``ends`` (:class:`flats.geom.private_lanes.Ends`) says what an aerial shows
     at the dead ends on private lots, where the fabric says nothing
-    (:data:`SILENT`). None: they keep the reading they had."""
+    (:data:`SILENT`); one nobody looked at may have no turnaround
+    (:data:`UNSURE`). None: they keep the reading they had.
+
+    ``measured`` holds every width known, a city's and an aerial's: a stretch on
+    a private lot with none of the clear width beside it is :data:`LANE_UNREAD`,
+    walked and driven as :data:`NARROW_ROW` is (:func:`lane_spans`). None marks
+    none."""
     looked = ends
     lots = np.asarray([g for g, p in zip(fabric, private) if p], dtype=object)
     tree = shapely.STRtree(lots)
@@ -628,8 +669,8 @@ def build_all(
 
     pieces: list[tuple[LineString, bool, int]] = []
     #: Why a piece the network drives is held (:data:`NARROW_ROW`,
-    #: :data:`NARROW_PAVED`, :data:`GRAVEL_UNSURE`, :data:`CUT_OFF_ROW`,
-    #: :data:`CUT_OFF_GRAVEL`), or "".
+    #: :data:`NARROW_PAVED`, :data:`LANE_UNREAD`, :data:`GRAVEL_UNSURE`,
+    #: :data:`CUT_OFF_ROW`, :data:`CUT_OFF_GRAVEL`), or "".
     held: list[str] = []
     #: Why a piece no truck drives is not driven, or "".
     shut: list[str] = []
@@ -645,7 +686,8 @@ def build_all(
             said = np.full(len(at), "", dtype=object) if rough is None else _to_the_ends(rough.at(part, at), at)
             known = _runs(at, said == street_surface.KNOWN, part.length)
             unsure = _runs(at, said == street_surface.UNSURE, part.length)
-            for seg, kind in _split(part, spans, rows, paved, known, unsure):
+            unread = lane_spans(part, tree, measured, paved_ft) if measured is not None else []
+            for seg, kind in _split(part, spans, rows, paved, known, unsure, unread):
                 pieces.append((seg, kind in _SHUT, int(k)))
                 held.append("" if kind in _SHUT else kind)
                 shut.append(kind if kind in _SHUT else "")
@@ -801,8 +843,12 @@ def build_all(
                 )
             )
             room = NO_ROOM if leaf in cut_nodes else _room_to_turn(road, tree, lots, every)
-            if room == SILENT and looked is not None and looked.at(road.coords[0]) == private_lanes.NONE:
-                room = NO_ROOM
+            if room == SILENT and looked is not None:
+                seen_there = looked.at(road.coords[0])
+                if seen_there == private_lanes.NONE:
+                    room = NO_ROOM
+                elif seen_there is None and len(tree.query(Point(*road.coords[0][:2]), predicate="within")):
+                    room = UNSURE
             if room not in (ROOM, SILENT):
                 found.append((chain, length, room))
         return found
@@ -1180,6 +1226,7 @@ __all__ = [
     "CUT_OFF_ROW",
     "GRAVEL",
     "GRAVEL_UNSURE",
+    "LANE_UNREAD",
     "NARROW_PAVED",
     "NARROW_ROW",
     "Network",
@@ -1190,6 +1237,7 @@ __all__ = [
     "build",
     "build_all",
     "load",
+    "lane_spans",
     "load_all",
     "narrow_spans",
     "row_spans",

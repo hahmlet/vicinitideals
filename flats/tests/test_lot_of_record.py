@@ -239,7 +239,6 @@ def test_a_condition_does_not_save_a_lot_it_does_not_lift() -> None:
 
 
 OUTRIGHT = [
-    ("or/clackamas/milwaukie", ["R-MD", "R-HD", "DMU", "NMU", "GMU", "SMU"], "lot_standards"),
     ("or/clackamas/oregon-city", ["R-10", "R-8", "R-6", "R-5", "R-2", "R-3.5"], "lot_standards"),
     ("or/clackamas/west-linn", ["MU"], "lot_area"),
     ("or/multnomah/troutdale", ["LDR-1", "LDR-2", "MDR", "HDR", "MU-1", "MU-2", "MU-3"], "lot_shape"),
@@ -269,6 +268,8 @@ LEFT = [
     # carries no relief; Table 110-3's 36 ft width now does (CONDITIONAL, lot_width only).
     # 2026-12-04 (oldcards-mult): county R5 left this list with Portland's (oldcards-pdx):
     # Table 110-3's 36 ft width now carries the relief (CONDITIONAL, lot_width only).
+    # 2026-12-30 (FOLLOWUPS 612): Milwaukie Ord. 2267 took middle housing out of 19.501.1.
+    *(("or/clackamas/milwaukie", z) for z in ("R-MD", "R-HD", "DMU", "NMU", "GMU", "SMU")),
     ("or/clackamas/west-linn", "R-7"),  # 68.040 A.4 asks a variance; 2026-10-02-no-variances
     ("or/clackamas/wilsonville", "R"),  # 4.192 .01-.02 keeps the lot size and standards
     ("or/washington/tigard", "RES-A"),  # 18.50.040 A.2: small form development only

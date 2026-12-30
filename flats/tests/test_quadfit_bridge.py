@@ -200,8 +200,76 @@ def test_an_alley_behind_a_corner_lot_on_a_bulb_in_the_floodplain() -> None:
 def test_a_corner_is_two_streets_at_least_45_degrees_apart_as_when_its_front_is_named() -> None:
     """FOLLOWUPS 4(e)(vi): the fact asks the same question as the naming
     (:func:`flats.geom.corner.two_streets`), not "two clustered directions"."""
-    for bearings, fact in (("[0.0]", False), ("[0.0, 45.0]", True), ("[10.0, 100.0]", True)):
-        assert observed_facts(row(front_bearings_json=bearings))["corner_lot"] is fact, bearings
+    assert observed_facts(row(front_bearings_json="[0.0]"))["corner_lot"] is False
+    for turn in (45.0, 90.0):
+        east, up = X0 + 50 + 100 * math.cos(math.radians(turn)), Y0 + 100 * math.sin(math.radians(turn))
+        edges = [
+            [X0, Y0, X0 + 50, Y0, "F"], [X0 + 50, Y0, east, up, "F"], [east, up, X0, up, "R"], [X0, up, X0, Y0, "S"],
+        ]
+        got = observed_facts(row(front_bearings_json=json.dumps([0.0, turn]), edges_json=json.dumps(edges)))
+        assert got["corner_lot"] is True, turn
+
+
+def _beside(gap_ft: float) -> str:
+    """A 100 x 200 lot on a street along its south side, and on a second one up its
+    east side beyond ``gap_ft`` of a neighbour's lot on the corner."""
+    x1, y1 = X0 + 100, Y0 + 200
+    return json.dumps([
+        [X0, Y0, x1, Y0, "F"],
+        *([[x1, Y0, x1, Y0 + gap_ft, "S"]] if gap_ft else []),
+        [x1, Y0 + gap_ft, x1, y1, "F"],
+        [x1, y1, X0, y1, "R"],
+        [X0, y1, X0, Y0, "R"],
+    ])
+
+
+def _beside_row(gap_ft: float, **over: object) -> dict[str, object]:
+    lot = shapely.box(X0, Y0, X0 + 100, Y0 + 200)
+    return row(**{
+        "tier": "B", "edges_json": _beside(gap_ft), "front_bearings_json": "[90.0, 0.0]", "area_sqft": 20_000.0,
+        "frontage_ft": 100.0, "lot_width_ft": 100.0, "lot_depth_ft": 200.0, "lot_wkb": shapely.to_wkb(lot),
+        "wkb": shapely.to_wkb(lot.buffer(-10)), **over,
+    })
+
+
+def test_a_lot_with_a_neighbour_on_the_corner_between_its_two_streets_is_no_corner_lot(corpus) -> None:
+    """FOLLOWUPS 592. PCC 33.910.030: "where the lot frontages intersect". Portland lets a
+    corner lot off the Eastern Pattern Area's rear yard of a quarter of the depth, and
+    Hillsboro and Milwaukie relax a figure there too."""
+    def read(gap: float, juris: str, zone: str, *also: str) -> tuple[object, object]:
+        lot = lot_from_row(_beside_row(gap, jurisdiction=juris, zone=zone), corpus.layers)
+        held = [k for k, v in lot.observed.items() if v and k in CONDITIONS]
+        return lot.observed.get("corner_lot"), corpus.resolve(
+            lot.layer_id, zone, [*held, *also], lot={"lot_sqft": 20_000.0, "lot_depth_ft": 200.0, "lot_width_ft": 100.0})
+
+    for juris, zone, field, corner, plain, also in (
+        ("portland", "RM1", "setback_rear_ft", 5, 50, ["pdx_eastern_pattern_area", "low_rise"]),
+        ("hillsboro", "R-7", "max_coverage_pct", 50, 45, []),
+        ("milwaukie", "R-MD", "setback_side_larger_ft", 5, 10, []),
+    ):
+        fact, rules = read(0.0, juris, zone, *also)
+        assert fact is True and rules.get(field) == corner, juris
+        fact, rules = read(100.0, juris, zone, *also)
+        assert fact is False and rules.get(field) == plain, juris
+        # A gap as short as a cut corner's may be one: nobody has said, so no GREEN rests on it.
+        assert read(20.0, juris, zone, *also)[0] is None, juris
+
+
+def test_two_streets_that_never_meet_are_still_a_corner_where_the_code_counts_them(layers) -> None:
+    """Gresham 3.0100: "A lot that has frontage on two or more streets"."""
+    got = observed_facts(_beside_row(100.0, jurisdiction="gresham", zone="LDR-5"), layers)
+    assert got["corner_lot"] is True
+
+
+def test_the_second_street_of_a_lot_that_is_no_corner_takes_the_front_yard(corpus) -> None:
+    """Oregon City's through lot has two front lines, as Portland's (PCC 33.910.030)."""
+    yards = {}
+    for gap in (0.0, 20.0, 100.0):
+        lot = lot_from_row(_beside_row(gap, jurisdiction="oregon_city", zone="R-10"), corpus.layers)
+        held = [k for k, v in lot.observed.items() if v and k in CONDITIONS]
+        rules = corpus.resolve(lot.layer_id, "R-10", held, lot={"lot_sqft": 20_000.0, "lot_depth_ft": 200.0})
+        yards[gap] = envelope_for(lot, rules).setbacks
+    assert [(y.front_ft, y.street_side_ft) for y in yards.values()] == [(20, 10), (20, 10), (20, 20)]
 
 
 def test_two_street_directions_closer_than_45_degrees_leave_the_corner_fact_unasked() -> None:
@@ -226,7 +294,9 @@ def test_a_gresham_lot_on_a_bend_leans_on_the_corner_assumption_it_used_to_answe
     assert "corner_lot" in s.config.assumed and "corner_lot" not in s.config.conditions
     assert "FACT_ASSUMED" in s.signed.reasons
 
-    corner = lot_from_row(row(jurisdiction="gresham", zone="LDR-7", front_bearings_json="[0.0, 90.0]"))
+    corner = lot_from_row(
+        row(jurisdiction="gresham", zone="LDR-7", front_bearings_json="[0.0, 90.0]", edges_json=_beside(0.0))
+    )
     (s,) = screen_lot(corner, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
     assert "corner_lot" in s.config.conditions
     assert "corner_lot" not in s.config.leans_on(s.rules.levers)

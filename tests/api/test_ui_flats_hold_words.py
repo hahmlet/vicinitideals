@@ -110,6 +110,32 @@ def test_a_footpath_beside_the_lot_reads_in_words() -> None:
     assert not leftover_codes(shown) and not _OURS.findall(shown), shown
 
 
+@pytest.mark.unit
+def test_a_lot_on_a_street_nobody_keeps_up_says_so_in_its_own_words() -> None:
+    """Portland allows no fourplex there (Steph 2026-12-30 "Yellow", FOLLOWUPS 608): the
+    page shows what was read of this lot's street, for each way it can be read."""
+    from flats.geom.street_upkeep import KEPT, NO_RECORD, NOT_KEPT, PRIVATE, UNREAD, Frontage
+    from flats.ingest import maintained_street as ms
+
+    fronts = [
+        Frontage({NOT_KEPT: 80.0}, {NOT_KEPT: ("SE 103RD AVE",)}),
+        Frontage({KEPT: 14.0, NOT_KEPT: 41.0}, {KEPT: ("SE 167TH AVE",)}),
+        Frontage({UNREAD: 60.0}, {UNREAD: ("SW 45TH AVE",)}),
+        Frontage({NO_RECORD: 96.0}, {}),
+        Frontage({PRIVATE: 77.0}, {}, (NOT_KEPT, "SE 147TH AVE")),
+    ]
+    said = [ms.why(front) for front in fronts]
+    assert [w and w[0] for w in said] == [ms.NOT_MAINTAINED, *[ms.UPKEEP_UNREAD] * 4]
+    codes = {ms.NOT_MAINTAINED: ms.FLAG, ms.UPKEEP_UNREAD: ms.UNREAD_FLAG}
+    for (reason, source), name in zip(said, ("permit desk", "SE 167TH AVE", "SW 45TH AVE", "does not show", "SE 147TH AVE"), strict=True):
+        [row] = ui._flag_rows({"flags": [{"code": codes[reason], "key": "lot", "by": reason, "source": source}]})
+        shown = plain(row["what"])
+        assert name in shown and "fourplex" in shown and row["counts"]
+        assert not leftover_codes(shown) and not _OURS.findall(shown), shown
+        words = ui._said_reason(reason, "yellow")
+        assert "fourplex" in words and not _OURS.findall(words)
+
+
 def _named() -> dict[str, list[str]]:
     """Each kind the records or the map rule out, with the notes its lots carry."""
     tiers = yaml.safe_load(roll.CONFIG.read_text(encoding="utf-8"))["tiers"]
@@ -195,3 +221,22 @@ async def test_the_page_of_a_day_care_says_what_was_found(client: AsyncClient, s
     assert "measured: the school or day care named here" in page
     assert "-1 cars" not in page and "not_evaluated" not in page and "parking not worked out" in page
     assert "this reference has been updated since the lot was last screened" in page
+
+
+@pytest.mark.unit
+def test_a_plan_whose_new_lots_miss_the_street_says_so_in_words() -> None:
+    """Held where it works only as townhouses, and said of the townhouse form where the
+    apartment building works too (FOLLOWUPS 615)."""
+    from flats.ingest import finished_forms, unit_lots
+
+    source = (
+        "the plan works only as four townhouses, each on its own new lot; the code asks each new lot for 10 ft of "
+        "street line, and as drawn only 1 of the four homes would have it (PCC 33.613.100)"
+    )
+    [row] = ui._flag_rows({"flags": [{"code": unit_lots.FLAG, "key": "lot", "by": unit_lots.NO_LINE, "source": source}]})
+    shown = plain(row["what"])
+    assert shown.startswith("The plan works only as four townhouses") and not leftover_codes(shown) and not _OURS.findall(shown), shown
+    both = {"works_as": "both", "kept": "apartment", "apartment": {"colour": "green"}, "townhomes": {"colour": "green"}}
+    for homes, words in ((1, "only 1 of the 4 homes' new lots"), (0, "none of the 4 homes' new lots"), (None, "was not measured")):
+        said = ui._forms_words(finished_forms.with_lot_lines(both, homes))
+        assert words in str(said) and "lot_lines" not in str(said), said
