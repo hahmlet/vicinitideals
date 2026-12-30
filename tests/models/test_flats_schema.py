@@ -120,6 +120,9 @@ def test_flats_tables_are_in_their_own_schema() -> None:
         # Lots the map calls vacant, checked against newer records and priced
         # off nearby land sales (0172, FOLLOWUPS 550). A label, never a colour.
         "lot_vacant",
+        # New homes the city's permits show (0176, FOLLOWUPS 635): built, going
+        # up or applied for. A note and a filter, never a colour.
+        "lot_new_homes",
         # How many homes are shown to fit on a lot together (0173, FOLLOWUPS
         # 561): divides the price per home, never a colour.
         "lot_homes",
