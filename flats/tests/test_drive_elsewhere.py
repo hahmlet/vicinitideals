@@ -458,6 +458,28 @@ def test_the_last_look_takes_only_an_answer_that_passes(corpus, policies, monkey
     assert got is held
 
 
+def test_only_the_searches_for_a_held_drive_look_at_the_narrower_stretch(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    """FOLLOWUPS 624: a plan another search finds (its steps, its square drive)
+    stands where it stood before."""
+    from flats.ingest import all_holds
+
+    assert {de.KEY, de.NEARBY.key, all_holds.SEARCH.key} == de.OWN_ROOM
+    held, good = _plan(corpus, policies, lane_x=10, at=AT), _plan(corpus, policies, lane_x=70, at=AT)
+    monkeypatch.setattr(de, "_streets", lambda *a: ())
+    asked = []
+    monkeypatch.setattr(de, "worth_trying", lambda s, lot, by, room=20.0: asked.append(room) or False)
+    how = dict(rules=None, policy=None, relief=None, step_deg=5.0, roads=None)
+    for own in (False, True):
+        de.spot_checked(held, de.asked(held.lot, dataclasses.replace(BY, own_room=own)), object(), None, **how)
+    assert asked == [20.0, 12.0]
+    seen = []
+    for key in (de.KEY, "square_drive"):
+        search = de.Search(key, lambda *a: True, lambda s, f: [("stood elsewhere", "", None)], lambda *a: True)
+        de.replaced(held.lot, [held], by=BY, fronts=lambda s: (), fronting=None, search=search,
+                    run=lambda here, design: seen.append(here.drive_try.own_room) or good)
+    assert seen == [True, False]
+
+
 # --- the plan mirrored --------------------------------------------------------
 
 

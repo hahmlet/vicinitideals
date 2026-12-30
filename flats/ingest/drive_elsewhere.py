@@ -156,6 +156,10 @@ class DriveTry:
     near: Callable[[Any, Any, Any, Any, Callable[[Any, dict[str, Any]], bool]], Any | None] | None = None
     #: The plan looked for with ``near`` alone (:data:`NEARBY`).
     nearby: bool = False
+    #: A stretch as wide as the plan's own drive is looked at
+    #: (:func:`own_drive_ft`): set by the searches for a plan held on its
+    #: drive's spot (:data:`OWN_ROOM`), so a plan the others find is as it was.
+    own_room: bool = False
     #: The drive charged as a lane off the named front (:func:`fronted`).
     front: bool = False
     #: The court opened straight on the quieter front (:func:`court_on_front`).
@@ -559,7 +563,7 @@ def replaced(
         for way, off, named in search.ways(s, fronts(s)):
             if lot.searches.spent or search.spent(lot):
                 break
-            how = dataclasses.replace(by, front=off == "front", court=off == "court")
+            how = dataclasses.replace(by, front=off == "front", court=off == "court", own_room=search.key in OWN_ROOM)
 
             def once(here: Any) -> Any | None:
                 with contextlib.nullcontext() if named is None else fronting(named):
@@ -715,7 +719,7 @@ def spot_checked(
         return s
     if fc._red(s.screening) and fc._red(s.signed):
         return s
-    if stands(s, lot, by) or not worth_trying(s, lot, by, own_drive_ft(s)):
+    if stands(s, lot, by) or not worth_trying(s, lot, by, own_drive_ft(s) if by.own_room else driveway_spacing.PASS_APRON_FT):
         return s
     if by.nearby:
         near = None if by.near is None else by.near(s, lot, fitter, terrain, keeping(lambda at, drawn: True, s, lot))
@@ -783,8 +787,12 @@ def _ways_nearby(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, float 
 #: found is moved by it.
 NEARBY = Search("drive_nearby", _may_nearby, _ways_nearby, passes)
 
+#: The searches for a plan held on its drive's spot: this module's two and
+#: :data:`flats.ingest.all_holds.SEARCH`.
+OWN_ROOM = frozenset({KEY, "all_holds", NEARBY.key})
+
 
 __all__ = [
-    "DRIVE_HELD", "DriveTry", "KEY", "NEARBY", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
+    "DRIVE_HELD", "DriveTry", "KEY", "NEARBY", "OWN_ROOM", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
     "mirrored", "own_drive_ft", "passes", "replaced", "spot_checked", "stands", "street_lets", "turned_about", "worth_trying",
 ]
