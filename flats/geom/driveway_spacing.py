@@ -2819,11 +2819,16 @@ def _block_figure(cls: str, rules: SpacingRules) -> float | None:
 
 
 def _off_block(
-    chain: Sequence[Edge], cls: str, rules: SpacingRules, network: StreetNetwork | None, fabric: Fabric | None
+    chain: Sequence[Edge], cls: str, rules: SpacingRules, network: StreetNetwork | None, fabric: Fabric | None,
+    *, mixed: bool = False,
 ) -> list[tuple[Any, ...]] | None:
     """The distances a drive on a frontage of class ``cls`` keeps from the
     corners of its own block (:func:`flats.geom.block_corner.needs`), where
-    they leave room for one; None where they do not, or are not read."""
+    they leave room for one; None where they do not, or are not read.
+
+    ``mixed`` is a frontage beside streets of more than one class: None where
+    the block turns a corner on it, the lot's lines being then on two streets
+    and the drive the quieter one's (TRN-10.40 D.6), which this does not say."""
     figure = _block_figure(cls, rules)
     if figure is None:
         return None
@@ -2831,6 +2836,8 @@ def _off_block(
     if kept is None:
         return None
     length = sum(e.length_ft for e in chain)
+    if mixed and any(-PASS_INSET_FT < at < length + PASS_INSET_FT for at, _ in kept):
+        return None
     drive, inset = PASS_APRON_FT, PASS_INSET_FT
     if rules.drive is not None:
         drive, inset = min(rules.drive.width_ft, length), 0.0
@@ -3374,7 +3381,8 @@ def read_lot(
         elif cls is None:
             got, said = UNREAD, ("may be an industrial street" if i in maybe_industrial else "street class not read")
         elif i in jointed:
-            got, said = UNREAD, f"streets joined end to end, every one {cls}: intersections not read"
+            every = f"every one {cls}" if len(ranked[i]) == 1 else f"read by the busier, {cls}"
+            got, said = UNREAD, f"streets joined end to end, {every}: intersections not read"
         elif i in at_end:
             got, said = end_answer(
                 chain, at_end[i], network, ends, cmap, rules, half_widths, industrial, every_spot,  # type: ignore[arg-type]
@@ -3418,7 +3426,7 @@ def read_lot(
                     f"({PARTIAL_RULING}): {said}"
                 )
         if got == UNREAD and cls is not None and rules.block_corner is not None:
-            kept = _off_block(chain, cls, rules, network, fabric)
+            kept = _off_block(chain, cls, rules, network, fabric, mixed=len(set(ranked[i])) > 1)
             if kept is not None:
                 got, needs = CLEAR, kept
                 every_spot.append(True)
