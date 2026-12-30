@@ -16,6 +16,11 @@ eight homes (:mod:`flats.score.second_building`), and each must be GREEN. Then
 :func:`together` measures what only the pair can fail. Anything short, unread or
 unmeasured is four homes, with the reason
 (``flats/config/second_building.yaml`` ``keeps_four``).
+
+Two checks an ordinary lot meets only at the assign step, after its screen, are
+asked here, for this pass has no assign step: the windows of each building's
+street walls (:func:`windows`) and ground the county does not record
+(:func:`unproven_ground`).
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ import math
 import time
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -64,6 +70,10 @@ NEAR_FT = 60.0
 #: Square feet two shapes may share: drawings are rounded to a tenth of a foot.
 TOUCH_SQFT = 1.0
 FAR_FT = 1000.0
+#: A drawing's own rounding, in the widest drive and the strip at the street, feet.
+DRAWN_FT = 0.25
+#: Street lines that run within this of each other are one street to stand behind.
+ONE_STREET_DEG = 45.0
 #: How far off square to its street a drive may run and be driven straight in.
 SQUARE_DEG = 10.0
 ACRE = 43560.0
@@ -336,6 +346,8 @@ class Site:
     rules: Any  # the lot's own ZoneResolution
     numbers: rules8.EightHomes
     districts: tuple[str, ...] = ()
+    #: The deep back yard of a lot with no back line marked (:func:`back_line`).
+    back: Any = None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -433,6 +445,15 @@ def together(site: Site, a: Building, b: Building, plan: Mapping[str, Any], *, s
         ):
             out.append("cars stand between a building and the street")
         opening = paved.buffer(0.6).intersection(seg)
+        # The planted strip along the street, broken only by the drive: no stall
+        # or aisle in it, and nothing paved across it wider than a drive may be.
+        off = seg.distance(_ring(plan, "court")) if _ring(plan, "court") is not None else math.inf
+        if off < n.parking_edge_ft - DRAWN_FT:
+            out.append(f"the car park stands {off:.1f} ft from the street line, the least is {n.parking_edge_ft:g}")
+        strip = paved.intersection(seg.buffer(n.parking_edge_ft - DRAWN_FT))
+        wide = max(opening.length - 1.2, _along(strip, line))
+        if wide > n.driveway_max_ft + DRAWN_FT:
+            out.append(f"paving opens on the street {wide:.1f} ft wide, a drive is {n.driveway_max_ft:g} at the most")
         if opening.length > 3.0:
             mouths += 1
             said["drive_street"] = i
@@ -440,6 +461,8 @@ def together(site: Site, a: Building, b: Building, plan: Mapping[str, Any], *, s
             said["drive_ft"] = round(opening.length - 1.2, 1)
     if mouths != 1:
         out.append(f"the car park opens on {mouths} street lines, not one")
+    if site.back is not None and site.back.intersection(bodies).area > TOUCH_SQFT:
+        out.append("a building stands in the deep back yard")
     limit = get("setback_front_max_ft")
     if asked.get("front_max") and limit is not None:
         # Every street the first building meets it on, and it meets it on each
@@ -535,6 +558,190 @@ def _own_outdoor(body: Any, home: int, taken: Any, lot: Any, n: rules8.EightHome
     return False
 
 
+# --- what an ordinary lot meets at the assign step ------------------------------
+
+
+def unproven_ground(tlid: str, lot: Any) -> str | None:
+    """Why the lot's extra ground is not proven: the map draws it well past the
+    county's record and nobody read it as sound (:mod:`flats.ingest.recorded_area`).
+    One building may stand clear of the doubt; two and a car park are not tried."""
+    from flats.ingest import recorded_area
+
+    held, read = _records()
+    key = tlid.rstrip()
+    recorded, reading = held.get(key), read.get(key)
+    if recorded is None or lot.area <= recorded_area.OVER * recorded or (reading is not None and not reading.lost):
+        return None
+    return f"the map draws {lot.area:,.0f} sq ft and the county records {recorded:,.0f}"
+
+
+@functools.lru_cache(maxsize=1)
+def _records() -> tuple[Mapping[str, float], Mapping[str, Any]]:
+    from flats.ingest import recorded_area
+
+    return recorded_area.records(), recorded_area.load()
+
+
+@dataclasses.dataclass(frozen=True)
+class Windows:
+    """One building's street walls. ``short``: why they do not pass, or None.
+    ``end``: the wall home 1's door would stand on (its two ends and the way out of
+    it), where they pass only with the side-door building; else None. ``turned``: they
+    pass with the front doors on the long wall the screen did not stand them on."""
+
+    short: str | None = None
+    end: tuple[Any, tuple[float, float]] | None = None
+    turned: bool = False
+    #: How far the steps on that wall run out, ft.
+    run_ft: float = 0.0
+
+
+def windows(s: Any, plan: Mapping[str, Any], row: Mapping[str, Any], terrain: Any) -> Windows:
+    """The place's window rule (:mod:`flats.ingest.window_check`) on the building of
+    ``s``, drawn as ``plan``: on every reading of the lot's street lines, and with no
+    building option but the approved ones. Not judged is short. Where no code picks
+    the wall its front doors stand on, either long wall will do, if its doors and
+    steps are read there too (:func:`other_face`)."""
+    from flats.ingest import quadfit
+
+    asked = {**quadfit.row_for(s), "drawing": json.dumps(plan, default=float)}
+    got = _windows(asked, row, terrain)
+    if got.short and (facts := other_face(s, terrain)) is not None:
+        other = _windows({**asked, "foundation_cap": json.dumps(facts, default=float)}, row, terrain)
+        if not other.short:
+            return dataclasses.replace(other, turned=True, run_ft=step_run_ft(SimpleNamespace(foundation=facts)))
+    return got
+
+
+def other_face(s: Any, terrain: Any) -> dict[str, Any] | None:
+    """The foundation facts of ``s``'s building with its front doors on its other long
+    wall, turned end for end where it stands; None where a code or a measurement does
+    not let them stand there. Which wall they are on is a choice only where no
+    entrance has to face the street (rulings.yaml ``2026-11-20-front-doors-face-parking``)."""
+    from flats.foundation import doors
+    from flats.foundation.frame import frame
+    from flats.ingest import foundation_cap, quadfit
+
+    was, name = s.foundation or {}, "entrance_faces_street"
+    if terrain is None or was.get("door_face") not in (doors.STREET, doors.AWAY) or was.get("door_face_rule") in (doors.REQUIRED, doors.STREET_END):
+        return None
+    values = s.rules.values
+    if name not in values:
+        return None
+    inputs = quadfit.cap_inputs(s)
+    fr = frame(s.drawing["building"], inputs["streets"]())
+    wall = (fr.bl, fr.br) if was["door_face"] == doors.STREET else (fr.fl, fr.fr)
+    # Asked as a building whose doors must face a street that runs along that wall.
+    at = dataclasses.replace(s, rules=dataclasses.replace(
+        s.rules, values={**values, name: dataclasses.replace(values[name], value="required")}))
+    facts = foundation_cap.facts_of(at, terrain=terrain, **{**inputs, "streets": lambda: ((*wall[0], *wall[1]),)})
+    if not foundation_cap.clear_of(facts) or str(facts.get("best"))[:1] != str(was.get("best"))[:1]:
+        return None
+    face = doors.AWAY if was["door_face"] == doors.STREET else doors.STREET
+    return {**facts, "door_face": face, "door_face_rule": was["door_face_rule"]}
+
+
+def _windows(asked: Mapping[str, Any], row: Mapping[str, Any], terrain: Any) -> Windows:
+    from flats.ingest import window_check as wc
+
+    rules, designs, ground, swap = _window_rules(terrain)
+    end = None
+    for lines in _line_readings(row):
+        got = wc.check(asked, lines, rules, designs, ground, swap)
+        if got.state in ("passes", "no_rule"):
+            continue
+        if got.state != "misses" or not got.cleared_by(rules.approved):
+            return Windows(wc.said(got))
+        if got.drawn == wc.STANDARD and not dataclasses.replace(got, swap=wc.UNREAD).cleared_by(rules.approved):
+            pose, _ = wc.posed(asked, lines, rules)
+            fr = pose[0]
+            size = math.dist(fr.fl, fr.fr)
+            end = LineString([fr.fl, fr.bl]), ((fr.fl[0] - fr.fr[0]) / size, (fr.fl[1] - fr.fr[1]) / size)
+    return Windows(None, end)
+
+
+@functools.lru_cache(maxsize=2)
+def _window_rules(terrain: Any) -> tuple[Any, Any, Any, Any]:
+    from flats.ingest import end_door_swap, foundation_cap
+    from flats.ingest import window_check as wc
+
+    read = terrain is not None
+    return (wc.load_rules(), wc.load_glass(), wc.bare_ground(foundation_cap.dem_of(terrain)) if read else None,
+            end_door_swap.reader(terrain) if read else None)
+
+
+def _line_readings(row: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """The lot's lines as the assign step's window check reads them
+    (:func:`flats.ingest.window_check.street_table`): the ones with a strip counted
+    as street, and the others too where nobody settled which is right."""
+    from flats.ingest import missed_streets, strip_lines
+    from flats.ingest.window_check import SURE
+
+    names = ("edges_json", "street_kind_json")
+    out = [{k: row.get(k) for k in names}]
+    other = row.get(strip_lines.OPEN)
+    if other and row.get(missed_streets.KIND) not in SURE:
+        out.append({k: other.get(k) for k in names})
+    return [x for i, x in enumerate(out) if x not in out[:i]]
+
+
+# --- a lot with no back line marked -------------------------------------------
+
+
+def back_line(edges: Any, lot: Any) -> tuple[float, float, float, float] | None:
+    """The line farthest from the street on a lot whose outline marks no back line,
+    so a back yard is asked of it: the rear line is the one "opposite" the front, on
+    an odd shape "most nearly" so. None where one is marked, on a triangle, which has
+    none (``portland/33.910.definitions.txt#L776-L778``), and where the lot fronts
+    streets that run two ways or lie at each end of it."""
+    from flats.geom.edges import EdgeClass, bearing_delta
+
+    if edges is None or edges.rear_lines or any(e.cls is EdgeClass.rear for e in edges.edges):
+        return None
+    fronts = [e for e in edges.edges if e.cls is EdgeClass.front]
+    sides = [e for e in edges.edges if e.cls is EdgeClass.side and e.length_ft >= 10.0]
+    triangle = lot.geom_type == "Polygon" and len(lot.simplify(1.0).exterior.coords) == 4
+    if not fronts or not sides or triangle:
+        return None
+    if any(bearing_delta(fronts[0].bearing_deg, e.bearing_deg) > ONE_STREET_DEG for e in fronts):
+        return None
+    if _both_ends(fronts, lot):
+        return None
+    street = _union(LineString([(e.x1, e.y1), (e.x2, e.y2)]) for e in fronts)
+    far = max(sides, key=lambda e: street.distance(Point((e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2)))
+    return far.x1, far.y1, far.x2, far.y2
+
+
+def _both_ends(fronts: Sequence[Any], lot: Any) -> bool:
+    """Whether the lot's middle lies between two of its street lines."""
+    c, longest = lot.centroid, max(fronts, key=lambda e: e.length_ft)
+    nx, ny = -(longest.y2 - longest.y1), longest.x2 - longest.x1
+    sides = {((e.x1 + e.x2) / 2 - c.x) * nx + ((e.y1 + e.y2) / 2 - c.y) * ny > 0 for e in fronts}
+    return len(sides) == 2
+
+
+def with_back_line(lot: Any) -> tuple[Any, bool]:
+    """``lot``, in each of its readings, with :func:`back_line` for its rear line, and
+    whether any was drawn: the envelope and the car park's share of a deep back yard
+    then read it as they read s4's own (:attr:`flats.geom.edges.LotEdges.rear_lines`)."""
+
+    def one(x: Any) -> tuple[Any, bool]:
+        line = back_line(x.edges, x.lot_geom) if x.lot_geom is not None else None
+        return (x, False) if line is None else (dataclasses.replace(x, edges=dataclasses.replace(x.edges, rear_lines=(line,))), True)
+
+    first, drew = one(lot)
+    second, also = one(lot.second) if lot.second else (lot.second, False)
+    return dataclasses.replace(first, second=second), drew or also
+
+
+def back_yard(s: Any) -> Any:
+    """The ground of the deep back yard on ``s``'s lot, or None where the place asks
+    none of it (Portland's quarter of the depth, :mod:`flats.ingest.rear_half`)."""
+    from flats.ingest import rear_half
+
+    return None if rear_half.share_cap(s) is None else rear_half.yard(s)
+
+
 # --- the search --------------------------------------------------------------
 
 
@@ -588,13 +795,18 @@ class _Screener:
         return dict(rules=rules, policy=w["policy"], relief=w["relief"], step_deg=w["step_deg"],
                     roads=w.get("roads"), terrain=w.get("terrain"))
 
+    def plain(self, lot: Any, design: Any, rules: Any) -> Any:
+        """The building's own search, before the finer checks."""
+        self.count += 1
+        (s,) = self.q._screen_lot_plain(self.fresh(lot), [design], **self._kw(rules))
+        return s
+
     def quick(self, lot: Any, design: Any, rules: Any) -> tuple[str, ...]:
         """What the building misses before the finer checks, empty short of RED:
         a miss is not worth the whole screen."""
         from flats.score.flags import Colour
 
-        self.count += 1
-        (s,) = self.q._screen_lot_plain(self.fresh(lot), [design], **self._kw(rules))
+        s = self.plain(lot, design, rules)
         return self.short(s) or ("red",) if s.signed.colour is Colour.red else ()
 
     def full(self, lot: Any, design: Any, rules: Any) -> Any:
@@ -694,6 +906,8 @@ def tried(row: Mapping[str, Any], worker: Mapping[str, Any]) -> Answer:
         return Answer(4, "street_unread", ("the lot's lines are not measured",))
     if lot.split.pieces or lot.split.unresolved:
         return Answer(4, "two_zones")
+    if doubt := unproven_ground(str(row["TLID"]), lot.lot_geom):
+        return Answer(4, "ground_unproven", (doubt,))
     (design,) = worker["designs"]
     area = lot.lot_geom.area
     n = rules8.numbers(str(row["zone"]), area)
@@ -714,6 +928,8 @@ def tried(row: Mapping[str, Any], worker: Mapping[str, Any]) -> Answer:
     base = worker["rules"]
     best = Answer(4, "first_building")
     site: Site | None = None
+    lot, unmarked = with_back_line(lot)
+    back = back_yard(q8.plain(lot, eight, _Eight(base, _car_park_rules(n, drives[0])))) if unmarked else None
 
     def keep(new: Answer) -> None:
         nonlocal best
@@ -728,7 +944,7 @@ def tried(row: Mapping[str, Any], worker: Mapping[str, Any]) -> Answer:
             sides = _sides(Site(lot.lot_geom, n.zone, streets, None, n), (wide, deep))
             seen: set[str] = set()
             for side, off in sides:
-                here = keep_off(lot, off, "ground kept for the second building")
+                here = keep_off(keep_off(lot, off, "ground kept for the second building"), back, "the deep back yard")
                 if missed := q8.quick(here, shape, first_rules):
                     keep(Answer(4, "first_building", missed))
                     if not side:
@@ -740,6 +956,10 @@ def tried(row: Mapping[str, Any], worker: Mapping[str, Any]) -> Answer:
                 if not q8.green(a) or body is None or paved.is_empty:
                     keep(Answer(4, "first_building", q8.short(a)))
                     continue
+                glazed = windows(a, plan, row, worker.get("terrain"))
+                if glazed.short:
+                    keep(Answer(4, "first_building", (glazed.short,)))
+                    continue
                 if not turns_asked(a):
                     keep(Answer(4, "first_building", (TURNS_UNASKED,)))
                     continue
@@ -749,8 +969,8 @@ def tried(row: Mapping[str, Any], worker: Mapping[str, Any]) -> Answer:
                 if lot.utility is not None and lot.utility.stands_on(plan):
                     keep(Answer(4, "first_building", ("the first building or its car park is on a pipe or power line",)))
                     continue
-                site = Site(lot.lot_geom, n.zone, streets, a.rules, n, tuple(mark["districts"] or ()))
-                got = _second(q8, lot, none, base, site, a, body, paved, plan)
+                site = Site(lot.lot_geom, n.zone, streets, a.rules, n, tuple(mark["districts"] or ()), back)
+                got = _second(q8, lot, none, base, site, a, body, paved, plan, glazed)
                 if got.homes == n.homes:
                     return dataclasses.replace(got, how=f"{SHARED}, {side or 'nearest the street'}", screens=q8.count)
                 keep(got)
@@ -807,7 +1027,7 @@ def _no_drive(lot: Any) -> Any:
     return dataclasses.replace(one(lot), second=lot.second and one(lot.second))
 
 
-def _second(q8: _Screener, lot: Any, none: Any, base: Any, site: Site, a: Any, body: Any, paved: Any, plan: Mapping[str, Any]) -> Answer:
+def _second(q8: _Screener, lot: Any, none: Any, base: Any, site: Site, a: Any, body: Any, paved: Any, plan: Mapping[str, Any], glazed: Windows) -> Answer:
     """The second building on what the first and the car park leave."""
     n = site.numbers
     run_a = step_run_ft(a)
@@ -833,7 +1053,7 @@ def _second(q8: _Screener, lot: Any, none: Any, base: Any, site: Site, a: Any, b
         for name, put, more in ways:
             closed = _union((
                 body.buffer(max(n.separation_ft, 0.0 if run_b < 7 else run_a + run_b), join_style="mitre"),
-                paved.buffer(run_b, join_style="mitre"), shaded, more,
+                paved.buffer(run_b, join_style="mitre"), shaded, more, site.back,
             ))
             here = _no_drive(keep_off(lot, closed.intersection(lot.lot_geom.buffer(5.0)), "the first building and its car park"))
             rules = _Eight(base, put, far)
@@ -850,21 +1070,44 @@ def _second(q8: _Screener, lot: Any, none: Any, base: Any, site: Site, a: Any, b
             if missed or second is None:
                 keep(name, "second_building", missed or ("the second building is not drawn",))
                 continue
+            # With the shared car park on its drawing: a door on its end must clear it.
+            cars = {k: plan[k] for k in ("court", "lane", "drive") if plan.get(k)}
+            theirs = windows(b, {**shown, **cars}, q8.row, q8.worker.get("terrain"))
+            stood = Building(second, max(step_run_ft(b), theirs.run_ft))
             misses, said = together(
-                site, Building(body, run_a), Building(second, step_run_ft(b)), plan,
+                site, Building(body, run_a), stood, plan,
                 stalls=n.homes, asked={"front_max": a.facts.front_max_reach is None or any(a.facts.front_max_reach)},
             )
             if lot.utility is not None and lot.utility.stands_on(shown):
                 misses.append("the second building is on a pipe or power line")
+            if theirs.short:
+                misses.append(f"the second building: {theirs.short}")
+            misses += _end_door_misses((glazed, Building(body, run_a)), (theirs, stood), paved)
             misses += _drive_misses(site, said)
             misses += _hose_misses(q8, lot, body, second, n, said, truck[0] if truck else None)
             if not away and swept(body, lines[0], lot.lot_geom).intersection(second).area > TOUCH_SQFT:
                 misses.append("the second building's front door has the first building before it")
+            if theirs.turned:
+                said["second_doors_turned"] = True
             if not misses:
                 return Answer(n.homes, None, (), name, plan, shown, said)
             keep(name, "both_together", misses, shown, said)
     best = next((x for x in held.values() if x.why == "both_together"), next(iter(held.values())))
     return dataclasses.replace(best, detail=tuple(f"{k}: {', '.join(x.detail)}" for k, x in held.items()))
+
+
+def _end_door_misses(one: tuple[Windows, Building], two: tuple[Windows, Building], paved: Any) -> list[str]:
+    """A building that has its windows only with a door on its end needs those steps
+    clear of the other building, its steps and the cars. The reader that shows the
+    door stands knows nothing of the other building."""
+    out = []
+    for (glazed, own), (_, other) in ((one, two), (two, one)):
+        if glazed.end is None:
+            continue
+        ground = _outward(*glazed.end, own.run_ft)
+        if ground.intersection(_union((other.body, steps_ground(other.body, other.run_ft), paved))).area > TOUCH_SQFT:
+            out.append("a door on the end of one building has no room for its steps")
+    return out
 
 
 def _screened(q8: _Screener, lot: Any, design: Any, rules: Any) -> tuple[tuple[str, ...], Any]:
@@ -1004,5 +1247,5 @@ def answer(row: Mapping[str, Any], worker: Mapping[str, Any]) -> list[dict[str, 
     return [got.record(row, time.time() - t0)]
 
 
-__all__ = ["LEDGER", "MARK", "OUT", "Answer", "Building", "Site", "answer", "car_turns", "mark_rows", "maps_at",
-           "start_worker", "together", "tried", "work_chunk"]
+__all__ = ["LEDGER", "MARK", "OUT", "Answer", "Building", "Site", "Windows", "answer", "back_line", "car_turns", "mark_rows",
+           "maps_at", "other_face", "start_worker", "together", "tried", "unproven_ground", "windows", "work_chunk"]

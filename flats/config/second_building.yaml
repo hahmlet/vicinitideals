@@ -110,6 +110,12 @@ numbers:
     says: on any other street
     cites:
       - {cite: "or/multnomah/portland/trn-10.40.txt#L178", quote: "width between 20 feet and 24 feet is allowed"}
+  driveway_max_ft:
+    value: 24
+    says: widest driveway, on any street
+    cites:
+      - {cite: "or/multnomah/portland/trn-10.40.txt#L178", quote: "width between 20 feet and 24 feet is allowed"}
+      - {cite: "or/multnomah/portland/trn-10.40.txt#L188", quote: "Width 20 feet minimum to 24 feet maximum"}
   driveway_max_stalls:
     value: 10
     says: the most stalls the 10 ft driveway may serve
@@ -297,6 +303,7 @@ keeps_four:
   plan_district_unread: {says: "this plan district was not read for eight homes"}
   map_unread: {says: "the zoning map could not be read for this lot"}
   two_zones: {says: "the lot lies in more than one zone"}
+  ground_unproven: {says: "the map draws the lot larger than the county records, and nobody has settled which is right"}
   street_unread: {says: "how busy the street is could not be read"}
   first_building: {says: "the first building does not fit under the rules for eight homes"}
   second_building: {says: "no room for a second building with its parking"}
