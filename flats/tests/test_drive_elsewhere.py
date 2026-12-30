@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import math
 from types import SimpleNamespace
 
 import pytest
@@ -116,6 +117,25 @@ def test_two_streets_read_as_one_bend_keep_their_own_classes(corpus, policies, c
     for needs, worth in (((), True), (((0.0, 90.0),), quiet and busy), (((190.0, 95.0),), True)):
         lot = dataclasses.replace(s.lot, driveway_spacing_at=((frontage, "clear", needs),))
         assert de.worth_trying(s, lot, BY) is worth
+
+
+def test_a_stretch_as_wide_as_the_plans_own_drive_is_worth_a_search(corpus, policies) -> None:  # noqa: F811
+    """FOLLOWUPS 624: 1N2E29BA  -10300 clears on the last 14 ft of its street.
+    Its 12 ft lane fits there, but only a 20 ft stretch was ever looked at, so
+    the plan was never stood there."""
+    s = _plan(corpus, policies, lane_x=78, at=AT)
+    own = de.own_drive_ft(s)
+    assert own == 12.0
+    frontage = tuple((e.x1, e.y1, e.x2, e.y2) for e in s.lot.edges.edges if e.cls is EdgeClass.front)
+    long = sum(math.dist(line[:2], line[2:]) for line in frontage)
+
+    def lot(room: float):
+        return dataclasses.replace(s.lot, driveway_spacing_at=((frontage, "clear", ((0.0, long - room),)),))
+
+    assert de.worth_trying(s, lot(14.0), BY, own) is True
+    assert de.worth_trying(s, lot(own - 1.0), BY, own) is False
+    # A search that may move a plan GREEN as it stands still asks the full 20 ft.
+    assert de.worth_trying(s, lot(14.0), BY) is False
 
 
 @pytest.mark.parametrize(
