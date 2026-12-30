@@ -32,6 +32,14 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   before a building permit issues. It sets what the document says, not what may be built. No
   distance in it.
 
+  READ AND NOT ENCODED: Chapter 33.815, Conditional Uses. Fetched 2026-12-30 for lots inside a
+  college''s or church''s own site (FOLLOWUPS 609). It is the review for a "CU" cell of the use tables
+  ("Most Community Service uses are regulated by Chapter 33.815"); the pod''s permission is the
+  Household Living and housing-type rows the zone blocks read. 33.815.105 is the approval criteria of
+  that review in residential zones, and 33.815.040 exempts institutional uses from the maximum transit
+  street setback. What it says of ground inside such a site (33.815.txt#L171-L193) is asked of the lot
+  at the assign step (flats/config/owner_records.yaml), and is no cell of this file.
+
   A USE PROHIBITION ON THIS EXACT BUILDING, READ 2026-09-09. ASKED SINCE 2026-12-30 AT THE ASSIGN
   STEP, off the city''s own map of who keeps up each street (flats/ingest/maintained_street.py,
   FOLLOWUPS 608); it is no cell of this file, and what follows is why it could not be one. PCC 33.110.240.E opens
@@ -6017,12 +6025,6 @@ crossrefs:
       Title 30, Affordable Housing, cited for the affordability level that earns a bonus floor
       area or density option (33.110.txt#L496, L1510; 33.846.txt). A bonus this screen never
       grades against.
-  "33.815":
-    outcome: other_path
-    note: >-
-      Conditional Uses: "Most Community Service uses are regulated by Chapter 33.815" and the
-      review process for any "CU" use-table cell (33.120/33.120.100.txt). The pod's permission is
-      the Household Living / housing-type rows the zone blocks read.
   "33.237":
     outcome: other_building
     note: >-
@@ -6112,22 +6114,12 @@ crossrefs:
       Planned Development Review, cited from the Johnson Creek Basin plan district for a planned
       development (33.537.110.txt#L27,L39). The pod is not placed as a planned development (the
       33.270 ruling above).
-  "33.815.105":
-    outcome: other_path
-    note: >-
-      The approval criteria "for other conditional uses in residential zones, found in
-      33.815.105" (33.515.130.txt#L18-L19). Reached only from a conditional-use cell.
   "33.677.300":
     outcome: other_path
     note: >-
       Property line adjustments: footnote [2] to Table 110-3 prints its own figures for an R5 lot
       adjusted under 33.677.300 (36 ft wide, 1,600 sq ft; 33.110.txt#L391-L393). 33.677 is the
       procedure that makes such a lot; the screen takes the lot as it stands.
-  "33.815.040":
-    outcome: other_building
-    note: >-
-      An exemption from the maximum transit street setback inside 33.110.270 Institutional
-      Development Standards (33.110.txt#L1789). Institutional uses only.
   "17.107":
     outcome: other_path
     note: >-

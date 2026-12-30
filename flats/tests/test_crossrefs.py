@@ -851,6 +851,12 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         "or/clackamas/happy-valley/amended/ord607.txt",
         "or/clackamas/milwaukie/amended/ord2267.txt",
         "or/clackamas/milwaukie/amended/ord2269.txt",
+        # The 2027 codes on the west side and in Portland (FOLLOWUPS 612, 2026-12-30): the
+        # adopting ordinances themselves, stored to be read before their dates.
+        "or/multnomah/portland/amended/ord192252.txt",
+        "or/washington/_unincorporated/amended/ord919.txt",
+        "or/washington/_unincorporated/amended/ord920.txt",
+        "or/washington/hillsboro/amended/ord6524.txt",
         "or/washington/beaverton/wc.beaverton-upaa.txt",
         # ORS 197A.400 and 197A.140-146 left this set 2026-12-05 (rel17 coverage pack):
         # library-242a cut them into or/197A/ section files, each claiming its number.
