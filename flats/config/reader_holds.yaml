@@ -503,3 +503,5 @@ lots:
   "32E06DD00200": {item: 632, why: "A long building reaches about 18 feet onto this lot from the lot next door. It may be only a barn, and nobody has seen it from the street, so the lot is not shown to be one that can be cleared alone"}
   "1S1E12DB  -02900": {item: 632, why: "A garage stands across the line to the church's lot next door. It may serve the church, so the lot is not shown to be one that can be cleared alone"}
   "1S2E17DB  -08300": {item: 632, why: "One aerial photo shows the house reaching 5 to 6 feet over the line to the vacant lot next door and another shows 1 foot, so the lot is not shown to be one that can be cleared alone"}
+  # 4519-4541 SE 104th Ave (batch 5, Read-42K, 2026-12-30; ruling 2026-12-23-others-way-off-the-lot); the strip goes into others_ways.csv in rel43.
+  "1S2E15BB  -15300": {item: 631, why: "The apartments next door, 10317 SE Pardee St, park and drive up to about 13 feet over the line, on the narrow leg of this lot that our drive uses. Whether they have a right to it is not known"}
