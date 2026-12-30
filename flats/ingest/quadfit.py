@@ -23176,12 +23176,15 @@ def build_fire_roads(
     # (FOLLOWUPS 540).
     rough = street_surface.Beside.of(edges)
     # And the dead ends on private lots an aerial was looked at for
-    # (FOLLOWUPS 587); their measured widths are in the thin paving above.
+    # (FOLLOWUPS 587); their measured widths are in the thin paving above. A
+    # stretch on a private lot whose paving no record and no look gives is held
+    # until one does (rulings.yaml 2026-12-30-unmeasured-private-lane).
     ends = private_lanes.Ends()
+    measured = private_lanes.measured(edges)
     by_ft: dict[Any, Any] = dict(fire_roads.build_all(
         lines, kinds, links, polys, private, lengths=ruled.lengths, release=ruled.release,
         row_ft=ruled.row_ft, edges=edges, thin=narrow_paving.thin(edges, fire_roads.MIN_WIDTH_FT, wide=wide),
-        rough=rough, ends=ends,
+        rough=rough, ends=ends, measured=measured,
     ))
     # A place whose fire authority prints a wider road reads a cut of its own
     # at that width (fire_roads.yaml narrow_row.clear_ft_by_layer: Canby's
@@ -23190,7 +23193,7 @@ def build_fire_roads(
         for ft, pieces in fire_roads.build_all(
             lines, kinds, links, polys, private, lengths=fts, release=ruled.release,
             row_ft=row_ft, edges=edges, paved_ft=clear_ft, thin=narrow_paving.thin(edges, clear_ft, wide=wide),
-            rough=rough, ends=ends,
+            rough=rough, ends=ends, measured=measured,
         ).items():
             by_ft[(ft, row_ft)] = pieces
     for ft, pieces in by_ft.items():
