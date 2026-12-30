@@ -56,8 +56,11 @@ ON_LINE_FT = 1.5
 #: A centreline this deep in the block's ground is a road drawn over it.
 DEEP_FT = 6.0
 #: No lot line further than this from every centreline is read by
-#: :func:`joint_ranks`: the outside corner of a bend in a 60 ft street.
-JOINT_REACH_FT = 45.0
+#: :func:`joint_ranks`: the reach every other reading takes a street from
+#: (:data:`flats.geom.corridor.FRONT_REACH_FT`). A 60 ft street's square bend
+#: puts its outside corner 42 ft off; a centreline drawn round the bend, 48
+#: (1S2E04DB  -00400 SE Mill St, 1N2E35AB  -06800 NE 135th Ave).
+JOINT_REACH_FT = 60.0
 
 
 @dataclasses.dataclass(frozen=True)

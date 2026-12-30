@@ -2291,10 +2291,12 @@ def _cut(chain: Sequence[Edge], start: float, stop: float) -> tuple[Edge, ...]:
 
 def partial_reading(
     chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRules, seen: list[int] | None = None
-) -> tuple[tuple[Edge, ...], str, bool] | None:
+) -> tuple[tuple[Edge, ...], str | None, bool] | None:
     """A frontage only part of which a street runs beside, read on that part
     alone (FOLLOWUPS 297 (a) and (b); lane proposal :data:`PARTIAL_RULING`):
-    ``(stretch, class, private)``, or None where it is not so read.
+    ``(stretch, class, private)``, or None where it is not so read. On an entry
+    with ``private_roads`` (Portland) the class of a private road's stretch is
+    None: the code reaches no drive there, so only where the drive goes is read.
 
     Each line of the chain is read as :func:`chain_class` reads it; a line
     that reads no class is read point by point (the same sample points
@@ -2339,7 +2341,7 @@ def partial_reading(
             return None
         drawn = [] if lines and untyped_read and all(cmap.untyped[i] for i in lines) else list(lines)
         if cmap.types[s] in PRIVATE_TYPES and not drawn:
-            return bad if rules.private_class is None else ("private",)
+            return bad if rules.private_class is None and rules.private_roads is None else ("private",)
         r, if_agreed = _drawn_rank(s, list(lines), cmap)
         return bad if r is None else ("rank", r, if_agreed)
 
@@ -2419,8 +2421,9 @@ def partial_reading(
         return None
     if hi - lo < PASS_APRON_FT + 2 * PASS_INSET_FT:
         return None
+    cls: str | None
     if private:
-        cls = rules.private_class.word  # type: ignore[union-attr]
+        cls = rules.private_class.word if rules.private_class is not None else None
     else:
         cls = rules.class_of_rank(max(ranks), spec)
         if cls is None:
@@ -3280,6 +3283,15 @@ def read_lot(
             if got_part is None:
                 continue
             stretch, part_cls, on_private = got_part
+            if part_cls is None:
+                # A private road beside part of the lot line, where no rule
+                # reaches a drive off one (``private_roads``): the drive
+                # stays on the stretch the road runs beside.
+                private.add(i)
+                partial[i] = sum(e.length_ft for e in chain)
+                whole_of[i] = lines_of(chain)
+                chains[i] = stretch
+                continue
             if rules.industrial is not None and part_cls not in rules.frontage and (
                 industrial or NO_INDUSTRIAL_READ
             ).may_be(network, frontage_lines(stretch, network)):
@@ -3378,6 +3390,11 @@ def read_lot(
         every_spot: list[bool] = []
         if i in private:
             got, said = CLEAR, "private road or drive: no driveway cut into a public street"
+            if i in partial:
+                said = (
+                    f"read on the {sum(e.length_ft for e in chain):.0f} ft of a {partial[i]:.0f} ft frontage "
+                    f"a street runs beside ({PARTIAL_RULING}): {said}"
+                )
         elif cls is None:
             got, said = UNREAD, ("may be an industrial street" if i in maybe_industrial else "street class not read")
         elif i in jointed:
