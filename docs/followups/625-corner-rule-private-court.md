@@ -1,3 +1,5 @@
 # 625. The corner driveway rule counts a neighbour's private court as a street
 
 From 622 (`../vicinitideals-worktrees/own-street-drive-622.handoff.md`), 2026-12-30. Where a code makes a corner lot take its driveway from the lower-class street, the screen counts the private court of the plat next door as that street, though the lot has no right to it. The lot's own street is then not allowed. 4 of 619's 19 lots stay YELLOW for this. To do: leave out of the corner rule any private court the lot does not belong to (619's test), read the code's words on "street" in each place first, count the YELLOW and RED lots it frees.
+
+**Measured 2026-12-30, not built** (../vicinitideals-worktrees/corner-court-625.handoff.md). Seven codes mean public streets only (Portland, Wilsonville, Tualatin, Canby, Cornelius, Molalla, unincorporated Clackamas); 13 count private streets or conflict. Of 185 lots tried 3 turn GREEN (13331 SE Harold St, 5203 SE 111th Ave, 4755 SE 104th Ave), 1 RED turns YELLOW; four RED lots of 7 to 62 acres untried. Trial change kept at 11eb7034a on flats/corner-court-625.
