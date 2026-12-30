@@ -20,6 +20,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 - **Selling the homes one by one in Portland:** from January 1, fourplexes on commercial and mixed-use land can no longer use the simple route to split into four for-sale lots. They can still be built, and sold as condos. 569 greens are on such land. Add a note and a filter for it? Pick: yes, no colour change.
 - **A driveway to one house beside our building:** does it count as a street, so that our wall facing it needs windows? 166 greens depend on it, such as 6511 SE Queen Rd and 7872 SE Southgate St, Milwaukie. Pick: no, they stay green.
 - **Trim material:** wood or fibre cement? Other kinds, such as PVC, foam or pressed wood, run into limits in some cities. Pick: wood, because the codes name it outright.
+- **Lots inside a church's approved site in Portland:** 60 greens, such as 5431 NE 20th Ave and 3728 SE 34th Ave; about 16 cost $100,000 a home or less. Four homes there need either a city review or the lot formally separated from the church's site, and nobody has read the church's approvals. Turn them yellow? Pick: yes. Church land stays in the screen either way.
 
 ## For you to do, when you like
 
