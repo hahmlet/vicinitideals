@@ -749,7 +749,8 @@ lots:
   "22E16BC01000": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
   "22E19BC03101": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
   "22E19BD03500": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
-  # Once a car lot, or fuel tanks on the state list (FOLLOWUPS 621, 2026-12-30). Steph is asked whether the ground question holds them.
+  # Once a car lot, or fuel tanks on the state list (FOLLOWUPS 621, 2026-12-30). The first eleven wait for Steph's answer. The other twelve were seen
+  # as car trades on old photos or lists; flats/config/car_trade.yaml carries them from rel43 on.
   "1N1E26CC  -03300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
   "1N1E36CB  -12500": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
   "1N1W12AA  -15000": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
@@ -761,3 +762,25 @@ lots:
   "1N1E22DA  -13900": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
   "1S2E17BA  -12700": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
   "1S2E08DD  -00100": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1E15AD  -11300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: rows of parked cars on the 1996 photo where the building is now; 3 tanks on the state list."}
+  "1N1E15BD  -09100": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: 20 or more cars packed round the building on the 2012 photo, a bicycle shop now; the county calls it a shop or garage; 4 tanks on the state list."}
+  "1N1E21BA  -01300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: laid out as a gas station on a corner on the 1975 photo, apartments now; 5 tanks on the state list."}
+  "1N1E22BA  -04600": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop yard with trucks, trailers and a bus on the photos from 1990 to 2024; the county calls it a shop or garage."}
+  "1N1E22DC  -00800": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a bare yard with a row of trucks or containers on the 1996 photo, apartments now; 2 tanks on the state list."}
+  "1N1E27DB  -05300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a yard full of scrap on the 1990 and 1996 photos and of vehicles in 2006 and 2012; the county calls it a shop or garage."}
+  "1N2E19BD  -12400": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: workshops round a yard with trucks on every photo from 1996; the county calls it a shop or garage."}
+  "1N2E30DD  -17300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a small building with cars parked in rows on both sides of it on the 1960 and 1975 photos, food carts now; 1 tank on the state list."}
+  "1N2E33CD  -16700": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: cars and wrecks packed behind the building on the 1990 to 2012 photos; 2 tanks on the state list."}
+  "1S1E12BB  -01300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: rows of cars in front of a workshop on the 1990 to 2006 photos, apartments now; 1 tank on the state list."}
+  "1S2E16CC  -09700": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with four trucks lined up on the 1990 photo; the county calls it a shop or garage."}
+  "1S2E20BC  -02500": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with a few old vehicles and scrap in the yard on the 2006, 2012 and 2024 photos; the county calls it a shop or garage."}
+  # Drawn longer than the sides the county's tax map prints, and the plan needs the extra feet (FOLLOWUPS 623, 2026-12-30).
+  "1S1E30CA  -00800": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 123 ft, drawn 127.4 and 128.2), and the plan does not fit without the extra feet."}
+  "1N2E35BD  -02900": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 70 and 71.58 ft, drawn 76.6 and 76.2), and the plan does not fit without the extra feet."}
+  "1N2E34BC  -01400": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 138.68 ft deep, drawn 140.5), and the plan does not fit without the extra feet."}
+  "1N2E34BC  -05200": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 140.59 ft deep, drawn 141.9), and the plan does not fit without the extra feet."}
+  "1N2E34BA  -03400": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 70 ft and 3 ft, drawn 73.3 and 74.8), and the plan does not fit without the extra feet."}
+  "1N1E24CB  -18100": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 125.8 and 76.69 ft, drawn 127.3 and 78.2), and the plan does not fit without the extra feet."}
+  "1S2E16CD  -01700": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (the row prints 100 ft deep and the county records 80 by 100, drawn 103.5 and 104.4), and the plan does not fit without the extra feet."}
+  "22E19AB07200": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 100 ft, drawn 102.6), and the plan does not fit without the extra feet."}
+  "21E02DA00700": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 158.00 ft, drawn 160.2), and the plan does not fit without the extra feet."}
