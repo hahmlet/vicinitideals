@@ -16,3 +16,5 @@ PCC 33.110.265.E (33.110.txt L1432-L1437): triplexes and fourplexes are prohibit
 **NE Brazee checked (city layer 56):** the city owns the land under every street there. Brazee from 102nd to 108th is marked privately maintained (paved 20 ft from 102nd to about 532 ft east of 105th, gravel 22 ft just west of 108th); from 108th to 111th the city maintains it (28 ft). Pieces of 102nd, 104th to 107th, Russell, Morris, Thompson, San Rafael and Bell are private upkeep too.
 
 **STEPH 2026-12-30: "Yellow".** The 171 are held in rel40; the register entry of 2026-09-30 is narrowed. Next: read layer 56 at the assign step for every Portland R-zone lot.
+
+**Built 2026-12-30** (hand-off `../vicinitideals-worktrees/maintained-street-608.handoff.md`). R20 to R2.5, Portland and the county pockets under its code. Coordinator calls: 20 ft of street line facing a maintained street passes (the code gives no length); a street kept up by Milwaukie does not count, because the rule names Portland, the counties and the state only. 41 more GREENs go YELLOW, 5 at $100k a home or less. About 5,470 REDs front only on such streets.
