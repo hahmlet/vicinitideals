@@ -16,9 +16,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 ## Waiting on your answer
 
 - **Gresham:** allow a Gresham-only version with more glass in the back wall and a window in the far end wall, if the price is reasonable? Glass is all that holds back 407 lots there, and Gresham has no greens today. Pick: yes.
-- **Gresham permits:** your test permit's 119 files hold no parking study. From the 29 housing design reviews since 2021, download only the files that could be a parking study, or everything (about 3 GB, one night)? Pick: only the likely ones.
 - **Selling the homes one by one in Portland:** from January 1, fourplexes on commercial and mixed-use land can no longer use the simple route to split into four for-sale lots. They can still be built, and sold as condos. 569 greens are on such land. Add a note and a filter for it? Pick: yes, no colour change.
-- **A driveway to one house beside our building:** does it count as a street, so that our wall facing it needs windows? 166 greens depend on it, such as 6511 SE Queen Rd and 7872 SE Southgate St, Milwaukie. Pick: no, they stay green.
 - **Trim material:** wood or fibre cement? Other kinds, such as PVC, foam or pressed wood, run into limits in some cities. Pick: wood, because the codes name it outright.
 - **Lots inside a church's approved site in Portland:** 60 greens, such as 5431 NE 20th Ave and 3728 SE 34th Ave; about 16 cost $100,000 a home or less. Four homes there need either a city review or the lot formally separated from the church's site, and nobody has read the church's approvals. Turn them yellow? Pick: yes. Church land stays in the screen either way.
 - **One owner has both lots, and the house next door parks or drives across ours:** about 11 lots, such as 4832 SE 80th Ave and 5545 SE 122nd Ave. Yellow, or green with a note? Pick: yellow, because the seller would have to give up that access or move it.
@@ -38,6 +36,8 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Decided 2026-12-30
 
+- A private driveway that serves one home isn't a street, so our wall facing it needs no windows: 166 greens stay green. Five lots in unincorporated Clackamas County stay yellow, because the county's own code calls a drive to even one home a road when it crosses someone else's land.
+- Gresham permits: every file from the 29 housing design reviews is being downloaded (about 1,100 files, 3 GB). Receipts and papers of no future use are then deleted; plans, drawings, decisions, applications and reports are kept.
 - Portland lots whose only street isn't maintained by the city, county or state: yellow (171 lots). The city bans fourplexes there and has renewed the ban for 2027; state law may overrule it.
 - Every building gets 4-inch trim on all windows, in every city (about $210 to $260 a building). Window grids only where a city's rules ask for them, like Oregon City, on the street side only (about $350 to $550 more on a side-door building with one street).
 
