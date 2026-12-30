@@ -34,8 +34,9 @@ YELLOW; it says which aerials to look at before a release. A pair marked
 in ``others_ways.csv`` is not asked at all. That no way is mapped never clears a
 pair, nor does a strip of the neighbour's own under 8 ft, which a car runs over.
 
-It leaves out condominium units and a neighbour that is the same property (same
-street address, or the same sale). Two lots under one building are listed: no
+It leaves out condominium units, a neighbour that is the same property (same
+street address, or the same sale), and an empty neighbour that was sold together
+with another lot beside it which has a street of its own. Two lots under one building are listed: no
 building outline is read here.
 
     python scripts/flats_others_ways.py <taxlots.geojson> <rlis_streets.geojson> \\
@@ -192,8 +193,12 @@ class Maps:
 
     def same_property(self, i: int, j: int) -> bool:
         """Whether two lots share a street address or were sold in one sale."""
-        (a, sale_a, _), (b, sale_b, _) = self.asked[i], self.asked[j]
-        return bool(a and a == b) or bool(sale_a and sale_a == sale_b)
+        a, b = self.asked[i][0], self.asked[j][0]
+        return bool(a and a == b) or self.same_sale(i, j)
+
+    def same_sale(self, i: int, j: int) -> bool:
+        """Whether two lots were sold in one recorded sale."""
+        return bool(self.asked[i][1] and self.asked[i][1] == self.asked[j][1])
 
     def carriers(self, i: int) -> tuple[bool, list[int]]:
         """Whether a mapped way takes lot ``i`` to a road, and the lots it
@@ -259,6 +264,11 @@ def to_look(maps: Maps, green: set[str], streets: STRtree, answered: set[str]) -
         if contact >= OPEN_FT:
             continue
         beside = set(maps.shutting(j))
+        # An empty lot sold with a lot next door that has a street is reached over that one.
+        if not maps.built[j] and not maps.asked[j][2] and any(
+            maps.same_sale(k, j) and maps.contact(k, streets) >= OPEN_FT for k in beside - ours
+        ):
+            continue
         mapped, need = maps.carriers(j)
         only = [k for k in beside if not maps.strip[k] and maps.contact(k, streets) >= OPEN_FT]
         for k in ours & (beside | set(need)):

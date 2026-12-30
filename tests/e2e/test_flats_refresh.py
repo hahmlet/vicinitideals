@@ -14,6 +14,8 @@ Run:
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from playwright.sync_api import Page, expect
 
@@ -65,3 +67,28 @@ def test_a_waiting_copy_shows_its_whole_gate_and_is_not_promoted_here(logged_in_
         expect(form.get_by_role("button", name="Promote over the warning")).to_be_visible()
     else:
         expect(form.get_by_role("button", name="Promote", exact=False)).to_be_visible()
+
+
+def test_the_banner_says_what_changed_in_plain_words_and_the_copy_page_lists_it(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 599: on 2026-12-29 the banner named forty layers by their keys,
+    in red, on every page. It says it in a line now; the list is on this page."""
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots")
+
+    said = " ".join(page.locator("#county-copy-red p, #county-copy-amber p").all_inner_texts())
+    assert not re.search(r"\b[a-z0-9]+_[a-z0-9_]+\b", said), said
+    for code in ("registry_changed", "new_release", "unreachable"):
+        expect(page.locator(f"[data-code='{code}']")).to_have_count(0)
+
+    changed = page.locator("#county-copy-amber p[data-code^='source_']")
+    if not changed.count():
+        page.goto(f"{base_url}/flats/refresh")
+    else:
+        expect(changed.first).to_contain_text("The colours here use our copy")
+        changed.first.get_by_role("link", name="What changed").click()
+        page.wait_for_url(f"{base_url}/flats/refresh#source-check")
+        expect(page.locator("#source-check-table tbody tr").first).to_be_visible()
+    if not page.locator("#source-check").count():
+        pytest.skip("no source check has completed on this instance")
+    expect(page.locator("#source-check")).to_contain_text("What the source check of")
+    assert not re.search(r"\b(zoning|overlay|util|transit|rlis)_", page.locator("#source-check").inner_text())

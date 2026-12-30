@@ -2358,6 +2358,13 @@ class QuadfitLot:
     #: a lot RED on the hose alone (:mod:`flats.ingest.tied_streets`, FOLLOWUPS
     #: 595); what passes on it is held YELLOW.
     nearer_street: bool = False
+    #: The street lines this reading leaves out because only a private road on
+    #: other land makes them (:data:`DOUBTFUL_STREET_KINDS`), and whether the
+    #: hose may start from them all the same. Set only on the second try of a
+    #: past plan the hose missed (:func:`hose_from_every_street`, FOLLOWUPS
+    #: 601); what passes on it is held YELLOW.
+    doubted_streets: tuple[tuple[float, float, float, float], ...] = ()
+    hose_from_doubted: bool = False
     #: The public pipes, easements and power lines near the lot and the ground
     #: they keep a building off (:mod:`flats.geom.utility_ground`, FOLLOWUPS
     #: 514); None where there is none, or nothing read them.
@@ -3917,6 +3924,7 @@ def lot_from_row(
             second = _with_drive_lines(lot_from_row(alt, layers, corridors), row)
             if key == "drives":
                 second = _with_access(second, row)
+            second = dataclasses.replace(second, doubted_streets=_doubted_streets(row))
 
     tier = TIER.get(str(row.get("tier")), Tier.irregular)
     frontage = _finite(row.get("frontage_ft"))
@@ -4207,6 +4215,17 @@ def _with_access(lot: QuadfitLot, row: Mapping[str, Any]) -> QuadfitLot:
     if not any(doubtful):
         bearings = tuple(float(b) for b in json.loads(row.get("front_bearings_json") or "[]"))
     return dataclasses.replace(lot, access=lines, access_bearings=bearings)
+
+
+def _doubted_streets(row: Mapping[str, Any]) -> tuple[tuple[float, float, float, float], ...]:
+    """The street lines s4 read on ``row`` that only a private road on other
+    land, or across the lot itself, makes (:data:`DOUBTFUL_STREET_KINDS`)."""
+    kinds = _street_kinds(row) or []
+    return tuple(
+        (float(e[0]), float(e[1]), float(e[2]), float(e[3]))
+        for e, kind in zip(json.loads(row.get("edges_json") or "[]"), kinds)
+        if len(e) >= 5 and e[4] == STREET_CLASS and kind in DOUBTFUL_STREET_KINDS
+    )
 
 
 def drive_lines_ft(row: Mapping[str, Any]) -> tuple[float, ...]:
@@ -13276,6 +13295,14 @@ def court_setback_settled(
     return out
 
 
+def _strip_stated_ft(s: Screened, lot: QuadfitLot, rules: RuleSet) -> float:
+    """The planted strip the zone's code states for ``s``, whatever ``s`` was read on."""
+    here = s.screened_on or lot
+    config = configure(here.facts, s.design, observed=here.observed)
+    layer_id = here.layer_id or f"or/?/{here.jurisdiction}"
+    return lot_line_buffer_ft(rules.resolve(layer_id, here.zone, config.conditions, lot=config.measures))
+
+
 def _screen_lot_full(
     lot: QuadfitLot,
     designs: Sequence[Design],
@@ -13307,12 +13334,39 @@ def _screen_lot_full(
         ))
 
     def stated(s: Screened) -> float:
-        here = s.screened_on or lot
-        config = configure(here.facts, s.design, observed=here.observed)
-        layer_id = here.layer_id or f"or/?/{here.jurisdiction}"
-        return lot_line_buffer_ft(rules.resolve(layer_id, here.zone, config.conditions, lot=config.measures))
+        return _strip_stated_ft(s, lot, rules)
 
     return strip_held_checked(lot, designs, got, again=unstripped, stated=stated)
+
+
+def strip_turns_checked(
+    s: Screened, lot: QuadfitLot, design: Design, *, rules: RuleSet, again: Callable[[QuadfitLot, Design, Any], Screened]
+) -> Screened:
+    """``s``, the finished answer; where it is RED because its cars cannot turn,
+    alone or with other misses placement decides, in a zone that holds a planted
+    strip off the lot lines, :func:`strip_held_checked`'s second look (FOLLOWUPS
+    601: 1S124AD04300, 1S128DA02200). The strip narrows the court or sets the
+    drive outside it.
+
+    Asked last, of a lot still RED after every search: asked where the other
+    misses are, it took the place of the searches that turn the cars with the
+    strip kept, and drew GREEN lots another plan (1S127CD02900). ``again(lot,
+    design, rules)`` is every search, the car driven on the court it draws, so
+    turning that fails there leaves the RED."""
+    if not _red(s) or not any(b.check == "court_turns" for x in (s.screening, s.signed) for b in x.binds):
+        return s
+    unstripped = _Waived(rules, (STRIP_FIELD,))
+
+    def stated(s: Screened) -> float:
+        return _strip_stated_ft(s, lot, rules)
+
+    if not _strip_held_red(s, lot, stated(s) if _read_waived(s) else None, STRIP_TURNS):
+        return s
+    (out,) = strip_held_checked(
+        lot, [design], [s], stated=stated, placed=STRIP_TURNS,
+        again=lambda marked, some: [again(marked, d, unstripped) for d in some],
+    )
+    return out
 
 
 def _read_waived(s: Screened) -> bool:
@@ -13322,14 +13376,17 @@ def _read_waived(s: Screened) -> bool:
     return facts is not None and bool(facts.strip_waived)
 
 
-def _strip_held_red(s: Screened, lot: QuadfitLot, strip_ft: float | None = None) -> bool:
+def _strip_held_red(
+    s: Screened, lot: QuadfitLot, strip_ft: float | None = None, placed: frozenset[str] | None = None
+) -> bool:
     """Whether ``s`` is RED only on checks its placement decides
     (:data:`STRIP_PLACED`), in a zone that holds a planted strip off the lot
     lines it has not bound (``parking_lot_line_buffer_binds`` unset: Steph
     2026-10-04, "Let's have strips be a flag for yellow at this time";
     Beaverton's 6 ft curb, rulings.yaml 2026-12-10-beaverton-parking-curb-owed,
     "never RED"). ``strip_ft`` is the width the code states, where ``s``'s
-    own rules no longer do (:func:`_read_waived`); None reads them."""
+    own rules no longer do (:func:`_read_waived`); None reads them. ``placed``
+    is another list of such checks (:data:`STRIP_TURNS`)."""
     if not _red(s) or s.rules is None:
         return False
     facts = lot.facts
@@ -13343,7 +13400,7 @@ def _strip_held_red(s: Screened, lot: QuadfitLot, strip_ft: float | None = None)
     # answers for itself whatever it finds.
     binds = [b for x in (s.screening, s.signed) for b in x.binds]
     failed = {b.check for b in binds}
-    if not failed or not failed <= STRIP_PLACED:
+    if not failed or not failed <= (STRIP_PLACED if placed is None else placed):
         return False
     return not any(
         b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_HELD_REACH * strip
@@ -13377,6 +13434,7 @@ def strip_held_checked(
     *,
     again: Callable[[QuadfitLot, Sequence[Design]], list[Screened]],
     stated: Callable[[Screened], float],
+    placed: frozenset[str] | None = None,
 ) -> list[Screened]:
     """``got`` with each plan RED only where it stands
     (:func:`_strip_held_red`) screened once more, the whole way -- the fit,
@@ -13418,7 +13476,7 @@ def strip_held_checked(
     plan that keeps the strip."""
     todo = [
         i for i, s in enumerate(got)
-        if _red(s) and _strip_held_red(s, lot, stated(s) if _read_waived(s) else None)
+        if _red(s) and _strip_held_red(s, lot, stated(s) if _read_waived(s) else None, placed)
     ]
     near = [i for i, s in enumerate(got) if _strip_held_near_cap(s, lot)]
     if not todo and not near:
@@ -16537,6 +16595,9 @@ STRIP_PLACED: frozenset[str] = STRIP_MOVES | {
     "wall_opening_gap_ft",
     "front_setback_max_ft",
 }
+#: The same with the cars unable to turn, asked of a finished RED alone
+#: (:func:`strip_turns_checked`).
+STRIP_TURNS: frozenset[str] = STRIP_PLACED | {"court_turns"}
 
 
 def strip_waived(
@@ -19905,7 +19966,8 @@ def _hose_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...
     """The street lines the hose may come in over (:func:`fire_checked`): the
     lot's own, and a private road's the yards do not count, which is still a
     road the truck may stand on (where it is one: the offset keeps only truck
-    roads)."""
+    roads). A line this reading doubts is a street too, where the lot asks it
+    (:attr:`QuadfitLot.hose_from_doubted`)."""
     streets: tuple[tuple[float, float, float, float], ...] = ()
     if lot.edges is not None:
         streets = tuple(
@@ -19913,7 +19975,26 @@ def _hose_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...
             for e in lot.edges.edges
             if e.cls in (EdgeClass.front, EdgeClass.street_side)
         )
-    return streets + tuple(a for a in lot.access if a not in streets)
+    streets += tuple(a for a in lot.access if a not in streets)
+    if lot.hose_from_doubted:
+        streets += tuple(a for a in lot.doubted_streets if a not in streets)
+    return streets
+
+
+def hose_from_every_street(lot: QuadfitLot) -> QuadfitLot | None:
+    """``lot`` with its hose measured from every street it touches in both its
+    readings, for a past plan tried again (:func:`flats.ingest.known_plan.
+    screened`, FOLLOWUPS 601); None where its second reading leaves none out.
+
+    A private road on a neighbour's land makes no yard of the lot's in that
+    reading, but the truck stands on it just the same (1S124AC02900: 128 ft of
+    hose from two private roads, 173 ft from the one left). Only where the hose
+    may start changes. Which roads carry a truck, and how far along them, is
+    read as for any other plan: narrow paving, dead ends, the lanes looked at
+    and the tie at a junction (:func:`fire_checked`)."""
+    if lot.second is None or lot.second_better or not lot.second.doubted_streets:
+        return None
+    return dataclasses.replace(lot, second=dataclasses.replace(lot.second, hose_from_doubted=True))
 
 
 def hose_starts_differ(lot: QuadfitLot, roads: Any) -> bool:
@@ -23276,11 +23357,16 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             (one,) = strips(known_plan._afresh(here, Work()), [design])
             return last(one)
 
+        def unstripped(marked: QuadfitLot, design: Design, rules: Any) -> Screened:
+            (one,) = read_with(functools.partial(run, rules=rules))(known_plan._afresh(marked, Work()), [design])
+            return last(one)
+
         answers = []
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
         known = functools.partial(
             known_plan.screened, run=strips, plans=known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
+            every_street=hose_from_every_street,
         )
         if lot.strip_reading == missed_streets.FOOTPATH:
             known = _known_by_reading(known, one_reading(run))
@@ -23311,6 +23397,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 # And one RED after everything is all of that once more with the
                 # looks kept back till now (FOLLOWUPS 585).
                 s = last_looks.settled(s, lot, design, looks, with_all)
+                # And one RED since its cars cannot turn, without the planted
+                # strip that takes the room (FOLLOWUPS 601).
+                s = strip_turns_checked(s, lot, design, rules=_WORKER["rules"], again=unstripped)
                 answers.append((s, row_for(hose_said(s))))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).

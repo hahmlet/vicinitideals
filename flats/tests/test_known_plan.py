@@ -14,7 +14,9 @@ from flats.fit import searches
 from flats.fit.rectangle import Orientation, orientation_held
 from flats.ingest import foundation_cap as fc
 from flats.ingest import known_plan, quadfit
+from flats.score import flags as flag_plan
 from flats.score.flags import Colour
+from flats.score.screen import Triage
 from flats.tests.test_each_reading_302 import _red, green  # noqa: F401 -- the fixture
 from flats.tests.test_passing_plan import _held
 
@@ -147,6 +149,68 @@ def test_the_front_it_faced_is_named_again_where_the_owner_may(green) -> None:  
         run, _ = _run(red, green)
         assert _screened(red, run, {green.design.key: _plan(green, "green", was)}, offered, named).drawing is green.drawing
         assert named == want
+
+
+def _hose_red(s):
+    def missed(x):
+        return dataclasses.replace(x, triage=Triage.red, binds=(flag_plan.Bind(known_plan.HOSE, 173.0, 155.0, 18.0),))
+
+    return dataclasses.replace(s, screening=missed(s.screening), signed=missed(s.signed))
+
+
+def test_a_past_plan_short_of_hose_is_measured_from_every_street_and_yellow_at_best(green) -> None:  # noqa: F811
+    """1S124AC02900: 173 ft from one private road, 128 ft with the other (FOLLOWUPS 601)."""
+    short, plans = _hose_red(green), {green.design.key: _plan(green, "green")}
+    asked = []
+
+    def run(here, designs):
+        asked.append((designs[0].stairs is not None, here.hose_from_doubted))
+        return [green if here.hose_from_doubted else short]
+
+    def screened(every_street):
+        asked.clear()
+        (out,) = known_plan.screened(
+            green.lot, [green.design], run, plans, fronts=lambda lot, one: (),
+            fronting=lambda f: contextlib.nullcontext(), every_street=every_street)
+        return out
+
+    out = screened(lambda lot: dataclasses.replace(lot, hose_from_doubted=True))
+    assert out.signed.colour.value == "yellow" and out.screening.colour.value != "green"
+    assert "LOT-READING-UNSETTLED" in {f.code for f in out.signed.flags}
+    assert out.foundation[known_plan.KEY]["near_ft"] == 0.0
+    # The wider looks go on for the GREEN there was, on the lot's own hose alone.
+    assert asked == [(False, False), (True, False), (True, True), (True, False), (True, False), (True, False)]
+    # A lot with every street counted already is asked nothing more.
+    assert screened(lambda lot: None).signed.colour.value == "red" and not any(e for _, e in asked)
+
+
+def test_a_past_plan_red_on_anything_else_is_not_asked_of_the_other_streets(green) -> None:  # noqa: F811
+    red, seen = _red(green), []
+
+    def run(here, designs):
+        seen.append(here.hose_from_doubted)
+        return [red]
+
+    known_plan.screened(green.lot, [green.design], run, {green.design.key: _plan(green, "green")},
+                        fronts=lambda lot, one: (), fronting=lambda f: contextlib.nullcontext(),
+                        every_street=lambda lot: dataclasses.replace(lot, hose_from_doubted=True))
+    assert not any(seen)
+
+
+def test_the_road_a_reading_doubts_is_a_start_for_the_hose_only_when_asked(green) -> None:  # noqa: F811
+    road = (0.0, 0.0, 0.0, 98.0)
+    second = dataclasses.replace(green.lot, doubted_streets=(road,))
+    lot = dataclasses.replace(green.lot, second=second)
+    asked = quadfit.hose_from_every_street(lot)
+    assert road not in quadfit._hose_lines(lot.second)
+    assert quadfit._hose_lines(asked.second) == (*quadfit._hose_lines(lot.second), road)
+    # Nothing but the hose's start: no way in for the car, no yard moved.
+    assert asked.second.access == lot.second.access and asked.second.edges is lot.second.edges
+    assert quadfit.hose_from_every_street(green.lot) is None
+    assert quadfit.hose_from_every_street(dataclasses.replace(lot, second=green.lot)) is None
+    row = {"edges_json": json.dumps([[0, 0, 0, 98, "F"], [0, 98, 9, 98, "F"], [9, 98, 9, 0, "S"]]),
+           "street_kind_json": json.dumps(["drive_off_lot", "drive", None])}
+    assert quadfit._doubted_streets(row) == (road,)
 
 
 def test_the_file_keeps_each_lots_best_plan_and_the_newest_of_those(tmp_path) -> None:

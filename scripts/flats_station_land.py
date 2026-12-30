@@ -38,9 +38,12 @@ STATIONS = (
 OVERPASS = "https://overpass-api.de/api/interpreter"
 TAXLOTS = "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0/query"
 #: The same feet as the lots' EPSG:2913 without its datum step: asked for in
-#: 2913 the taxlot server moves a lot 4.2 ft off the held taxlots one way, and
-#: a degree turned into 2913 here moves 4.2 ft the other way (FOLLOWUPS 398).
+#: 2913 the taxlot server moves a lot 4.2 ft off the held taxlots (FOLLOWUPS 398).
 FETCH_SRID = 2269
+#: OpenStreetMap's degrees do want the step: with it the platforms lie on the
+#: ones three aerial photos show, without it 3.6 ft west and 2.1 ft north of
+#: them (FOLLOWUPS 602).
+OSM_FT_SRID = 2913
 AGENT = {"User-Agent": "flats-station-land-client"}
 
 #: The MAX stations whose land is traced: every station within reach of a
@@ -79,7 +82,7 @@ def build(today: str) -> dict:
     from shapely.geometry import LineString, Polygon, mapping, shape
     from shapely.ops import unary_union
 
-    to_ft = Transformer.from_crs(4326, FETCH_SRID, always_xy=True)
+    to_ft = Transformer.from_crs(4326, OSM_FT_SRID, always_xy=True)
     stations = _get(
         STATIONS,
         {

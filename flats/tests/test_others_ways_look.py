@@ -82,6 +82,17 @@ def test_one_property_over_both_lots_is_left_out(tmp_path, same) -> None:
     assert not _asked(_maps(tmp_path, front, SIDE, back), "A00100")
 
 
+def test_an_empty_lot_sold_with_the_lot_beside_ours_is_left_out(tmp_path) -> None:
+    """19 of rel40's 69 pairs: the lot next door, bought with it, is its way out."""
+    sale = {"SALEDATE": "202001", "SALEPRICE": 5}
+    side, back = (SIDE[0], SIDE[1], sale), (BACK[0], BACK[1], sale)
+    assert not _asked(_maps(tmp_path, FRONT, side, back), "A00100")
+    # with a building on it, or a seller's other lot that has no street either, it is asked
+    assert _asked(_maps(tmp_path, FRONT, side, (BACK[0], BACK[1], {**sale, "BLDGSQFT": 900})), "A00100")
+    behind = ("A00200", box(0, 230, 120, 330), sale)
+    assert _asked(_maps(tmp_path, ("A00100", box(0, 30, 120, 130), {}), behind, back), "A00100")
+
+
 def test_a_sale_nobody_recorded_is_not_a_shared_one(tmp_path) -> None:
     none = {"SALEDATE": None, "SALEPRICE": 0}
     maps = _maps(tmp_path, (FRONT[0], FRONT[1], none), SIDE, (BACK[0], BACK[1], none))

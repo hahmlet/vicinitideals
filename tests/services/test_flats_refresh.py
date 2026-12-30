@@ -300,8 +300,8 @@ async def test_the_banner_reads_the_rows_it_was_given(session: AsyncSession, tmp
     assert found.current is not None and found.current.id == current.id
     # The candidate's refused layer is red; the current copy is 65 days old, fine.
     assert [(n.level, n.code) for n in found.notices] == [("red", "incomplete")]
-    assert "zoning_gladstone (refused)" in found.notices[0].text
-    assert "zoning_portland (2 features unfetched)" in found.notices[0].text
+    assert "Gladstone's zoning map (refused)" in found.notices[0].text
+    assert "Portland's zoning map (2 features unfetched)" in found.notices[0].text
     assert found.footer == f"County map copy: RLIS 2026_08 + ArcGIS layers, taken 2026-07-28; sources checked {checked.ran_at.date().isoformat()}."
     assert found.level == "red"
     assert waiting.status == "candidate"
