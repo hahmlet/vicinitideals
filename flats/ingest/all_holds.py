@@ -245,7 +245,9 @@ def may_clear(s: Any, lot: Any, by: drive_elsewhere.DriveTry) -> bool:
         return False
     if others_way.HOLD in on and lot.others_way.hold:
         return False  # a way nobody measured: no spot is known to clear it
-    if on & drive_elsewhere.DRIVE_HELD and not drive_elsewhere.worth_trying(s, lot, by):
+    if on & drive_elsewhere.DRIVE_HELD and not drive_elsewhere.worth_trying(
+        s, lot, by, drive_elsewhere.own_drive_ft(s)
+    ):
         return False
     return court_spot.COURT_FLAG not in on or not court_spot.through_unread(lot)
 
