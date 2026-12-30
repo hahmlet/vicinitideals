@@ -7,7 +7,7 @@ import json
 from dataclasses import replace
 
 import pytest
-from shapely.geometry import LineString, box
+from shapely.geometry import LineString, Point, box
 
 from flats.geom import driveway_spacing as ds
 from flats.geom.durham_apron import StreetNetwork
@@ -76,6 +76,21 @@ def test_portland_counts_the_lane_on_the_lots_side_alone() -> None:
     _, _, [got] = _spaced([_mouth(up=25.0)], PORTLAND, cls="local_service")
     [need] = got[2]
     assert need[1] == 25.0 + lm.PRIVATE_HALF_FT
+
+
+def test_portland_asks_half_as_much_of_a_lane_with_no_traffic_signal() -> None:
+    # TRN-10.40 Table 1, Major City Traffic: 150 ft signalized, 75 ft unsignalized.
+    def asked(signals):
+        each = [(((0.0, 0.0, 120.0, 0.0),), ds.CLEAR, (), None, None)]
+        _, _, [got] = lm.spaced(
+            ds.CLEAR, "why", each, [_Street("major_city_traffic")], ds.rules_for(PORTLAND), NET,
+            lm.Mouths([_mouth(up=25.0)]), "OWN", signals=signals)
+        return got[1], got[2][0][1] - lm.PRIVATE_HALF_FT
+
+    everywhere = box(-5000, -5000, 5000, 5000)
+    assert asked(ds.SignalPoints.build([], everywhere, [], True)) == (ds.CLEAR, 75.0)
+    assert asked(ds.SignalPoints.build([Point(110, -20)], everywhere, [], True)) == (ds.UNREAD, 150.0)
+    assert asked(None) == (ds.UNREAD, 150.0)  # Nobody read where the signals are.
 
 
 def test_a_lane_on_another_street_or_far_off_is_no_corner_of_this_one() -> None:

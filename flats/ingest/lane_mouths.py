@@ -202,7 +202,7 @@ def _on_street(m: Mouth, chain: Sequence[Any], network: StreetNetwork | None) ->
 
 def needs_of(
     chain: Sequence[Any], cls: str, rules: ds.SpacingRules, network: StreetNetwork | None, mouths: Mouths, tlid: str,
-    fabric: ds.Fabric | None = None,
+    fabric: ds.Fabric | None = None, signals: ds.SignalPoints | None = None,
 ) -> tuple[list[tuple[Any, ...]], list[Mouth]]:
     """The distances a drive on one frontage of class ``cls`` keeps from the lanes that
     count, as :func:`flats.geom.driveway_spacing.chain_needs` gives them, and those lanes."""
@@ -235,7 +235,9 @@ def needs_of(
         own = ds.own_side_half(chain, station, m.at, fabric)
         if own is not None:
             half = min(half, own)
-        junctions.append((station, half, word))
+        # A lane rarely has a signal, and Portland asks half as much without one (TRN-10.40 Table 1).
+        settled = signals.settle(m.at) if rules.signals is not None and signals is not None else None
+        junctions.append((station, half, word, settled))
         found.append(m)
     return [tuple(need[1:]) for need in ds.chain_needs(junctions, cls, rules)], found
 
@@ -243,6 +245,7 @@ def needs_of(
 def spaced(
     answer: str, why: str, each: Sequence[ds.FrontageAt], classed: Sequence[Any], rules: ds.SpacingRules,
     network: StreetNetwork | None, mouths: Mouths, tlid: str, fabric: ds.Fabric | None = None,
+    signals: ds.SignalPoints | None = None,
 ) -> tuple[str, str, tuple[ds.FrontageAt, ...]]:
     """A lot's spacing (:func:`flats.geom.driveway_spacing.read_lot`'s answer, account and
     ``each``) with the lanes' mouths among the corners. Only a frontage that reads clear is
@@ -259,7 +262,7 @@ def spaced(
             out.append(got)
             continue
         chain = _edges(got[0])
-        more, found = needs_of(chain, cls, rules, network, mouths, tlid, fabric)
+        more, found = needs_of(chain, cls, rules, network, mouths, tlid, fabric, signals)
         if not more:
             out.append(got)
             continue

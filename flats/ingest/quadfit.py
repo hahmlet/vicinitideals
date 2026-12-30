@@ -6284,7 +6284,8 @@ def with_driveway_spacing(
                 why = f"no {spacing.map} map in the snapshot; " + why
             # The private lanes only OpenStreetMap shows are corners too (FOLLOWUPS 628).
             return lane_mouths.spaced(
-                answer, why, each, classed, spacing, network, lane_mouths.load(), str(row.get("TLID") or ""), lots
+                answer, why, each, classed, spacing, network, lane_mouths.load(), str(row.get("TLID") or ""), lots,
+                signals.get(spacing.signals.map) if spacing.signals is not None else None,
             )
 
         # The last of the three, ``driveway_spacing_at``: each street frontage's
