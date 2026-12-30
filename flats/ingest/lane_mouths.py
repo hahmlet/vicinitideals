@@ -20,8 +20,11 @@ lots or more, the lot itself among them. A drive to one lot is that home's own d
 gap to a neighbour's drive is a flag and holds nothing (``2026-12-10-neighbour-driveway-gap-flag``,
 ``2026-12-30-drive-to-one-home-is-no-street``). Unincorporated Clackamas County alone counts
 as well a way to one lot over somebody else's land (``one_lot`` in ``window_rules.yaml``: its
-"road" is a way to "one or more lots"), unless that lot is this one. The map draws
-many lanes and not all, so the count is a least and a lane not drawn is still not seen.
+"road" is a way to "one or more lots"), unless that lot is this one. A lane that comes in
+on this lot's own ground (``over``) is the lot's own drive, not another access, so only the
+other lots it serves are counted: a lot's car park a second lot also uses is no corner, a
+way over the lot to two homes behind it is. The map draws many lanes and not all, so the
+count is a least and a lane not drawn is still not seen.
 
 **Which side.** An entry with ``across_t`` measures from the lot's own side of the street: a
 lane running off from the far side is no corner there. Every other entry counts both.
@@ -59,6 +62,10 @@ LEAST_FT = 30.0
 UP_FT = 45.0
 #: The lane is Metro's already where a line of Metro's own runs this near it there.
 HELD_FT = 18.0
+#: Whose ground a lane comes in on is read this far from the mouth, ft, and only where most
+#: of it (OVER_PART) is this far inside the lot's lines: a lane drawn along a line is on
+#: neither side of it.
+OVER_FT, OVER_IN_FT, OVER_PART = 100.0, 3.0, 0.7
 #: A mouth is on a street whose centreline is this near it.
 ON_FT = 25.0
 #: How far off the lot line the street's middle may be, ft.
@@ -83,6 +90,10 @@ class Mouth:
     #: Its one lot is on the ground the lane runs over: that home's own driveway.
     own: bool
     on: str
+    #: The lot whose ground the lane comes in on (its TLID, no trailing spaces), and whether
+    #: the lane serves that lot.
+    over: str = ""
+    over_served: bool = False
 
     @property
     def road(self) -> bool:
@@ -95,6 +106,7 @@ def _mouth(row: Mapping[str, Any]) -> Mouth:
     return Mouth(
         str(row["osm"]), row.get("name", ""), row.get("class", side_lanes.LANE), (float(row["at"][0]), float(row["at"][1])),
         (float(row["to"][0]), float(row["to"][1])), int(row["lots"]), row.get("only", ""), bool(row.get("own")), row["on"],
+        row.get("over", ""), bool(row.get("over_served")),
     )
 
 
@@ -127,11 +139,17 @@ def one_lot_layers() -> frozenset[str]:
 
 def counts(m: Mouth, tlid: str, layer: str) -> bool:
     """Whether the lane is an access or corner to a drive on lot ``tlid`` (see the module)."""
-    if m.lots == 1 and m.only == tlid.rstrip():
+    here = tlid.rstrip()
+    if m.lots == 1 and m.only == here:
         return False
-    if m.road or m.lots >= 2:
+    lots = m.lots
+    if here and m.over == here:
+        lots -= m.over_served
+        if not lots:
+            return False
+    if m.road or lots >= 2:
         return True
-    return m.lots == 1 and not m.own and layer in one_lot_layers()
+    return lots == 1 and not m.own and layer in one_lot_layers()
 
 
 def _along(chain: Sequence[Any], p: tuple[float, float]) -> tuple[float, float, tuple[float, float]]:
@@ -359,6 +377,14 @@ def build(
                 keep["name"] = row["name"]
             if row["class"] != side_lanes.LANE:
                 keep["class"] = row["class"]
+            first = beyond.intersection(at.buffer(OVER_FT))
+            near_ft = {k: float(first.intersection(lots.polys[k]).length) for k in on_ft}
+            most = max(near_ft, key=lambda k: near_ft[k], default=None)
+            if most is not None and near_ft[most] > 0:
+                inside = float(first.intersection(lots.polys[most].buffer(-OVER_IN_FT)).length)
+                if inside >= OVER_PART * sum(near_ft.values()):
+                    keep["over"] = lots.names[most]
+                    keep["over_served"] = most in got
             out.append(keep)
     return out
 
