@@ -356,6 +356,10 @@ _LOOSE = {
     # An unscreened gate's red answer binds under the name flats/config/unscreened.yaml
     # gives it (unscreened-colours, Steph 2026-12-05); _bind_checks adds those names.
     "ingest/assign.py:_gate_plan(str(plan.bind))",
+    # The second building's own window reading (item 561): a local name for the plan it
+    # reads, not a bind; that pass colours no lot and binds nothing.
+    "ingest/second_building.py:windows(asked)",
+    "ingest/second_building.py:windows({**asked, 'foundation_cap': json.dumps(facts, default=float)})",
 }
 
 
