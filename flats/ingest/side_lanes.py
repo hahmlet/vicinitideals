@@ -8,8 +8,9 @@ side, and its place calls that a street.
 :data:`PATH` holds, one lot a line, each lot line that such a lane runs beside, and
 how many lots the lane serves. :mod:`flats.ingest.window_check` judges the lot with the
 line a street line and without it, and keeps the worse, where the lot's place calls a
-lane for that many lots a street (``lanes`` in ``window_rules.yaml``). Nothing else reads it: the
-yards, the front line and the driveway spacing are read off the lot table alone.
+lane for that many lots a street (``lanes`` in ``window_rules.yaml``). :mod:`flats.ingest.side_roads`
+keeps the parking behind the building along it, where the place's parking rule reaches such a
+street. Nothing else reads it: the yards and the front line are read off the lot table alone.
 
 **What is beside a line** (:func:`beside`). The lane runs along it, within
 :data:`REACH_FT`, for :data:`ALONG_FT` of it or :data:`SHARE` of a short one, and the

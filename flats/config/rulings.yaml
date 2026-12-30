@@ -14031,15 +14031,18 @@
     ground of its own in Portland and Hillsboro; never in Gresham and Sherwood, whose
     words say public. A lane with a name, or drawn as a road, counts anywhere but those two. Clackamas County's "road" is a way to "one or more lots", so a way
     to one home over somebody else's land counts there; a home's drive on its own land is its
-    "driveway" and does not. The window check alone reads these lanes.
-    Five Portland lots whose parking stands nearer such a lane than the building does are held by name (reader_holds.yaml). FOLLOWUPS 610.
+    "driveway" and does not. FOLLOWUPS 610. The rule that keeps parking no nearer a street than
+    the building reads the same lanes where its own words reach them (`parking` in the same
+    place's row: Portland, the Multnomah County pockets, Milwaukie, and Hillsboro's SCC-DT zone):
+    another spot is tried first, and a lot with none is YELLOW. FOLLOWUPS 627.
   source: coordinator call 2026-12-30 (lane window-lanes-610, FOLLOWUPS 610)
   encoded_in:
     - flats/config/window_rules.yaml
     - flats/config/side_lanes.jsonl
     - flats/ingest/side_lanes.py
     - flats/ingest/window_check.py
-    - flats/config/reader_holds.yaml
+    - flats/ingest/side_roads.py
+    - flats/ingest/quadfit.py
     - flats/ingest/second_building.py
 - id: 2026-12-30-school-lot-inside-its-own-site-coordinator-call
   kind: ruling

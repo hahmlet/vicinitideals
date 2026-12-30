@@ -97,10 +97,15 @@ def court_ahead(
     lot_edges: Collection[LotEdges | None],
     lines: Collection[Line],
     tol: float,
+    roads: Collection[Collection[Line]] = (),
 ) -> bool:
     """Whether ``court`` stands ahead of the building line of any street whose
     lines are among ``lines``, each street read whole. ``lot_edges`` are the
-    plan's readings of the lot's own lines."""
+    plan's readings of the lot's own lines, which hold no line of ``roads``:
+    the private roads beside it the street file misses, each read whole too
+    (:mod:`flats.ingest.side_roads`)."""
+    if any(ahead_of_street(building, court, road, tol) for road in roads):
+        return True
     if not lines:
         return False
     wanted = set(lines)

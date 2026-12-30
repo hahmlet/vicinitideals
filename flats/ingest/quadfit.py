@@ -329,6 +329,7 @@ from flats.ingest import (
     shared_drive,
     side_door_steps,
     side_drive,
+    side_roads,
     silent_drive,
     square_plan,
     stair_slide,
@@ -2282,6 +2283,11 @@ class QuadfitLot:
     #: which the court beside the building is searched at. Empty on every
     #: other lot.
     access: tuple[tuple[float, float, float, float], ...] = ()
+    #: The private roads beside the lot that only OpenStreetMap shows and its
+    #: parking rule keeps parking behind, each as its lines
+    #: (:mod:`flats.ingest.side_roads`, FOLLOWUPS 627). Read for where the
+    #: court stands and nothing else.
+    side_roads: tuple[side_roads.Road, ...] = ()
     access_bearings: tuple[float, ...] = ()
     #: Each street frontage's own driveway spacing
     #: (:data:`flats.geom.driveway_spacing.FrontageAt`,
@@ -4141,6 +4147,7 @@ def lot_from_row(
         facts=facts,
         observed=observed,
         front_bearings=tuple(float(b) for b in json.loads(row.get("front_bearings_json") or "[]")),
+        side_roads=side_roads.beside(str(row["TLID"]), layer_id, screened_zone(row, layers), row.get("edges_json")),
         envelope=envelope,
         lot_geom=lot_geom,
         edges=edges,
@@ -4436,7 +4443,9 @@ def court_yard_lines(s: "Screened") -> tuple[tuple[float, float, float, float], 
       outright (``parking_front_prohibited`` true and not waived), EVERY
       street line -- the corner's side street and a through lot's far end
       renamed rear included (:attr:`Screened.street_edges`): the ban says
-      "the street", not "the front yard";
+      "the street", not "the front yard". So is a private road beside the
+      lot that the street file misses, where the ban reaches one
+      (:func:`_side_road_lines`);
     * four townhouses on a site fronting busy streets alone, in a code that
       then bars parking from their front yards: every public street line
       (:mod:`flats.geom.busy_fronts`, Washington County, FOLLOWUPS 507).
@@ -4461,8 +4470,16 @@ def court_yard_lines(s: "Screened") -> tuple[tuple[float, float, float, float], 
         every = (EdgeClass.front, EdgeClass.street_side)
         add(s.lot.edges, every)
         add(getattr(s, "street_edges", None), every)
+        lines.extend(line for line in _side_road_lines(s) if line not in lines)
     lines.extend(line for line in busy_fronts.townhouse_lines(s) if line not in lines)
     return tuple(lines)
+
+
+def _side_road_lines(s: "Screened") -> tuple[tuple[float, float, float, float], ...]:
+    """The lot's lines beside a private road only OpenStreetMap shows, where the
+    place's own words make it a street its parking rule reaches
+    (:mod:`flats.ingest.side_roads`, FOLLOWUPS 627)."""
+    return tuple(line for road in getattr(s.lot, "side_roads", ()) for line in road)
 
 
 def court_behind_lines(s: "Screened") -> tuple[tuple[float, float, float, float], ...]:
@@ -4488,7 +4505,9 @@ def court_behind_lines(s: "Screened") -> tuple[tuple[float, float, float, float]
     drive_in_side_street_yard`).
 
     A code that names one street, or the front lot lines alone
-    (``parking_behind_building_lines_street``), holds only those."""
+    (``parking_behind_building_lines_street``), holds only those. One that names
+    every street holds a private road beside the lot too, where its words make
+    that a street (:func:`_side_road_lines`)."""
     if s.rules.get(PARKING_BEHIND_LINES) is not True or PARKING_BEHIND_LINES in set(
         s.rules.exempted
     ):
@@ -4519,6 +4538,8 @@ def court_behind_lines(s: "Screened") -> tuple[tuple[float, float, float, float]
             if only is not None and e.street_name is not None and e.street_name != only:
                 continue
             lines.append(line)
+    if only is None:
+        lines.extend(line for line in _side_road_lines(s) if line not in lines)
     return tuple(lines)
 
 
@@ -4775,6 +4796,7 @@ def _court_in_front_yard(s: "Screened", drawing: Mapping[str, Any], full_width: 
     if building_line.court_ahead(
         building, parked, (s.lot.edges, getattr(s, "street_edges", None)), behind,
         _building_line_tol(s),
+        [road for road in getattr(s.lot, "side_roads", ()) if set(road) <= set(behind)],
     ):
         return True
     lines = court_yard_lines(s)
