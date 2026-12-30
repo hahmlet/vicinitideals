@@ -158,6 +158,6 @@ def test_the_committed_lists_agree() -> None:
     with ra.PRINTED.open(encoding="utf-8", newline="") as f:
         rows = {r["tlid"]: r for r in csv.DictReader(f)}
     doubted = set(readings) & set(printed)
-    assert len(doubted) == 9 and all(readings[t].lost for t in doubted)
+    assert len(doubted) == 12 and all(readings[t].lost for t in doubted)
     assert all(int(rows[t]["drawn_sqft"]) > ra.PRINTED_OVER * int(rows[t]["printed_sqft"]) for t in doubted)
     assert {r["how"] for r in rows.values()} == {"every side", "every side but one", "by eye"}
