@@ -399,3 +399,7 @@ looked:
   - {county: multnomah, tlid: "1N1E27AB  -02100", kind: old_fuel, saw: "3441 N Vancouver Ave, sheds, trailers and trucks on both 2024 photos; the county calls it a gas station"}
   - {county: multnomah, tlid: "1N1E25DD  -09900", kind: shop_car_park, saw: "1814 WI/ NE 41st Ave, the car park of the shop next door"}
   - {county: multnomah, tlid: "1N1E33AC  -05500", kind: shop_car_park, saw: "824 WI/ NW 18th Ave, the car park of the shop next door"}
+  - {county: multnomah, tlid: "1S2E16AB  -00900", kind: cars_unclear, saw: "9618 SE Holgate Blvd, about 18 cars parked behind a house on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E26CD  -11400", kind: cars_unclear, saw: "12835 NE Halsey St, about 9 cars and vans on the drive of a house, piles of goods behind on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E11BC  -10700", kind: cars_unclear, saw: "3322 SE 122nd Ave, a fenced paved yard with 8 to 10 cars, vans and trailers beside a house-type building on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E14DC  -02700", kind: cars_unclear, saw: "13463 SE Foster Rd, 10 to 12 cars packed behind a house with a very large garage on both 2024 photos"}

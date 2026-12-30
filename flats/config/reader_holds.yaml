@@ -683,6 +683,7 @@ lots:
   "1S111CC04100": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
   "21E12BC05400": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
   "21E01DC08400": {item: 542, why: "The county's tax map prints 91 ft of street line, the lot is drawn 92.3 ft wide, and the plan has only 0.3 to 0.6 ft to spare. From January 1, 2027 the county also asks the front doors to face the nearest street."}
+  "22E08DC03400": {item: 542, why: "The lot is drawn about 1 ft wider than the county's tax map prints it, and the plan has no room for the difference."}
   # A neighbour's drive or parking lies on these (second reading, FOLLOWUPS 576, 2026-12-30). The first five: another owner, or not to be told. The rest: one owner
   # holds both lots, and Steph is asked.
   "1S1E12DB  -06600": {item: 576, why: "A paved row of about 6 to 8 parking spaces on this lot is used by the home next door, which belongs to someone else, and is reached only from its side."}
@@ -704,8 +705,26 @@ lots:
   "1S206D001400": {item: 618, why: "The driveway of the house next door crosses this lot, and a strip of someone else's land lies between the lot and the street."}
   "1S304AB02600": {item: 618, why: "A gravel lane the neighbours use crosses this lot."}
   "1N1E03AD  -06700": {item: 618, why: "The drive has to climb the river levee, and nobody has checked that it may."}
-  # Street lines on roads of someone else's (FOLLOWUPS 619, 2026-12-30).
+  # Drives that open onto a road of someone else (FOLLOWUPS 619, 2026-12-30). The rule ROAD_OF_ANOTHER_PLAT holds 19 of them when it ships; the rows go then.
   "2S130AC00500": {item: 619, why: "The drive opens onto a condominium's own road, and this lot is not part of that condominium."}
+  "1S105AB01900": {item: 619, why: "The drive is drawn onto Cyber Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E11AA  -06200": {item: 619, why: "The drive is drawn onto SE Woodward Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E02DD  -00100": {item: 619, why: "The drive is drawn onto SE Lincoln St, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S124DC05502": {item: 619, why: "The drive is drawn onto SW Ruger Ln, a private road of the plat next door, and this lot is not part of that plat."}
+  "1N128CD02900": {item: 619, why: "The drive is drawn onto NW 139th Pl, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S125BC01400": {item: 619, why: "The drive is drawn onto SW Kalay Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E01AA  -03400": {item: 619, why: "The drive is drawn onto SE 160th Ave, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E14AC  -06100": {item: 619, why: "The drive is drawn onto SE 134th Ave, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S118AB03702": {item: 619, why: "The drive is drawn onto SW Savannah Pl, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E02AC  -07600": {item: 619, why: "The drive is drawn onto SE Main Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "21E12CD04000": {item: 619, why: "The drive is drawn onto SE Carson Corner Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E10AC  -07100": {item: 619, why: "The drive is drawn onto SE Kelly Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S3E07BA  -00900": {item: 619, why: "The drive is drawn onto SE Juliano Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E14CD  -00700": {item: 619, why: "The drive is drawn onto SE Yukon Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E10AC  -04900": {item: 619, why: "The drive is drawn onto SE Andhop Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S224BB06400": {item: 619, why: "The drive is drawn onto SW Prospect St, a private road of the plat next door, and this lot is not part of that plat."}
+  "1N1E03DA  -00400": {item: 619, why: "The drive is drawn onto NE Ashante Dr, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S213AB01201": {item: 619, why: "The drive is drawn onto SW Scottie Pl, a private road of the plat next door, and this lot is not part of that plat."}
   # Clackamas County's front door rule of January 1, 2027 (ZDO-294, FOLLOWUPS 612): screened at that law day on 2026-12-30, these are no longer GREEN. rel42 screens them
   # again with the rule in it, and the rows go with it.
   "12E29CC04300": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
