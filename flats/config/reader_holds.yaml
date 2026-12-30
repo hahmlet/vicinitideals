@@ -323,3 +323,92 @@ lots:
   "34E28A 01101": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
   "34E29AB01700": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
   "34E29AB01300": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
+  # Drawn larger than the county's own tax map prints them, with a plan that has no room for the difference (FOLLOWUPS 542, 2026-12-30). rel43 carries the rule.
+  "1S110AA00200": {item: 542, why: "The lot is drawn about 18 percent larger than the county's tax map prints it."}
+  "22E18CD04700": {item: 542, why: "The county's tax map prints a smaller area than its own side lengths give, and the plan has almost no room to spare."}
+  "21E12CB02100": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "1N133CD10200": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "22E18DC02200": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "21E13DD06500": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "1S111CC04100": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "21E12BC05400": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "21E01DC08400": {item: 542, why: "The county's tax map prints 91 ft of street line, the lot is drawn 92.3 ft wide, and the plan has only 0.3 to 0.6 ft to spare. From January 1, 2027 the county also asks the front doors to face the nearest street."}
+  "22E08DC03400": {item: 542, why: "The lot is drawn about 1 ft wider than the county's tax map prints it, and the plan has no room for the difference."}
+  # A neighbour's drive or parking lies on these (second reading, FOLLOWUPS 576, 2026-12-30). The first five: another owner, or not to be told. The rest: one owner
+  # holds both lots, and Steph is asked.
+  "1S1E12DB  -06600": {item: 576, why: "A paved row of about 6 to 8 parking spaces on this lot is used by the home next door, which belongs to someone else, and is reached only from its side."}
+  "1S2E03AD  -08600": {item: 576, why: "A fenced parking pad behind the house next door, which belongs to someone else, has no way in from its own side and can only be reached across this lot."}
+  "1N231AC00124": {item: 576, why: "The house next door, which belongs to someone else, has one driveway, and it runs about 3 to 5 ft onto this lot along the west side."}
+  "1S2E11DA  -01100": {item: 576, why: "The house next door has only about 6 to 7 ft beside it on the way to its rear garage, so a car may need a foot or more of this lot. The photos do not settle it."}
+  "1S2E14CA  -05300": {item: 576, why: "The yard runs without a break into the yard next door, where vehicles stand. It is not known whether that home needs this lot to reach them."}
+  "1S2E04CD  -05300": {item: 576, why: "Cars parked for the homes next door stand about 5 ft over the line onto this lot. The same owner holds both, and nobody has said whether that parking may move."}
+  "1S2E17AA  -09500": {item: 576, why: "The garage next door is reached only by the wheel tracks on this lot. The same owner holds both, and nobody has said whether that way in may close."}
+  "1S2E02AD  -04800": {item: 576, why: "The house behind shows no other way in than across this lot, as far as the trees let a photo show. The same owner holds both, and nobody has said whether that way in may close."}
+  "1S2E21CB  -00600": {item: 576, why: "The garage at the back stands over the line onto the lot behind and is reached by this lot's driveway. The same owner holds both, and nobody has said whether they may be separated."}
+  "1S1E14DB  -11000": {item: 576, why: "This lot shares one car park and one lane with the building behind it, and each would keep about 12 ft. The same owner holds both, and nobody has said whether they may be separated."}
+  "1S1E14DB  -11800": {item: 576, why: "This lot shares one car park and one lane with the building behind it, and each would keep about 12 ft. The same owner holds both, and nobody has said whether they may be separated."}
+  "1N2E21AD  -03400": {item: 576, why: "The two car park lots behind have their only visible entrance across a corner of this lot. One owner seems to hold them all, and nobody has said whether that entrance may close."}
+  "1S2E03BD  -02800": {item: 576, why: "The parking spaces on the lot next door are reached only across this lot's car park. The same owner holds both, and nobody has said whether that way in may close."}
+  # Found while the lowest-priced GREENs were read one by one (FOLLOWUPS 618, 2026-12-30).
+  "1S2E12DA  -01300": {item: 618, why: "The only street line this lot has is a gated road into Powell Butte park, and nobody has checked that a home may use it."}
+  "1S2E16CB  -11500": {item: 618, why: "This is a church's lawn beside the playground on the same land. A school's land is ruled out, so it must be known first whether a school uses this lawn."}
+  "1S206D001400": {item: 618, why: "The driveway of the house next door crosses this lot, and a strip of someone else's land lies between the lot and the street."}
+  "1S304AB02600": {item: 618, why: "A gravel lane the neighbours use crosses this lot."}
+  "1N1E03AD  -06700": {item: 618, why: "The drive has to climb the river levee, and nobody has checked that it may."}
+  # Drives that open onto a road of someone else (FOLLOWUPS 619, 2026-12-30). The rule ROAD_OF_ANOTHER_PLAT holds 19 of them when it ships; the rows go then.
+  "2S130AC00500": {item: 619, why: "The drive opens onto a condominium's own road, and this lot is not part of that condominium."}
+  "1S105AB01900": {item: 619, why: "The drive is drawn onto Cyber Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E11AA  -06200": {item: 619, why: "The drive is drawn onto SE Woodward Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E02DD  -00100": {item: 619, why: "The drive is drawn onto SE Lincoln St, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S124DC05502": {item: 619, why: "The drive is drawn onto SW Ruger Ln, a private road of the plat next door, and this lot is not part of that plat."}
+  "1N128CD02900": {item: 619, why: "The drive is drawn onto NW 139th Pl, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S125BC01400": {item: 619, why: "The drive is drawn onto SW Kalay Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E01AA  -03400": {item: 619, why: "The drive is drawn onto SE 160th Ave, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E14AC  -06100": {item: 619, why: "The drive is drawn onto SE 134th Ave, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S118AB03702": {item: 619, why: "The drive is drawn onto SW Savannah Pl, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E02AC  -07600": {item: 619, why: "The drive is drawn onto SE Main Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "21E12CD04000": {item: 619, why: "The drive is drawn onto SE Carson Corner Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E10AC  -07100": {item: 619, why: "The drive is drawn onto SE Kelly Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S3E07BA  -00900": {item: 619, why: "The drive is drawn onto SE Juliano Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E14CD  -00700": {item: 619, why: "The drive is drawn onto SE Yukon Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S2E10AC  -04900": {item: 619, why: "The drive is drawn onto SE Andhop Ct, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S224BB06400": {item: 619, why: "The drive is drawn onto SW Prospect St, a private road of the plat next door, and this lot is not part of that plat."}
+  "1N1E03DA  -00400": {item: 619, why: "The drive is drawn onto NE Ashante Dr, a private road of the plat next door, and this lot is not part of that plat."}
+  "1S213AB01201": {item: 619, why: "The drive is drawn onto SW Scottie Pl, a private road of the plat next door, and this lot is not part of that plat."}
+  # Once a car lot, or fuel tanks on the state list (FOLLOWUPS 621, 2026-12-30). The first eleven wait for Steph's answer. The other twelve were seen
+  # as car trades on old photos or lists; flats/config/car_trade.yaml carries them from rel43 on.
+  "1N1E26CC  -03300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1E36CB  -12500": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1W12AA  -15000": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N2E33CD  -18800": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1W12AA  -14700": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1E07BC  -02300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1S2E14AD  -02200": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
+  "1S2E14AD  -02300": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
+  "1N1E22DA  -13900": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
+  "1S2E17BA  -12700": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
+  "1S2E08DD  -00100": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1E15AD  -11300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: rows of parked cars on the 1996 photo where the building is now; 3 tanks on the state list."}
+  "1N1E15BD  -09100": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: 20 or more cars packed round the building on the 2012 photo, a bicycle shop now; the county calls it a shop or garage; 4 tanks on the state list."}
+  "1N1E21BA  -01300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: laid out as a gas station on a corner on the 1975 photo, apartments now; 5 tanks on the state list."}
+  "1N1E22BA  -04600": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop yard with trucks, trailers and a bus on the photos from 1990 to 2024; the county calls it a shop or garage."}
+  "1N1E22DC  -00800": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a bare yard with a row of trucks or containers on the 1996 photo, apartments now; 2 tanks on the state list."}
+  "1N1E27DB  -05300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a yard full of scrap on the 1990 and 1996 photos and of vehicles in 2006 and 2012; the county calls it a shop or garage."}
+  "1N2E19BD  -12400": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: workshops round a yard with trucks on every photo from 1996; the county calls it a shop or garage."}
+  "1N2E30DD  -17300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a small building with cars parked in rows on both sides of it on the 1960 and 1975 photos, food carts now; 1 tank on the state list."}
+  "1N2E33CD  -16700": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: cars and wrecks packed behind the building on the 1990 to 2012 photos; 2 tanks on the state list."}
+  "1S1E12BB  -01300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: rows of cars in front of a workshop on the 1990 to 2006 photos, apartments now; 1 tank on the state list."}
+  "1S2E16CC  -09700": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with four trucks lined up on the 1990 photo; the county calls it a shop or garage."}
+  "1S2E20BC  -02500": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with a few old vehicles and scrap in the yard on the 2006, 2012 and 2024 photos; the county calls it a shop or garage."}
+  # Drawn longer than the sides the county's tax map prints, and the plan needs the extra feet (FOLLOWUPS 623, 2026-12-30).
+  "1S1E30CA  -00800": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 123 ft, drawn 127.4 and 128.2), and the plan does not fit without the extra feet."}
+  "1N2E35BD  -02900": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 70 and 71.58 ft, drawn 76.6 and 76.2), and the plan does not fit without the extra feet."}
+  "1N2E34BC  -01400": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 138.68 ft deep, drawn 140.5), and the plan does not fit without the extra feet."}
+  "1N2E34BC  -05200": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 140.59 ft deep, drawn 141.9), and the plan does not fit without the extra feet."}
+  "1N2E34BA  -03400": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 70 ft and 3 ft, drawn 73.3 and 74.8), and the plan does not fit without the extra feet."}
+  "1N1E24CB  -18100": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 125.8 and 76.69 ft, drawn 127.3 and 78.2), and the plan does not fit without the extra feet."}
+  "1S2E16CD  -01700": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (the row prints 100 ft deep and the county records 80 by 100, drawn 103.5 and 104.4), and the plan does not fit without the extra feet."}
+  "22E19AB07200": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 100 ft, drawn 102.6), and the plan does not fit without the extra feet."}
+  "21E02DA00700": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 158.00 ft, drawn 160.2), and the plan does not fit without the extra feet."}
+  # Held under 610 until now for its windows; its drive is one of the 19 of 619 above.
+  "1S117AD02700": {item: 619, why: "The drive is drawn onto SW Oscar Ln, a private road of the plat next door, and this lot is not part of that plat."}
