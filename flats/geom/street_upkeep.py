@@ -55,10 +55,11 @@ STEP_FT = 2.0
 #: Where no street is straight ahead (the bulb of a dead end), the nearest one
 #: counts if it lies no further than this off straight ahead.
 ASIDE_DEG = 20.0
-#: ``street_kind_json`` words for a line that is no street of Portland's code or
-#: that no car can use: never frontage here.
-NOT_A_STREET = frozenset({"freeway", "limited", "rail", "path"})
-DRIVES = frozenset({"drive", "drive_on_lot", "drive_off_lot"})
+#: ``street_kind_json`` words for a line that is no street of Portland's code, that
+#: no car can use, or that only a drive on somebody's own lot makes: no frontage.
+NOT_A_STREET = frozenset({"freeway", "limited", "rail", "path", "drive_on_lot", "drive_off_lot"})
+#: The word for a private road or drive on land of its own.
+DRIVE = "drive"
 
 
 def read(owner: str, kept_by: str) -> str:
@@ -79,10 +80,13 @@ class Frontage:
     def ft(self, what: str) -> float:
         return self.feet.get(what, 0.0)
 
+    def enough(self, what: str) -> bool:
+        have, line = self.ft(what), sum(self.feet.values())
+        return have > 0 and (have >= ENOUGH_FT or have >= line - STEP_FT)
+
     @property
     def kept(self) -> bool:
-        have, line = self.ft(KEPT), sum(self.feet.values())
-        return have > 0 and (have >= ENOUGH_FT or have >= line - STEP_FT)
+        return self.enough(KEPT)
 
 
 @dataclass(frozen=True)
@@ -161,7 +165,7 @@ def _lines(edges: Any, kinds: Any) -> _Lines:
         length = math.dist(e[:2], e[2:4])
         if e[4] != "F" or not length or kind in NOT_A_STREET:
             continue
-        if kind in DRIVES:
+        if kind == DRIVE:
             private += length
             continue
         n = max(1, round(length / STEP_FT))

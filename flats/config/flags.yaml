@@ -2804,6 +2804,37 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_NOT_ON_PAVING_RECORD]
+  # FOLLOWUPS 608: both raised by flats.ingest.maintained_street at assign, on a lot that is not RED.
+  ACCESS-STREET-NOT-MAINTAINED:
+    description: "Portland's own map says no city, county or state keeps up the only street this lot fronts, and its code prohibits a fourplex on a lot without frontage on a maintained street. A state law may overrule the ban, so it is yellow and not red (Steph 2026-12-30, \"Yellow\")"
+    kind: categorical
+    risk: likely
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The city accepts the street for upkeep, or answers in writing that the state's middle housing law lets a fourplex stand on it"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_NOT_MAINTAINED]
+  ACCESS-STREET-UPKEEP-UNREAD:
+    description: "Portland allows a fourplex only on a lot with frontage on a street the city, a county or the state maintains, and the city's map of them does not answer for this lot: the street is not on it, belongs to a county or the parks bureau, or a kept stretch only touches the lot"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Find who has accepted the street for maintenance: the city's transportation bureau, or the county's road list"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_UPKEEP_UNREAD]
   ACCESS-GRAVEL-STREET:
     description: "The drive opens onto a street Portland's own surface record, or its list of gravel streets it regrades, calls gravel: passable, but a dirt or gravel surface. The record is from 2002 to 2018, so it may have been paved since. A note only, the colour is not moved: whether gravel will do under a drive is asked of Steph (rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call, FOLLOWUPS 540). The fire hose is another check and is never measured from gravel"
     kind: categorical

@@ -56,6 +56,10 @@ for each lot it cannot colour, why:
 * a lot whose only way in is a **mapped alley no car can get through** is RED
   (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``); one whose alley is only
   grass, or could not be seen, carries a note (``ALLEY_SURFACE``);
+* a **Portland lot whose only street nobody's crews keep up**, by the city's own
+  map, is held YELLOW (:mod:`flats.ingest.maintained_street`, FOLLOWUPS 608,
+  ``STREET_NOT_MAINTAINED``), and so is one whose street that map does not answer
+  for (``STREET_UPKEEP_UNREAD``);
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -894,6 +898,16 @@ def assign(
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
 
+    from flats.ingest import maintained_street
+    from flats.ingest.window_check import LOTS as LOT_LINES
+
+    unkept: dict[str, list[str]] | None = None
+    if quadfit_dir is not None and (quadfit_dir / LOT_LINES).is_file():
+        both, unkept = maintained_street.run(both, quadfit_dir)
+        say("street upkeep: " + ", ".join(f"{k} {len(v):,}" for k, v in unkept.items()) + " Portland lots held YELLOW")
+    else:
+        say("street upkeep: NOT CHECKED -- no quadfit lot table to read the street lines from")
+
     from flats.ingest import blocked_alley
 
     both, alley_red = blocked_alley.red(both, blocked_alley.load())
@@ -999,6 +1013,7 @@ def assign(
             "county_drive_lots": drive_notes,
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
+            "street_upkeep_lots": unkept,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
             "windows": windows,
@@ -1079,6 +1094,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
     if a.get("reader_held_lots"):
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
+    for reason, lots in (a.get("street_upkeep_lots") or {}).items():
+        out.append(f"  - {reason} (held YELLOW, Portland allows a fourplex only on a maintained street): {len(lots):,}")
     if a.get("state_waiver"):
         out.append(
             "- RED only on a roof, porch or wall-offset rule the city must waive on request (a note, still RED): "

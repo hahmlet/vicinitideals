@@ -3203,6 +3203,8 @@ _REASON_WORDS = {
     "PUBLIC_FOOTPATH_BESIDE_THE_LOT": "a public footpath runs along one side of the lot: the plan keeps a street's yards on that side and no car comes in off it — a note, the lot keeps its colour",
     "DRIVE_ONTO_GRAVEL_STREET": "gravel street: the driveway opens onto a street the city's own records call gravel, though it may have been paved since, so look at the street before buying — a note, the lot keeps its colour",
     "TOWNHOUSE_DOOR_OFF_STREET": "the lot works only as four townhouses, and as drawn at least one home's front door does not have the street in front of it, which this zone asks of every townhouse",
+    "STREET_NOT_MAINTAINED": "the city's own map says no city, county or state keeps up the only street this lot fronts, and Portland does not allow a fourplex on such a street — a state law may overrule that, so it is yellow, but expect the permit desk to say no",
+    "STREET_UPKEEP_UNREAD": "Portland allows a fourplex only on a lot that fronts a street the city, a county or the state keeps up, and the city's map does not say who keeps this one up — ask the city before buying",
     "STREET_NOT_ON_PAVING_RECORD": "the drive opens onto a mapped street, or the front doors face one, that the city's own record of its paved streets does not show beside the lot, or calls impassable: it may never have been built, so it is yellow until someone looks",
     "SEWER_STREET_MAIN": "the lot is outside every sewer district and service area, but another provider's public sewer main (usually a city's) runs in its street: hooking up needs that provider's agreement or annexation into it, so it is yellow until that is asked",
     "FOUNDATION_STEPS_CAP": "foundation: a door needs more than six steps on every method -- on the ground under the drawn building, every foundation method open to the lot puts a door's floor more than 51.5 in above the ground, so it is red",
@@ -3991,7 +3993,7 @@ def _flag_rows(
             what = f"A person read this lot's plan and held it: {flats_plain.held_because(f['source'])}"
             if cite:
                 cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
-        if code == _UNPROVEN_GROUND_FLAG and f.get("source"):
+        if code in (_UNPROVEN_GROUND_FLAG, *_STREET_UPKEEP_FLAGS) and f.get("source"):
             said = str(f["source"])
             what = said[:1].upper() + said[1:]
         if code == _OUTLINE_CHANGED_FLAG and f.get("source"):
@@ -4913,6 +4915,8 @@ _WINDOWS_NEAR = "WINDOWS-NEAR"  # enough or not, by a margin inside the glass es
 _READER_HOLD_FLAG = "READER-HOLD"
 _UNPROVEN_GROUND_FLAG = "PLAN-ON-UNPROVEN-GROUND"
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
+#: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
+_STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),
     "side-door": ("The side-door building fixes it", "WINDOWS_SIDE_DOOR"),
