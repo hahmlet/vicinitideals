@@ -14102,3 +14102,20 @@
     - flats/score/price.py
     - flats/ingest/lot_prices.py
     - app/services/flats_price.py
+- id: 2026-12-30-building-across-the-lot-line-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A building that stands today crosses the line between a lot and the lot next door,
+    as in an apartment complex laid out over several tax lots. Does the lot stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No: YELLOW. The
+    lot cannot be cleared or sold alone. An existing building wholly on its own lot still
+    leaves the lot GREEN (2026-10-14-existing-buildings-stay-green).
+  effect: >-
+    Held by name in reader_holds.yaml as people read them off the aerial; no rule finds
+    them yet. It holds wherever our own building is drawn on the lot. FOLLOWUPS 632.
+  source: coordinator call 2026-12-30 (lane rel42, FOLLOWUPS 632)
+  encoded_in:
+    - flats/config/reader_holds.yaml
