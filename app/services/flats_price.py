@@ -78,12 +78,18 @@ def homes_column(cfg: PriceSettings, colour_rank: ColumnElement[Any]) -> ColumnE
 
 
 def amount_column() -> ColumnElement[Any]:
-    """The price the page uses: the county's, except on a vacant parking lot
-    with a nearby-sales figure (:data:`flats.score.price.NEARBY_LAND_SALES`).
+    """The price the page uses: the largest of the county's, a vacant parking
+    lot's nearby-sales figure (:data:`flats.score.price.NEARBY_LAND_SALES`) and
+    the lot's own recent sale (:data:`flats.score.price.RECENT_SALE`), as
+    :func:`flats.score.price.quote_for` has it. GREATEST ignores NULL.
     The caller outer-joins ``flats.lot_vacant``."""
-    return case(
-        (and_(FlatsLotVacant.parking.is_(True), FlatsLotVacant.near_amount > 0), FlatsLotVacant.near_amount),
-        else_=FlatsLotPrice.amount,
+    return func.greatest(
+        FlatsLotPrice.amount,
+        case(
+            (and_(FlatsLotVacant.parking.is_(True), FlatsLotVacant.near_amount > 0), FlatsLotVacant.near_amount),
+            else_=None,
+        ),
+        FlatsLotPrice.recent_sale,
     )
 
 

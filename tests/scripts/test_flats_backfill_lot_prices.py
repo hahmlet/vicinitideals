@@ -16,7 +16,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.models.flats import FlatsLot, FlatsLotPrice
+from app.models.flats import FlatsLot, FlatsLotPrice, FlatsSnapshot
 from flats.ingest import lot_prices
 from flats.score import price as price_calc
 from scripts.flats_backfill_lot_prices import backfill
@@ -99,6 +99,21 @@ async def test_the_cap_and_net_area_columns_are_filled_when_the_zone_or_lot_carr
     # A zone that states no limit, and a lot with no net area, leave those columns empty.
     assert stored[B] == (Decimal("100000.00"), None, False, None)
     assert stored[C] == (None, None, False, None)
+
+
+async def test_the_report_counts_the_recent_sales_and_those_over_the_county_value(session: AsyncSession):
+    """FOLLOWUPS 620: what the run after migration 0175 is checked by."""
+    snapshot_id = await _seeded(session)
+    copy = (await session.get(FlatsSnapshot, snapshot_id)).snapshot_date
+    lots = {lot.tlid: lot for lot in (await session.execute(select(FlatsLot))).scalars()}
+    for tlid, sale in ((A, 500_000), (B, 400_000)):
+        roll = {**lots[tlid].facts["assessor"], "sale_price": sale, "sale_date": f"{copy:%Y%m}"}
+        lots[tlid].facts = {**lots[tlid].facts, "assessor": roll}
+    await session.commit()
+
+    got = (await backfill(settings.database_url, [snapshot_id]))["snapshots"][snapshot_id]
+
+    assert (got["sold_lately"], got["sold_above_county_value"]) == (2, 1)
 
 
 async def test_a_dry_run_leaves_the_table_unchanged_and_says_it_rolled_back(

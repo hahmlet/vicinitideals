@@ -74,7 +74,7 @@
       <span class="muted" style="font-size:12px" id="lot-price-how">
         {% if pr.homes %}<span id="lot-second-building">{{ pr.second_building.words }}</span>{% else %}The lot is too small, or its zone allows too few homes, for one building of four.{% endif %}
         {% if pr.source %}Price ${{ "{:,.0f}".format(pr.amount) }} from <span id="lot-price-source">{{ pr.source }}</span> ({{ pr.basis }}), as of <span id="lot-price-asof">{{ pr.as_of or "unknown" }}</span>.
-        {% if pr.sale_price or pr.sale_date %}Last sale {% if pr.sale_price %}${{ "{:,.0f}".format(pr.sale_price) }}{% endif %}{% if pr.sale_date %} on {{ pr.sale_date }}{% endif %} (shown, not used).{% endif %}
+        {% if pr.sale_used %}<span id="lot-price-sale">It sold for that lately{% if pr.recent_sale.lots > 1 %} (its share of one sale of {{ pr.recent_sale.lots }} lots){% endif %}, more than the county's ${{ "{:,.0f}".format(pr.county_amount or 0) }}.</span> {% endif %}{% if pr.sale_price or pr.sale_date %}Last sale {% if pr.sale_price %}${{ "{:,.0f}".format(pr.sale_price) }}{% endif %}{% if pr.sale_date %} on {{ pr.sale_date }}{% endif %}{% if pr.sale_used %}.{% elif pr.recent_sale %} (not more than the price used).{% else %} (shown, not used).{% endif %}{% endif %}
         {% elif pr.homes %}No county value on file for this lot.{% endif %}
         Never changes the colour.
       </span>

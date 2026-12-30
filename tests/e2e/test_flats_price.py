@@ -106,9 +106,36 @@ def test_a_priced_lot_opens_to_a_label_with_its_source_and_as_of(
     block = page.locator("#lot-price")
     expect(block).to_be_visible()
     expect(page.locator("#lot-price-text")).to_contain_text(f"${shown:,}")
-    expect(page.locator("#lot-price-source")).to_contain_text("County real market value")
-    expect(page.locator("#lot-price-asof")).to_contain_text("RLIS")
+    source = page.locator("#lot-price-source").inner_text()
+    assert source in ("County real market value", "Nearby land sales", "Recent sale of this lot"), source
+    expect(page.locator("#lot-price-asof")).to_contain_text("RLIS" if source.startswith("County") else re.compile(r"\d{4}-\d\d"))
     # The colour the lot has is still on the page, beside the verdict.
+    expect(page.locator("#lot-verdict")).to_contain_text("green")
+
+
+def test_a_lot_is_never_shown_for_less_than_it_just_sold_for(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 620: a sale of the lot in the two years before the county copy is the lowest
+    price shown. A lot sold with others carries its share, so only a lone sale is compared."""
+    page = logged_in_page
+    page.goto(f"{base_url}/flats/lots?colour=green&ppu=1&ppu_max=100000")
+    _skip_if_empty(page)
+    rows = page.locator("#lot-table tbody tr").filter(has_text="Recent sale of this lot")
+    if not rows.count():
+        pytest.skip("no green lot on the first page is priced by its own recent sale")
+    shown = _per_home(rows.first.locator("td.ppu-cell").inner_text())
+    rows.first.locator("td a").first.click()
+
+    expect(page.locator("#lot-price-source")).to_have_text("Recent sale of this lot")
+    said = page.locator("#lot-price-sale").inner_text()
+    assert "It sold for that lately" in said
+    how = page.locator("#lot-price-how").inner_text()
+    used = re.search(r"Price \$([\d,]+) from", how)
+    county = re.search(r"more than the county's \$([\d,]+)", said)
+    assert used is not None and county is not None and shown is not None
+    price = int(used.group(1).replace(",", ""))
+    assert price > int(county.group(1).replace(",", ""))
+    if "its share" not in said:
+        assert f"Last sale ${price:,}" in how
     expect(page.locator("#lot-verdict")).to_contain_text("green")
 
 

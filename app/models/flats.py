@@ -476,6 +476,12 @@ class FlatsLotPrice(Base):
     amount: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
     source: Mapped[str | None] = mapped_column(String(80), nullable=True)
     as_of: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    #: What the lot sold for in the two years before the county copy, the lowest price
+    #: shown (FOLLOWUPS 620); NULL where it did not. Its month, and how many lots of the
+    #: same map were sold in the one deal: ``recent_sale`` is then this lot's share.
+    recent_sale: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
+    recent_sale_month: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    recent_sale_lots: Mapped[int | None] = mapped_column(Integer, nullable=True)
     #: Copy of ``lots.area_sqft`` so the page never joins the wide lot row.
     area_sqft: Mapped[float | None] = mapped_column(Numeric(14, 2), nullable=True)
     #: The zone's unit and density limits; NULL where the zone states none.

@@ -9,8 +9,8 @@ and each snapshot is one transaction, so a failure leaves the table as it was.
     python scripts/flats_backfill_lot_prices.py --snapshot 3 --snapshot 4 --dry-run
     python scripts/flats_backfill_lot_prices.py --snapshot 3 --snapshot 4
 
-Run it after migration 0145 to fill the new cap and net-area columns. Safe to
-run again.
+Run it after migration 0145 to fill the cap and net-area columns, and after 0175
+to fill the recent sales. Safe to run again.
 """
 
 from __future__ import annotations
@@ -51,7 +51,9 @@ async def backfill(db_url: str, snapshot_ids: list[int], *, dry_run: bool = Fals
                         "count(cap_du_per_acre)::int AS capped, "
                         "count(cap_max_units)::int AS max_units_capped, "
                         "count(*) FILTER (WHERE cap_du_per_acre_net)::int AS net_density_capped, "
-                        "count(net_area_sqft)::int AS with_net_area "
+                        "count(net_area_sqft)::int AS with_net_area, "
+                        "count(recent_sale)::int AS sold_lately, "
+                        "count(*) FILTER (WHERE recent_sale > amount)::int AS sold_above_county_value "
                         "FROM flats.lot_prices WHERE snapshot_id = $1",
                         snapshot_id,
                     )
