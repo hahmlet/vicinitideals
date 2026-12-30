@@ -14107,7 +14107,8 @@
   ruling: >-
     COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No: YELLOW. The
     lot cannot be cleared or sold alone. An existing building wholly on its own lot still
-    leaves the lot GREEN (2026-10-14-existing-buildings-stay-green).
+    leaves the lot GREEN (2026-10-14-existing-buildings-stay-green). A shed over the line is
+    no building across it: the lot stays GREEN.
   effect: >-
     Held by name in reader_holds.yaml as people read them off the aerial; no rule finds
     them yet. It holds wherever our own building is drawn on the lot. FOLLOWUPS 632.
