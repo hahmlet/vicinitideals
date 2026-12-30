@@ -1588,8 +1588,35 @@
     "assume every lot qualifies. The only lots that wouldn't would be
     islanded private streets which is silly. All private streets we care
     about are connected to maintained streets."
-  effect: Every Portland lot is treated as fronting a maintained street; the rule is not encoded.
+  effect: >-
+    Every Portland lot is treated as fronting a maintained street; the rule is
+    not encoded. Narrowed 2026-12-30 by 2026-12-30-portland-unmaintained-street-yellow:
+    a lot whose only street the city's map marks as private upkeep on public
+    land is YELLOW. This entry still governs every other Portland lot.
   source: Steph 2026-09-30, docs/HUMAN_TODO.md item 17
+
+- id: 2026-12-30-portland-unmaintained-street-yellow
+  kind: ruling
+  date: 2026-12-30
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland bars a fourplex on a lot whose only street no city, county or
+    state maintains. The city publishes a map of such streets, not known on
+    2026-09-30, and 171 GREEN lots front only on one. It renewed the ban for
+    2027 although a state law may overrule it. Do they stay GREEN or turn YELLOW?
+  ruling: '"Yellow"'
+  effect: >-
+    YELLOW, not RED: a fourplex zone lot (R20 to R2.5) whose only street the
+    city's map (PortlandMaps BDS_Layers 56) marks as private upkeep on public
+    land. Narrows 2026-09-30-portland-maintained-street for those lots. The 171
+    are held by name; nothing reads the map at the assign step yet. Not decided
+    here: 14 lots that touch only the end of a maintained street and 7 with no
+    record on the map (FOLLOWUPS 608).
+  source: Steph 2026-12-30, in chat with the coordinator, FOLLOWUPS 608
+  encoded_in:
+    - flats/config/reader_holds.yaml
 
 - id: 2026-10-04-portland-constrained-sites-red
   kind: ruling
@@ -14125,3 +14152,32 @@
     - flats/fit/fire.py
     - flats/ingest/tied_streets.py
     - flats/ingest/quadfit.py
+- id: 2026-12-30-private-lane-beside-a-lot-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A private lane or shared drive that Metro's street file does not hold runs along a
+    side of a lot. Does the wall facing it owe the windows a street's does?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. Where the
+    place's own text makes such a way a street, the lot is checked with the lane a street
+    and without it, and the worse answer kept. A drive to ONE house is not a street, unless
+    a place's text plainly says so; the lots that would turn YELLOW if it were are listed for Steph.
+  effect: >-
+    Which lane is a street, by place, is `lanes` in window_rules.yaml, each cited: from two
+    lots in unincorporated Clackamas, Washington and Multnomah Counties, Beaverton,
+    Milwaukie, Troutdale and Wilsonville; from three in Forest Grove; from two and only on
+    ground of its own in Portland and Hillsboro; never in Gresham and Sherwood, whose
+    words say public. A lane with a name, or drawn as a road, counts anywhere but those two. Clackamas County's "road" is a way to "one or more lots", so a way
+    to one home over somebody else's land counts there; a home's drive on its own land is its
+    "driveway" and does not. The window check alone reads these lanes.
+    Five Portland lots whose parking stands nearer such a lane than the building does are held by name (reader_holds.yaml). FOLLOWUPS 610.
+  source: coordinator call 2026-12-30 (lane window-lanes-610, FOLLOWUPS 610)
+  encoded_in:
+    - flats/config/window_rules.yaml
+    - flats/config/side_lanes.jsonl
+    - flats/ingest/side_lanes.py
+    - flats/ingest/window_check.py
+    - flats/config/reader_holds.yaml
+    - flats/ingest/second_building.py

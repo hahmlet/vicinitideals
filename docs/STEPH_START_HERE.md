@@ -1,6 +1,6 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-29, late evening. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
@@ -18,7 +18,7 @@ Kept short by the agent. Last updated 2026-12-29, late evening. Phone copy (upda
 
 ## Waiting on your answer
 
-Nothing right now.
+- **Gresham:** allow a Gresham-only version with more glass in the back wall and a window in the far end wall, if the price is reasonable? Glass is all that holds back 407 lots there, and Gresham has no greens today. Pick: yes.
 
 ## For you to do, when you like
 
@@ -27,6 +27,11 @@ Nothing right now.
   - By our reading, each different footprint is its own plan: rows of 4, 3, 2 and 1 homes would be four plans. Fewer sizes and one fixed set of windows keep it cheaper.
   - The first thing to settle is which of two state routes fits, because walls left open for inspection on site may rule out the factory-building route. You or your architect or engineer can ask plans.prefab@dcbs.oregon.gov.
 - **Oregon Homes (state rule from January 1).** Ask a land-use lawyer, someone who permits fourplexes in Portland or Gresham, and a factory builder or architect with state-approved plans. It changes no colours until you say so. Details: [558](followups/558-oregon-homes-path.md).
+
+## Decided 2026-12-30
+
+- Portland lots whose only street isn't maintained by the city, county or state: yellow (171 lots). The city bans fourplexes there and has renewed the ban for 2027; state law may overrule it.
+- Every building gets 4-inch trim on all windows, in every city (about $210 to $260 a building). Window grids only where a city's rules ask for them, like Oregon City, on the street side only (about $350 to $550 more on a side-door building with one street).
 
 ## Decided 2026-12-28
 

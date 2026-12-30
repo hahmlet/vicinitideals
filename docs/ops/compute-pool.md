@@ -94,6 +94,15 @@ only 192.168.1.0/24 in; `/etc/wsl.conf` turns systemd on; a Windows scheduled ta
 and ignores the lid. A Windows update reboot takes the machine out of the pool
 until the task brings it back: time lost, never an answer.
 
+Treehouse (Dell OptiPlex 5060, wired `eno1`, MAC b8:85:84:b1:3c:0b, address by DHCP) runs with
+no screen or keyboard. BIOS set from Linux on 2026-12-30 (`/sys/class/firmware-attributes/dell-wmi-sysman`):
+`AcPwrRcvry` On, `RptKeyErr` Disabled, `WarningsAndErr` ContWrnErr. Proven that night: a restart with no
+keyboard, and starting by itself after its power was cut. Not on the network: check its switch port's
+network first (a wrong port hid it for 3 h). Slow: `cat /sys/class/net/eno1/speed` should say 1000; it came
+up at 10 after a cable move and renegotiating the link fixed it.
+Unplugged from power, both laptops went to sleep and left the pool (2026-12-29); plugged in, they rejoined
+by themselves. WSL on them does not answer ping, so test them with ssh.
+
 ## The dashboard: compute.ketch.media
 
 `scripts/pool/dashboard.py` runs on 137 as the systemd unit `flats-compute-dash`

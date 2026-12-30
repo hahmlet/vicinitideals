@@ -16,7 +16,7 @@ from flats.ingest import window_check as wc
 from flats.ingest import window_spot as ws
 from flats.score.flags import Colour
 from flats.tests.test_passing_plan import green  # noqa: F401
-from flats.tests.test_window_check import DESIGNS, EAST, HELD, SOUTH, WIDE, _flat, _lot, _row, _stands
+from flats.tests.test_window_check import CLACK, DESIGNS, EAST, HELD, SOUTH, WIDE, _beside, _flat, _lot, _row, _stands
 
 pytestmark = pytest.mark.unit
 
@@ -100,6 +100,21 @@ def test_a_green_the_screen_draws_back_where_its_windows_fail_is_not_taken() -> 
 @pytest.mark.parametrize("s", [_plan(WIDE), _plan(colour=Colour.yellow), _plan(colour=Colour.red)])
 def test_a_plan_with_window_enough_and_one_not_green_are_left_alone(s) -> None:
     assert _checked(s, lambda *a: pytest.fail("asked")) is s
+
+
+def test_a_private_lane_beside_the_lot_is_a_street_to_the_spots_too(monkeypatch) -> None:
+    """(610) A plan whose end faces such a lane is looked for elsewhere, and no spot the
+    lane would hold is taken."""
+    def row(s):
+        return _row(ring=s.drawing["building"], rule=wc.DOORS_TO_STREET, place=CLACK)
+
+    s = _plan(WIDE)
+    assert _checked(s, lambda *a: pytest.fail("asked"), row=row) is s
+    monkeypatch.setattr(wc.side_lanes, "load", lambda: {"A  -1": [_beside(lots=5)]})
+    assert READ.held(row(s), LINES)
+    out = _checked(s, _there, row=row)
+    assert out.drawing is s.drawing and out.foundation[ws.KEY]["tried"] == len(ws.spots(row(s), YARDS, LINES, READ))
+    assert all(READ.passes(row(_plan([list(p) for p in at.exterior.coords])), LINES) for *_, at, _ in ws.spots(row(s), YARDS, LINES, READ))
 
 
 def test_a_lot_with_no_terrain_is_left_alone() -> None:
