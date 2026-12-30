@@ -264,6 +264,7 @@ from flats.geom import sewer
 from flats.geom import utility_ground
 from flats.ingest import door_transit
 from flats.ingest import foundation_cap
+from flats.ingest import frontage_neighbours
 from flats.foundation import settings as foundation_settings
 from flats.foundation import lowered as lowered_floor
 from flats.foundation.doors import entrance_required
@@ -4085,6 +4086,10 @@ def lot_from_row(
         layer_id: str | None = layer_id_for(juris)
     except KeyError:
         layer_id = None
+    if frontage_neighbours.refused(layer_id, row.get("TLID")):
+        # A side neighbour the roll shows short of Portland's minimum homes
+        # takes the 90 ft frontage exception away (FOLLOWUPS 605).
+        observed[frontage_neighbours.FACT] = False
     corridor_off = _corridor_off(layer_id, row, observed, lot_geom, edges, layers)
     # The state's 100 ft from a stream is asked of the homes, not the lot: the
     # plan drawn settles it at the end (FOLLOWUPS 349).

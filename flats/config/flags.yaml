@@ -5403,7 +5403,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-SITE-FRONTAGE-NEIGHBOUR-EXCEPTION:
-    description: "Whether every lot sharing a side lot line with this deep, narrow site is zoned other than multi-dwelling, meets its minimum density, or holds three homes -- the exception PCC 33.120.206.C.2.b makes to the 90 ft frontage rule on Map 120-2; nobody has counted the neighbours' homes"
+    description: "Whether every lot sharing a side lot line with this deep, narrow site is zoned other than multi-dwelling, meets its minimum density, or holds three homes -- the exception PCC 33.120.206.C.2.b makes to the 90 ft frontage rule on Map 120-2; the neighbours' homes are not all read here"
     kind: categorical
     risk: possible
     severity: 5
