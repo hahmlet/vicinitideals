@@ -18,7 +18,6 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Waiting on your answer
 
-- **Portland streets the city doesn't maintain:** 171 green lots front only such a street, where Portland bans fourplexes and has just renewed the ban for 2027. State law may be on your side, but the permit desk will probably say no. Turn them yellow? Pick: yes.
 - **Gresham:** allow a Gresham-only version with more glass in the back wall and a window in the far end wall, if the price is reasonable? Glass is all that holds back 407 lots there, and Gresham has no greens today. Pick: yes.
 
 ## For you to do, when you like
@@ -31,6 +30,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Decided 2026-12-30
 
+- Portland lots whose only street isn't maintained by the city, county or state: yellow (171 lots). The city bans fourplexes there and has renewed the ban for 2027; state law may overrule it.
 - Every building gets 4-inch trim on all windows, in every city (about $210 to $260 a building). Window grids only where a city's rules ask for them, like Oregon City, on the street side only (about $350 to $550 more on a side-door building with one street).
 
 ## Decided 2026-12-28
