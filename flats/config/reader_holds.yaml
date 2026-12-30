@@ -406,3 +406,5 @@ lots:
   # One complex over three tax lots (batch 2, Read-42E, 2026-12-30).
   "1N2E36CC  -06100": {ruling: 2026-12-23-others-way-off-the-lot, why: "One apartment complex built in 2015 stands across this lot and the ones beside it. Its buildings cross the side lines, and the drive to the next lot's parking runs across the back, so this lot cannot be cleared or built on alone"}
   "1N2E36CC  -06200": {ruling: 2026-12-23-others-way-off-the-lot, why: "One apartment complex built in 2015 stands across this lot and the ones beside it. Its buildings cross the side lines, and the drive to the next lot's parking runs across the back, so this lot cannot be cleared or built on alone"}
+  # 3021 SE 115th Ave (batch 3, 2026-12-30); the measured line goes into others_ways.csv in rel43.
+  "1S2E10AC  -08301": {item: 631, why: "A neighbour's paved driveway, 12 to 13 feet wide, runs along the whole north side of this lot to a home two lots back, and the drawn plan does not keep clear of it"}
