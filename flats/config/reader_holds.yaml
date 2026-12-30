@@ -297,7 +297,7 @@ lots:
   # Read among rel40's moves, 2026-12-30 (Moves-40). The first was GREEN: rel40 draws its drive elsewhere. The five were RED until rel40 and are YELLOW
   # on a road nobody has seen, so no later scan may open them before 611 settles it. (Taken off the same day, screened again and cleared by the
   # reader: 1S123DD10400 and 1S201BC08400, item 596.)
-  "1N128CD03000": {item: 586, why: "The drawn driveway comes out on the corner where two streets meet, and how far it must stay from that corner has not been checked"}
+  "1N128CD03000": {item: 611, why: "The drawn driveway comes out on the corner where two streets meet, and how far it must stay from that corner has not been checked"}
   "1S2E23AA  -00100": {item: 611, why: "The plan uses SE 141st, a private road on the map that we could not see in the aerial photo"}
   "1S2E23AA  -00200": {item: 611, why: "The plan uses SE 141st, a private road on the map that we could not see in the aerial photo"}
   "1S2E23AA  -00300": {item: 611, why: "The plan uses SE 141st, a private road on the map that we could not see in the aerial photo"}
