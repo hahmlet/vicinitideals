@@ -552,6 +552,81 @@ def test_a_lot_held_on_its_square_alone_is_stood_where_it_is_left(bare) -> None:
         assert out.foundation[end_spot.KEY] == {"for": end_spot.SQUARE, "tried": len(asked) - 1}
 
 
+# --- slid over its court (FOLLOWUPS 617) ------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def narrow(corpus, tmp_path_factory):
+    """Portland R5, 60 by 140 ft: the row of stalls fills the width, and the
+    plan leaves 11.5 ft beside the building. With it, each plan its screen
+    asked for past the first."""
+    seen, stood = [], end_spot.stood
+
+    def spied(side, design, *, leaves, screen, takes):
+        def one(asked):
+            seen.append((asked, screen(asked)))
+            return seen[-1][1]
+
+        return stood(side, design, leaves=leaves, screen=one, takes=takes)
+
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(end_spot, "stood", spied)
+        return _screen(corpus, tmp_path_factory.mktemp("narrow"), 60.0, 140.0), seen
+
+
+def test_a_lot_its_court_fills_has_the_square_with_the_building_slid_over_it(narrow) -> None:
+    from flats.ingest.quadfit import yard_left
+
+    s, seen = narrow
+    # The spots of the whole plan first, then slid.
+    strips = [d.yard_strip_ft for d, _ in seen]
+    assert strips == [0.0] * (len(strips) - 2) + [8.0, 7.5]
+    for asked, got in seen[-2:]:
+        assert yard_left(got, end_spot.SQUARE) and not got.forms["apartment"]["binds"]
+        assert got.facts.outdoor_square_drawn_ft is None or got.facts.outdoor_square_drawn_ft >= 12.0
+        b, lane, court = (shapely.Polygon(got.drawing[k]).bounds for k in ("building", "lane", "court"))
+        # 5 ft side yard and the strip, on the side away from the lane.
+        lane_west = lane[0] < b[0]
+        garden = X0 + 60.0 - b[2] if lane_west else b[0] - X0
+        assert 5.0 + asked.yard_strip_ft - 0.1 <= garden and garden >= 12.0
+        # The lane still beside the steps' room, on the lot and inside the
+        # court's own width; the court behind the building, away from the street.
+        assert X0 <= lane[0] and lane[2] <= X0 + 60.0 and lane[2] - lane[0] == pytest.approx(12.0, abs=0.1)
+        assert court[0] - 0.1 <= lane[0] and lane[2] <= court[2] + 0.1
+        assert b[1] >= Y0 + 10.0 - 0.1 and court[1] == pytest.approx(b[3], abs=0.1)
+        assert end_door.looks(got) is not None
+    # This lot's flood and slope facts are unread, so no plan of it is GREEN:
+    # it keeps the plan it had, and says where it looked.
+    assert s.signed.colour is Colour.yellow and s.design.yard_strip_ft == 0.0
+    assert s.foundation[end_spot.KEY] == {"for": end_spot.SQUARE, "tried": len(seen)}
+
+
+def test_a_slid_plan_says_the_strip_it_kept_and_is_asked_for_with_it_again(bare, monkeypatch) -> None:
+    from flats.ingest import known_plan
+
+    side, green = _short(bare, end_spot.SQUARE), _as(bare, Colour.green)
+    beside, side = side, dataclasses.replace(side, fit=dataclasses.replace(side.fit, beside=False))
+    monkeypatch.setattr(end_spot, "spots", lambda side, leaves: iter(()))
+    out, asked = _stood(bare, side, lambda n: green)
+    # R5's 12 ft and a foot, less the 5 ft yard the square may stand in.
+    assert asked[1].stairs.yard_ft == 8.0 and not asked[1].stairs.spot
+    assert out.foundation[end_spot.KEY] == {"for": end_spot.SQUARE, "tried": 1, "yard_ft": 8.0}
+    assert known_plan._room_of(out.foundation)["yard_ft"] == 8.0
+    again = known_plan._asked(bare.design, {"building": out.drawing["building"], "room": known_plan._room_of(out.foundation)}, 0.0)
+    assert again.yard_strip_ft == 8.0
+    # A court beside the building leaves nothing to slide over.
+    assert beside.fit.beside and not list(end_spot.slid(beside, bare.design))
+
+
+def test_the_square_stands_clear_of_the_doors_steps_along_either_wall() -> None:
+    # The square is measured beside the building, and its homes' steps come
+    # down there: 12 ft are clear between two doors' steps on both long walls.
+    s = foundation_settings.load()
+    for doors_x in (s.door_x_front_ft, s.door_x_back_ft):
+        x = sorted(doors_x)
+        assert max(b - a for a, b in zip(x, x[1:], strict=False)) - fc.UNIT_WIDTH_FT >= 12.0
+
+
 def test_a_lot_held_on_more_is_not_stood_elsewhere(bare) -> None:
     out, asked = _stood(bare, _short(bare, end_spot.SQUARE, "steps"), lambda n: _as(bare, Colour.green))
     assert len(asked) == 1 and out.signed.colour is not Colour.green
