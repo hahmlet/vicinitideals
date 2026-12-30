@@ -9351,6 +9351,23 @@ def _r_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...] |
     return tuple(got)
 
 
+def _parked_behind(s: Screened) -> Any | None:
+    """The ground ``s``'s court paves where it stands behind its building: the
+    court drawn, less the strip its design keeps clear of the wall
+    (:func:`flats.fit.kept_plan.parking_rows`' ``gap_ft``). None for a court
+    anywhere else: all of that is read as drawn."""
+    if s.fit.beside or s.fit.column or not s.design.parking.parks:
+        return None
+    plan = kept_plan.read(s.drawing)
+    if plan is None or plan.court_up.bounds[1] < plan.building_up.bounds[3] - kept_plan.BEHIND_TOL_FT:
+        return None
+    gap = s.design.parking.building_gap_ft
+    if (stated := s.rules.get("parking_building_buffer_ft")) is not None:
+        gap = max(gap, float(stated))
+    rows = kept_plan.parking_rows(plan, paved_ft=math.inf, gap_ft=gap, whole_band=True)
+    return rows[0].intersection(plan.court) if rows else None
+
+
 def plan_parking_checked(s: Screened, lot: QuadfitLot, drives: Sequence[Any] | None = None) -> Screened:
     """``s`` held out of GREEN where the plan it ends on keeps a vehicle area
     where the Gateway or East Corridor plan district bars it, or nothing was
@@ -9421,7 +9438,10 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot, drives: Sequence[Any] | N
                 district, building, parts, tuple(lines), alley=alley, private_road=bool(lot.access)
             )
             lines.extend(a for a in lot.access if a not in lines)
-            on = pdx_plan_parking.misses(district, lot.lot_geom, building, parts, tuple(lines))
+            on = pdx_plan_parking.misses(
+                district, lot.lot_geom, building, parts, tuple(lines), only_street=not alley and not lot.access,
+                parked=_parked_behind(s),
+            )
         else:
             other: list[tuple[float, float, float, float]] = []
             for edges in (s.lot.edges, getattr(s, "street_edges", None)):
