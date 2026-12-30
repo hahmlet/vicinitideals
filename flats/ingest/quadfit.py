@@ -296,6 +296,7 @@ from flats.ingest import (
     edge_clear,
     either_street,
     end_door,
+    end_spot,
     far_doors,
     front_max_place,
     front_walk,
@@ -12706,7 +12707,7 @@ def _screen_lot_at(
         with doors_to_the_side():
             return closed(here, design)
 
-    return end_door.checked(lot, designs, got, again=end_on)
+    return end_door.checked(lot, designs, got, again=end_on, leaves=yard_left)
 
 
 def _finished(
@@ -21493,6 +21494,23 @@ def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
     if front_cap is not None or side_cap is not None:
         facts = _paved_facts(dataclasses.replace(s, facts=facts), lot, got)
     return facts
+
+
+def yard_left(s: Screened, what: str) -> bool:
+    """Whether ``s``'s own drawing leaves what the check ``what`` asks of the
+    yards, by the screen's own measure, for :mod:`flats.ingest.end_spot`: the
+    outdoor square the zone states. A court beside the building is all paved."""
+    from flats.ingest.turned import outdoor_square as square_with
+
+    side = s.rules.get("open_space_min_dimension_ft")
+    if what != end_spot.SQUARE or side is None:
+        return False
+    if s.fit.beside:
+        got = square_with(s, None)
+        left = None if got is None else got[0]
+    else:
+        left = getattr(_kept_ground(s, s.lot), "outdoor_square_drawn_ft", None)
+    return left is not None and left >= float(side)
 
 
 def _drawn_row_ft(s: Screened) -> float:

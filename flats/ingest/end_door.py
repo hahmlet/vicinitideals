@@ -15,7 +15,8 @@ back corner, is ``flats/config/foundation.yaml``'s.
 (:mod:`flats.ingest.foundation_cap`) and the distance from its openings to a
 lot line (:mod:`flats.ingest.wall_openings`). :func:`checked` is the screen's
 last look at a lot held on its doors: the whole screen once more with that door
-on the building, taken where it is GREEN. Whether the place's text takes one
+on the building, taken where it is GREEN, or, held there by a yard check alone,
+stood where the yard is left (:mod:`flats.ingest.end_spot`). Whether the place's text takes one
 such door is :func:`flats.rules.end_door.read`'s alone.
 """
 
@@ -28,6 +29,7 @@ from typing import Any
 
 from flats.foundation import doors
 from flats.foundation import settings as foundation_settings
+from flats.ingest import end_spot
 from flats.rules import end_door
 from flats.score import flags as flag_plan
 
@@ -206,29 +208,46 @@ def checked(
     got: Sequence[Any],
     *,
     again: Callable[[Any, Any], Any | None],
+    leaves: Callable[[Any, str], bool] | None = None,
 ) -> list[Any]:
     """``got``, the lot's finished answers, each held for its street-facing door
     (:func:`_asks`) screened the whole way once more with a front door on the
-    street end. That answer is taken where it is GREEN (:func:`_proven`), or
-    where it is YELLOW and stands that end to the street: it then says what
-    holds the lot besides its door. A RED takes any YELLOW. A lot with a GREEN is never asked, so none can lose one here."""
+    street end. That answer is taken where it is GREEN (:func:`_proven`). One
+    held by a yard check alone is stood where ``leaves`` reads the yard left,
+    and screened whole there (:func:`flats.ingest.end_spot.stood`): GREEN and
+    proven, that plan is taken. Else the answer is taken where it is YELLOW and
+    stands that end to the street: it then says what holds the lot besides its
+    door. A RED takes any YELLOW. A lot with a GREEN is never asked, so none can lose one here."""
     out = list(got)
     if lot.facts.end_door:
         return out
     for i, (design, s) in enumerate(zip(designs, out, strict=True)):
         if not _asks(s):
             continue
-        side = again(marked(lot, s.lot.facts.entrance_side_fit), design)
+        here = marked(lot, s.lot.facts.entrance_side_fit)
+        side = again(here, design)
         if side is None or not (side.drawing or {}).get("fits"):
             continue
         colour = side.signed.colour
         if colour is flag_plan.Colour.green:
             if _proven(side):
                 out[i] = shown(side)
-        elif colour is flag_plan.Colour.yellow and (
+            continue
+        looked = None
+        if leaves is not None:
+            there, looked = end_spot.stood(
+                side, design, leaves=leaves, screen=lambda asked, at=here: again(end_spot.afresh(at), asked),
+                takes=lambda x: x.signed.colour is flag_plan.Colour.green and _proven(x),
+            )
+            if there is not None:
+                out[i] = end_spot.noted(shown(there), looked)
+                continue
+        if colour is flag_plan.Colour.yellow and (
             looks(side) is not None or s.signed.colour is flag_plan.Colour.red
         ):
             out[i] = shown(side)
+        if looked is not None:
+            out[i] = end_spot.noted(out[i], looked)
     return out
 
 
