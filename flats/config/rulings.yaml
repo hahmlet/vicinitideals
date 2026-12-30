@@ -14132,3 +14132,45 @@
   source: coordinator call 2026-12-30 (lane rel42, read by Cheap-A, FOLLOWUPS 633)
   encoded_in:
     - flats/config/retail_land.yaml
+- id: 2026-12-30-portland-90-ft-frontage-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland allows no new homes on a site over 160 ft deep with under 90 ft of street
+    (Map 120-2), unless every lot beside it passes one of three tests
+    (or/multnomah/portland/33.120/33.120.206.txt#L10-L18). Our list of neighbours that
+    fail them was found faulty. Is a lot RED on that rule still RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No: YELLOW,
+    saying the rule may stop four homes and its exceptions are still being checked, until
+    the neighbours are read again. A lot RED for another reason too stays RED. It never
+    makes a lot GREEN.
+  effect: >-
+    Turned at the assign step (flats/ingest/holds.py, unsettled) for the lots of
+    pdx_frontage_neighbours.csv. A miss that belongs to the drawn plan's spot and not to
+    the lot is no other reason: with the 90 ft missed, no better spot was looked for.
+    FOLLOWUPS 605.
+  source: coordinator call 2026-12-30 (lane rel42, FOLLOWUPS 605)
+  encoded_in:
+    - flats/ingest/holds.py
+    - flats/ingest/assign.py
+- id: 2026-12-30-overhead-wires-over-the-building-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A photo shows overhead wires over the spot where our building is drawn. Does the lot
+    stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No: YELLOW until
+    the wires' position is known, where the building cannot be moved clear of them.
+    Ordinary wires along the street are only a note.
+  effect: >-
+    Held by name in reader_holds.yaml as people read them off the aerial; no map of
+    ordinary wires is held, so others are not found. FOLLOWUPS 637.
+  source: coordinator call 2026-12-30 (lane rel42, read by the cheap-lot readers, FOLLOWUPS 637)
+  encoded_in:
+    - flats/config/reader_holds.yaml
