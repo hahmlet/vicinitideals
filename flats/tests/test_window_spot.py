@@ -148,6 +148,26 @@ def test_home_1_s_end_on_the_street_is_a_place_only_where_the_code_lets_one_door
     assert told and all(told)
 
 
+def test_a_spot_whose_drive_takes_the_end_door_s_ground_is_drawn_with_that_door_too() -> None:
+    """GREEN there but short still, since the drive lies on the steps of the end door that
+    would mend it: the same spot is asked again as the building with that door."""
+    told = []
+
+    def screen(asked, end):
+        told.append(end)
+        return _there(asked) if end else _plan()
+
+    def along(s, ring, end):
+        x0, y0, x1, y1 = shapely.Polygon(ring).bounds
+        return x1 - x0 > y1 - y0
+
+    out = _checked(_plan(), screen, end_door=lambda s: True, doors=along)
+    assert told == [False, False, True] and "moved_ft" in out.foundation[ws.KEY]
+    # Never where the code lets no one door serve.
+    told.clear()
+    assert "moved_ft" not in _checked(_plan(), screen).foundation[ws.KEY] and not any(told)
+
+
 def test_a_street_behind_is_asked_of_wherever_the_building_stands() -> None:
     """On a lot with streets on two sides the plan has to pass on both of them."""
     both = _lot(SOUTH, EAST)

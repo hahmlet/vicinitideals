@@ -223,10 +223,15 @@ def checked(
     there_too = functools.partial(doors, s)
     for off, turn, there, end in spots(row, getattr(s.envelope, "geom", None), lines, read, end_door=end_door(s), doors=there_too):
         looked += 1
-        for near in door_plans.NEAR_FT:
+        looks = [(near, end) for near in door_plans.NEAR_FT]
+        if not end and end_door(s) and there_too(list(there.exterior.coords), True):
+            # Where the drive or court drawn there takes the ground of home 1's end door:
+            # the same spot drawn with that door, which keeps them off it.
+            looks.append((door_plans.NEAR_FT[0], True))
+        for i, (near, door) in enumerate(looks):
             if spent():
-                return _noted(s, {"tried": looked - (not near), "spent": True})
-            other = screen(known_plan._asked(design, {"building": list(there.exterior.coords), "room": room}, near), end)
+                return _noted(s, {"tried": looked - (not i), "spent": True})
+            other = screen(known_plan._asked(design, {"building": list(there.exterior.coords), "room": room}, near), door)
             if other is not None and held_plan.rank(other) == held_plan.GREEN and read.passes(row_of(other), lines):
                 return _noted(other, {"tried": looked, "moved_ft": round(off, 1), "turned_deg": round(turn, 1)})
     return _noted(s, {"tried": looked})
