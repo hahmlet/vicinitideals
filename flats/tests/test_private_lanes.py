@@ -26,21 +26,58 @@ LANE = LineString([(0, 0), (0, 400)])
 LOTS = [box(-500, -125, 500, -25), box(-100, 25, 100, 500), box(-500, 25, -100, 500), box(100, 25, 500, 500)]
 
 
-def _build(*lanes: private_lanes.Lane, ft: float = 150.0) -> list[fire_roads.Piece]:
+def _build(*lanes: private_lanes.Lane, ft: float = 150.0, city: list | None = None) -> list[fire_roads.Piece]:
     thin = narrow_paving.thin(StreetEdges.build(widths=private_lanes.widths(lanes)), 20.0, more=())
     return fire_roads.build(
         [*MAIN, LANE], [1400, 1400, 1700], [], LOTS, [True] * len(LOTS), dead_end_ft=ft, row_ft=ROW_FT,
         thin=thin, ends=private_lanes.Ends(lanes),
+        measured=private_lanes.measured(StreetEdges.build(widths=city or []), lanes),
     )
 
 
-def test_a_lane_nobody_measured_reads_as_it_did() -> None:
-    assert all(p.stand for p in _build())
+def test_a_lane_nobody_measured_carries_no_green() -> None:
+    """1S101DC04000 went GREEN on a lane no list held, 10 ft wide (FOLLOWUPS 601)."""
+    held = [p for p in _build() if not p.stand]
+    # Nor has anybody looked at its end, past the 150 ft a truck may back out of.
+    assert {p.why for p in held} == {fire_roads.LANE_UNREAD, fire_roads.DEAD_END_UNSURE}
+    # Only the ground on the private lot: the public street it leaves still stands.
+    assert sum(p.geom.length for p in held) == pytest.approx(LANE.length - 25.0, abs=10.0)
+    # YELLOW, never RED for this: FIRE-NARROW-STREET's reading drives it.
+    assert all(p.row for p in held) and not any(p.free for p in held)
+
+
+def test_a_lane_seen_wide_enough_with_room_at_its_end_is_driven() -> None:
     assert all(p.stand for p in _build(_lane(LANE, 20.0, "room")))
+    # Or recorded so by the city; its end is still looked at.
+    assert {p.why for p in _build(_lane(LANE, None, "room"), city=[(LANE, 24.0)])} == {""}
+
+
+def test_a_dead_end_nobody_looked_at_is_not_taken_for_a_turnaround() -> None:
+    held = [p for p in _build(_lane(LANE, 24.0)) if not p.stand]
+    assert {p.why for p in held} == {fire_roads.DEAD_END_UNSURE}
+    assert sum(p.geom.length for p in held) == pytest.approx(250.0)
+    # FIRE-DEAD-END's reading drives it: YELLOW, never RED.
+    assert all(p.free for p in held)
+
+
+def test_part_of_a_lane_measured_leaves_the_rest_held() -> None:
+    near = LineString([(0, 0), (0, 200)])
+    held = [p for p in _build(_lane(near, 24.0), _lane(LineString([(0, 380), (0, 400)]), None, "room")) if not p.stand]
+    assert {p.why for p in held} == {fire_roads.LANE_UNREAD}
+    assert 150.0 < sum(p.geom.length for p in held) < 210.0
+
+
+def test_a_public_street_between_lots_is_not_asked() -> None:
+    lots = [box(-500, -125, 500, -25), box(-500, 25, -25, 600), box(25, 25, 500, 600)]
+    pieces = fire_roads.build(
+        [*MAIN, LANE], [1400, 1400, 1700], [], lots, [True] * 3, row_ft=ROW_FT, dead_end_ft=500.0,
+        ends=private_lanes.Ends([]), measured=private_lanes.measured(None, []),
+    )
+    assert all(p.stand for p in pieces)
 
 
 def test_a_lane_measured_under_20_ft_is_held_yellow_never_red() -> None:
-    held = [p for p in _build(_lane(LANE, 18.0)) if not p.stand]
+    held = [p for p in _build(_lane(LANE, 18.0, "room")) if not p.stand]
     assert {p.why for p in held} <= {fire_roads.NARROW_PAVED, fire_roads.CUT_OFF_ROW} and held
     # The narrow-street reading (FIRE-NARROW-STREET) drives it as before.
     assert all(p.row for p in held) and not any(p.free for p in held)
@@ -54,18 +91,18 @@ def test_a_lane_narrower_than_any_street_is_held_too() -> None:
 
 
 def test_a_lane_that_dead_ends_past_the_length_with_no_turnaround_is_held() -> None:
-    held = [p for p in _build(_lane(LANE, None, "none")) if not p.stand]
+    held = [p for p in _build(_lane(LANE, 24.0, "none")) if not p.stand]
     assert {p.why for p in held} == {fire_roads.DEAD_END}
     assert sum(p.geom.length for p in held) == pytest.approx(250.0)
     # FIRE-DEAD-END's reading drives it.
     assert all(p.free for p in held)
     # At Portland's 300 ft the truck goes 150 ft farther; at 400 all the way.
-    assert sum(p.geom.length for p in _build(_lane(LANE, None, "none"), ft=300.0) if not p.stand) == pytest.approx(100.0)
-    assert all(p.stand for p in _build(_lane(LANE, None, "none"), ft=400.0))
+    assert sum(p.geom.length for p in _build(_lane(LANE, 24.0, "none"), ft=300.0) if not p.stand) == pytest.approx(100.0)
+    assert all(p.stand for p in _build(_lane(LANE, 24.0, "none"), ft=400.0))
 
 
 def test_the_hose_still_reaches_from_where_the_truck_can_stand() -> None:
-    tree, geoms, walks = _index(_build(_lane(LANE, 18.0)))
+    tree, geoms, walks = _index(_build(_lane(LANE, 18.0, "room")))
     near, far = fire.hose_offsets(np.array([[10.0, 60.0], [10.0, 390.0]]), tree, geoms, None, walks)[0]
     assert near < 155.0 < far
 
