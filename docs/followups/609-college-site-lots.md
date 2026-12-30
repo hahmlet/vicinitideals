@@ -3,3 +3,6 @@
 **Tags:** [Claude] [scan: NO -- assign step]
 
 Found 2026-12-30 (FG10-Mult). 514, 520, 526 and 654 S Palatine Hill Rd and 565 S Riverside St: taxed, classed as homes, not in a campus zone, but the city's case map draws them inside the college site. PCC 33.815.040.B lets such a site add 2,000 sq ft without review; our building is 4,000. PCC 33.815 and 33.820 are not in the library: fetch and read whether a lot can leave the site. Then the rule: a school's lot inside its own case site = YELLOW (flats/geom/owner_record.py L200-L208).
+
+**Built 2026-12-30** (hand-off `../vicinitideals-worktrees/college-site-609.handoff.md`).
+**Asked Steph:** 60 GREENs sit inside a church's own approved site with no school (5431 NE 20th Ave, 3728 SE 34th Ave), about 16 at $100k a home or less. PCC 33.815/33.820 let a site add only 2,000 sq ft without a review; four homes are about 4,000. The lot may leave the site if the church's approvals still hold; nobody has read those. The 2026-10-06 ruling keeps church land screened. Pick: YELLOW. Switch: add `church` to `hold.case_sites.held` in owner_records.yaml.
