@@ -9,3 +9,5 @@ Found 2026-12-30 by Read-42B (../vicinitideals-worktrees/rel42.reading/batch1.re
 - Only 314 of 1,012 live GREENs there could be measured (drawn drive reaches the lot line). Script: /root/read42b/rd4.py on 137.
 
 **Next:** read the named lots, measure the other 698 and the other places with a spacing figure, then make the check read these lanes in placement so the drive can slide clear.
+
+**12-30, measured (Lane-Spacing) over run 175 and every place with a distance:** 26 live GREENs have no spot on their street line clear of a private lane. 13 firm (Portland 9, Oregon City 3, Forest Grove 1; one at $100k a home or less, 6211 SE 136th Ave) are held by name in rel42; 13 more, beside car-park entries that two or more tax lots use, turn YELLOW with rel43. 122 more only need the drive moved along the same frontage and should stay GREEN. Fix built on flats/lane-spacing-628, in trial.
