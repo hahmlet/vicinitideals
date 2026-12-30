@@ -19,9 +19,11 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 ## Waiting on your answer
 
 - **Gresham:** allow a Gresham-only version with more glass in the back wall and a window in the far end wall, if the price is reasonable? Glass is all that holds back 407 lots there, and Gresham has no greens today. Pick: yes.
+- **Gresham permits:** your test permit's 119 files hold no parking study. From the 29 housing design reviews since 2021, download only the files that could be a parking study, or everything (about 3 GB, one night)? Pick: only the likely ones.
 
 ## For you to do, when you like
 
+- **Gresham permit list:** a request for every permit since 2005 (address, type, dates, units) is drafted for you to send through https://greshamoregon.justfoia.com/publicportal/home/newrequest. The first 30 minutes of the city's time are free, and the draft asks for a price first.
 - **State approval of the plans.** You want this with or without Oregon Homes, so the building can go anywhere in the state.
   - It would settle the building-code review of the home itself. It would not replace a city's zoning rules, except through Oregon Homes. Foundations on sloped ground, and each site, are still reviewed locally.
   - By our reading, each different footprint is its own plan: rows of 4, 3, 2 and 1 homes would be four plans. Fewer sizes and one fixed set of windows keep it cheaper.
