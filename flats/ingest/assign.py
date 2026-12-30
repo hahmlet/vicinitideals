@@ -880,9 +880,12 @@ def assign(
         + ", ".join(f"{reason} {len(t):,}" for reason, t in owner_held.items()))
 
     # Before the shops' hold: this one asks only the GREENs, and a lot can need both.
-    ground = recorded_area.plan(both, recorded_area.records(), recorded_area.load(), recorded_area.outlines_of(normalized))
+    ground = recorded_area.plan(
+        both, recorded_area.records(), recorded_area.load(), recorded_area.outlines_of(normalized),
+        recorded_area.printed_areas(),
+    )
     both, ground_held = recorded_area.held(both, ground)
-    say(f"recorded area: {len(ground_held):,} GREEN lots held YELLOW, the plan needs ground the county does not record")
+    say(f"recorded area: {len(ground_held):,} GREEN lots held YELLOW, the plan needs ground the county does not record or print")
 
     from flats.ingest import retail_land as shops
 
@@ -1062,7 +1065,7 @@ def describe(meta: dict[str, Any]) -> list[str]:
         if lots:
             out.append(f"  - {reason} (held YELLOW, by the owner of record): {len(lots):,}")
     if a.get("recorded_area_held_lots"):
-        out.append(f"  - PLAN_NEEDS_UNPROVEN_GROUND (held YELLOW, drawn larger than recorded): {len(a['recorded_area_held_lots']):,}")
+        out.append(f"  - PLAN_NEEDS_UNPROVEN_GROUND (held YELLOW, drawn larger than the county records or prints): {len(a['recorded_area_held_lots']):,}")
     if a.get("retail_held_lots"):
         out.append(f"  - RETAIL_LAND (held YELLOW, on ground the map draws as shops): {len(a['retail_held_lots']):,}")
     for reason, lots in (a.get("shop_lots") or {}).items():

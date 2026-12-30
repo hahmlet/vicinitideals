@@ -23,8 +23,14 @@ GREEN that fails is held YELLOW, as every reader's hold is
 
 The recorded areas are the region's tax lot layer's
 (``flats/config/recorded_area.csv``, written by
-``scripts/flats_recorded_area.py``). It lists only the lots drawn over; a
-lot the county records no area for cannot be asked and is not listed.
+``scripts/flats_recorded_area.py``). It lists only the lots drawn over.
+
+The county records no area for a lot it values by the lot: most of Clackamas
+County's platted lots and some of Washington's. For those the figure is the
+county's tax map, which prints the length of each side
+(``flats/config/printed_area.csv``, read by ``scripts/flats_printed_area.py`` and
+by eye, 2026-12-30). A printed length is not rounded as a recorded acre is, so
+the outline is asked about sooner (:data:`PRINTED_OVER`).
 """
 
 from __future__ import annotations
@@ -43,12 +49,16 @@ from flats.ingest.holds import held as hold_rows
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "recorded_area.yaml"
 RECORDS = CONFIG.with_suffix(".csv")
+PRINTED = CONFIG.with_name("printed_area.csv")
 UNPROVEN_GROUND = "PLAN_NEEDS_UNPROVEN_GROUND"
 FLAG = "PLAN-ON-UNPROVEN-GROUND"
 
 #: An outline up to this many times the record is not asked about: Clackamas and
 #: Washington counties round to 0.01 acre, near 9% of a 5,000 sq ft lot.
 OVER = 1.10
+#: The same for the area the tax map's printed sides make: about half a foot on a
+#: 100 ft side, which is as near as the drawing is kept (:data:`DRAWN_FT`).
+PRINTED_OVER = 1.005
 #: The most room the court and drive are asked to keep to the lost ground: the
 #: usual parking setback. A plan that stood nearer to the line may stay so.
 CLEAR_FT = 5.0
@@ -100,6 +110,13 @@ def records(path: Path = RECORDS) -> dict[str, float]:
     """TLID -> the area the county records, sq ft."""
     with path.open(encoding="utf-8", newline="") as f:
         return {r["tlid"].rstrip(): float(r["recorded_sqft"]) for r in csv.DictReader(f)}
+
+
+def printed_areas(path: Path = PRINTED) -> dict[str, float]:
+    """TLID -> the area the tax map's printed sides make, sq ft, for the lots
+    the county records no area for."""
+    with path.open(encoding="utf-8", newline="") as f:
+        return {r["tlid"].rstrip(): float(r["printed_sqft"]) for r in csv.DictReader(f)}
 
 
 def _axes(lot: Any) -> list[tuple[tuple[float, float], float]]:
@@ -219,11 +236,15 @@ def _too_small(row: Mapping[str, Any], lot: Any, recorded: float, cuts: Iterable
     return None
 
 
-def needs(row: Mapping[str, Any], lot: Any, recorded: float, reading: Reading | None) -> str | None:
-    """Why a GREEN ``row`` cannot stand without its unproven ground, or None."""
+def needs(
+    row: Mapping[str, Any], lot: Any, recorded: float, reading: Reading | None, *, by_map: bool = False
+) -> str | None:
+    """Why a GREEN ``row`` cannot stand without its unproven ground, or None.
+    ``by_map``: ``recorded`` is what the tax map's printed sides make."""
     if reading is not None and not reading.lost:
         return None
-    over = f"the map draws this lot at {lot.area:,.0f} sq ft and the county records {recorded:,.0f}"
+    source = "the sides printed on the county tax map make" if by_map else "the county records"
+    over = f"the map draws this lot at {lot.area:,.0f} sq ft and {source} {recorded:,.0f}"
     tail = "nobody has read which is right" if reading is None else reading.saw
     drawn = _pieces(json.loads(row.get("drawing") or "{}"))
     if "building" not in drawn or "room" not in drawn:
@@ -240,7 +261,7 @@ def needs(row: Mapping[str, Any], lot: Any, recorded: float, reading: Reading | 
         elif what := _off_the_plan(lot, drawn, n, ft):
             return f"{over}: {tail}. {sooner}, {what} does not fit as drawn"
     if what := _too_small(row, lot, recorded, [(far, ft) for _n, far, ft in sides]):
-        return f"{over}: {tail}. On the recorded area the lot misses its zone's {what}"
+        return f"{over}: {tail}. On the {'printed' if by_map else 'recorded'} area the lot misses its zone's {what}"
     return None
 
 
@@ -255,28 +276,32 @@ def plan(
     recorded: Mapping[str, float],
     readings: Mapping[str, Reading],
     outlines: Callable[[list[str]], Mapping[str, Any]],
+    printed: Mapping[str, float] | None = None,
 ) -> dict[str, str]:
     """The GREEN lots of ``frame`` to hold, and the words for each. ``outlines``
-    is asked once, for the outlines of the lots looked at."""
+    is asked once, for the outlines of the lots looked at. A lot the county
+    records is asked of its record, any other of ``printed``."""
+    printed = printed or {}
     asked = []
     for i in frame.index[frame["colour"] == "green"] if len(frame) else ():
         tlid = str(frame.at[i, "TLID"]).rstrip()
-        reading, area = readings.get(tlid), recorded.get(tlid)
-        if area is None or float(frame.at[i, "lot_sqft"] or math.inf) <= OVER * area:
+        by_map = tlid not in recorded
+        reading, area = readings.get(tlid), (printed if by_map else recorded).get(tlid)
+        if area is None or float(frame.at[i, "lot_sqft"] or math.inf) <= (PRINTED_OVER if by_map else OVER) * area:
             continue  # not over its record, or no longer: a redrawn lot is judged on its new outline
         if reading is None or reading.lost:
-            asked.append((i, tlid, reading, area))
+            asked.append((i, tlid, reading, area, by_map))
     if not asked:
         return {}
-    lots = outlines(sorted({tlid for _i, tlid, _r, _a in asked}))
+    lots = outlines(sorted({tlid for _i, tlid, *_ in asked}))
     out: dict[str, str] = {}
     columns = [c for c in ("drawing", "margins", "lot_width_ft", "lot_depth_ft") if c in frame.columns]
-    for i, tlid, reading, area in asked:
+    for i, tlid, reading, area, by_map in asked:
         lot = lots.get(tlid)
         if lot is None:
-            why = "the map draws this lot larger than the county records, and its outline is not in the lot table"
+            why = "the map draws this lot larger than the county records or prints, and its outline is not in the lot table"
         else:
-            why = needs({c: frame.at[i, c] for c in columns}, lot, area, reading)
+            why = needs({c: frame.at[i, c] for c in columns}, lot, area, reading, by_map=by_map)
         if why:
             out.setdefault(tlid, f"{why} (FOLLOWUPS 542)")
     return out

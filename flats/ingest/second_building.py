@@ -563,23 +563,27 @@ def _own_outdoor(body: Any, home: int, taken: Any, lot: Any, n: rules8.EightHome
 
 def unproven_ground(tlid: str, lot: Any) -> str | None:
     """Why the lot's extra ground is not proven: the map draws it well past the
-    county's record and nobody read it as sound (:mod:`flats.ingest.recorded_area`).
+    county's record, or past the sides its tax map prints where it records no area,
+    and nobody read it as sound (:mod:`flats.ingest.recorded_area`).
     One building may stand clear of the doubt; two and a car park are not tried."""
     from flats.ingest import recorded_area
 
-    held, read = _records()
+    held, read, printed = _records()
     key = tlid.rstrip()
-    recorded, reading = held.get(key), read.get(key)
-    if recorded is None or lot.area <= recorded_area.OVER * recorded or (reading is not None and not reading.lost):
+    by_map, reading = key not in held, read.get(key)
+    recorded = (printed if by_map else held).get(key)
+    # A tax map read to a line in doubt is doubt enough, however few feet it is.
+    over = recorded_area.PRINTED_OVER if by_map and reading is not None else recorded_area.OVER
+    if recorded is None or lot.area <= over * recorded or (reading is not None and not reading.lost):
         return None
-    return f"the map draws {lot.area:,.0f} sq ft and the county records {recorded:,.0f}"
+    return f"the map draws {lot.area:,.0f} sq ft and the county {'prints' if by_map else 'records'} {recorded:,.0f}"
 
 
 @functools.lru_cache(maxsize=1)
-def _records() -> tuple[Mapping[str, float], Mapping[str, Any]]:
+def _records() -> tuple[Mapping[str, float], Mapping[str, Any], Mapping[str, float]]:
     from flats.ingest import recorded_area
 
-    return recorded_area.records(), recorded_area.load()
+    return recorded_area.records(), recorded_area.load(), recorded_area.printed_areas()
 
 
 @dataclasses.dataclass(frozen=True)

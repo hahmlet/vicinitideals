@@ -513,15 +513,20 @@ def test_a_lot_drawn_past_its_record_is_not_tried(monkeypatch: pytest.MonkeyPatc
 
     lot = box(0, 0, 100, 388.15)
     doubt = Reading("not_settled", "the deed and the map differ", (("S", 22.0),))
-    for held, read, tried in (
-        ({"1S1E12CA  -03700": 33940.0}, {"1S1E12CA  -03700": doubt}, False),
-        ({"1S1E12CA  -03700": 33940.0}, {}, False),
-        ({"1S1E12CA  -03700": 33940.0}, {"1S1E12CA  -03700": Reading("record_short", "as platted")}, True),
-        ({"1S1E12CA  -03700": 37000.0}, {}, True),
-        ({}, {}, True),
+    at = "1S1E12CA  -03700"
+    for held, read, printed, tried in (
+        ({at: 33940.0}, {at: doubt}, {}, False),
+        ({at: 33940.0}, {}, {}, False),
+        ({at: 33940.0}, {at: Reading("record_short", "as platted")}, {}, True),
+        ({at: 37000.0}, {}, {}, True),
+        ({}, {}, {}, True),
+        # No record: the sides its tax map prints. A person's doubt counts from a few feet.
+        ({}, {at: doubt}, {at: 37900.0}, False),
+        ({}, {}, {at: 37900.0}, True),
+        ({}, {}, {at: 33940.0}, False),
     ):
-        monkeypatch.setattr(sb, "_records", lambda held=held, read=read: (held, read))
-        assert (sb.unproven_ground("1S1E12CA  -03700", lot) is None) is tried
+        monkeypatch.setattr(sb, "_records", lambda held=held, read=read, printed=printed: (held, read, printed))
+        assert (sb.unproven_ground(at, lot) is None) is tried
     assert rules8.reason_words("ground_unproven")
 
 
