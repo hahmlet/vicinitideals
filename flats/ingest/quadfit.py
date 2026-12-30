@@ -70,7 +70,7 @@ import os
 import sys
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -196,7 +196,7 @@ from flats.geom.neighbour import (
 )
 from flats.geom.park import PARK_FACTS, observed_parks
 from flats.geom import assigned_stalls, historic_lists
-from flats.geom import door_far, lot_line_buffer
+from flats.geom import door_far, door_nearest, lot_line_buffer
 from flats.geom import others_way
 from flats.geom import plan_clearances
 from flats.geom import pdx_overlays as pdx
@@ -5263,16 +5263,39 @@ def walls_facing(
     return got
 
 
+def _law_day() -> date:
+    """The day whose law this run applies: the worker's, fixed when the run
+    starts (:func:`_init_worker`), else :func:`flats.rules.loader.law_on`."""
+    from flats.rules.loader import law_on
+
+    return _WORKER.get("law_on") or law_on()
+
+
 def _door_faces(
-    s: "Screened", lot: "QuadfitLot"
+    s: "Screened", lot: "QuadfitLot", ring: Sequence[Sequence[float]] | None
 ) -> tuple[
     tuple[tuple[float, float, float, float], ...], tuple[tuple[tuple[float, float], ...], ...], bool
 ]:
     """The street lines and bent frontages of ``lot`` the doors of ``s`` may
     face, as drawn (:func:`_door_lines`, :func:`_door_runs`), and whether the
     front alone counts: where the front is the street the building faces
-    (:func:`front_doors`, FOLLOWUPS 233), only the front street's lines do."""
+    (:func:`front_doors`, FOLLOWUPS 233), only the front street's lines do.
+    Where the code names the street nearest the building instead, only the
+    lines of the one nearest the drawn building ``ring`` do
+    (:mod:`flats.geom.door_nearest`, FOLLOWUPS 612)."""
     lines, runs = _door_lines(lot), _door_runs(lot)
+    if (lines or runs) and door_nearest.governs(s.rules, _law_day()) is not None:
+        near = _nearest_street(s.lot.edges, ring)
+        if near is not None:
+            at = _door_streets(lot.edges) if lot.edges is not None else ()
+            return (
+                tuple(ln for ln in lines if ln in near),
+                tuple(
+                    run for run, on in zip(runs, _bent_runs(at), strict=True)
+                    if (at[on[0]].x1, at[on[0]].y1, at[on[0]].x2, at[on[0]].y2) in near
+                ),
+                True,
+            )
     if not (lines or runs) or front_doors(s.lot, s.rules, s.design, s.front_deg) is None:
         return lines, runs, False
     front = float(s.front_deg)
@@ -5287,6 +5310,19 @@ def _door_faces(
         ),
         True,
     )
+
+
+def _nearest_street(
+    edges: "LotEdges | None", ring: Sequence[Sequence[float]] | None
+) -> frozenset[tuple[float, float, float, float]] | None:
+    """The lines of the street nearest the drawn building ``ring``
+    (:func:`flats.geom.door_nearest.nearest`); None where the lot has one."""
+    if edges is None:
+        return None
+    lines = [e for e in edges.edges if door_nearest.on_street(e)]
+    runs = [[lines[k] for k in run if k >= 0] for run in _bent_runs(lines)]
+    got = door_nearest.nearest(edges, ring, runs)
+    return None if got is None else frozenset((e.x1, e.y1, e.x2, e.y2) for e in got)
 
 
 def drawn_doors_far(s: "Screened") -> bool:
@@ -5310,7 +5346,7 @@ def drawn_doors_far(s: "Screened") -> bool:
     public = dataclasses.replace(
         s.lot.edges, edges=tuple(e for e in s.lot.edges.edges if e.public_road)
     )
-    lines, runs, _ = _door_faces(s, dataclasses.replace(s.lot, edges=public))
+    lines, runs, _ = _door_faces(s, dataclasses.replace(s.lot, edges=public), drawing.get("building"))
     return door_far.faces(
         drawing,
         _front_face_lines(s, here),
@@ -5381,7 +5417,7 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
         if not drawing or not drawing.get("fits"):
             return False
         ring = drawing.get("building")
-        lines, runs, front_only = _door_faces(s, s.lot)
+        lines, runs, front_only = _door_faces(s, s.lot, ring)
         if front_only and not (lines or runs):
             return True
         if not ring or len(ring) < 4:
@@ -5544,7 +5580,7 @@ def townhouse_doors(s: "Screened") -> int | None:
         return None
     from shapely.geometry import LineString, Polygon
 
-    lines, runs, front_only = _door_faces(s, s.lot)
+    lines, runs, front_only = _door_faces(s, s.lot, ring)
     runs = tuple(tuple(r) for r in runs if len(r) >= 2)
     if not lines and not runs:
         return 0 if front_only else None

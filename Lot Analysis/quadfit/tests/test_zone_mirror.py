@@ -1442,7 +1442,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # condition (flats/glad-sight-240), mirrored once the row was re-ported.
     # 2026-12-09 +6: Forest Grove encoded (forest-grove-encode).
     # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 104 -> 112 (+2 +6).
-    "lot_of_record_relief": 112,
+    # 2026-12-30 (FOLLOWUPS 612) -6: Milwaukie Ord. 2267 took middle housing out of 19.501.1.
+    "lot_of_record_relief": 106,
     "lot_of_record_floor_sqft": 15,
     # 2026-12-09 +5: Forest Grove encoded (forest-grove-encode).
     # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 53 -> 60 (+2 +5).

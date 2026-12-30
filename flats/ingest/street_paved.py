@@ -314,7 +314,7 @@ def why(s: Any, lot: Any, edges: Any) -> str:
     limit = q.drawn_door_limit(s.rules, s.design) if end is None else q.door_rule(s.rules, s.design)
     if limit is not None and s.design.door_face == "width":
         public = dataclasses.replace(lot.edges, edges=tuple(_public(lot)))
-        lines, runs, _ = q._door_faces(s, dataclasses.replace(lot, edges=public))
+        lines, runs, _ = q._door_faces(s, dataclasses.replace(lot, edges=public), plan["building"])
         lines = [*lines, *((*p, *r) for run in runs for p, r in zip(run, run[1:]))]
         ring = [tuple(p[:2]) for p in plan["building"]]
         g = _shape(ring)

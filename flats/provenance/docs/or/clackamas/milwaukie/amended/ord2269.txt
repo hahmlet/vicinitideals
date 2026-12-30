@@ -1,0 +1,1796 @@
+
+=== PDF page 1
+     @ CITY OF MILWAUKIE
+     COUNCIL ORDINANCE No. 2269
+     AN ORDINANCE OF THE CITY OF MILWAUKIE, OREGON, AMENDING THE MILWAUKIE
+     MUNICIPAL CODE (MMC) TITLE 17 LAND DIVISION, AND TITLE 19 ZONING TO
+     COMPLY WITH STATE LAW, IMPLEMENT MINOR POLICY CHANGES TO LAND USE AND
+     LAND  DIVISION  REGULATIONS,  AND  CLARIFY  DEVELOPMENT  REGULATIONS
+     (PRIMARY FILE #ZA-2026-001 ).
+       WHEREAS the City of Milwaukie seeks to maintain clear and effective development
+    regulations that are consistent with state law and city policy priorities; and
+       WHEREAS all notice and hearing requirements prescribed by law have been satisfied,
+    and multiple opportunities for public review and comment have been provided; and
+       WHEREAS on October 13, 2026, the Planning Commission conducted a public
+    hearing in accordance with MMC 19.1008.5 and recommended approval of the proposed
+    amendments; and
+       WHEREAS the City Council finds that the proposed amendments are consistent with
+    applicable state law, the Comprehensive Plan, and are in the public interest.
+       Now, Therefore, the City of Milwaukie does ordain as follows:
+       Section 1. Findings. Findings of fact in support of the amendments are adopted by the
+       City Council and are attached as Exhibit A.
+       Section 2. Amendments. The Milwaukie Municipal Code (MMC) is amended as
+       described in Exhibit B (underline/strikeout version), and Exhibit C ( clean version).
+       Section 3. Effective Date. The amendments shall become effective 30 days from the
+       date of adoption.
+       Read the first time on1 _1/_17_/26_ a n d m o v e d t o s e c o n d r e a d in g b y _ 5_:0 __ vote of
+    the City Council.
+       Read the second time and adopted by the City Council on 1_1_/17_/2_ 6
+       Signed by the Mayor on _11_/17_/2_ 6
+                                           Lisa M. Batey, Mayo
+    ATTEST:            APPROVED AS TO FORM:
+                                                                      ------
+    Scott S. Stauffer, City Recorder            Justin D. Gericke, City Attorney
+    Page 1 of 1 - Ordinance No. 2269
+
+=== PDF page 2
+                                    Exhibit A
+                  Recommended Findings in Support of Approval
+                File #ZA-2026-001, Policy Lite Code Amendements
+  Sections of the Milwaukie Municipal Code not addressed in these findings are found to be
+  inapplicable to the decision on this application.
+  1.   The applicant, the City of Milwaukie, proposes to amend various regulations that are
+      contained in Title 17 Land Division and Title 19 Zoning of the Milwaukie Municipal Code.
+      The land use application file number is ZA-2026-001.
+  2.   The purpose of the proposed code amendments is to make a collection of minor policy
+      changes; the package also includes several non-policy related code-clean-up amendments.
+      The amendments are in the following titles, chapters, and sections of the MMC:
+  •  Municipal Code – Title 17 Land Division
+        o  Chapter 17.18 APPROVAL CRITERIA
+              ▪  Section 17.18.030 APPROVAL CRITERIA FOR A FINAL PLAT
+        o  Chapter 17.26 MIDDLE HOUSING AND EXPEDITED LAND DIVISIONS
+              ▪  Section 17.26.010 MIDDLE HOUSING LAND DIVISIONS
+  •  Zoning Ordinance – Title 19 Zoning
+        o  Chapter 19.200 – DEFINITIONS AND MEASUREMENTS
+              ▪  Section 19.201 Definitions
+        o  Chapter 19.300 – BASE ZONES
+              ▪  Section 19.301 Moderate Density Residential Zone
+              ▪  Section 19.302 High Density Residential Zones
+              ▪  Section 19.303 Commercial Mixed-Use Zones
+              ▪  Section 19.304 Downtown Zones
+              ▪  Section 19.307 General Commercial Code
+              ▪  Section 19.308 Community Shopping Commercial Zone C-CG
+              ▪  Section 19.312 North Milwaukie Innovation Area
+        o  Chapter 19.500 SUPPLEMENTARY DEVELOPMENT REGULATIONS
+              ▪  Section 19.502 Accessory Structures
+              ▪  Section 19.503 Accessory Uses
+              ▪  Section 19.505 Building Design Standards
+              ▪  Section 19.508 Downtown Site and Building Design Standards and
+                 Guidelines
+        o  Chapter 19.900 Land Use Applications
+              ▪  Section 19.904 Community Service Uses
+              ▪  Section 19.910 Residential Dwellings
+              ▪  Section 19.911 Variances
+  3.   The proposal is subject to the following provisions of the Milwaukie Municipal Code
+      (MMC):
+
+=== PDF page 3
+  Findings in Support of Approval—Policy Lite Amendments            Page 2 of 4
+  Primary File #ZA-2026-001            November 17, 2026
+      •    MMC 19.902 Amendments to Maps and Ordinances
+      •    MMC 19.1000 Review Procedures
+  4.   The application has been processed and public notice provided in accordance with MMC
+      Section 19.1008 Type V Review. Public hearings were held on October 13 and November
+      17, 2026, as required by law.
+  5.   MMC 19.902 Amendments to Maps and Ordinances
+      a.   MMC 19.902.5 establishes requirements for amendments to the text of the zoning
+          ordinance. The City Council finds that these requirements have been met as follows.
+          (1)  MMC Subsection 19.902.5.A requires that changes to the text of the land use
+              regulations of the Milwaukie Municipal Code shall be evaluated through a Type
+              V review per Section 19.1008.
+              The Planning Commission held a duly advertised public hearing on October 13, 2026.
+              A public hearing before City Council was held on November 17, 2026. Public notice was
+              provided in accordance with MMC Subsection 19.1008.3.
+          (2)  MMC Subsection 19.902.5.B establishes the approval criteria for changes to land
+              use regulations of the Milwaukie Municipal Code.
+              (a)  MMC Subsection 19.905.B.1 requires that the proposed amendment be
+                  consistent with other provisions of the Milwaukie Municipal Code.
+                  The proposed amendments have been coordinated with and are consistent with
+                  other provisions of the Milwaukie Municipal Code. The amendments clarify
+                  existing code and make minor policy adjustments to comply with state law and
+                  enhance internal code consistency. Multiple work sessions were held with the
+                  Planning Commission and City Council and no inconsistencies were flagged.
+              (b)  MMC Subsection 19.902.5.B.2 requires that the proposed amendment be
+                  consistent with the goals and policies of the Comprehensive Plan.
+                  The amendments support various Comprehensive Plan goals and policies. The
+                  sections below, and their attendant goals and policies, are pertinent to the package.
+                     −  Section 7 Housing Goals and Policies: The amendments to remove
+                        dated standards for attached ADUs (formally MMC 19.910) support the
+                        city’s commitment to promoting housing choice through the removal of
+                        unnecessary barriers to small-scale infill development (Relevant policies:
+                        7.1.1, 7.2.2, 7.2.4).
+                     −  Section 8 Urban Design & Land Use Goals and Policies: The
+                        amendments to clarify the applicability of 19.505 (Downtown Design) and
+                        19.502 (Garage and Carports) reinforce the city’s commitment to active,
+                        pedestrian‑focused streetscapes and provide predictable administration
+
+=== PDF page 4
+  Findings in Support of Approval—Policy Lite Amendments            Page 3 of 4
+  Primary File #ZA-2026-001            November 17, 2026
+                        through a clear‑and‑objective review process (Relevant policies: 8.1.1,
+                        8.2.1)
+                     −  Section 11 Economic Development Goals and Policies: Allowing
+                        child care and adult day services in neighborhood‑scale mixed‑use areas
+                        and Downtown advances the City’s vision for neighborhood hubs and a
+                        vibrant Town Center by placing daily needs close to housing, employment,
+                        and transit (Relevant policies: 11.1.9, 11.1.10).
+                  Based on the record above, the amendments are consistent with the goals and
+                  policies of the Milwaukie Comprehensive Plan, satisfying MMC 19.902.5.B.2
+              (c)  proposed amendment be consistent with the Metro Urban Growth
+                  Management Functional Plan and relevant regional policies.
+                  The proposed amendments were sent to Metro for comment. Metro did not identify
+                  any inconsistencies with the Metro Urban Grown Management Functional Plan
+                  or relevant regional policies.
+              (d)  MMC Subsection 19.902.5.B.4 requires that the proposed amendment be
+                  consistent with relevant State statutes and administrative rules, including
+                  the Statewide Planning Goals and Transportation Planning Rule.
+                  The proposed amendments were sent to the Department of Land Conservation and
+                  Development (DLCD) for comment. DLCD did not identify any inconsistencies
+                  with relevant State statutes or administrative rules, including the Transportation
+                  Planning Rule.
+              (e)  MMC Subsection 19.902.5.B.5 requires that the proposed amendment be
+                  consistent with relevant federal regulations.
+                  Relevant federal regulations are those that address land use, the environment, or
+                  development in the context of local government planning. Typically, regulations
+                  such as those set forth under the following acts may be relevant to a local
+                  government land use process: the Americans with Disabilities Act, the Clean Air
+                  Act, the Clean Water Act, the Endangered Species Act, the Fair Housing Act, the
+                  National Environmental Policy Act, the Religious Land Use and Institutionalized
+                  Persons Act, and the Resource Conservation and Recovery Act. None of these acts
+                  include regulations that impact the subject proposal or that cannot be met through
+                  normal permitting procedures. Therefore, the proposal is found to be consistent
+                  with federal regulations that are relevant to local government planning.
+  6.   MMC 19.1000 establishes the initiation and review requirements for land use applications.
+      The City Council finds that these requirements have been met as follows.
+      a.   MMC 19.1001.6 requires that Type V applications be initiated by the Milwaukie City
+          Council, Planning Commission, Planning Director, or any individual.
+          The amendments were initiated by the Planning Manager on January 1, 2026.
+
+=== PDF page 5
+  Findings in Support of Approval—Policy Lite Amendments            Page 4 of 4
+  Primary File #ZA-2026-001            November 17, 2026
+      b.   MMC Section 19.1008 establishes requirements for Type V review. The procedures for
+          Type V review have been met as follows:
+          (1)  Subsection 19.1008.3.A.1 requires opportunity for public comment.
+              Opportunity for public comment and review has been provided.
+              The current version of the draft amendments has been posted on the City’s website since
+              September 8, 2026. Public notices have also been posted at City Hall, the Johnson Creek
+              Facility, the Public Safety Building, and the Ledding Library, since September 8, 2026.
+          (2)  Subsection 19.1008.3.A.2 requires notice of public hearing on a Type V Review
+              to be posted on the City website and at City facilities that are open to the public
+              at least 30 days prior to the hearing.
+              A notice of the Planning Commission’s October 13, 2065, hearing was posted as
+              required on September 8, 2026. A notice of the City Council’s November 17, 2026
+              public hearing was posted as required on October 15, 2026.
+          (3)  Subsection 19.1008.3.A.3 requires notice be sent to individual property owners if
+              the proposal affects a discrete geographic area or specific properties in the City.
+              The Planning Manager has determined that the proposal affects a large geographic area.
+              Notice to individual property owners and individual properties was not required.
+          (4)  Subsection 19.1008.3.B requires notice of a Type V application be sent to the
+              Department of Land Conservation and Development (DLCD) 35 days prior to
+              the first evidentiary hearing.
+              Notice of the proposed amendments was sent to DLCD on September 8, 2026.
+          (5)  Subsection 19.1008.3.C requires notice of a Type V application be sent to Metro
+              35 days prior to the first evidentiary hearing.
+              Notice of the proposed amendments was sent to Metro on September 8, 2026.
+          (6)  Subsection 19.1008.3.D requires notice to property owners if, in the Planning
+              Director’s opinion, the proposed amendments would affect the permissible uses
+              of land for those property owners.
+              The proposed amendments generally do not further restrict the use of property. In
+              general, the proposed amendments implement current interpretation, compliance with
+              state law, and provide clarification.
+          (7)  Subsection 19.1008.4 and 5 establish the review authority and process for review
+              of a Type V application.
+  The Planning Commission held a duly advertised public hearing on October 13, 2026, and passed a
+  motion recommending that the City Council approve the proposed amendments. The City Council held a
+  duly advertised public hearing on November 17, 2026, and approved the amendments.
+
+=== PDF page 6
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+                                    EXHIBIT B
+            Recommended Amendments (UNDERLINE/STRIKEOUT VERSION)
+                   File #ZA-2026-001, Policy Lite Code Amendements
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 1
+
+=== PDF page 7
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+                               Title 17 Land Division
+  17.18 APPROVAL CRITERIA
+  […]
+  17.18.030 APPROVAL CRITERIA FOR A FINAL PLAT
+  Following the Type I procedure, the Planning Manager and the City Engineer, or designee must
+  review the final plat and must approve or deny the final plat based on findings of compliance
+  with the following:
+  A.
+        Conformance with Approved Preliminary
+        Plat
+        1.     If the preliminary plat approval does not state otherwise, and all applicable
+              provisions of this Title and Title 19 continue to be met, the following variations are
+              allowed and are considered to be in conformance with the approved preliminary
+              plan.
+              a.     Lot Configuration and Area
+                    (1)    A decrease in the number of lots by one, provided minimum
+                          density standards continue to be met;
+                    (2)    A change in the area of any lot by up to 5%.
+                    (3)    A change in the width or depth of any lot by up to 5%.
+              b.     Tracts and Common Areas
+                    (1)    A change in the area of any stormwater tract by up to 5%.
+                    (2)    A change in the area of any common open space or common
+                          improvement tract by up to 5%.
+              c.     Environmental and Public Interest Areas
+                    An increase in the area of environmental protection areas, tree
+                    preservation areas, flood hazard areas, or similar resource or hazard tract
+                    easements.
+        2.     Limitations on Variations: No variation is allowed that would:
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 2
+
+=== PDF page 8
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+              a.     Increase the number of lots or dwelling units above that approved with the
+                    preliminary plat.
+              b.     Reduce compliance with the zoning ordinance or other applicable
+                    standards.
+              c.     Require additional land use review or modification of the preliminary plat
+                    approval
+        […]
+  17.26 MIDDLE HOUSING AND EXPEDITED LAND DIVISIONS
+  17.26.010 MIDDLE HOUSING LAND DIVISIONS.
+  […]
+  F.     Approval Criteria – Final Plat
+        The Planning Manager and the City Engineer, or designee, must review the final plat and
+        must approve or deny the final plat based on findings of compliance with the following:
+        1.
+              Conformance with
+              Approved Preliminary Plat
+              a.     If the preliminary plat approval does not state otherwise, and all
+                    applicable provisions of this Title and Title 19 continue to be met, the
+                    following variations are allowed and are considered to be in conformance
+                    with the approved preliminary plan.
+                    (1)    Lot Configuration and Area
+                          (a)    A decrease in the number of lots by one, provided
+                                minimum density standards continue to be met;
+                          (b)    A change in the area of any lot by up to 5%.
+                          (c)    A change in the width or depth of any lot by up to 5%.
+                    (2)    Tracts and Common Areas
+                          (a)    A change in the area of any stormwater tract by up to 5%.
+                          (b)    A change in the area of any common open space or
+                                common improvement tract by up to five 5%.
+                    (3)    Environmental and Public Interest Areas
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 3
+
+=== PDF page 9
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+                          (a)    An increase in the area of environmental protection areas,
+                                tree preservation areas, flood hazard areas, or similar
+                                resource or hazard tract easements.
+        b.     Limitations on Variations: No variation is allowed that would:
+              (1)    Increase the number of lots or dwelling units above that approved with the
+                    preliminary plat.
+              (2)    Reduce compliance with the zoning ordinance or other applicable
+                    standards.
+              (3)    Require additional land use review or modification of the preliminary plat
+                    approval.
+  […]
+  17.26.020 EXPEDITED LAND DIVISION.
+  […]
+  D.     Approval Criteria - Final Plat
+        The Planning Manager and the City Engineer, or designee, must review the final plat and
+        must approve or deny the final plat based on findings of compliance with the following:
+        1.
+              Conformance with
+              Approved Preliminary Plat
+              a.     If the preliminary plat approval does not state otherwise, and all
+                    applicable provisions of this Title and Title 19 continue to be met, the
+                    following variations are allowed and are considered to be in conformance
+                    with the approved preliminary plan.
+                    (1)    Lot Configuration and Area
+                          (a)    A decrease in the number of lots by one, provided
+                                minimum density standards continue to be met;
+                          (b)    A change in the area of any lot by up to 5%.
+                          (c)    A change in the width or depth of any lot by up to 5%.
+                    (2)    Tracts and Common Areas
+                          (a)    A change in the area of any stormwater tract by up to 5%.
+                          (b)    A change in the area of any common open space or
+                                common improvement tract by up to 5%.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 4
+
+=== PDF page 10
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+                    (3)    Environmental and Public Interest Areas
+                          (a)    An increase in the area of environmental protection areas,
+                                tree preservation areas, flood hazard areas, or similar
+                                resource or hazard tract easements.
+              b.     Limitations on Variations: No variation is allowed that would:
+                    (1)    Increase the number of lots or dwelling units above that approved
+                          with the preliminary plat.
+                    (2)    Reduce compliance with the zoning ordinance or other applicable
+                          standards.
+                    (3)    Require additional land use review or modification of the
+                          preliminary plat approval.
+  […]
+                                  Title 19 Zoning
+                     19.200 DEFINITIONS AND MEASUREMENTS
+  19.201 Definitions
+  […]
+  “Adult Day Services” means a community-based, non-residential group program designed to
+  meet the health, social, and related support needs of adults with functional impairments,
+  including physical or cognitive disabilities (such as dementia or Alzheimer's), for less than 24
+  hours per day.
+  […]
+  “Child care center” means any of the following:
+           A. A child care facility, other than a family child care home, that is certified under
+              ORS 329A.280(3);
+           B. A preschool recorded program or school-age recorded program recorded under
+              ORS 329A.255; or
+           C. A parent cooperative, as defined in ORS 329A.250.
+  […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 5
+
+=== PDF page 11
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  […]
+  "Family child care home" means a child care facility in a dwelling that is caring for not more
+  than 16 children and is certified under ORS 329A.280(2) or is registered under ORS 329A.330.
+  A family child care home is a private residence occupied by the family day care provider and is
+  permitted in all areas zoned for residential or commercial purposes.
+                               19.300 BASE ZONES
+  19.301 Moderate Density Residential Zones
+  […]
+  19.301.2 Allowed Uses in Moderate Density Residential Zones.
+  Uses allowed, either allowed by right or conditionally, in the moderate density residential zones
+  are listed in Table 19.301.2 below. Similar uses not listed in the table may be allowed through a
+  Director's determination pursuant to Section 19.903. Notes and/or cross references to other
+  applicable code sections are listed in the "Standards/Additional Provisions" column.
+  See Section 19.201 Definitions for specific descriptions of the uses listed in the table.
+                                   Table 19.301.2
+                      Moderate Density Residential Uses Allowed
+    Uses and Use Categories            R-  Standards/Additional Provisions
+                                       MD
+    Residential
+    […]            […] […]
+    Accessory dwelling unit            P  Subsection 19.505.8
+                                            Accessory Dwelling Units
+    […]            […] […]
+     Commercial
+    Bed and breakfast or Vacation rental      CU  Section 19.905 Conditional Uses
+     Accessory and Other
+    Accessory Use            P  Section 19.503 Accessory Uses
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 6
+
+=== PDF page 12
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+    […]            […] […]
+  […]
+  19.301.4 Development Standards.
+  […]
+                                   Table 19.301.4
+                 Moderate Density Residential Development Standards
+                                       R-MD
+                                Lot size (square feet)
+                                                                Standards/
+  Standard            Additional
+                     1,500 –   3,000–4,999            2 7,000 and up
+                                         5,000-6,999
+                                                                Provisions
+                      2,999
+  […]
+  D. Other Standards
+  1. Minimum            25          7.0          7.0          7.0     Subsection
+  Density            19.301.5.D
+  requirements            Residential
+  (dwelling units per            Densities
+  acre)
+  Notes:
+  1            A townhouse is permitted on a corner lot up to 3,500 sq ft in area.
+  2            Minimum lot size for single detached dwelling applies to lots created on or
+                  after June 3, 2022, the effective date of Ordinance #2218.
+  3            Townhouses are not permitted on flag lots.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 7
+
+=== PDF page 13
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  […]
+  19.301.5 Additional Development Standards.
+  […]
+  D. Minimum Density
+        1.     The minimum development densities in Subsection 19.301.4.D.1 are applicable
+              for land divisions and replats that change the number of lots.
+        2.     If a proposal for land division is not able to meet the minimum density
+              requirement—due to the dimensional requirements for lot width, lot depth, or lot
+              frontage—the minimum density requirement will instead be equal to the
+              maximum number of lots that can be obtained from the site given its dimensional
+              constraints. The inability of new lot lines to meet required yard dimensions from
+              existing structures will not be considered as a basis for automatically
+              lowering the minimum density requirement.
+        […]
+  19.302 High Density Residential Zones
+  […]
+  19.302.2 Allowed Uses in the High Density Residential Zone.
+  […]
+                                  Table 19.302.2
+                        High Density Residential Uses Allowed
+  Uses and Use Categories      R-HD  Standards/ Additional Provisions
+  Residential
+  […]            […]   […]
+  Accessory dwelling unit            P    Subsection 19.505.8 Accessory
+                                        Dwelling Units
+  […]            […]   […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 8
+
+=== PDF page 14
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  Residential care facility Examples      P    Subsection 19.505.3 Multi-Unit Housing
+  include: assisted living, nursing
+                                        Subsection 19.302.5.F Residential Densities
+  facilities, and memory care
+  communities            Subsection 19.302.5.H Building Limitations
+  Commercial
+  Office:            P    Subsection 19.302.3 Use Limitations and
+                                        Restrictions
+  Production-related office and
+  Professional and Administrative            Subsection 19.505.7 Nonresidential
+  office            Development
+  Personal/business services            P    Subsection 19.302.3 Use Limitations and
+                                        Restrictions
+                                        Subsection 19.505.7 Nonresidential
+                                        Development
+  Adult Day Services            P    Subsection 19.505.7 Nonresidential
+                                        Development
+  Child Care Centers            P    Subsection 19.505.7 Nonresidential
+                                        Development
+  Hotel or motel            CU   Section 19.905 Conditional Uses
+                                        Subsection 19.505.7 Nonresidential
+                                        Development
+  Bed and breakfast or vacation rental   CU   Section 19.905 Conditional Uses
+  Accessory and Other
+  Accessory use            P   Section 19.503 Accessory Uses
+  Agricultural or horticultural use          P   Subsection 19.302.3 Use Limitations and
+                                        Restrictions
+  Community service use            CSU  Section 19.904 Community Service Uses
+  Home occupation            P   Section 19.507 Home Occupation Standards
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 9
+
+=== PDF page 15
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  Short-term rental            P   Section 19.507 Home Occupation Standards
+  19.303 Commercial Mixed-Use Zone
+  […]
+  19.303.2 Uses.
+                                  Table 19.303.2
+                    Uses Allowed in Commercial Mixed-Use Zones
+                                                         Standards/Additional
+  Uses and Use Categories            GMU NMU SMU Provisions
+  Residential
+  […]            […]  […]  […] […]
+                                                         Section 19.905
+                                                         Conditional Uses
+  Accessory dwelling units            N   CU   CU
+                                                         Subsection
+                                                         19.505.8 Accessory
+                                                         Dwelling Units
+  […]            […]  […]  […] […]
+             3, 4
+  Commercial
+  […]            […]  […]  […] […]
+  Child care center
+  P
+                                                P    P
+  Provision of child care to children who are not
+  the provider’s own, in a facility that is certified
+  or recorded by the State of Oregon pursuant to
+  ORS Chapter 329A and that is not a family
+  child care home.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 10
+
+=== PDF page 16
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  Examples include certified child care facilities,
+  preschools, school-age programs, parent
+  cooperatives, and before- and after-school
+  care programs.
+  […]            […]  […]  […] […]
+  Manufacturing and Production
+  […]            […]  […]  […] […]
+  Institutional
+  […]            […]  […]  […] […]
+  Accessory and Other
+  […]            […]  […]  […] […]
+  Notes:
+  […]
+  6. Vehicle repair and service uses are permitted in the commercial mixed-use zones only
+     when conducted within a completely enclosed building.
+  7. Manufacturing and production uses are limited to 5,000 sq ft in floor area per use on the
+      ground floor and are only permitted when associated with, and accessory to, a related
+      retail-oriented sales or eating/drinking establishment use. For purposes of this subsection,
+      manufacturing and production involve goods that are sold or distributed beyond or outside
+      of the associated on-site eating or drinking establishment or retail trade use. For example,
+      a brewing facility that distributes or sells its products elsewhere would be considered a
+      manufacturing and production use, while a restaurant kitchen that prepares food that is
+      purchased on the site would not be considered manufacturing or production.
+  […]
+  19.304 Downtown Zones
+  […]
+  19.304.2 Uses.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 11
+
+=== PDF page 17
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+                                  Table 19.304.2
+                          Uses Allowed in Downtown Zones
+                                                                 Standards/
+                                                                 Additional
+  Uses and Use Categories            DMU OS Provisions
+  […]            […]  […] […]
+  Commercial
+  Child care center            P    N
+  Provision of child care to children who are not the provider’s
+  own, in a facility that is certified or recorded by the State of
+  Oregon pursuant to ORS Chapter 329A and that is not a family
+  child care home.
+  Examples include certified child care facilities, preschools,
+  school-age programs, parent cooperatives, and before- and
+  after-school care programs.
+  […]            […]  […] […]
+  19.304.3 Use Limitations, Restrictions, and Provisions.
+  […]
+        3. Commercial uses are permitted throughout downtown, subject to the following
+           limitations:
+                 a.  In the DMU Zone, the following uses are limited to 20,000 sq ft in floor
+                    area per use on the ground floor.
+                       (1) Traditional Office
+                       […]
+                       (6) Repair Oriented
+                 b. In the OS Zone, retail-oriented sales are limited to 20,000 sq ft in floor
+                    area per use on the ground floor.
+  […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 12
+
+=== PDF page 18
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  19.307 General Commercial Zone C-G
+  […]
+  19.307.1 Uses.
+  In a C-G Zone the following uses and their accessory uses are permitted outright:
+     A. Production-related office
+  […]
+     AC. Adult Day Services;
+     AD. Child Care Center;
+     AE. Any other use similar to the above and not listed elsewhere.
+  […]
+  19.308 Community Shopping Commercial Zone C-CS
+  […]
+  19.308.1 Uses.
+  […]
+     B. Such center may include the following additional uses:
+        […]
+        8. Indoor Recreation
+        9.
+        Adult Day Services;
+        10. Child Care Center
+        11. Any other uses determined by the Planning Commission to be similar and compatible
+        to the above listed uses.
+  […]
+  19.312 North Milwaukie Innovation Area
+  […]
+  19.312.2 Uses.
+  […]
+                                   Table 19.312.2
+                  Uses Allowed in the North Milwaukie Innovation Area
+                                                             Standards/Additional
+  Uses and Use Categories            NME           MUTSA
+                                                             provisions
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 13
+
+=== PDF page 19
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  […]            […]            […]            […]
+  Commercial
+  […]            […]            […]            […]
+  Child care center
+  Provision of child care to children
+  who are not the provider’s own, in
+  a facility that is certified or
+                                    P            P
+  recorded by the State of Oregon
+  pursuant to ORS Chapter 329A
+  and that is not a family child care
+  home.
+  Examples include certified child
+  care facilities, preschools, school-
+  age programs, parent
+  cooperatives, and before- and
+  after-school care programs.
+  […]            […]            […]            […]
+  […]
+  19.312.4 Standards for Limited Uses.
+  […]
+  B.     Other Uses
+        1.     In the MUTSA, the following uses, or similar, are not permitted: sales, repair, or
+              storage of heavy machinery; heavy truck servicing and repair; tire retreading or
+              recapping; fleet storage and maintenance; fuel oil distributors; solid fuel yards;
+              and manufacturing or production of: chemicals, synthetic rubber, pesticides,
+              fertilizers, paints, adhesives, explosives, plastics, tires, cement, concrete, steel,
+              ferroalloy, aluminum, nonferrous metal, and ammunition.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 14
+
+=== PDF page 20
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  […]
+                19.500 SUPPLEMENTAL DEVELOPMENT REGULATIONS
+  […]
+  19.502 Accessory Structures
+  […]
+  19.502.1 Accessory Structures.
+  […]
+  E.     Regardless of the base zone requirements in Chapter 19.300, the required side and rear
+        yards for an accessory structure are reduced to 5 ft, except as described below.
+        1.     Accessory structures are subject to the minimum street side yard requirements of
+              the base zones in Chapter 19.300.
+        2.     Regulations for overlay zones or special areas in Chapter 19.400 may require an
+              Accessory structure to be set back beyond the minimum side or rear yard
+              requirements.
+        3.     If the rear or side yard requirement in the base zone in Chapter 19.300 is less
+              than 5 ft, then the yard requirements of the base zone apply.
+        4.     The rear or side yard requirement for residential accessory structures per
+              Subsection 19.502.2.A or 19.505.8 may specify a different yard
+              requirement.
+  19.502.2. Specific Provisions for Accessory Structures.
+  […]
+  B.     Fences, walls, and plantings may be constructed or maintained in yards with the
+        following limitations:
+        1.     Fences, walls, and plantings must be constructed or maintained in yards only so
+              as to permit unobstructed vision of passenger vehicle operations when
+              approaching intersecting streets or driveways. Fences, walls, and plantings
+              must meet clear vision standards provided in Chapter 12.24. Fences and walls in
+              areas other than those obstructing the vision of passenger vehicle operators
+              must be constructed or maintained to the following standards:
+              a.     Residential Zones and Residential Uses in All Zones
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 15
+
+=== PDF page 21
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+                    (1)    Maximum height is six feet for rear, street side, and side yards; 42
+                          in for front yards; flag and back lot fences in
+                          the front yard may be six feet.
+                    […]
+              b.     Commercial, Downtown, and Commercial Mixed Use Zones
+                    Maximum height six feet. No electrified wire is permitted. Barbed or razor
+                    wire may be permitted for security purposes on top of a maximum height
+                    fence, following a Type II review per Section 19.1005 in which a
+                    determination has been made that the proposed fencing will not adversely
+                    impact the health, safety, or welfare of adjacent property occupants. All
+                    outdoor storage requires a six-foot-high sight-obscuring fence.
+  […]
+  19.503. Accessory Uses
+  19.503.1 General Provisions.
+  Accessory uses must comply with all requirements for the principal use except where
+  specifically modified by this chapter and must comply with the following limitations:
+  A.     A guesthouse without kitchen facilities may be maintained accessory to a dwelling and
+        may be used as a short-term rental, provided that the guesthouse is not occupied for
+        more than four months in a calendar year. A detached accessory dwelling unit
+        is not considered a guesthouse.
+  […]
+  19.505 Building Design Standards
+  19.505.1 One-to-Four Unit Residential Development.
+  […]
+  B.     Applicability of Design Standards
+  […]
+        3.     Remodels, additions, and conversions that create new dwelling units.
+              a.     Internal conversion of an existing dwelling
+                    into a duplex, triplex, or quadplex
+                    (as provided in OAR 660-046-0230) is exempt from this section, provided
+                    that the conversion does not increase nonconformance with
+                    applicable clear and objective standards. New duplexes, triplexes, and
+                    quadplexes created by adding square footage on a site occupied by an
+                    existing single detached dwelling must comply with this section.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 16
+
+=== PDF page 22
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  […]
+  19.505.2. Garages and Carports.
+  A.     Purpose
+        These standards are intended to prevent garages from obscuring or dominating the
+        street-facing façade of a dwelling and provide for a pleasant pedestrian environment in
+        residential areas.
+  B.     Applicability
+        The standards in this subsection apply to all new attached garages and carports on
+        properties with a single detached dwelling, residential home, or plex
+        development when the street-facing façade of the garage, or columns of the carport, are
+        located within 50 ft of the front property line. Standards for garages in
+        townhouse development are in Subsection 19.505.5. Standards for garages and
+        carports in cottage cluster development are established in Subsection 19.505.4; garages
+        and carports cannot be attached to individual cottages.
+  […]
+  19.505.8 Accessory Dwelling Units.
+  A.     Purpose
+        To provide the means for reasonable accommodation of accessory dwelling units. These
+        standards are intended to promote attention to detail, while affording flexibility to use a
+        variety of architectural styles.
+  B.     Applicability
+        These standards apply to new accessory dwelling units and when modifying an existing
+        accessory dwelling unit.
+  C.     General Provisions
+        The following standards apply to both attached and detached accessory dwelling units.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 17
+
+=== PDF page 23
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+        1.     Accessory to Single Detached Dwelling
+              An accessory dwelling unit is permitted where it is listed as an allowed use in the
+              base zone and where the primary use of the property is a single detached
+              dwelling.
+        2.     Number Allowed.
+              Up to two accessory dwelling units are allowed on a site with a single detached
+              dwelling. If there are two accessory dwelling units on the site, only one may be
+              attached to or within the primary structure.
+        3.     Creation
+              An accessory dwelling unit may be created by conversion of an existing
+              structure, addition to an existing structure, or construction of a new structure. It is
+              permissible to combine both an addition to an existing structure and conversion
+              of space in the structure for the creation of an accessory dwelling unit.
+        4.     Coordination of Standards
+              In the event of a conflict between standards in Subsection 19.505.8.D or
+              19.505.8.E and other portions of this title, the more restrictive provisions are
+              applicable except where specifically noted.
+        5.     Density Standards
+              Accessory dwelling units are not counted in the calculation of minimum or
+              maximum density requirements listed in this title.
+        6.     Home Occupations
+              Additional home occupations are allowed for a property with an accessory
+              dwelling unit in accordance with the applicable standards of Section 19.507.
+  D.     Attached Accessory Dwelling Units Standards
+        The standards listed below apply to accessory dwelling units that are part of the primary
+        structure on the property.
+        1.     Maximum Allowed Floor Area
+              The floor area of an attached accessory dwelling unit is limited to 800 sq ft. The
+              measurements are based on the floor areas of the primary and accessory
+              dwelling units after completion of the accessory dwelling unit. This maximum size
+              standard does not apply when the basement of a primary dwelling unit is
+              converted to an accessory dwelling unit and the primary dwelling unit has been
+              on the site for at least five years.
+        2.     Design Standards
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 18
+
+=== PDF page 24
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+              a.     Proposals for attached accessory dwelling units that would increase floor
+                    area are subject to the following design standards.
+                    (1)    For additions that add new street-facing façade, the development
+                          is subject to the requirements of 19.505.1.B.2.
+                    (2)    In scenarios that convert a garage to habitable space, the
+                          standards in 19.505.1.B.2.F also apply.
+              b.     Proposals for attached accessory dwelling units that do not increase floor
+                    area are exempt from the design standards in MMC 19.505.1. However,
+                    the conversion may not cause a conforming structure to become
+                    nonconforming, nor may it increase the degree of nonconformance with
+                    the applicable design standards in MMC 19.505.1.
+  E.     Detached Accessory Dwelling Units Standards
+        The standards in this subsection apply to stand alone detached accessory dwelling units
+        and to accessory structures that contain accessory dwelling units that are separate from
+        the primary structure on the property.
+        1.     Development Standards
+              For detached accessory dwelling units, the development standards in Table
+              19.505.8.E.1 apply.
+                                       Table 19.505.8.E.
+                    Detached Accessory Dwelling Units Development Standards
+                   Maximum Floor Area      800 sq ft
+                Maximum Structure Footprint 800 sq ft
+                 Maximum Structure Height 25', limited to 2 stories
+                Required Side and Rear Yard 5'
+                   Required Front Yard      Base zone requirement for front yard
+                 Required Street Side Yard   Base zone requirement for street side yard
+        2.     Design Standards
+              A detached accessory dwelling unit must include at least two of the design details
+              listed below. An architectural feature may be used to comply with more than one
+              standard.
+              a.     Covered porch at least five feet deep, as measured horizontally from the
+                    face of the main building façade to the edge of the deck, and at leastive
+                    feet wide.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 19
+
+=== PDF page 25
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+              b.     Recessed entry area at least two feet deep, as measured horizontally
+                    from the face of the main building façade, and at least five feet wide.
+              c.     Roof eaves with a minimum projection of 12 inches from the intersection
+                    of the roof and the exterior walls.
+              d.     Horizontal lap siding between three to seven inches wide (the visible
+                    portion once installed). The siding material may be wood, fiber-cement, or
+                    vinyl.
+              e.     Window trim around all windows at least three inches wide and 5/8
+                    inches deep.
+        3.     Privacy Standards
+              a.     Privacy standards are required for detached accessory dwelling units.
+              b.     Privacy standards are required on or along wall(s) of a detached
+                    accessory dwelling unit, or portions thereof, that meet all of the following
+                    conditions.
+                    (1)    The wall is within 20 feet of a side or rear lot line.
+                    (2)    The wall is at an angle of 45 degrees or less to the lot line.
+                    (3)    The wall faces an adjacent residential property.
+              c.     A detached accessory dwelling unit meets the privacy standard if either of
+                    the following standards is met.
+                    (1)    All windows on a wall must be placed in the upper third of the
+                          distance between a floor and ceiling.
+                    (2)    Visual screening is in place along the portion of a property line
+                          next to the wall of the accessory dwelling unit, plus an additional
+                          10 lineal feet beyond the corner of the wall. The screening must
+                          be opaque; must be at least six feet high; and may consist of a
+                          fence, wall, or evergreen shrubs. Newly planted shrubs must be
+                          no less than five feet above grade at time of planting, and they
+                          must reach a six feet height within one year. Existing features on
+                          the site can be used to comply with this standard.
+        4.     Conversion of Existing Structure
+              Creation of a detached accessory dwelling unit through conversion of an
+              accessory structure legally established on or after June 3, 2022, the effective
+              date of Ordinance #2218, is required to meet all applicable standards for a new
+              detached accessory dwelling unit.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 20
+
+=== PDF page 26
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+              Creation of a detached accessory dwelling unit through the conversion of an
+              existing accessory structure that was legally established prior to June 3, 2022,
+              the effective date of Ordinance #2218, is allowed. The conversion must meet all
+              standards that apply to creation of a new detached accessory dwelling, except
+              for the design standards in Subsection 19.505.8.E.2, the maximum structure
+              footprint, and minimum setbacks. However, the floor area of the ADU must not
+              exceed the maximum floor area standard in Subsection 19.505.8.E.1. The
+              conversion must not bring the accessory structure out of conformance, or further
+              out of conformance if already nonconforming, with any design standards in that
+              subsection.
+  19.505.9 Building Orientation to Transit.
+  The following requirement applies to all new commercial, office, mixed-use, and institutional
+  development within 500 ft of an existing or planned transit route measured along the public
+  sidewalk that provides direct access to the transit route:
+  New buildings must have their primary orientation toward a transit street or, if not adjacent to a
+  transit street, a public right-of-way which leads to a transit street. The primary building entrance
+  must be visible from the street and must be directly accessible from a sidewalk connected to the
+  public right-of-way. A building may have more than one entrance. If the development has
+  frontage on more than one transit street, the primary building entrance may be oriented to either
+  street or to the corner.
+  […]
+  19.508 Downtown Site and Building Design Standards and Guidelines
+  […]
+  19.508.2 Applicability.
+  […]
+        B. Expansions, Additions, and/or Changes to Existing Buildings or Structures
+           The following elements are applicable to expansions, additions, or
+           changes to existing buildings or structures. Elements that are applicable to
+           expansions or additions do not apply to existing buildings unless stated below.
+           Expansions, additions, and/or changes that bring the building or structure out of
+           conformance, or further out of conformance if already nonconforming, with the
+           applicable design standard or standards
+           are not allowed unless approved through
+           a Downtown Design Review process as specified in Section 19.907.
+           1.     Expansions or additions that add 250 sq ft or less—and are not visible from
+                 the pedestrian level of adjacent streets, sidewalks, courtyards, and/or public
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 21
+
+=== PDF page 27
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+                 parks or pedestrian walkways—are exempt from the design elements of
+                 Section 19.508.
+  […]
+                            19.900 Land Use Applications
+  19.904 Community Service Uses
+  […]
+  19.904.2 Applicability.
+  Any community service use is subject to the provisions of this section. Application must
+  be submitted to establish or modify a community service use. Community service uses include
+  certain private and public utilities, institutions, and recreational facilities as listed below:
+  A.     Institutions—Public/Private and Other Public Facilities
+        1.     Schools, public or private, and their accompanying sports facilities,
+              private kindergartens;
+        2.     Government office buildings for local, state, or federal government such as a City
+              Hall, courthouse, police station, or other similar buildings;
+        3.     Hospital;
+        4.     Cemetery;
+        5.     Residential care facility;
+        6.     Religious institutions;
+        7.     Community meeting building;
+        8.     Temporary or transitional facility;
+        9.     Other similar uses as determined by the Planning Commission.
+        10.    Schools, government buildings, hospitals, religious institutions, community
+              meeting buildings approved through the process described in 19.904.3 may also
+              have, as a by-right accessory use, a child care center.
+  […]
+  C.     Recreation Facilities—Public or Private
+        1.     Private club, lodge, grange;
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 22
+
+=== PDF page 28
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+        2.     Public and/or privately owned parks and golf courses;
+        3.     Pedestrian and bicycle trails;
+        4.     Public or private recreational facilities such as pools, gyms, indoor and outdoor
+              sports courts or fields, and associated facilities;
+        5.     Other similar uses as determined by the Planning Commission.
+        6.     Public recreational centers and public parks approved through the process
+              described in 19.904.3 may also have, as a by-right accessory use, a child care
+              center.
+  […]
+  19.904.5 Procedures for Reviewing a Community Service Use.
+  […]
+  C.     The Planning Manager may approve minor modifications to an approved
+        community service per Section 19.1004 Type I Review, provided that such modification:
+  […]
+        3.     Does not
+              negatively affect nearby properties;
+  […]
+  19.904.7 Specific Standards for Schools.
+  Public, private or parochial elementary and secondary schools
+  are included.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 23
+
+=== PDF page 29
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  A.  Walkways, both on and off the site, must be provided as necessary for safe
+        pedestrian access to schools subject to the requirements and standards of Chapter
+        19.700.
+  B.  Public facilities must be adequate to serve the facility.
+  C.  Safe loading and ingress and egress will be provided on and to the site.
+  D.  Off-street parking, if provided, must be provided as per Chapter
+        19.600.
+  E.  Minimum setback requirements:
+        Front yard: 20 ft
+        Rear yard: 20 ft
+        Side yard: 20 ft
+        Setbacks may be increased depending on the type and size of school in order to ensure
+        adequate buffering between uses and safety for students.
+  F.   Bicycle parking is required to adequately serve the facility, as per
+        19.609.
+  G.  15% of the total site is to be landscaped.
+  19.910 Residential Dwellings
+  […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 24
+
+=== PDF page 30
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 25
+
+=== PDF page 31
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 26
+
+=== PDF page 32
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 27
+
+=== PDF page 33
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 28
+
+=== PDF page 34
+                       PROPOSED CODE AMENDMENTS (UNDERLINE/STIKEOUT)
+  […]
+  19.910.1 Manufactured Dwelling Parks.
+  […]
+  19.910. 2 Temporary Dwelling Units.
+  […]
+  19.911 Variance
+  […]
+  B.     Type II Variances
+        Type II variances allow for limited variations to numerical standards. The following types
+        of variance requests will be evaluated through a Type II review per Section 19.1005:
+        […]
+        6.     A variance to compliance with Subsection 19.505.1.C.4 Detailed Design, or with
+              Subsections)19.505.8.D.2 and 19.505.8.E.2 in cases where a
+              unique and creative housing design merits flexibility from the requirements of that
+              subsection.
+        […]
+        9.     A variance of up to a 25% increase in the floor area and/or structure footprint of
+              an Accessory Dwelling Unit as identified in Subsections
+              19.505.8.D.1 and 19.505.8.E.1.
+  […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 29
+
+=== PDF page 35
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+                                    EXHIBIT C
+                   Recommended Amendments (CLEAN VERSION)
+                   File #ZA-2026-001, Policy Lite Code Amendements
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 1
+
+=== PDF page 36
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+                               Title 17 Land Division
+  17.18 APPROVAL CRITERIA
+  […]
+  17.18.030 APPROVAL CRITERIA FOR A FINAL PLAT
+  Following the Type I procedure, the Planning Manager and the City Engineer, or designee must
+  review the final plat and must approve or deny the final plat based on findings of compliance
+  with the following:
+  A.     Conformance with Approved Preliminary Plat
+        1.     If the preliminary plat approval does not state otherwise, and all applicable
+              provisions of this Title and Title 19 continue to be met, the following variations are
+              allowed and are considered to be in conformance with the approved preliminary
+              plan.
+              a.     Lot Configuration and Area
+                    (1)    A decrease in the number of lots by one, provided minimum
+                          density standards continue to be met.
+                    (2)    A change in the area of any lot by up to 5%.
+                    (3)    A change in the width or depth of any lot by up to 5%.
+              b.     Tracts and Common Areas
+                    (1)    A change in the area of any stormwater tract by up to 5%.
+                    (2)    A change in the area of any common open space or common
+                          improvement tract by up to 5%.
+              c.     Environmental and Public Interest Areas
+                    An increase in the area of environmental protection areas, tree
+                    preservation areas, flood hazard areas, or similar resource or hazard tract
+                    easements.
+        2.     Limitations on Variations: No variation is allowed that would:
+              a.     Increase the number of lots or dwelling units above that approved with the
+                    preliminary plat.
+              b.     Reduce compliance with the zoning ordinance or other applicable
+                    standards.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 2
+
+=== PDF page 37
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+              c.     Require additional land use review or modification of the preliminary plat
+                    approval
+        […]
+  17.26 MIDDLE HOUSING AND EXPEDITED LAND DIVISIONS
+  17.26.010 MIDDLE HOUSING LAND DIVISIONS.
+  […]
+  F.     Approval Criteria – Final Plat
+        The Planning Manager and the City Engineer, or designee, must review the final plat and
+        must approve or deny the final plat based on findings of compliance with the following:
+        1.     Conformance with Approved Preliminary Plat
+              a.     If the preliminary plat approval does not state otherwise, and all
+                    applicable provisions of this Title and Title 19 continue to be met, the
+                    following variations are allowed and are considered to be in conformance
+                    with the approved preliminary plan.
+                    (1)    Lot Configuration and Area
+                          (a)    A decrease in the number of lots by one, provided
+                                minimum density standards continue to be met.
+                          (b)    A change in the area of any lot by up to 5%.
+                          (c)    A change in the width or depth of any lot by up to 5%.
+                    (2)    Tracts and Common Areas
+                          (a)    A change in the area of any stormwater tract by up to 5%.
+                          (b)    A change in the area of any common open space or
+                                common improvement tract by up to 5%.
+                    (3)    Environmental and Public Interest Areas
+                          (a)    An increase in the area of environmental protection areas,
+                                tree preservation areas, flood hazard areas, or similar
+                                resource or hazard tract easements.
+        b.     Limitations on Variations: No variation is allowed that would:
+              (1)    Increase the number of lots or dwelling units above that approved with the
+                    preliminary plat.
+              (2)    Reduce compliance with the zoning ordinance or other applicable
+                    standards.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 3
+
+=== PDF page 38
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+              (3)    Require additional land use review or modification of the preliminary plat
+                    approval.
+  […]
+  17.26.020 EXPEDITED LAND DIVISION.
+  […]
+  D.     Approval Criteria - Final Plat
+        The Planning Manager and the City Engineer, or designee, must review the final plat and
+        must approve or deny the final plat based on findings of compliance with the following:
+        1.     Conformance with Approved Preliminary Plat
+              a.     If the preliminary plat approval does not state otherwise, and all
+                    applicable provisions of this Title and Title 19 continue to be met, the
+                    following variations are allowed and are considered to be in conformance
+                    with the approved preliminary plan.
+                    (1)    Lot Configuration and Area
+                          (a)    A decrease in the number of lots by one, provided
+                                minimum density standards continue to be met.
+                          (b)    A change in the area of any lot by up to five 5%.
+                          (c)    A change in the width or depth of any lot by up to 5%.
+                    (2)    Tracts and Common Areas
+                          (a)    A change in the area of any stormwater tract by up to 5%.
+                          (b)    A change in the area of any common open space or
+                                common improvement tract by up to 5%.
+                    (3)    Environmental and Public Interest Areas
+                          (a)    An increase in the area of environmental protection areas,
+                                tree preservation areas, flood hazard areas, or similar
+                                resource or hazard tract easements.
+              b.     Limitations on Variations: No variation is allowed that would:
+                    (1)    Increase the number of lots or dwelling units above that approved
+                          with the preliminary plat.
+                    (2)    Reduce compliance with the zoning ordinance or other applicable
+                          standards.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 4
+
+=== PDF page 39
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+                    (3)    Require additional land use review or modification of the
+                          preliminary plat approval.
+  […]
+                                  Title 19 Zoning
+                     19.200 DEFINITIONS AND MEASUREMENTS
+  19.201 Definitions
+  […]
+  “Adult Day Services” means a community-based, non-residential group program designed to
+  meet the health, social, and related support needs of adults with functional impairments,
+  including physical or cognitive disabilities (such as dementia or Alzheimer's), for less than 24
+  hours per day.
+  […]
+  “Child care center” means any of the following:
+           A. A child care facility, other than a family child care home, that is certified under
+              ORS 329A.280(3);
+           B. A preschool recorded program or school-age recorded program recorded under
+              ORS 329A.255; or
+           C. A parent cooperative, as defined in ORS 329A.250.
+  […]
+  "Family child care home" means a child care facility in a dwelling that is caring for not more
+  than 16 children and is certified under ORS 329A.280(2) or is registered under ORS 329A.330.
+  A family child care home is a private residence occupied by the family day care provider and is
+  permitted in all areas zoned for residential or commercial purposes.
+                               19.300 BASE ZONES
+  19.301 Moderate Density Residential Zones
+  […]
+  19.301.2 Allowed Uses in Moderate Density Residential Zones.
+  Uses allowed, either allowed by right or conditionally, in the moderate density residential zones
+  are listed in Table 19.301.2 below. Similar uses not listed in the table may be allowed through a
+  Director's determination pursuant to Section 19.903. Notes and/or cross references to other
+  applicable code sections are listed in the "Standards/Additional Provisions" column.
+  See Section 19.201 Definitions for specific descriptions of the uses listed in the table.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 5
+
+=== PDF page 40
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+                                   Table 19.301.2
+                      Moderate Density Residential Uses Allowed
+  Uses and Use Categories       R-MD  Standards/Additional Provisions
+  Residential
+  […]            […]   […]
+  Accessory dwelling unit            P    Subsection 19.505.8 Accessory Dwelling Units
+  […]            […]   […]
+  Commercial
+  Bed and breakfast or Vacation    CU   Section 19.905 Conditional Uses
+  rental
+  Accessory and Other
+  Accessory Use            P    Section 19.503 Accessory Uses
+  […]            […]   […]
+  […]
+  19.301.4 Development Standards.
+  […]
+                                   Table 19.301.4
+                 Moderate Density Residential Development Standards
+                                       R-MD
+                                Lot size (square feet)
+                                                                Standards/
+  Standard            Additional
+                     1,500 –   3,000–4,999            2 7,000 and up
+                                         5,000-6,999
+                                                                Provisions
+                      2,999
+  […]
+  D. Other Standards
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 6
+
+=== PDF page 41
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+  1. Minimum            25          7.0          7.0          7.0     Subsection
+  Density            19.301.5.D
+  requirements            Residential
+  (dwelling units per            Densities
+  acre)
+  Notes:
+  1            A townhouse is permitted on a corner lot up to 3,500 sq ft in area.
+  2            Minimum lot size for single detached dwelling applies to lots created on or
+                  after June 3, 2022, the effective date of Ordinance #2218.
+  3            Townhouses are not permitted on flag lots.
+  […]
+  19.301.5 Additional Development Standards.
+  […]
+  D.     Minimum Density
+        1.     The minimum development densities in Subsection 19.301.4.D.1 are applicable
+              for land divisions and replats that change the number of lots.
+        2.     If a proposal for land division is not able to meet the minimum density
+              requirement—due to the dimensional requirements for lot width, lot depth, or lot
+              frontage—the minimum density requirement will instead be equal to the
+              maximum number of lots that can be obtained from the site given its dimensional
+              constraints. The inability of new lot lines to meet required yard dimensions from
+              existing structures will not be considered as a basis for automatically lowering the
+              minimum density requirement.
+        […]
+  19.302 High Density Residential Zones
+  […]
+  19.302.2 Allowed Uses in the High Density Residential Zone.
+  […]
+                                  Table 19.302.2
+                        High Density Residential Uses Allowed
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 7
+
+=== PDF page 42
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+   Uses and Use Categories          R-HD  Standards/ Additional Provisions
+  Residential
+  […]            […]   […]
+  Accessory dwelling unit            P    Subsection 19.505.8 Accessory Dwelling Units
+  […]            […]   […]
+  Residential care facility Examples      P    Subsection 19.505.3 Multi-Unit Housing
+  include: assisted living, nursing
+                                        Subsection 19.302.5.F Residential Densities
+  facilities, and memory care
+  communities            Subsection 19.302.5.H Building Limitations
+  Commercial
+  Office:            P    Subsection 19.302.3 Use Limitations and
+                                        Restrictions
+  Production-related office and
+  Professional and Administrative            Subsection 19.505.7 Nonresidential
+  office            Development
+  Personal/business services            P    Subsection 19.302.3 Use Limitations and
+                                        Restrictions
+                                        Subsection 19.505.7 Nonresidential
+                                        Development
+  Adult Day Services            P    Subsection 19.505.7 Nonresidential
+                                        Development
+  Child Care Centers            P    Subsection 19.505.7 Nonresidential
+                                        Development
+  Hotel or motel            CU   Section 19.905 Conditional Uses
+                                        Subsection 19.505.7 Nonresidential
+                                        Development
+  Bed and breakfast or vacation rental   CU   Section 19.905 Conditional Uses
+  Accessory and Other
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 8
+
+=== PDF page 43
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+  Accessory use            P   Section 19.503 Accessory Uses
+  Agricultural or horticultural use          P   Subsection 19.302.3 Use Limitations and
+                                        Restrictions
+  Community service use            CSU  Section 19.904 Community Service Uses
+  Home occupation            P   Section 19.507 Home Occupation Standards
+  Short-term rental            P   Section 19.507 Home Occupation Standards
+  19.303 Commercial Mixed-Use Zone
+  […]
+  19.303.2 Uses.
+                                  Table 19.303.2
+                    Uses Allowed in Commercial Mixed-Use Zones
+                                                         Standards/Additional
+  Uses and Use Categories            GMU NMU SMU Provisions
+  Residential
+  […]            […]  […]  […] […]
+                                                         Section 19.905
+  Accessory dwelling units            N   CU   CU  Conditional Uses
+                                                         Subsection 19.505.8
+                                                         Accessory Dwelling Units
+  […]            […]  […]  […] […]
+             3, 4
+  Commercial
+  […]            […]  […]  […] […]
+  Child care center
+  Provision of child care to children who are not
+  the provider’s own, in a facility that is certified
+  or recorded by the State of Oregon pursuant to
+                                           P    P    P
+  ORS Chapter 329A and that is not a family
+  child care home.
+  Examples include certified child care facilities,
+  preschools, school-age programs, parent
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 9
+
+=== PDF page 44
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+  cooperatives, and before- and after-school
+  care programs.
+  […]            […]  […]  […] […]
+  Manufacturing and Production
+  […]            […]  […]  […] […]
+  Institutional
+  […]            […]  […]  […] […]
+  Accessory and Other
+  […]            […]  […]  […] […]
+  Notes:
+  […]
+  6. Vehicle repair and service uses are permitted in the commercial mixed-use zones only
+     when conducted within a completely enclosed building.
+  7. Manufacturing and production uses are limited to 5,000 sq ft in floor area per use on the
+     ground floor and are only permitted when associated with, and accessory to, a related
+     retail-oriented sales or eating/drinking establishment use. For purposes of this subsection,
+     manufacturing and production involve goods that are sold or distributed beyond or outside
+     of the associated on-site eating or drinking establishment or retail trade use. For example, a
+     brewing facility that distributes or sells its products elsewhere would be considered a
+     manufacturing and production use, while a restaurant kitchen that prepares food that is
+     purchased on the site would not be considered manufacturing or production.
+  […]
+  19.304 Downtown Zones
+  […]
+  19.304.2 Uses.
+                                  Table 19.304.2
+                          Uses Allowed in Downtown Zones
+                                                                     Standards/
+                                                                     Additional
+  Uses and Use Categories            DMU OS Provisions
+  […]            […]  […] […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 10
+
+=== PDF page 45
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+  Commercial
+  Child care center            P    N
+  Provision of child care to children who are not the provider’s own, in a
+  facility that is certified or recorded by the State of Oregon pursuant to
+  ORS Chapter 329A and that is not a family child care home.
+  Examples include certified child care facilities, preschools, school-age
+  programs, parent cooperatives, and before- and after-school care
+  programs.
+  […]            […]  […] […]
+  19.304.3 Use Limitations, Restrictions, and Provisions.
+  […]
+        3. Commercial uses are permitted throughout downtown, subject to the following
+           limitations:
+                 a.  In the DMU Zone, the following uses are limited to 20,000 sq ft in floor
+                    area per use on the ground floor.
+                       (1) Traditional Office
+                       […]
+                       (6) Repair-oriented
+                 b. In the OS Zone, retail-oriented sales are limited to 20,000 sq ft in floor
+                    area per use on the ground floor.
+  […]
+  19.307 General Commercial Zone C-G
+  […]
+  19.307.1 Uses.
+  IN a C-G Zone the following uses and their accessory uses are permitted outright:
+     A. Production-related office
+  […]
+     AC. Adult Day Services;
+     AD. Child Care Center;
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 11
+
+=== PDF page 46
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+     AE. Any other use similar to the above and not listed elsewhere.
+  […]
+  19.308 Community Shopping Commercial Zone C-CS
+  […]
+  19.308.1 Uses.
+  […]
+     B. Such center may include the following additional uses:
+        […]
+        8. Indoor Recreation
+        9. Adult Day Services;
+        10. Child Care Center
+        11. Any other uses determined by the Planning Commission to be similar and compatible
+        to the above listed uses.
+  […]
+  19.312 North Milwaukie Innovation Area
+  […]
+  19.312.2 Uses.
+  […]
+                                   Table 19.312.2
+                  Uses Allowed in the North Milwaukie Innovation Area
+                                                             Standards/Additional
+  Uses and Use Categories            NME           MUTSA
+                                                             provisions
+  […]            […]            […]            […]
+  Commercial
+  […]            […]            […]            […]
+  Child care center
+  Provision of child care to children
+  who are not the provider’s own, in
+  a facility that is certified or
+  recorded by the State of Oregon
+                                    P            P
+  pursuant to ORS Chapter 329A
+  and that is not a family child care
+  home.
+  Examples include certified child
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 12
+
+=== PDF page 47
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+  care facilities, preschools, school-
+  age programs, parent
+  cooperatives, and before- and
+  after-school care programs.
+  […]            […]            […]            […]
+  […]
+  19.312.4 Standards for Limited Uses.
+  […]
+  B.     Other Uses
+        1.     In the MUTSA, the following uses, or similar, are not permitted: sales, repair, or
+              storage of heavy machinery; heavy truck servicing and repair; tire retreading or
+              recapping; fleet storage and maintenance; fuel oil distributors; solid fuel yards;
+              and manufacturing or production of: chemicals, synthetic rubber, pesticides,
+              fertilizers, paints, adhesives, explosives, plastics, tires, cement, concrete, steel,
+              ferroalloy, aluminum, nonferrous metal, and ammunition.
+  […]
+                19.500 SUPPLEMENTAL DEVELOPMENT REGULATIONS
+  […]
+  19.502 Accessory Structures
+  […]
+  19.502.1 Accessory Structures.
+  […]
+  E.     Regardless of the base zone requirements in Chapter 19.300, the required side and rear
+        yards for an accessory structure are reduced to 5 ft, except as described below.
+        1.     Accessory structures are subject to the minimum street side yard requirements of
+              the base zones in Chapter 19.300.
+        2.     Regulations for overlay zones or special areas in Chapter 19.400 may require an
+              Accessory structure to be set back beyond the minimum side or rear yard
+              requirements.
+        3.     If the rear or side yard requirement in the base zone in Chapter 19.300 is less
+              than 5 ft, then the yard requirements of the base zone apply.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 13
+
+=== PDF page 48
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+        4.     The rear or side yard requirement for residential accessory structures per
+              Subsection 19.502.2.A or 19.505.8 may specify a different yard requirement.
+  19.502.2. Specific Provisions for Accessory Structures.
+  […]
+  B.     Fences, walls, and plantings may be constructed or maintained in yards with the
+        following limitations:
+        1.     Fences, walls, and plantings must be constructed or maintained in yards only so
+              as to permit unobstructed vision of passenger vehicle operations when
+              approaching intersecting streets or driveways. Fences, walls, and plantings must
+              meet clear vision standards provided in Chapter 12.24. Fences and walls in
+              areas other than those obstructing the vision of passenger vehicle operators
+              must be constructed or maintained to the following standards:
+              a.     Residential Zones and Residential Uses in All Zones
+                    (1)    Maximum height is six feet for rear, street side, and side yards; 42
+                          in for front yards; flag and back lot fences in the front yard may be
+                          six feet.
+                    […]
+              b.     Commercial, Downtown, and Commercial Mixed Use Zones
+                    Maximum height six feet. No electrified wire is permitted. Barbed or razor
+                    wire may be permitted for security purposes on top of a maximum height
+                    fence, following a Type II review per Section 19.1005 in which a
+                    determination has been made that the proposed fencing will not adversely
+                    impact the health, safety, or welfare of adjacent property occupants. All
+                    outdoor storage requires a six-foot-high sight-obscuring fence.
+  […]
+  19.503. Accessory Uses
+  19.503.1 General Provisions.
+  Accessory uses must comply with all requirements for the principal use except where
+  specifically modified by this chapter and must comply with the following limitations:
+  A.     A guesthouse without kitchen facilities may be maintained accessory to a dwelling and
+        may be used as a short-term rental, provided that the guesthouse is not occupied for
+        more than four months in a calendar year. A detached accessory dwelling unit is not
+        considered a guesthouse.
+  […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 14
+
+=== PDF page 49
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+  19.505 Building Design Standards
+  19.505.1 One-to-Four Unit Residential Development.
+  […]
+  B.     Applicability of Design Standards
+  […]
+        3.     Remodels, additions, and conversions that create new dwelling units.
+              a.     Internal conversion of an existing dwelling into a duplex, triplex, or
+                    quadplex (as provided in OAR 660-046-0230) is exempt from this section,
+                    provided that the conversion does not increase nonconformance with
+                    applicable clear and objective standards. New duplexes, triplexes, and
+                    quadplexes created by adding square footage on a site occupied by an
+                    existing single detached dwelling must comply with this section.
+  […]
+  19.505.2. Garages and Carports.
+  A.     Purpose
+        These standards are intended to prevent garages from obscuring or dominating the
+        street-facing façade of a dwelling and provide for a pleasant pedestrian environment in
+        residential areas.
+  B.     Applicability
+        The standards in this subsection apply to all new attached garages and carports on
+        properties with a single detached dwelling, residential home, or plex development when
+        the street-facing façade of the garage, or columns of the carport, are located within 50 ft
+        of the front property line. Standards for garages in townhouse development are in
+        Subsection 19.505.5. Standards for garages and carports in cottage cluster development
+        are established in Subsection 19.505.4; garages and carports cannot be attached to
+        individual cottages.
+  […]
+  19.505.8 Accessory Dwelling Units.
+  A.     Purpose
+        To provide the means for reasonable accommodation of accessory dwelling units. These
+        standards are intended to promote attention to detail, while affording flexibility to use a
+        variety of architectural styles.
+  B.     Applicability
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 15
+
+=== PDF page 50
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+        These standards apply to new accessory dwelling units and when modifying an existing
+        accessory dwelling unit.
+  C.     General Provisions
+        The following standards apply to both attached and detached accessory dwelling units.
+        1.     Accessory to Single Detached Dwelling
+              An accessory dwelling unit is permitted where it is listed as an allowed use in the
+              base zone and where the primary use of the property is a single detached
+              dwelling.
+        2.     Number Allowed.
+              Up to two accessory dwelling units are allowed on a site with a single detached
+              dwelling. If there are two accessory dwelling units on the site, only one may be
+              attached to or within the primary structure.
+        3.     Creation
+              An accessory dwelling unit may be created by conversion of an existing
+              structure, addition to an existing structure, or construction of a new structure. It is
+              permissible to combine both an addition to an existing structure and conversion
+              of space in the structure for the creation of an accessory dwelling unit.
+        4.     Coordination of Standards
+              In the event of a conflict between standards in Subsection 19.505.8.D or
+              19.505.8.E and other portions of this title, the more restrictive provisions are
+              applicable except where specifically noted.
+        5.     Density Standards
+              Accessory dwelling units are not counted in the calculation of minimum or
+              maximum density requirements listed in this title.
+        6.     Home Occupations
+              Additional home occupations are allowed for a property with an accessory
+              dwelling unit in accordance with the applicable standards of Section 19.507.
+  D.     Attached Accessory Dwelling Units Standards
+        The standards listed below apply to accessory dwelling units that are part of the primary
+        structure on the property.
+        1.     Maximum Allowed Floor Area
+              The floor area of an attached accessory dwelling unit is limited to 800 sq ft. The
+              measurements are based on the floor areas of the primary and accessory
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 16
+
+=== PDF page 51
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+              dwelling units after completion of the accessory dwelling unit. This maximum size
+              standard does not apply when the basement of a primary dwelling unit is
+              converted to an accessory dwelling unit and the primary dwelling unit has been
+              on the site for at least five years.
+        2.     Design Standards
+              a.     Proposals for attached accessory dwelling units that would increase floor
+                    area are subject to the following design standards.
+                    (1)    For additions that add new street-facing façade, the development
+                          is subject to the requirements of 19.505.1.B.2.
+                    (2)    In scenarios that convert a garage to habitable space, the
+                          standards in 19.505.1.B.2.F also apply.
+              b.     Proposals for attached accessory dwelling units that do not increase floor
+                    area are exempt from the design standards in MMC 19.505.1. However,
+                    the conversion may not cause a conforming structure to become
+                    nonconforming, nor may it increase the degree of nonconformance with
+                    the applicable design standards in MMC 19.505.1.
+  E.     Detached Accessory Dwelling Units Standards
+        The standards in this subsection apply to stand alone detached accessory dwelling units
+        and to accessory structures that contain accessory dwelling units that are separate from
+        the primary structure on the property.
+        1.     Development Standards
+              For detached accessory dwelling units, the development standards in Table
+              19.505.8.E.1 apply.
+                                       Table 19.505.8.E.
+                    Detached Accessory Dwelling Units Development Standards
+                   Maximum Floor Area      800 sq ft
+                Maximum Structure Footprint 800 sq ft
+                 Maximum Structure Height 25', limited to 2 stories
+                Required Side and Rear Yard 5'
+                   Required Front Yard      Base zone requirement for front yard
+                 Required Street Side Yard   Base zone requirement for street side yard
+        2.     Design Standards
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 17
+
+=== PDF page 52
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+              A detached accessory dwelling unit must include at least two of the design details
+              listed below. An architectural feature may be used to comply with more than one
+              standard.
+              a.     Covered porch at least five feet deep, as measured horizontally from the
+                    face of the main building façade to the edge of the deck, and at leastive
+                    feet wide.
+              b.     Recessed entry area at least two feet deep, as measured horizontally
+                    from the face of the main building façade, and at least five feet wide.
+              c.     Roof eaves with a minimum projection of 12 inches from the intersection
+                    of the roof and the exterior walls.
+              d.     Horizontal lap siding between three to seven inches wide (the visible
+                    portion once installed). The siding material may be wood, fiber-cement, or
+                    vinyl.
+              e.     Window trim around all windows at least three inches wide and 5/8
+                    inches deep.
+        3.     Privacy Standards
+              a.     Privacy standards are required for detached accessory dwelling units.
+              b.     Privacy standards are required on or along wall(s) of a detached
+                    accessory dwelling unit, or portions thereof, that meet all of the following
+                    conditions.
+                    (1)    The wall is within 20 feet of a side or rear lot line.
+                    (2)    The wall is at an angle of 45 degrees or less to the lot line.
+                    (3)    The wall faces an adjacent residential property.
+              c.     A detached accessory dwelling unit meets the privacy standard if either of
+                    the following standards is met.
+                    (1)    All windows on a wall must be placed in the upper third of the
+                          distance between a floor and ceiling.
+                    (2)    Visual screening is in place along the portion of a property line
+                          next to the wall of the accessory dwelling unit, plus an additional
+                          10 lineal feet beyond the corner of the wall. The screening must
+                          be opaque; must be at least six feet high; and may consist of a
+                          fence, wall, or evergreen shrubs. Newly planted shrubs must be
+                          no less than five feet above grade at time of planting, and they
+                          must reach a six feet height within one year. Existing features on
+                          the site can be used to comply with this standard.
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 18
+
+=== PDF page 53
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+        4.     Conversion of Existing Structure
+              Creation of a detached accessory dwelling unit through conversion of an
+              accessory structure legally established on or after June 3, 2022, the effective
+              date of Ordinance #2218, is required to meet all applicable standards for a new
+              detached accessory dwelling unit.
+              Creation of a detached accessory dwelling unit through the conversion of an
+              existing accessory structure that was legally established prior to June 3, 2022,
+              the effective date of Ordinance #2218, is allowed. The conversion must meet all
+              standards that apply to creation of a new detached accessory dwelling, except
+              for the design standards in Subsection 19.505.8.E.2, the maximum structure
+              footprint, and minimum setbacks. However, the floor area of the ADU must not
+              exceed the maximum floor area standard in Subsection 19.505.8.E.1. The
+              conversion must not bring the accessory structure out of conformance, or further
+              out of conformance if already nonconforming, with any design standards in that
+              subsection.
+  19.505.9 Building Orientation to Transit.
+  The following requirement applies to all new commercial, office, mixed-use, and institutional
+  development within 500 ft of an existing or planned transit route measured along the public
+  sidewalk that provides direct access to the transit route:
+  New buildings must have their primary orientation toward a transit street or, if not adjacent to a
+  transit street, a public right-of-way which leads to a transit street. The primary building entrance
+  must be visible from the street and must be directly accessible from a sidewalk connected to the
+  public right-of-way. A building may have more than one entrance. If the development has
+  frontage on more than one transit street, the primary building entrance may be oriented to either
+  street or to the corner.
+  […]
+  19.508 Downtown Site and Building Design Standards and Guidelines
+  […]
+  19.508.2 Applicability.
+  […]
+        B. Expansions, Additions, and/or Changes to Existing Buildings or Structures
+           The following elements are applicable to expansions, additions, or changes to
+           existing buildings or structures. Elements that are applicable to expansions or
+           additions do not apply to existing buildings unless stated below. Expansions,
+           additions, and/or changes that bring the building or structure out of conformance, or
+           further out of conformance if already nonconforming, with the applicable design
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 19
+
+=== PDF page 54
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+           standard or standards are not allowed unless approved through a Downtown Design
+           Review process as specified in Section 19.907.
+           1.     Expansions or additions that add 250 sq ft or less—and are not visible from
+                 the pedestrian level of adjacent streets, sidewalks, courtyards, and/or public
+                 parks or pedestrian walkways—are exempt from the design elements of
+                 Section 19.508.
+  […]
+                            19.900 Land Use Applications
+  19.904 Community Service Uses
+  […]
+  19.904.2 Applicability.
+  Any community service use is subject to the provisions of this section. Application must be
+  submitted to establish or modify a community service use. Community service uses include
+  certain private and public utilities, institutions, and recreational facilities as listed below:
+  A.     Institutions—Public/Private and Other Public Facilities
+        1.     Schools, public or private, and their accompanying sports facilities, private
+              kindergartens;
+        2.     Government office buildings for local, state, or federal government such as a City
+              Hall, courthouse, police station, or other similar buildings;
+        3.     Hospital;
+        4.     Cemetery;
+        5.     Residential care facility;
+        6.     Religious institutions;
+        7.     Community meeting building;
+        8.     Temporary or transitional facility;
+        9.     Other similar uses as determined by the Planning Commission.
+        10.    Schools, government buildings, hospitals, religious institutions, community
+              meeting buildings approved through the process described in 19.904.3 may also
+              have, as a by-right accessory use, a child care center.
+  […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 20
+
+=== PDF page 55
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+  C.     Recreation Facilities—Public or Private
+        1.     Private club, lodge, grange;
+        2.     Public and/or privately owned parks and golf courses;
+        3.     Pedestrian and bicycle trails;
+        4.     Public or private recreational facilities such as pools, gyms, indoor and outdoor
+              sports courts or fields, and associated facilities;
+        5.     Other similar uses as determined by the Planning Commission.
+        6.     Public recreational centers and public parks approved through the process
+              described in 19.904.3 may also have, as a by-right accessory use, a child care
+              center.
+  […]
+  19.904.5 Procedures for Reviewing a Community Service Use.
+  […]
+  C.     The Planning Manager may approve minor modifications to an approved community
+        service per Section 19.1004 Type I Review, provided that such modification:
+  […]
+     3. Does not negatively affect nearby properties;
+  […]
+  19.904.7 Specific Standards for Schools.
+  Public, private or parochial elementary and secondary schools are included.
+  A.     Walkways, both on and off the site, must be provided as necessary for safe pedestrian
+        access to schools subject to the requirements and standards of Chapter 19.700.
+  B.     Public facilities must be adequate to serve the facility.
+  C.     Safe loading and ingress and egress will be provided on and to the site.
+  D.     Off-street parking, if provided, must be provided as per Chapter
+        19.600.
+  E.     Minimum setback requirements:
+        Front yard: 20 ft
+        Rear yard: 20 ft
+        Side yard: 20 ft
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 21
+
+=== PDF page 56
+                                      PROPOSED CODE AMENDMENTS (CLEAN)
+        Setbacks may be increased depending on the type and size of school in order to ensure
+        adequate buffering between uses and safety for students.
+  F.     Bicycle parking is required to adequately serve the facility, as per 19.609.
+  G.    15% of the total site is to be landscaped.
+  19.910 Residential Dwellings
+  19.910.1 Manufactured Dwelling Parks.
+  […]
+  19.910.2 Temporary Dwelling Units.
+  […]
+  19.911 Variance
+  […]
+B.     Type II Variances
+        Type II variances allow for limited variations to numerical standards. The following types
+        of variance requests will be evaluated through a Type II review per Section 19.1005:
+        […]
+        6.     A variance to compliance with Subsection 19.505.1.C.4 Detailed Design, or with
+              Subsections 19.505.8.D.2 and 19.505.8.E.2 in cases where a unique and
+              creative housing design merits flexibility from the requirements of that
+              subsection.
+        […]
+        9.     A variance of up to a 25% increase in the floor area and/or structure footprint of
+              an Accessory Dwelling Unit as identified in Subsections 19.505.8.D.1 and
+              19.505.8.E.1.
+  […]
+  File# ZA-2026-001 | Policy Lite | 11/17/26
+                                      Page 22

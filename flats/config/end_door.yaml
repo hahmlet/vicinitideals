@@ -35,6 +35,8 @@
 #             (the longest street-facing wall of the dwelling unit: on the end
 #             home that is the end wall) or `building` (the structure's: on a
 #             corner lot that is the 80 ft side facing the other street).
+#   later:    an adopted change that measures it from the building's wall from a
+#             day of its own (`effective`), with its `within_ft` and its words.
 #   within_ft: with `building` alone, that distance: measured on the plan of a
 #             corner lot (flats/ingest/end_door.py, wall_of).
 places:
@@ -80,6 +82,14 @@ places:
     entrance: "or/clackamas/_unincorporated/zdo.845.txt#L25-L41"
     says: "At least one external door that enters into a common room of the triplex or quadplex shall comply"
     wall: home
+    # Ord. ZDO-294 (adopted 2026-12-03, Section 5) measures the 8 ft from the
+    # structure's longest street-facing wall, no longer the dwelling unit's
+    # (FOLLOWUPS 612). The street it asks for is door_nearest.yaml's.
+    later:
+      effective: 2027-01-01
+      within_ft: 8
+      quote: "or/clackamas/_unincorporated/amended/zdo-294.txt#L10749-L10751,L10760-L10761"
+      says: "The entrance shall be within eight feet of the longest street-facing wall of the structure"
   - layer: or/multnomah/troutdale
     section: "TDC 8.120.C.2"
     entrance: "or/multnomah/troutdale/8/8.120.txt#L42-L46"
