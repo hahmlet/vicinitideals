@@ -30,7 +30,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Decided 2026-12-30
 
-- Every building gets 4-inch trim on all windows and window grids on the street side, in every city, not only Oregon City. Roughly $600 to $850 a building.
+- Every building gets 4-inch trim on all windows, in every city (about $210 to $260 a building). Window grids only where a city's rules ask for them, like Oregon City, on the street side only (about $350 to $550 more on a side-door building with one street).
 
 ## Decided 2026-12-28
 
