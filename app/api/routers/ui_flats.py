@@ -4707,7 +4707,7 @@ def _price_label(
 ) -> dict[str, Any]:
     """The lot's price per home and how it was reached, for the page. Nearby land
     sales can raise a vacant parking lot's price, and the lot's own recent sale any
-    lot's (FOLLOWUPS 620). ``second``: what was found when a second building was
+    lot's (FOLLOWUPS 620); one home on two lots counts both (632). ``second``: what was found when a second building was
     looked for. ``stored``: the lot's price row, for that sale."""
     facts = lot.facts or {}
     near = _nearby_sales(vacant)
@@ -4720,6 +4720,10 @@ def _price_label(
     if sold:
         facts = {**facts, "recent_sale": sold}
         floors.append(price_calc.RECENT_SALE)
+    # One home on this lot and the next: both are bought, so both are counted (FOLLOWUPS 632).
+    if stored is not None and stored.source == price_calc.BOTH_LOTS.name and stored.amount is not None:
+        facts = {**facts, "both_lots": {"amount": float(stored.amount)}}
+        floors.append(price_calc.BOTH_LOTS)
     zone = (_pocket_of(facts) or lot.jurisdiction, lot.zone or "")
     placed = colour <= 1
     proven = flats_price.proven_homes(second, lot.area_sqft, green=colour == 0)

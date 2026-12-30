@@ -26,10 +26,11 @@ positive amount wins, and every quote carries its source and as-of date. A paid
 feed slots in ahead of the county roll by adding one entry that reads where the
 feed writes its value -- nothing else changes.
 
-**Two figures can only raise it** (FOLLOWUPS 620, the ``floors`` of
+**Three figures can only raise it** (FOLLOWUPS 620 and 632, the ``floors`` of
 :func:`quote_for`), so nothing makes a lot look cheaper than the best evidence
-held: land sales near a parking lot, and what the lot itself sold for in the last
-``recent_sale_months``. The largest of them and the first source is the price.
+held: land sales near a parking lot, what the lot itself sold for in the last
+``recent_sale_months``, and, where one home stands on this lot and the one next door,
+the county's value of both. The largest of them and the first source is the price.
 """
 
 from __future__ import annotations
@@ -129,6 +130,15 @@ RECENT_SALE = PriceSource(
     amount_path=("recent_sale", "amount"),
     as_of_path=("recent_sale", "month"),
     basis="more than the county's value",
+)
+#: One home stands on this lot and the next (FOLLOWUPS 632, ``flats/config/building_across.csv``),
+#: so a buyer pays for both. The stored figure (:mod:`flats.ingest.lot_prices`) carries this name;
+#: the caller puts it under ``both_lots`` and passes this as a floor.
+BOTH_LOTS = PriceSource(
+    name="County value of both lots",
+    amount_path=("both_lots", "amount"),
+    as_of_path=None,
+    basis="one home stands on this lot and the lot next door, so both are bought together",
 )
 #: Where the county roll puts a lot's last sale: its price, and its month as YYYYMM(DD).
 SALE_PRICE_PATH = ("assessor", "sale_price")

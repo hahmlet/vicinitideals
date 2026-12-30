@@ -7,6 +7,8 @@ slow inputs are worked out once, here, and stored one narrow row per lot:
 
 * the price (the first positive source in :data:`flats.score.price.PRICE_SOURCES`),
   with the name of the source and its as-of date;
+* where one home stands on the lot and the one next door, the county's value of both
+  in its place (:func:`both_lots_sql`, FOLLOWUPS 632);
 * what the lot itself sold for in the two years before the copy, its month, and
   how many lots went in the one deal (:func:`sales_sql`, FOLLOWUPS 620);
 * the lot's area, copied beside it so the page never has to read the wide lot row;
@@ -27,8 +29,10 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from flats.encode.load import load_trusted
+from flats.ingest import building_across
 from flats.rules.resolver import RuleSet
 from flats.score.price import (
+    BOTH_LOTS,
     MIN_SALE,
     PRICE_SOURCES,
     SALE_DATE_PATH,
@@ -154,6 +158,35 @@ def fill_sql(sources: Sequence[PriceSource] = PRICE_SOURCES, *, only_run: bool =
     """
 
 
+def both_lots_sql() -> str:
+    """The county's value of a lot and of the lots its home also stands on, in place of
+    the lot's own. Parameters: $1 snapshot id, $2 the lots, $3 the lot next door to each (one
+    row a pair). Read from the facts, so a second run changes nothing. A pair with a lot the
+    copy does not hold, or the county gives no value, keeps the lot's own price."""
+    value = f"(l.facts #>> {_path(_VALUE_PATH)})"
+    worth = f"CASE WHEN {value} ~ {_quote(_NUMBER)} AND {value}::numeric > 0 THEN {value}::numeric END"
+    return f"""
+        WITH pair AS (SELECT * FROM unnest($2::text[], $3::text[]) AS p(tlid, beside)),
+        worth AS (
+            SELECT rtrim(l.tlid) AS tlid, l.id, l.county, {worth} AS value
+            FROM flats.lots l
+            WHERE l.snapshot_id = $1 AND l.tlid = ANY ($2::text[] || $3::text[])
+        ),
+        summed AS (
+            SELECT own.id, own.value + sum(other.value) AS amount
+            FROM pair
+            JOIN worth own ON own.tlid = pair.tlid
+            LEFT JOIN worth other ON other.tlid = pair.beside AND other.county = own.county
+            GROUP BY own.id, own.value
+            HAVING count(other.value) = count(*)
+        )
+        UPDATE flats.lot_prices p SET amount = s.amount, source = {_quote(BOTH_LOTS.name)}
+        FROM summed s
+        WHERE p.lot_id = s.id AND s.amount IS NOT NULL
+          AND p.source IN ({_quote(PRICE_SOURCES[-1].name)}, {_quote(BOTH_LOTS.name)})
+    """
+
+
 async def refresh(
     conn: Any,
     snapshot_id: int,
@@ -194,4 +227,6 @@ async def refresh(
     sql = fill_sql(sources, only_run=run_id is not None)
     args: list[Any] = [snapshot_id, as_of] + ([run_id] if run_id is not None else [])
     status = await conn.execute(sql, *args)
+    beside = [(t, u) for t, others in building_across.one_home(building_across.load()).items() for u in others]
+    await conn.execute(both_lots_sql(), snapshot_id, [t for t, _ in beside], [u for _, u in beside])
     return int(status.rsplit(" ", 1)[-1])
