@@ -98,6 +98,13 @@
 # (the lot facing the top of a "T") is not spaced from. Codes that count
 # accesses "on both sides of the road" (Clackamas County, Sherwood) carry no
 # `across_t`.
+# PRIVATE LANES ONLY OPENSTREETMAP SHOWS (FOLLOWUPS 628) are corners under every
+# `from_intersections` row too: flats/ingest/lane_mouths.py says which lane counts, and
+# flats/config/lane_mouths.jsonl holds where each meets its street. Whether one is a corner at
+# all is Steph's 2026-12-05-private-drive-is-a-corner; a lane to one other home is that
+# neighbour's drive, a flag (2026-12-10-neighbour-driveway-gap-flag), and holds nothing. How far
+# the drive must stand is the row's own figure. A frontage a lane leaves no clear place on is
+# unread, never blocked. A county road inside a city reads its lanes by the city's rows alone.
 # `county_roads` (Canby): a county road inside the city is read by the
 # county entry `rules_of` too (its map and rules), and a frontage on one
 # takes the stricter answer of the two (blocked over unread over clear).
