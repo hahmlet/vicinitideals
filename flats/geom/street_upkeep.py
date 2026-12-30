@@ -54,8 +54,9 @@ OUT_FT = 75.0
 #: How often along a street line it is asked.
 STEP_FT = 2.0
 #: Where no street is straight ahead (the bulb of a dead end), the nearest one
-#: counts if it lies no further than this off straight ahead.
-ASIDE_DEG = 20.0
+#: counts if it lies no further than this off straight ahead: 20 ft of a straight line
+#: 45 ft from the bulb's middle, and too little where a street only ends across the way.
+ASIDE_DEG = 12.0
 #: ... or if it runs straight at the lot and ends within this of the line: the whole
 #: width of a street's end is street line, and half of that width is sideways.
 END_FT, HALF_WIDTH_FT, HEAD_ON_DEG = 10.0, 30.0, 30.0
@@ -76,10 +77,13 @@ def read(owner: str, kept_by: str) -> str:
 
 @dataclass(frozen=True)
 class Frontage:
-    """Feet of a lot's street line by what is in front of it, and the streets."""
+    """Feet of a lot's street line by what is in front of it, and the streets.
+    ``joins``: what the map says of the nearest street to a private road's line, the
+    one that road most likely meets, and that street's name; None without one."""
 
     feet: Mapping[str, float]
     streets: Mapping[str, tuple[str, ...]]
+    joins: tuple[str, str] | None = None
 
     def ft(self, what: str) -> float:
         return self.feet.get(what, 0.0)
@@ -149,7 +153,12 @@ class Upkeep:
                     feet[what] = feet.get(what, 0.0) + ft
                     if k >= 0:
                         streets.setdefault(what, {})[str(self.names[k])] = None
-                yield Frontage(feet, {what: tuple(names) for what, names in streets.items()})
+                joins = None
+                if PRIVATE in feet and len(self.geoms):
+                    lines = a.at[[bare == PRIVATE for bare in a.bare]]
+                    near = int(self.tree.nearest(shapely.multipoints(lines)))
+                    joins = str(self.what[near]), str(self.names[near])
+                yield Frontage(feet, {what: tuple(names) for what, names in streets.items()}, joins)
 
 
 def _ends_at(street: Any, at: Any, out: np.ndarray) -> bool:

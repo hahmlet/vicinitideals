@@ -32,7 +32,9 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   before a building permit issues. It sets what the document says, not what may be built. No
   distance in it.
 
-  A USE PROHIBITION ON THIS EXACT BUILDING, READ 2026-09-09, AND NOT ENCODED. PCC 33.110.240.E opens
+  A USE PROHIBITION ON THIS EXACT BUILDING, READ 2026-09-09. ASKED SINCE 2026-12-30 AT THE ASSIGN
+  STEP, off the city''s own map of who keeps up each street (flats/ingest/maintained_street.py,
+  FOLLOWUPS 608); it is no cell of this file, and what follows is why it could not be one. PCC 33.110.240.E opens
   the triplex and fourplex standards with a sentence that is not a standard: "Triplexes and
   fourplexes that meet the following standards are allowed in the R20 through R2.5 zones. Triplexes
   and fourplexes ARE PROHIBITED ON LOTS THAT DO NOT HAVE FRONTAGE ON A MAINTAINED STREET, except
@@ -42,7 +44,7 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   satisfy this requirement." That last sentence closes the obvious escape, and the whole of it
   reaches every R zone this layer encodes a fourplex into.
 
-  It is a site fact and nothing here measures it. There is no condition for it in the register
+  It is a site fact and nothing in this file measures it. There is no condition for it in the register
   either: `flag_lot` is the nearest and it is not the same question, because a flag lot may reach a
   maintained street down its pole and a lot with generous frontage on an unmaintained one fails.
   What would answer it is Portland maintenance responsibility cut against the parcel frontage, and
@@ -589,7 +591,8 @@ readings:
       oldcards-pdx (2026-12-04): Residential infill options. The pod is the triplex/fourplex
       option of E (33.110.265.txt#L45-L60); its four-unit cap and Table 110-7 lot areas are held
       (portland.yaml#L4027-L4030, L4147, L4370), and the maintained-street rule is ruled
-      (2026-09-30-portland-maintained-street). L83 and L89 are E's visitability rule, which
+      (2026-09-30-portland-maintained-street; since 2026-12-30 asked of each lot at the assign
+      step, 2026-12-30-portland-unmaintained-street-yellow). L83 and L89 are E's visitability rule, which
       reaches the pod and is ruled not screened (2026-11-28-portland-visitability-ends). L28 and
       L42 are attached-house lots and detached duplexes; L103-L123 are the affordable option F, a
       bonus the screen does not take; L168-L286 are cottage clusters (G), a different building.

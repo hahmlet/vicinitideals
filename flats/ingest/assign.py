@@ -901,12 +901,10 @@ def assign(
     from flats.ingest import maintained_street
     from flats.ingest.window_check import LOTS as LOT_LINES
 
-    unkept: dict[str, list[str]] | None = None
-    if quadfit_dir is not None and (quadfit_dir / LOT_LINES).is_file():
-        both, unkept = maintained_street.run(both, quadfit_dir)
-        say("street upkeep: " + ", ".join(f"{k} {len(v):,}" for k, v in unkept.items()) + " Portland lots held YELLOW")
-    else:
-        say("street upkeep: NOT CHECKED -- no quadfit lot table to read the street lines from")
+    lined = quadfit_dir is not None and (quadfit_dir / LOT_LINES).is_file()
+    both, unkept = maintained_street.run(both, quadfit_dir if lined else None)
+    say("street upkeep: " + ", ".join(f"{k} {len(v):,}" for k, v in unkept.items()) + " Portland lots held YELLOW"
+        + ("" if lined else " -- NO QUADFIT LOT TABLE, so every GREEN there is"))
 
     from flats.ingest import blocked_alley
 

@@ -1589,10 +1589,11 @@
     islanded private streets which is silly. All private streets we care
     about are connected to maintained streets."
   effect: >-
-    Every Portland lot is treated as fronting a maintained street; the rule is
-    not encoded. Narrowed 2026-12-30 by 2026-12-30-portland-unmaintained-street-yellow:
+    A Portland lot is treated as fronting a maintained street unless the city's
+    map says otherwise, and a private road as joining one. Narrowed 2026-12-30 by 2026-12-30-portland-unmaintained-street-yellow:
     a lot whose only street the city's map marks as private upkeep on public
-    land is YELLOW. This entry still governs every other Portland lot.
+    land is YELLOW, and so is one on a private road beside or nearest to such a
+    street. This entry still governs every other lot on a private road.
   source: Steph 2026-09-30, docs/HUMAN_TODO.md item 17
 
 - id: 2026-12-30-portland-unmaintained-street-yellow
@@ -1610,13 +1611,44 @@
   effect: >-
     YELLOW, not RED: a fourplex zone lot (R20 to R2.5) whose only street the
     city's map (PortlandMaps BDS_Layers 56) marks as private upkeep on public
-    land. Narrows 2026-09-30-portland-maintained-street for those lots. The 171
-    are held by name; nothing reads the map at the assign step yet. Not decided
-    here: 14 lots that touch only the end of a maintained street and 7 with no
-    record on the map (FOLLOWUPS 608).
+    land. Narrows 2026-09-30-portland-maintained-street for those lots. The
+    assign step reads a dated copy of the map (flats/ingest/maintained_street.py),
+    so the 171 are no longer held by name.
   source: Steph 2026-12-30, in chat with the coordinator, FOLLOWUPS 608
   encoded_in:
-    - flats/config/reader_holds.yaml
+    - flats/ingest/maintained_street.py
+    - flats/geom/street_upkeep.py
+    - flats/config/areas/or/multnomah/portland/street-upkeep.geojson
+    - flats/config/flags.yaml
+
+- id: 2026-12-30-portland-maintained-frontage-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope:
+    county: multnomah
+  question: >-
+    How much of a Portland lot must front a maintained street, and what of a
+    street the city's map does not answer for?
+  ruling: >-
+    The code gives no length: frontage is "the part of a site that abuts a
+    street", and one maintained street is enough. A lot passes with 20 ft of
+    street line straight in front of a maintained street, or all the street line
+    it has where that is less (a flag lot's pole, the end of a dead-end street).
+    A maintained stretch that only touches the lot's corner, a street that is not
+    on the map, and one the map gives to a county or the parks bureau without
+    saying who keeps it up are unread: YELLOW.
+  effect: >-
+    Thirteen of the 14 lots that touch only the end of a maintained street front
+    wholly on the part nobody keeps up and are YELLOW; 6101 SE 122nd Ave fronts
+    125 ft of SE 122nd Ave and stays GREEN. The 7 lots on SE Roswell St and SE
+    36th Ave are YELLOW: those streets lie in the City of Milwaukie, which the
+    code's list of who can accept a street (33.910.030) does not name. The
+    unincorporated pockets Portland's code governs carry the same sentence and
+    are asked the same way.
+  source: FOLLOWUPS 608 build, 2026-12-30; not yet put to Steph
+  encoded_in:
+    - flats/ingest/maintained_street.py
+    - flats/geom/street_upkeep.py
 
 - id: 2026-10-04-portland-constrained-sites-red
   kind: ruling

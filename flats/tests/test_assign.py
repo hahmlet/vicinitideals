@@ -191,6 +191,22 @@ def test_without_the_ledger_a_measured_lot_the_table_lacks_is_kept(world: dict[s
     assert CONDO in set(pd.read_parquet(world["out"] / "lots.parquet")["TLID"])
 
 
+def test_a_green_on_a_street_nobody_keeps_up_goes_out_yellow(world: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    """171 of them were GREEN until 2026-12-30 (FOLLOWUPS 608); with no lot lines to ask, none is GREEN."""
+    from flats.geom import street_upkeep
+    from flats.tests.test_maintained_street import BARE, KEPT, SOUTH, _map, _quadfit
+
+    for street, colour, reason in ((KEPT, "green", None), (BARE, "yellow", "STREET_NOT_MAINTAINED"), (None, "yellow", "STREET_UPKEEP_UNREAD")):
+        monkeypatch.setattr(street_upkeep, "load", lambda street=street: _map(street or KEPT))
+        _quadfit(world["quadfit"], SOUTH if street else None, MEASURED)
+        meta = assign(world["normalized"], world["bridge"], world["out"], quadfit_dir=world["quadfit"])
+        frame = pd.read_parquet(world["out"] / "lots.parquet")
+        row = frame[(frame["TLID"] == MEASURED) & (frame["design"] == DESIGNS[0])].iloc[0]
+        assert row["colour"] == colour and (reason is None or reason in row["reasons"])
+        held = meta["assign"]["street_upkeep_lots"]
+        assert MEASURED in held[reason] if reason else not any(MEASURED in v for v in held.values())
+
+
 def test_without_quadfit_dir_every_unmeasured_lot_is_unclaimed(world: dict[str, Path]) -> None:
     meta = assign(world["normalized"], world["bridge"], world["out"])
     assert meta["quadfit_dir"] is None

@@ -14,8 +14,9 @@ over the street lines the screen read, here at the assign step, so it needs no s
   streets are (:attr:`~flats.geom.street_upkeep.Frontage.kept`);
 * a lot on a private road or drive passes, as the code says of "a private street that
   connects to a maintained street": Steph, 2026-09-30, "All private streets we care
-  about are connected to maintained streets". Beside a street the city does not keep
-  up that is not known, and the lot is held;
+  about are connected to maintained streets". That is not known where the lot also
+  fronts a street the city does not keep up, or where such a street is the nearest one
+  the map has, and the lot is held;
 * a lot whose street the map says is public land the city does not keep up is held
   YELLOW (:data:`NOT_MAINTAINED`);
 * so is one whose street is not on the map, is a county's or a park's by it, or whose
@@ -52,8 +53,15 @@ ASK = (
 def why(front: Frontage) -> tuple[str, str] | None:
     """The reason a lot with this ``front`` is held and the words for it, or None
     where it passes."""
-    if front.kept or (front.enough(PRIVATE) and not front.ft(NOT_KEPT)):
+    if front.kept:
         return None
+    if front.enough(PRIVATE) and not front.ft(NOT_KEPT):
+        if front.joins is None or front.joins[0] == KEPT:
+            return None
+        return UPKEEP_UNREAD, (
+            f"This lot is on a private road, and the nearest street on the city's map, {front.joins[1]}, is one the map does "
+            f"not show the city keeping up. {ASK}"
+        )
     if touch := front.ft(KEPT):
         at = f" ({', '.join(front.streets.get(KEPT, ()))})"
         return UPKEEP_UNREAD, (
@@ -103,15 +111,16 @@ def plan(table: Mapping[str, Mapping[str, Any]], tlids: Iterable[str], green: It
     return out
 
 
-def run(frame: Any, quadfit_dir: Path) -> tuple[Any, dict[str, list[str]]]:
-    """The assign ``frame`` with every such lot held, and the lots by reason."""
+def run(frame: Any, quadfit_dir: Path | None) -> tuple[Any, dict[str, list[str]]]:
+    """The assign ``frame`` with every such lot held, and the lots by reason. With no
+    ``quadfit_dir`` there is no street line to read, and every GREEN is held."""
     from flats.ingest.window_check import street_table
 
     lots = asked(frame) if len(frame) else set()
     if not lots:
         return frame, {NOT_MAINTAINED: [], UPKEEP_UNREAD: []}
     green = {str(t).rstrip() for t in frame.loc[frame["colour"] == "green", "TLID"]} & lots
-    said = plan(street_table(quadfit_dir, lots), lots, green)
+    said = plan(street_table(quadfit_dir, lots) if quadfit_dir else {}, lots, green)
     got: dict[str, list[str]] = {}
     for reason, code in ((NOT_MAINTAINED, FLAG), (UPKEEP_UNREAD, UNREAD_FLAG)):
         frame, got[reason] = hold_rows(frame, {t: w for t, (r, w) in said.items() if r == reason}, code, reason)
