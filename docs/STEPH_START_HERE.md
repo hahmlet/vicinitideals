@@ -9,9 +9,8 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 - **First release today:** 197 greens turned yellow, 171 of them Portland lots on streets nobody public maintains. 5 lots turned green.
 - **Best-priced lots:** all 175 greens at $100,000 a home or less on empty or teardown ground were read one by one. 136 are right, 30 are right but unlikely to be for sale.
 - **Prices:** recent sales now count, and parking lots show the county value when it is higher. 1,436 greens were at $100,000 a home or less before today's second release.
-- **Next release (December 31 or so):** a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
-- **Just after New Year:** the big one, meant to win back roughly 350 to 450 greens, about 70 of them at $100,000 a home or less. Every new green is read first.
-- **After that:** about 150 more greens expected, from a new parking layout for narrow Portland lots and from driveway facts we had not read. About 36 of them at $100,000 a home or less.
+- **Next release, around New Year:** the big one, meant to win back roughly 350 to 450 greens, about 70 of them at $100,000 a home or less. Every new green is read first.
+- **After that:** the rest of the second look at about 7,000 lots, mostly red ones that may deserve yellow or green, and about 150 more greens expected, from a new parking layout for narrow Portland lots and from driveway facts we had not read. About 36 of them at $100,000 a home or less.
 - **New rules on January 1:** the state law change opens no new lots for us. City and county codes adopted this fall are read, except one from Oregon City (see below).
 
 ## Waiting on your answer
