@@ -67,10 +67,37 @@ def test_cars_that_cannot_turn_beside_the_strip_are_read_again_without_it() -> N
     """1S124AD04300 and 154 more in Beaverton: RED for want of room to turn, never
     looked at without the strip that took it (FOLLOWUPS 601)."""
     lot = _Lot()
-    assert qf._strip_held_red(_s("court_turns"), lot)
-    assert qf._strip_held_red(_s("court_turns", DRIVEWAY_LOT_LINE), lot)
-    assert not qf._strip_held_red(_s("court_turns", "min_lot_area_sqft"), lot)
-    assert not qf._strip_held_red(_s("court_turns", binds_set=True), lot)
+    turns = qf.STRIP_TURNS
+    assert qf._strip_held_red(_s("court_turns"), lot, placed=turns)
+    assert qf._strip_held_red(_s("court_turns", DRIVEWAY_LOT_LINE), lot, placed=turns)
+    assert not qf._strip_held_red(_s("court_turns", "min_lot_area_sqft"), lot, placed=turns)
+    assert not qf._strip_held_red(_s("court_turns", binds_set=True), lot, placed=turns)
+    # Not in the middle of the search: there it drew GREEN lots another plan (1S127CD02900).
+    assert not qf._strip_held_red(_s("court_turns"), lot)
+
+
+def test_the_look_for_turning_room_is_asked_of_a_finished_red_and_keeps_what_turns(monkeypatch) -> None:
+    lot, red = _Lot(), _s("court_turns")
+    asked: list[bool] = []
+
+    def screen(answer):
+        def again(marked, design, rules):
+            asked.append(marked.facts.strip_drawn)
+            return answer
+        return again
+
+    turns = SimpleNamespace(signed=_view(red=False), screening=_view(red=False), rules=_Rules())
+    ask = lambda s, answer: qf.strip_turns_checked(s, lot, "d", rules=object(), again=screen(answer))  # noqa: E731
+    monkeypatch.setattr(qf, "strip_drawn_clear", lambda a, lot, rules: True)
+    assert ask(red, turns) is turns and asked == [True]
+    # The cars still cannot turn on the court it draws: the RED stands.
+    asked.clear()
+    assert ask(red, _s("court_turns")) is red and asked == [True, False]
+    # Not RED, or RED on something else: never asked.
+    asked.clear()
+    assert ask(turns, red) is turns
+    other = _s(DRIVEWAY_LOT_LINE)
+    assert ask(other, turns) is other and asked == []
 
 
 def test_what_the_strip_cannot_move_stays_red() -> None:
@@ -99,7 +126,7 @@ def test_the_plan_read_without_the_strip_is_kept_as_drawn_else_yellow_never_red(
     the RED stands."""
     got = [SimpleNamespace(name=f"red{i}", held=i > 0, red=True, rules={}) for i in range(4)]
     designs = ["d0", "d1", "d2", "d3"]
-    monkeypatch.setattr(qf, "_strip_held_red", lambda s, lot, strip_ft=None: s.held)
+    monkeypatch.setattr(qf, "_strip_held_red", lambda s, lot, *_: s.held)
     monkeypatch.setattr(qf, "_red", lambda s: s.red)
     monkeypatch.setattr(qf, "strip_drawn_clear", lambda a, lot, rules: a.clear)
     seen: list[tuple[str, list[str]]] = []
@@ -156,7 +183,7 @@ def test_a_red_already_read_without_the_strip_is_read_the_whole_way(monkeypatch)
 
 
 def test_nothing_strip_held_is_never_read_again(monkeypatch) -> None:
-    monkeypatch.setattr(qf, "_strip_held_red", lambda s, lot, strip_ft=None: False)
+    monkeypatch.setattr(qf, "_strip_held_red", lambda s, lot, *_: False)
     monkeypatch.setattr(qf, "_red", lambda s: True)
 
     def again(marked, some):

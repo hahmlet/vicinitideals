@@ -13295,6 +13295,14 @@ def court_setback_settled(
     return out
 
 
+def _strip_stated_ft(s: Screened, lot: QuadfitLot, rules: RuleSet) -> float:
+    """The planted strip the zone's code states for ``s``, whatever ``s`` was read on."""
+    here = s.screened_on or lot
+    config = configure(here.facts, s.design, observed=here.observed)
+    layer_id = here.layer_id or f"or/?/{here.jurisdiction}"
+    return lot_line_buffer_ft(rules.resolve(layer_id, here.zone, config.conditions, lot=config.measures))
+
+
 def _screen_lot_full(
     lot: QuadfitLot,
     designs: Sequence[Design],
@@ -13326,12 +13334,39 @@ def _screen_lot_full(
         ))
 
     def stated(s: Screened) -> float:
-        here = s.screened_on or lot
-        config = configure(here.facts, s.design, observed=here.observed)
-        layer_id = here.layer_id or f"or/?/{here.jurisdiction}"
-        return lot_line_buffer_ft(rules.resolve(layer_id, here.zone, config.conditions, lot=config.measures))
+        return _strip_stated_ft(s, lot, rules)
 
     return strip_held_checked(lot, designs, got, again=unstripped, stated=stated)
+
+
+def strip_turns_checked(
+    s: Screened, lot: QuadfitLot, design: Design, *, rules: RuleSet, again: Callable[[QuadfitLot, Design, Any], Screened]
+) -> Screened:
+    """``s``, the finished answer; where it is RED because its cars cannot turn,
+    alone or with other misses placement decides, in a zone that holds a planted
+    strip off the lot lines, :func:`strip_held_checked`'s second look (FOLLOWUPS
+    601: 1S124AD04300, 1S128DA02200). The strip narrows the court or sets the
+    drive outside it.
+
+    Asked last, of a lot still RED after every search: asked where the other
+    misses are, it took the place of the searches that turn the cars with the
+    strip kept, and drew GREEN lots another plan (1S127CD02900). ``again(lot,
+    design, rules)`` is every search, the car driven on the court it draws, so
+    turning that fails there leaves the RED."""
+    if not _red(s) or not any(b.check == "court_turns" for x in (s.screening, s.signed) for b in x.binds):
+        return s
+    unstripped = _Waived(rules, (STRIP_FIELD,))
+
+    def stated(s: Screened) -> float:
+        return _strip_stated_ft(s, lot, rules)
+
+    if not _strip_held_red(s, lot, stated(s) if _read_waived(s) else None, STRIP_TURNS):
+        return s
+    (out,) = strip_held_checked(
+        lot, [design], [s], stated=stated, placed=STRIP_TURNS,
+        again=lambda marked, some: [again(marked, d, unstripped) for d in some],
+    )
+    return out
 
 
 def _read_waived(s: Screened) -> bool:
@@ -13341,14 +13376,17 @@ def _read_waived(s: Screened) -> bool:
     return facts is not None and bool(facts.strip_waived)
 
 
-def _strip_held_red(s: Screened, lot: QuadfitLot, strip_ft: float | None = None) -> bool:
+def _strip_held_red(
+    s: Screened, lot: QuadfitLot, strip_ft: float | None = None, placed: frozenset[str] | None = None
+) -> bool:
     """Whether ``s`` is RED only on checks its placement decides
     (:data:`STRIP_PLACED`), in a zone that holds a planted strip off the lot
     lines it has not bound (``parking_lot_line_buffer_binds`` unset: Steph
     2026-10-04, "Let's have strips be a flag for yellow at this time";
     Beaverton's 6 ft curb, rulings.yaml 2026-12-10-beaverton-parking-curb-owed,
     "never RED"). ``strip_ft`` is the width the code states, where ``s``'s
-    own rules no longer do (:func:`_read_waived`); None reads them."""
+    own rules no longer do (:func:`_read_waived`); None reads them. ``placed``
+    is another list of such checks (:data:`STRIP_TURNS`)."""
     if not _red(s) or s.rules is None:
         return False
     facts = lot.facts
@@ -13362,7 +13400,7 @@ def _strip_held_red(s: Screened, lot: QuadfitLot, strip_ft: float | None = None)
     # answers for itself whatever it finds.
     binds = [b for x in (s.screening, s.signed) for b in x.binds]
     failed = {b.check for b in binds}
-    if not failed or not failed <= STRIP_PLACED:
+    if not failed or not failed <= (STRIP_PLACED if placed is None else placed):
         return False
     return not any(
         b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_HELD_REACH * strip
@@ -13396,6 +13434,7 @@ def strip_held_checked(
     *,
     again: Callable[[QuadfitLot, Sequence[Design]], list[Screened]],
     stated: Callable[[Screened], float],
+    placed: frozenset[str] | None = None,
 ) -> list[Screened]:
     """``got`` with each plan RED only where it stands
     (:func:`_strip_held_red`) screened once more, the whole way -- the fit,
@@ -13437,7 +13476,7 @@ def strip_held_checked(
     plan that keeps the strip."""
     todo = [
         i for i, s in enumerate(got)
-        if _red(s) and _strip_held_red(s, lot, stated(s) if _read_waived(s) else None)
+        if _red(s) and _strip_held_red(s, lot, stated(s) if _read_waived(s) else None, placed)
     ]
     near = [i for i, s in enumerate(got) if _strip_held_near_cap(s, lot)]
     if not todo and not near:
@@ -16542,13 +16581,9 @@ STRIP_HELD_REACH = STRIP_REACH
 #: lines can push into failing: :data:`STRIP_MOVES` and the checks measured
 #: on the drawn plan after the fit (the steps at the doors, the drive's gap
 #: to a lot line and its way to a street, the frontage shares, the wall
-#: openings and the maximum front setback), and whether the cars can turn: the
-#: strip narrows the court or sets the drive outside it, and the second look
-#: asks the car again of the court it draws (FOLLOWUPS 601: 1S124AD04300). A
-#: RED on any other check (a height, a lot size, the use) is the strip's
-#: whatever it does.
+#: openings and the maximum front setback). A RED on any other check (a
+#: height, a lot size, the use) is the strip's whatever it does.
 STRIP_PLACED: frozenset[str] = STRIP_MOVES | {
-    "court_turns",
     foundation_cap.CHECK,
     foundation_cap.STAIR_CHECK,
     screen_mod.DRIVEWAY_LOT_LINE,
@@ -16560,6 +16595,9 @@ STRIP_PLACED: frozenset[str] = STRIP_MOVES | {
     "wall_opening_gap_ft",
     "front_setback_max_ft",
 }
+#: The same with the cars unable to turn, asked of a finished RED alone
+#: (:func:`strip_turns_checked`).
+STRIP_TURNS: frozenset[str] = STRIP_PLACED | {"court_turns"}
 
 
 def strip_waived(
@@ -23275,6 +23313,10 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             (one,) = strips(known_plan._afresh(here, Work()), [design])
             return last(one)
 
+        def unstripped(marked: QuadfitLot, design: Design, rules: Any) -> Screened:
+            (one,) = read_with(functools.partial(run, rules=rules))(known_plan._afresh(marked, Work()), [design])
+            return last(one)
+
         answers = []
         # And a lot that reads worse than a past release's plan did is all of
         # that once more where that plan stood (FOLLOWUPS 526).
@@ -23311,6 +23353,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 # And one RED after everything is all of that once more with the
                 # looks kept back till now (FOLLOWUPS 585).
                 s = last_looks.settled(s, lot, design, looks, with_all)
+                # And one RED since its cars cannot turn, without the planted
+                # strip that takes the room (FOLLOWUPS 601).
+                s = strip_turns_checked(s, lot, design, rules=_WORKER["rules"], again=unstripped)
                 answers.append((s, row_for(hose_said(s))))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
