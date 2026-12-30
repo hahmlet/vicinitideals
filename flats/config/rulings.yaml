@@ -12980,13 +12980,16 @@
   effect: >-
     PLAN_NEEDS_UNPROVEN_GROUND (flag PLAN-ON-UNPROVEN-GROUND), at the assign step.
     It holds 11 of the 91. Not asked: a lot drawn 5 to 10% over (97 GREENs), since
-    two counties round to 0.01 acre, and a lot with no recorded area (451 GREENs in
-    Clackamas, 187 in Washington). FOLLOWUPS 542.
+    two counties round to 0.01 acre. A lot with no recorded area (1,393 GREENs of run
+    174: 1,118 in Clackamas, 275 in Washington) is asked the same of the sides the
+    county tax map prints, from half a percent over, since a printed length is not
+    rounded (flats/config/printed_area.csv, 2026-12-30). FOLLOWUPS 542.
   source: coordinator call 2026-12-26 (lane outline-area-542, FOLLOWUPS 542)
   encoded_in:
     - flats/ingest/recorded_area.py
     - flats/config/recorded_area.yaml
     - flats/config/recorded_area.csv
+    - flats/config/printed_area.csv
 - id: 2026-12-26-shop-ground-is-held-coordinator-call
   kind: ruling
   date: 2026-12-26

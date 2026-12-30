@@ -3,6 +3,7 @@ county figure alone holds nothing (FOLLOWUPS 542)."""
 
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -110,6 +111,39 @@ def test_only_greens_drawn_over_their_record_are_asked() -> None:
     assert ra.plan(frame, {LOT: 13000}, {LOT: WEST}, never) == {}  # under the line: redrawn since it was read
 
 
+def _printed(row: dict, lot: Polygon, area: float, reading: ra.Reading | None = None, recorded: dict | None = None) -> dict:
+    readings = {LOT: reading} if reading else {}
+    return ra.plan(pd.DataFrame([row]), recorded or {}, readings, lambda ts: {LOT: lot}, {LOT: area})
+
+
+def test_a_lot_with_no_record_is_asked_of_the_sides_its_tax_map_prints() -> None:
+    """22E18DC02200 and seven more, all under the tenth a recorded area is given:
+    a printed side is not rounded, so a few feet are asked about."""
+    east = ra.Reading("not_settled", "printed 94 ft wide", (("E", 6.0), ("W", 6.0)))
+    held = _printed(AT_WEST, WIDE, 94 * 140, east)[LOT]
+    assert "the sides printed on the county tax map make 13,160" in held and "records" not in held
+    assert "6 ft sooner on its west side, the building" in held
+    # Nobody named a side: building and parking may move, and there is room for them.
+    assert _printed(AT_WEST, WIDE, 94 * 140) == {}
+    # Within what the drawing itself is kept to, and no area printed at all.
+    assert _printed(AT_WEST, WIDE, 99.6 * 140, east) == {}
+    assert _printed(AT_WEST, WIDE, 94 * 140, east, {LOT: 13900.0}) == {}  # a county record is asked first
+
+
+def test_a_side_printed_short_is_taken_off_either_end_and_the_plan_may_move() -> None:
+    """FOLLOWUPS 623: 1N1E09BC  -11600 is printed 67.5 ft wide and drawn 69.7. The plan
+    may shift for the end lost, and is held only where it fits at neither."""
+    short = lambda ft: ra.Reading("not_settled", "printed short", (("E", ft), ("W", ft)), may_move=True)  # noqa: E731
+    # 20 ft of the 90 between the setbacks are open: as drawn it stands on the west one.
+    assert _printed(AT_WEST, WIDE, 94 * 140, short(6.0)) == {}
+    held = _printed(AT_WEST, WIDE, 78 * 140, short(22.0))[LOT]
+    assert "22 ft sooner on its east side, the building and parking may not fit" in held and "printed short" in held
+    # Nothing printed on the side in doubt: the words name the record.
+    bare = ra.Reading("no_print", "no width printed", (("E", 22.0),), may_move=True)
+    held = _printed(AT_WEST, WIDE, 78 * 140, bare)[LOT]
+    assert "the county records 10,920" in held and "printed on the county tax map" not in held
+
+
 def test_a_lot_with_no_plan_or_no_outline_to_lay_is_held() -> None:
     assert "not drawn" in _held({**AT_WEST, "drawing": "{}"}, WIDE, 9000)[LOT]
     assert LOT in ra.plan(pd.DataFrame([AT_WEST]), {LOT: 9000}, {}, lambda ts: {})
@@ -118,7 +152,8 @@ def test_a_lot_with_no_plan_or_no_outline_to_lay_is_held() -> None:
 @pytest.mark.parametrize(
     "said",
     ["{cause: rounded}", "{saw: x}", "{cause: guess, saw: x}", "{cause: map_error, saw: x}",
-     "{cause: rounded, saw: x, lost: {UP: 3}}", "{cause: rounded, saw: x, lost: {N: 0}}"],
+     "{cause: no_print, saw: x}", "{cause: rounded, saw: x, may_move: true}",
+     "{cause: map_error, saw: x, lost: {N: 3}, may_move: maybe}", "{cause: rounded, saw: x, lost: {UP: 3}}", "{cause: rounded, saw: x, lost: {N: 0}}"],
 )
 def test_a_reading_that_says_nothing_is_refused(tmp_path: Path, said: str) -> None:
     path = tmp_path / "recorded_area.yaml"
@@ -128,8 +163,21 @@ def test_a_reading_that_says_nothing_is_refused(tmp_path: Path, said: str) -> No
 
 
 def test_the_committed_lists_agree() -> None:
-    readings, recorded = ra.load(), ra.records()
-    assert not set(readings) - set(recorded), "a lot was read that is not drawn over its record"
+    readings, recorded, printed = ra.load(), ra.records(), ra.printed_areas()
+    assert not set(readings) - set(recorded) - set(printed), "a lot was read that is not drawn over its record"
+    assert not set(recorded) & set(printed), "the county records this lot: it is asked of its record"
     # The two lots FOLLOWUPS 540 held by name are the check's too.
     for tlid in ("1N2E19CB  -12300", "1N2E27AC  -03800"):
         assert readings[tlid].lost
+    # Read off the tax map with a side in doubt: the printed area must be low enough for it to be asked.
+    with ra.PRINTED.open(encoding="utf-8", newline="") as f:
+        rows = {r["tlid"]: r for r in csv.DictReader(f)}
+    doubted = set(readings) & set(printed)
+    assert len(doubted) == 167 and all(readings[t].lost for t in doubted)
+    # FOLLOWUPS 623: the plan may move only where the loss is a measured few feet off a known line.
+    assert {t for t, r in readings.items() if r.may_move} <= doubted
+    assert sum(readings[t].may_move for t in doubted) == 155
+    for t in doubted:
+        assert (rows[t]["how"] == "county record") == (readings[t].cause == "no_print")
+    assert all(int(rows[t]["drawn_sqft"]) > ra.PRINTED_OVER * int(rows[t]["printed_sqft"]) for t in doubted)
+    assert {r["how"] for r in rows.values()} == {"every side", "every side but one", "the side in doubt", "by eye", "county record"}

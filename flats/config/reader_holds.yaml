@@ -323,17 +323,8 @@ lots:
   "34E28A 01101": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
   "34E29AB01700": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
   "34E29AB01300": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
-  # Drawn larger than the county's own tax map prints them, with a plan that has no room for the difference (FOLLOWUPS 542, 2026-12-30). rel43 carries the rule.
-  "1S110AA00200": {item: 542, why: "The lot is drawn about 18 percent larger than the county's tax map prints it."}
-  "22E18CD04700": {item: 542, why: "The county's tax map prints a smaller area than its own side lengths give, and the plan has almost no room to spare."}
-  "21E12CB02100": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
-  "1N133CD10200": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
-  "22E18DC02200": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
-  "21E13DD06500": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
-  "1S111CC04100": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
-  "21E12BC05400": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  # Drawn larger than the county's own tax map prints them, with a plan that has no room for the difference (FOLLOWUPS 542, 2026-12-30). The rest are held by flats/config/printed_area.csv; this one also waits on its front doors.
   "21E01DC08400": {item: 542, why: "The county's tax map prints 91 ft of street line, the lot is drawn 92.3 ft wide, and the plan has only 0.3 to 0.6 ft to spare. From January 1, 2027 the county also asks the front doors to face the nearest street."}
-  "22E08DC03400": {item: 542, why: "The lot is drawn about 1 ft wider than the county's tax map prints it, and the plan has no room for the difference."}
   # A neighbour's drive or parking lies on these (second reading, FOLLOWUPS 576, 2026-12-30). The first five: another owner, or not to be told. The rest: one owner
   # holds both lots, and Steph is asked.
   "1S1E12DB  -06600": {item: 576, why: "A paved row of about 6 to 8 parking spaces on this lot is used by the home next door, which belongs to someone else, and is reached only from its side."}
@@ -400,15 +391,5 @@ lots:
   "1S1E12BB  -01300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: rows of cars in front of a workshop on the 1990 to 2006 photos, apartments now; 1 tank on the state list."}
   "1S2E16CC  -09700": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with four trucks lined up on the 1990 photo; the county calls it a shop or garage."}
   "1S2E20BC  -02500": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with a few old vehicles and scrap in the yard on the 2006, 2012 and 2024 photos; the county calls it a shop or garage."}
-  # Drawn longer than the sides the county's tax map prints, and the plan needs the extra feet (FOLLOWUPS 623, 2026-12-30).
-  "1S1E30CA  -00800": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 123 ft, drawn 127.4 and 128.2), and the plan does not fit without the extra feet."}
-  "1N2E35BD  -02900": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 70 and 71.58 ft, drawn 76.6 and 76.2), and the plan does not fit without the extra feet."}
-  "1N2E34BC  -01400": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 138.68 ft deep, drawn 140.5), and the plan does not fit without the extra feet."}
-  "1N2E34BC  -05200": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 140.59 ft deep, drawn 141.9), and the plan does not fit without the extra feet."}
-  "1N2E34BA  -03400": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 70 ft and 3 ft, drawn 73.3 and 74.8), and the plan does not fit without the extra feet."}
-  "1N1E24CB  -18100": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 125.8 and 76.69 ft, drawn 127.3 and 78.2), and the plan does not fit without the extra feet."}
-  "1S2E16CD  -01700": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (the row prints 100 ft deep and the county records 80 by 100, drawn 103.5 and 104.4), and the plan does not fit without the extra feet."}
-  "22E19AB07200": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 100 ft, drawn 102.6), and the plan does not fit without the extra feet."}
-  "21E02DA00700": {item: 623, why: "The county's tax map and the outline drawn for this lot do not agree (prints 158.00 ft, drawn 160.2), and the plan does not fit without the extra feet."}
   # Held under 610 until now for its windows; its drive is one of the 19 of 619 above.
   "1S117AD02700": {item: 619, why: "The drive is drawn onto SW Oscar Ln, a private road of the plat next door, and this lot is not part of that plat."}

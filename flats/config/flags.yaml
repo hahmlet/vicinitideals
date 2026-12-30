@@ -6290,7 +6290,7 @@ types:
     raised_from: [READER_HOLD]
   # FOLLOWUPS 542: raised by flats.ingest.recorded_area at assign, on a GREEN lot.
   PLAN-ON-UNPROVEN-GROUND:
-    description: "The map draws the lot more than 10% larger than the area the county records, and the plan needs the extra ground; the flag's own words say which side is in doubt"
+    description: "The map draws the lot larger than its county shows it (more than 10% over the area recorded or, where none is recorded, over the sides printed on the tax map), and the plan needs the extra ground; the flag's own words say which side is in doubt"
     kind: categorical
     risk: possible
     severity: 8
