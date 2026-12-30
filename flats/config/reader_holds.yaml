@@ -673,3 +673,60 @@ lots:
   "1S2E11DD  -03600": {item: 608, why: "Portland allows a fourplex only on a lot that fronts a street the city, a county or the state keeps up. The city's records show a kept street along only a few feet of this lot's street line, and it is not known if that is enough. Ask the city before buying", cite: ["or/multnomah/portland/33.110.txt#L1432-L1437", "or/multnomah/portland/33.910/33.910.030.txt#L577", "or/multnomah/portland/amended/ord192241.txt#L1575-L1580"]}
   "1S2E14DD  -01500": {item: 608, why: "Portland allows a fourplex only on a lot that fronts a street the city, a county or the state keeps up. The city's records show a kept street along only a few feet of this lot's street line, and it is not known if that is enough. Ask the city before buying", cite: ["or/multnomah/portland/33.110.txt#L1432-L1437", "or/multnomah/portland/33.910/33.910.030.txt#L577", "or/multnomah/portland/amended/ord192241.txt#L1575-L1580"]}
   "1S3E07BB  -00600": {item: 608, why: "Portland allows a fourplex only on a lot that fronts a street the city, a county or the state keeps up. The city's records show a kept street along only a few feet of this lot's street line, and it is not known if that is enough. Ask the city before buying", cite: ["or/multnomah/portland/33.110.txt#L1432-L1437", "or/multnomah/portland/33.910/33.910.030.txt#L577", "or/multnomah/portland/amended/ord192241.txt#L1575-L1580"]}
+  # Drawn larger than the county's own tax map prints them, with a plan that has no room for the difference (FOLLOWUPS 542, 2026-12-30). rel43 carries the rule.
+  "1S110AA00200": {item: 542, why: "The lot is drawn about 18 percent larger than the county's tax map prints it."}
+  "22E18CD04700": {item: 542, why: "The county's tax map prints a smaller area than its own side lengths give, and the plan has almost no room to spare."}
+  "21E12CB02100": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "1N133CD10200": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "22E18DC02200": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "21E13DD06500": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "1S111CC04100": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "21E12BC05400": {item: 542, why: "The lot is drawn larger than the county's tax map prints it, and the plan does not fit without the extra feet."}
+  "21E01DC08400": {item: 542, why: "The county's tax map prints 91 ft of street line, the lot is drawn 92.3 ft wide, and the plan has only 0.3 to 0.6 ft to spare. From January 1, 2027 the county also asks the front doors to face the nearest street."}
+  # A neighbour's drive or parking lies on these (second reading, FOLLOWUPS 576, 2026-12-30). The first five: another owner, or not to be told. The rest: one owner
+  # holds both lots, and Steph is asked.
+  "1S1E12DB  -06600": {item: 576, why: "A paved row of about 6 to 8 parking spaces on this lot is used by the home next door, which belongs to someone else, and is reached only from its side."}
+  "1S2E03AD  -08600": {item: 576, why: "A fenced parking pad behind the house next door, which belongs to someone else, has no way in from its own side and can only be reached across this lot."}
+  "1N231AC00124": {item: 576, why: "The house next door, which belongs to someone else, has one driveway, and it runs about 3 to 5 ft onto this lot along the west side."}
+  "1S2E11DA  -01100": {item: 576, why: "The house next door has only about 6 to 7 ft beside it on the way to its rear garage, so a car may need a foot or more of this lot. The photos do not settle it."}
+  "1S2E14CA  -05300": {item: 576, why: "The yard runs without a break into the yard next door, where vehicles stand. It is not known whether that home needs this lot to reach them."}
+  "1S2E04CD  -05300": {item: 576, why: "Cars parked for the homes next door stand about 5 ft over the line onto this lot. The same owner holds both, and nobody has said whether that parking may move."}
+  "1S2E17AA  -09500": {item: 576, why: "The garage next door is reached only by the wheel tracks on this lot. The same owner holds both, and nobody has said whether that way in may close."}
+  "1S2E02AD  -04800": {item: 576, why: "The house behind shows no other way in than across this lot, as far as the trees let a photo show. The same owner holds both, and nobody has said whether that way in may close."}
+  "1S2E21CB  -00600": {item: 576, why: "The garage at the back stands over the line onto the lot behind and is reached by this lot's driveway. The same owner holds both, and nobody has said whether they may be separated."}
+  "1S1E14DB  -11000": {item: 576, why: "This lot shares one car park and one lane with the building behind it, and each would keep about 12 ft. The same owner holds both, and nobody has said whether they may be separated."}
+  "1S1E14DB  -11800": {item: 576, why: "This lot shares one car park and one lane with the building behind it, and each would keep about 12 ft. The same owner holds both, and nobody has said whether they may be separated."}
+  "1N2E21AD  -03400": {item: 576, why: "The two car park lots behind have their only visible entrance across a corner of this lot. One owner seems to hold them all, and nobody has said whether that entrance may close."}
+  "1S2E03BD  -02800": {item: 576, why: "The parking spaces on the lot next door are reached only across this lot's car park. The same owner holds both, and nobody has said whether that way in may close."}
+  # Found while the lowest-priced GREENs were read one by one (FOLLOWUPS 618, 2026-12-30).
+  "1S2E12DA  -01300": {item: 618, why: "The only street line this lot has is a gated road into Powell Butte park, and nobody has checked that a home may use it."}
+  "1S2E16CB  -11500": {item: 618, why: "This is a church's lawn beside the playground on the same land. A school's land is ruled out, so it must be known first whether a school uses this lawn."}
+  "1S206D001400": {item: 618, why: "The driveway of the house next door crosses this lot, and a strip of someone else's land lies between the lot and the street."}
+  "1S304AB02600": {item: 618, why: "A gravel lane the neighbours use crosses this lot."}
+  "1N1E03AD  -06700": {item: 618, why: "The drive has to climb the river levee, and nobody has checked that it may."}
+  # Street lines on roads of someone else's (FOLLOWUPS 619, 2026-12-30).
+  "2S130AC00500": {item: 619, why: "The drive opens onto a condominium's own road, and this lot is not part of that condominium."}
+  # Clackamas County's front door rule of January 1, 2027 (ZDO-294, FOLLOWUPS 612): screened at that law day on 2026-12-30, these are no longer GREEN. rel42 screens them
+  # again with the rule in it, and the rows go with it.
+  "12E29CC04300": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E01CD05100": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E01CD05200": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E01DC02000": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E02DC04400": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E03AA00600": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E11AB03800": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E11DA02800": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E12BB02500": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E12CC00100": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "21E13BA03600": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E05CC06800": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E05CD04700": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E05CD07200": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E05DC01800": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E06DA03602": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E07AC00900": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E07DD00240": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E07DD00245": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E16BC01000": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E19BC03101": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  "22E19BD03500": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}

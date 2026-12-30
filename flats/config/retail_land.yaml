@@ -336,3 +336,8 @@ looked:
   - {county: multnomah, tlid: "1S2E15DA  -02700", kind: car_park, saw: "5601 WI/ SE 122ND AVE, a nursing home"}
   - {county: multnomah, tlid: "1S2E21CD  -03700", kind: car_park, saw: "8329 WI/ SE 89TH AVE, an American Legion hall, a wing of which stands on the lot"}
   - {county: multnomah, tlid: "1N2E33CA  -12900", kind: car_park, saw: "8705 WI/ E BURNSIDE ST, a Lutheran church"}
+  # GREENs with a car business or a yard of vehicles on them, read on the 2024 photos (FOLLOWUPS 618, 621, 2026-12-30).
+  - {county: multnomah, tlid: "1S2E20CD  -12500", kind: cars_unclear, saw: "6705 SE CLATSOP ST, a workshop and a paved yard full of vehicles, trailers and scrap on the 2024 photos; the county calls it a shop or garage"}
+  - {county: multnomah, tlid: "1N2E28CC  -12200", kind: cars_unclear, saw: "1836 WI/ NE 82ND AVE, about 60 cars in display rows on both 2024 photos; sold 12/2025, so the use may have changed"}
+  - {county: multnomah, tlid: "1S2E08AD  -00100", kind: cars_unclear, saw: "2927 WI/ SE 82ND AVE, rows of cars along 82nd on both 2024 photos"}
+  - {county: clackamas, tlid: "12E28BA02500", kind: cars_unclear, saw: "8707 SE 92ND AVE, a workshop with about 40 cars parked around it on both 2024 photos; sold 11/2025, so the use may have changed"}
