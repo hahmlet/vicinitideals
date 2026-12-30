@@ -309,6 +309,22 @@ def _lane(layer: str, row: Mapping[str, Any]) -> Lane:
     return Lane(least, ground, row["cite"], row["quote"], "one_lot" in row)
 
 
+def _no_street(doc: Mapping[str, Any], places: Iterable[str]) -> dict[str, frozenset[str]]:
+    """The ways read on an aerial photo and found no street (``no_street``): a lot's number
+    -> those beside it. A row says what its place's words call the way, and what was seen."""
+    texts = doc["texts"]
+    for layer, kinds in texts.items():
+        if layer not in places or any(not (t.get("ruling") or (t.get("cite") and t.get("quote"))) for t in kinds.values()):
+            raise ValueError(f"no_street: {layer}: a place of lanes, each text cited and quoted or a ruling")
+    got: dict[str, set[str]] = {}
+    for way, row in doc["ways"].items():
+        if row["is"] not in texts.get(row["in"], ()) or not row["lots"] or not str(row.get("saw") or "").strip():
+            raise ValueError(f"no_street: way {way}: what its place calls it, its lots, and what was seen")
+        for tlid in row["lots"]:
+            got.setdefault(str(tlid), set()).add(str(way))
+    return {tlid: frozenset(ways) for tlid, ways in got.items()}
+
+
 @dataclass(frozen=True)
 class Rules:
     colour: str
@@ -327,6 +343,13 @@ class Rules:
     corner_read: frozenset[str] = frozenset()
     #: layer -> which private lane is a street there.
     lanes: Mapping[str, Lane] = field(default_factory=dict)
+    #: A lot's number -> the ways beside it that somebody looked at and are no street.
+    no_street: Mapping[str, frozenset[str]] = field(default_factory=dict)
+
+    def ways(self, tlid: str, beside: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+        """``beside``, the lot's rows of :mod:`flats.ingest.side_lanes`, without those."""
+        gone = self.no_street.get(tlid.rstrip(), frozenset())
+        return [x for x in beside if x["osm"] not in gone]
 
     def is_street(self, letter: str, kind: str | None) -> bool:
         return letter == "F" and kind not in self.not_a_street
@@ -387,7 +410,7 @@ def load_rules(path: Path = RULES) -> Rules:
     return Rules(
         doc["colour"], float(doc["facing_deg"]), float(doc["facing_min_ft"]), frozenset(doc["not_a_street"]), rules,
         frozenset(doc["approved"]), doc["side_door_only"], float(doc["glass_estimate_within"]),
-        frozenset(map(str, doc["corner_read"])), lanes,
+        frozenset(map(str, doc["corner_read"])), lanes, _no_street(doc["no_street"], lanes),
     )
 
 
@@ -1204,7 +1227,9 @@ def readings(
 def streets_beside(tlid: str, layer: str | None, rules: Rules) -> list[dict[str, Any]]:
     """The private lanes beside a lot that its place counts as streets."""
     lane = rules.lanes.get(str(layer))
-    return [x for x in side_lanes.load().get(tlid.rstrip(), ()) if lane is not None and lane.counts(x)]
+    if lane is None:
+        return []
+    return [x for x in rules.ways(tlid, side_lanes.load().get(tlid.rstrip(), ())) if lane.counts(x)]
 
 
 #: What :func:`_fails` says of an answer that turns the lot YELLOW.
@@ -1284,7 +1309,7 @@ def run(
         a = ask(())
         here = a.rule.id if a.rule else f"{row['layer_id']} {row['zone']}"
         lane = rules.lanes.get(str(row["layer_id"]))
-        known = (lot or {}).get(LANES) or ()
+        known = rules.ways(tlid, (lot or {}).get(LANES) or ())
         if known and lane is not None and a.state in ("passes", "misses", "unmeasured"):
             plain, streets_too = a, [x for x in known if lane.counts(x)]
             try:
