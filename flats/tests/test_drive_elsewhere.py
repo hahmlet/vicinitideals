@@ -410,6 +410,54 @@ def test_a_building_in_the_clear_area_is_slid_to_the_nearest_spot_clear_of_it(co
     assert de.spot_checked(s, de.asked(s.lot, none), object(), None, **how) is s
 
 
+def test_a_plan_still_held_on_its_drives_spot_is_looked_for_along_the_whole_clear_frontage(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    """FOLLOWUPS 624 (1S2E17AB  -02600): the listings screened the six clear
+    spots nearest the street, none passed, and no other was tried."""
+    from flats.ingest import wall_openings
+
+    held, good = _plan(corpus, policies, lane_x=10, at=AT), _plan(corpus, policies, lane_x=70, at=AT)
+    how = dict(rules=None, policy=None, relief=None, step_deg=5.0, roads=None)
+    monkeypatch.setattr(wall_openings, "stood_elsewhere", lambda *a, **k: pytest.fail("the listings had their turn"))
+    kept = []
+
+    def near(at, lot, fitter, terrain, keep):
+        kept.append((keep(at, at.drawing), keep(at, good.drawing)))
+        return good
+
+    by = dataclasses.replace(BY, near=near, nearby=True)
+    assert de.spot_checked(held, de.asked(held.lot, by), object(), None, **how) is good
+    assert kept == [(False, True)]
+    # The spot has to clear every other reading of it too.
+    every = dataclasses.replace(by, every=lambda s, lot: False)
+    de.spot_checked(held, de.asked(held.lot, every), object(), None, **how)
+    assert kept[-1] == (False, False)
+    # None found, or none to look with: the plan as it came. A drive that stands is not moved.
+    for one in (dataclasses.replace(by, near=lambda *a: None), dataclasses.replace(by, near=None)):
+        assert de.spot_checked(held, de.asked(held.lot, one), object(), None, **how) is held
+    assert de.spot_checked(good, de.asked(good.lot, by), object(), None, **how) is good
+
+
+def test_the_last_look_takes_only_an_answer_that_passes(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    held, good = _plan(corpus, policies, lane_x=10, at=AT), _plan(corpus, policies, lane_x=70, at=AT)
+    terms = dict(by=BY, fronts=lambda s: (), fronting=None, search=de.NEARBY)
+    monkeypatch.setattr(de, "_colouring", lambda x: frozenset({de.DRIVE_FLAG}))
+    took = {}
+
+    def passed(s, first, lot, by):
+        return took["pass"]
+
+    search = dataclasses.replace(de.NEARBY, passes=passed)
+    for ok in (False, True):
+        took["pass"] = ok
+        (got,) = de.replaced(held.lot, [held], run=lambda here, design: good, **{**terms, "search": search})
+        assert (got is held) is not ok
+    assert got.foundation["drive_nearby"]["way"] == "stood on the clear frontage"
+    # Held on its spacing no more: nothing is screened again.
+    monkeypatch.setattr(de, "_colouring", lambda x: frozenset())
+    (got,) = de.replaced(held.lot, [held], run=lambda *a: pytest.fail("screened again"), **terms)
+    assert got is held
+
+
 # --- the plan mirrored --------------------------------------------------------
 
 

@@ -154,6 +154,8 @@ class DriveTry:
     #: passes everything, though a note comes with it
     #: (:func:`flats.ingest.quadfit._stood_nearby`). None: not looked for.
     near: Callable[[Any, Any, Any, Any, Callable[[Any, dict[str, Any]], bool]], Any | None] | None = None
+    #: The plan looked for with ``near`` alone (:data:`NEARBY`).
+    nearby: bool = False
     #: The drive charged as a lane off the named front (:func:`fronted`).
     front: bool = False
     #: The court opened straight on the quieter front (:func:`court_on_front`).
@@ -715,6 +717,9 @@ def spot_checked(
         return s
     if stands(s, lot, by) or not worth_trying(s, lot, by, own_drive_ft(s)):
         return s
+    if by.nearby:
+        near = None if by.near is None else by.near(s, lot, fitter, terrain, keeping(lambda at, drawn: True, s, lot))
+        return s if near is None else near
 
     def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter, plan: Any = s) -> Any | None:
         # (:func:`keeping`, inside the search, asks the drive first.)
@@ -755,7 +760,31 @@ def spot_checked(
     return s if moved is None else moved
 
 
+def _may_nearby(s: Any, lot: Any, by: DriveTry) -> bool:
+    """Whether the finished answer ``s`` is still held on its drive's spot,
+    and on nothing a new spot could not clear, with a frontage wide enough for
+    its drive."""
+    return DRIVE_FLAG in _colouring(s.signed) and may_clear(s) and worth_trying(s, lot, by, own_drive_ft(s))
+
+
+def _ways_nearby(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, float | None]]:
+    """The plan stood elsewhere, then with the owner's other front named."""
+    ways: list[tuple[str, str, float | None]] = [("stood on the clear frontage", "", None)]
+    return ways + [("the other street named the front, stood on the clear frontage", "", float(f)) for f in fronts[:1]]
+
+
+#: One more look, after every other search, for a plan still held on its
+#: drive's spot (FOLLOWUPS 624). The listings above screen the few spots
+#: nearest the street whose drive stands and take none that raises a note the
+#: first plan did not; where those few fail, the frontage that reads clear is
+#: never tried further along. Here spots over the whole of it are
+#: (:func:`flats.ingest.quadfit._stood_nearby`), and one is taken on the same
+#: terms, GREEN outright (:func:`passes`). Last, so no plan another search
+#: found is moved by it.
+NEARBY = Search("drive_nearby", _may_nearby, _ways_nearby, passes)
+
+
 __all__ = [
-    "DRIVE_HELD", "DriveTry", "KEY", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
+    "DRIVE_HELD", "DriveTry", "KEY", "NEARBY", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
     "mirrored", "own_drive_ft", "passes", "replaced", "spot_checked", "stands", "street_lets", "turned_about", "worth_trying",
 ]

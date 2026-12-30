@@ -12930,6 +12930,16 @@ def _finished(
         ),
         courts=lambda s: () if s.facts is None else _fixes_offered(s.design, s.rules, s.facts, s.fit),
     )
+    # And one still YELLOW on its drive's spot: spots all along the frontage that
+    # reads clear, not only the few nearest the street (FOLLOWUPS 624).
+    got = drive_elsewhere.replaced(
+        lot, got,
+        by=dataclasses.replace(
+            by, nearby=True, quick=all_holds.spot_clear,
+            every=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
+        ),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_elsewhere.NEARBY,
+    )
     # And a GREEN whose drive bends over the lot, or meets the street at a
     # slant where the code prints the angle: the same for a spot with a straight,
     # square one (FOLLOWUPS 378, 505); one left bent has a car driven over it below.
