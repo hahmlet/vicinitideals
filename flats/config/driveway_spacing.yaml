@@ -345,6 +345,15 @@ jurisdictions:
         driveway_point: centre
         driveway_quote: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
         driveway_words: "from the proposed centerline to the centerline"
+    # Read for the plan's own drive anywhere on the frontage (FOLLOWUPS 616,
+    # 2026-12-30): the code measures to its centreline.
+    drive:
+      width_ft: 12
+      cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway
+      quote: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
+      words: "from the proposed centerline to the centerline"
+      width_cite: >-
+        the plan's own 12 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft, "elsewhere the plan's 12 ft stands")
     street_end:
       cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway; note **, access a minimum of 100 feet from any intersection with an arterial roadway
       quote: or/clackamas/_unincorporated/roadway.220.txt#L52
@@ -771,6 +780,15 @@ jurisdictions:
         driveway_point: centre
         driveway_quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
         driveway_words: "Driveway Centerline to Curb Return"
+    # Read for the plan's own drive anywhere on the frontage (FOLLOWUPS 616,
+    # 2026-12-30): the table measures to its centreline.
+    drive:
+      width_ft: 12
+      cite: Gresham PWS Table 6.03, minimum distance from driveway centerline to curb return
+      quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
+      words: "Driveway Centerline to Curb Return"
+      width_cite: >-
+        the plan's own 12 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft, "elsewhere the plan's 12 ft stands")
     street_end:
       cite: PWS 6.04 Table, minimum distance from driveway centerline to curb return; PWS curb return radii between intersecting streets
       quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
@@ -2249,8 +2267,15 @@ jurisdictions:
     #
     # THE MAP: the TSP's Traffic Classes layer (pipeline.yaml
     # street_class_portland), coded. It draws the local streets too. A
-    # Regional Trafficway (RT, RTMCT) is not in Table 1 and is left unnamed:
-    # unread. N/A (paths, railroads), UNK and a blank rank nothing: unread.
+    # Regional Trafficway (RT) is not in Table 1 and is left unnamed: unread.
+    # One that is also a Major City Traffic Street (RTMCT: N Columbia Blvd, NE
+    # Lombard St) holds that class too, and takes its Table 1 rows: the TSP
+    # has it "retain the operational characteristics of a Major City Traffic
+    # Street" (tsp-traffic-classifications.txt#L29-L31; FOLLOWUPS 616,
+    # 2026-12-30). It has its own word so that D.6 still ranks it above a
+    # Major City Traffic Street alone. Where the state owns the street, the
+    # drive drawn is still held for ODOT (2026-12-23-state-highway-drive-
+    # yellow). N/A (paths, railroads), UNK and a blank rank nothing: unread.
     # A street the layer leaves out is Local Service by the TSP's own words
     # (`unlisted_default`; tsp-traffic-classifications.txt#L175-L177,
     # "Streets that allow motor vehicles and are not classified as Regional
@@ -2274,6 +2299,7 @@ jurisdictions:
       NC: traffic_access_neighborhood_collector
       DC: district_collector
       MCT: major_city_traffic
+      RTMCT: major_city_traffic_regional
     unlisted_default:
       rank: 0
       cite: Portland 2035 Transportation System Plan (March 2020) Chapter 3, Local Service Traffic Streets, Classification, streets that allow motor vehicles and are not classified as Regional Trafficways, Major City Traffic Streets, Traffic Access Streets, District Collectors, or Neighborhood Collectors are classified as Local Service Traffic Streets
@@ -2302,25 +2328,26 @@ jurisdictions:
         traffic_access_neighborhood_collector: 1
         district_collector: 2
         major_city_traffic: 3
+        major_city_traffic_regional: 4
       cite: PBOT TRN-10.40 D.6, for any site with more than one frontage driveway access is allowed only from the street with the lowest traffic classification per the adopted Transportation System Plan
       quote: or/multnomah/portland/trn-10.40.txt#L78
     from_intersections:
       - driveway_on: [local_service]
-        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic, major_city_traffic_regional]
         figure_ft: 25
         basis: right_of_way_line
         cite: PBOT TRN-10.40 D.1 and Table 1, any portion of a driveway separated from the corner of a lot where two streets intersect; Local Service Traffic subject street, all intersecting streets, 25 feet
         quote: or/multnomah/portland/trn-10.40.txt#L55
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
       - driveway_on: [traffic_access_neighborhood_collector]
-        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic, major_city_traffic_regional]
         figure_ft: 50
         basis: right_of_way_line
         cite: PBOT TRN-10.40 D.1 and Table 1, Traffic Access or Neighborhood Collector subject street, all intersecting streets, 50 feet
         quote: or/multnomah/portland/trn-10.40.txt#L56
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
       - driveway_on: [district_collector]
-        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic, major_city_traffic_regional]
         figure_ft: 75
         fail_figure_ft: 50
         basis: right_of_way_line
@@ -2328,8 +2355,8 @@ jurisdictions:
         quote: or/multnomah/portland/trn-10.40.txt#L58
         fail_quote: or/multnomah/portland/trn-10.40.txt#L57
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
-      - driveway_on: [major_city_traffic]
-        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+      - driveway_on: [major_city_traffic, major_city_traffic_regional]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic, major_city_traffic_regional]
         figure_ft: 150
         fail_figure_ft: 75
         basis: right_of_way_line

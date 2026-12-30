@@ -3303,20 +3303,24 @@ def read_lot(
                 continue
             classes[i] = got_cls
             around.add(i)
-    # A frontage still unread beside streets of one class joined end to end
-    # (:func:`~flats.geom.block_corner.joint_rank`), on an entry whose
-    # distances the block's own outline answers: read there alone.
+    # A frontage still unread beside streets joined end to end
+    # (:func:`~flats.geom.block_corner.joint_ranks`), on an entry whose
+    # distances the block's own outline answers: read there alone. Streets of
+    # two classes are read only on a lot with no other frontage (which of a
+    # lot's streets is the quieter is then not asked), at the larger of their
+    # distances.
     jointed: set[int] = set()
     if None in classes and rules.block_corner is not None:
         for i, (chain, cls) in enumerate(zip(chains, classes)):
             if cls is not None or i in maybe_industrial or i in private:
                 continue
-            rank = block_corner.joint_rank(chain, cmap)
-            joined = rules.class_of_rank(rank, spec_of(rules.map))
-            if joined is None or _block_figure(joined, rules) is None:
+            ranks = block_corner.joint_ranks(chain, cmap)
+            words = {rules.class_of_rank(rank, spec_of(rules.map)) for rank in ranks}
+            figures = {w: _block_figure(w, rules) for w in words if w is not None}
+            if not words or None in words or None in figures.values() or (len(words) > 1 and len(chains) > 1):
                 continue
-            classes[i] = joined
-            ranked[i] = [rank]  # type: ignore[list-item]
+            classes[i] = max(figures, key=lambda w: (figures[w], w))
+            ranked[i] = sorted(ranks)
             jointed.add(i)
     if classed is not None:
         classed.extend(

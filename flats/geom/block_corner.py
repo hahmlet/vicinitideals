@@ -24,9 +24,10 @@ It refuses (None) where a drawn street or private road runs into the block's
 own ground near the frontage (a lot drawn over a road, a road on private
 ground): the outline does not show that corner.
 
-:func:`joint_rank` reads the class of a frontage where streets of one class
-join end to end under two names or round a bend: every one of them reads the
-same, so whichever the frontage is on, that is its class.
+:func:`joint_ranks` reads the class of a frontage where streets join end to end
+under two names or round a bend: where every one of them reads the same, that
+is its class whichever the frontage is on, and where they differ a lot with no
+other street takes the one that asks the larger distance.
 """
 
 from __future__ import annotations
@@ -55,7 +56,7 @@ ON_LINE_FT = 1.5
 #: A centreline this deep in the block's ground is a road drawn over it.
 DEEP_FT = 6.0
 #: No lot line further than this from every centreline is read by
-#: :func:`joint_rank`: the outside corner of a bend in a 60 ft street.
+#: :func:`joint_ranks`: the outside corner of a bend in a 60 ft street.
 JOINT_REACH_FT = 45.0
 
 
@@ -164,13 +165,14 @@ def needs(
     return sorted(set(out))
 
 
-def joint_rank(chain: Sequence[Any], cmap: ClassMap | None) -> int | None:
-    """The one class rank every street about a frontage reads, where streets
-    join end to end beside it; None on any doubt.
+def joint_ranks(chain: Sequence[Any], cmap: ClassMap | None) -> frozenset[int]:
+    """The class ranks the streets about a frontage read, where streets join
+    end to end beside it; empty on any doubt. One rank is the frontage's
+    class; of several it is one, not said which.
 
     :func:`flats.geom.one_class_around.rank_around` with the part-frontage
     refusal lifted, for a frontage whose spacing is read off the block's own
-    outline: every street within its reach is a public surface street of one
+    outline: every street within its reach is a public surface street with a
     class, none of them stops short there (a lot line past a street's end is
     not beside it), and no point of the frontage is further than
     :data:`JOINT_REACH_FT` from one."""
@@ -181,11 +183,11 @@ def joint_rank(chain: Sequence[Any], cmap: ClassMap | None) -> int | None:
     from flats.geom.street_class import COINCIDE_FT, RLIS_LOCAL, _osm_agrees
 
     if cmap is None or cmap.by_name or not cmap.types or not chain:
-        return None
+        return frozenset()
     front = LineString([(chain[0].x1, chain[0].y1), *((e.x2, e.y2) for e in chain)])
     streets = cmap.streets.near(front, AROUND_FT)
     if not streets or any(cmap.types[s] not in SURFACE_TYPES for s in streets):
-        return None
+        return frozenset()
     typed = [i for i in cmap.lines.near(front, AROUND_FT) if not (cmap.untyped and cmap.untyped[i])]
     ranks = {cmap.ranks[i] for i in typed}
     for s in streets:
@@ -194,24 +196,24 @@ def joint_rank(chain: Sequence[Any], cmap: ClassMap | None) -> int | None:
             if any(cmap.lines.lines[i].distance(p) <= COINCIDE_FT for i in typed):
                 continue
             if cmap.unlisted is None or cmap.types[s] not in RLIS_LOCAL:
-                return None
+                return frozenset()
             if cmap.unlisted_osm and not _osm_agrees([p], _along(line, p), [s], cmap):
-                return None
+                return frozenset()
             ranks.add(cmap.unlisted)
         for end in (line.coords[0], line.coords[-1]):
             tip = Point(end)
             if tip.distance(front) <= AROUND_FT and not any(
                 o != s and cmap.streets.lines[o].distance(tip) <= 1.0 for o in cmap.streets.near(tip, 5.0)
             ):
-                return None
-    if len(ranks) != 1 or None in ranks:
-        return None
+                return frozenset()
+    if not ranks or None in ranks:
+        return frozenset()
     steps = max(1, int(front.length // 5.0))
     for k in range(steps + 1):
         p = front.interpolate(k / steps, normalized=True)
         if min(cmap.streets.lines[s].distance(p) for s in streets) > JOINT_REACH_FT:
-            return None
-    return next(iter(ranks))
+            return frozenset()
+    return frozenset(ranks)
 
 
-__all__ = ["BlockCorner", "joint_rank", "needs"]
+__all__ = ["BlockCorner", "joint_ranks", "needs"]
