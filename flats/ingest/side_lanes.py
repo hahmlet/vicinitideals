@@ -386,12 +386,11 @@ def read_map(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     return lanes, roads
 
 
-def build(
-    s4: Any, lots: Lots, lanes: Sequence[Mapping[str, Any]], roads: Sequence[Mapping[str, Any]], metro: Sequence[Any],
-    places: Mapping[str, Any],
-) -> list[dict[str, Any]]:
-    """The file's rows, for each lot of ``s4`` in ``places`` (its ``jurisdiction`` -> the
-    :class:`flats.ingest.window_check.Lane` it counts a lane by)."""
+def ways_and_streets(
+    lanes: Sequence[Mapping[str, Any]], roads: Sequence[Mapping[str, Any]], metro: Sequence[Any]
+) -> tuple[list[Mapping[str, Any]], list[Any]]:
+    """The map's lanes with the roads Metro's file misses, and the points of its other
+    roads: where a lane comes out on a street."""
     import numpy as np
     import shapely
 
@@ -400,9 +399,20 @@ def build(
     held = np.zeros(len(roads), dtype=bool)
     held[streets.query(mids, predicate="dwithin", distance=METRO_FT)[0]] = True
     missed = [r for r, h in zip(roads, held, strict=True) if not h and r["class"] in ROADS]
-    ways = [*lanes, *missed]
     gone = {id(r) for r in missed}
-    net = Lanes([w["points"] for w in ways], [p for r in roads if id(r) not in gone for p in r["points"]])
+    return [*lanes, *missed], [p for r in roads if id(r) not in gone for p in r["points"]]
+
+
+def build(
+    s4: Any, lots: Lots, lanes: Sequence[Mapping[str, Any]], roads: Sequence[Mapping[str, Any]], metro: Sequence[Any],
+    places: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    """The file's rows, for each lot of ``s4`` in ``places`` (its ``jurisdiction`` -> the
+    :class:`flats.ingest.window_check.Lane` it counts a lane by)."""
+    import shapely
+
+    ways, comes_out = ways_and_streets(lanes, roads, metro)
+    net = Lanes([w["points"] for w in ways], comes_out)
     tree = shapely.STRtree(net.shapes)
     out = []
     for tlid, place, raw in zip(s4["TLID"], s4["jurisdiction"], s4["edges_json"], strict=True):
