@@ -23400,10 +23400,13 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 # And one GREEN whose plan has too little window for its place is
                 # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).
                 looking = Work()
+
+                def there(asked: Design, end: bool, again: Any = functools.partial(on_its_own, work=looking)) -> Screened | None:
+                    return end_door.asked(lot, asked, again) if end else again(lot, asked)
+
                 s = window_spot.checked(
                     s, design, window_spot.lines_of(row), windows, lambda one: row_for(hose_said(one)),
-                    functools.partial(on_its_own, lot, work=looking),
-                    lambda one: end_door_rule.read(one.rules, one.design).passes,
+                    there, lambda one: end_door_rule.read(one.rules, one.design).passes,
                     doors=doors_allowed_at, spent=lambda work=looking: work.done >= WORK_MAX,
                 )
                 answers.append((s, row_for(hose_said(s))))

@@ -141,10 +141,10 @@ def _ways(row: Mapping[str, Any], end_door: bool) -> tuple[str, ...]:
 def spots(
     row: Mapping[str, Any], yards: Any, lines: Mapping[str, Any], read: Reader, *, end_door: bool = False,
     doors: Callable[[Sequence[Any], bool], bool] = lambda ring, end: True,
-) -> list[tuple[float, float, Any]]:
+) -> list[tuple[float, float, Any, bool]]:
     """Where the building of a GREEN ``row`` could stand in its ``yards`` and its place's
-    window rule not hold it: how far off each is, how far turned, and the building there,
-    nearest first, thinned to :data:`TRIES`. ``doors`` says whether the building on a ring
+    window rule not hold it: how far off each is, how far turned, the building there, and
+    whether only home 1's door on its end does it, nearest first, thinned to :data:`TRIES`. ``doors`` says whether the building on a ring
     has its front doors, or home 1's on its ``end``, where the code lets them face."""
     drawing = json.loads(row.get("drawing") or "{}") or {}
     if not drawing.get("building") or yards is None or yards.is_empty:
@@ -179,15 +179,16 @@ def spots(
                 at = affinity.translate(turned, a * step, b * step)
                 if ways and inside.covers(at):
                     there.append((step * math.hypot(a, b), turn, at, ways))
-    kept: list[tuple[float, float, Any]] = []
+    kept: list[tuple[float, float, Any, bool]] = []
     for off, turn, at, ways in _thinned(sorted(there, key=lambda t: t[:2])):
         if len(kept) == TRIES:
             break
-        if any(turn == t and at.centroid.distance(k.centroid) <= door_plans.APART_FT for _, t, k in kept):
+        if any(turn == t and at.centroid.distance(k.centroid) <= door_plans.APART_FT for _, t, k, _ in kept):
             continue
         ring = list(at.exterior.coords)
-        if any(doors(ring, w == END) and any(read.passes(r, lines) for r in _stood(row, ring, w, streets)) for w in ways):
-            kept.append((off, turn, at))
+        way = next((w for w in ways if doors(ring, w == END) and any(read.passes(r, lines) for r in _stood(row, ring, w, streets))), None)
+        if way is not None:
+            kept.append((off, turn, at, way == END))
     return kept
 
 
@@ -203,14 +204,15 @@ def _thinned(there: Sequence[Any]) -> Sequence[Any]:
 
 def checked(
     s: Any, design: Any, lines: Mapping[str, Any], read: Reader | None, row_of: Callable[[Any], Mapping[str, Any]],
-    screen: Callable[[Any], Any], end_door: Callable[[Any], bool] = lambda s: False,
+    screen: Callable[[Any, bool], Any], end_door: Callable[[Any], bool] = lambda s: False,
     doors: Callable[[Any, Sequence[Any], bool], bool] = lambda s, ring, end: True, spent: Callable[[], bool] = lambda: False,
 ) -> Any:
     """``s``, a lot's finished answer of ``design``, or where it is GREEN and the assign step
-    would hold it for its windows, the first plan of those ``screen`` -- the whole screen of a
-    design, every late check on it -- finds at one of its :func:`spots` that is GREEN and
-    is not held. ``row_of`` is the row an answer is written as, ``doors`` what :func:`spots` asks
-    of ``s``'s building stood elsewhere, and ``spent`` whether the lot has had its share of looking."""
+    would hold it for its windows, the first plan of those ``screen`` finds at one of its
+    :func:`spots` that is GREEN and is not held. ``screen`` is the whole screen of a design,
+    every late check on it, with home 1's front door on the street end where it is told so
+    (None where it finds no such plan), ``row_of`` the row an answer is written as,
+    ``doors`` what :func:`spots` asks of ``s``'s building stood elsewhere, and ``spent`` whether the lot has had its share of looking."""
     if read is None or held_plan.rank(s) != held_plan.GREEN or not (s.drawing or {}).get("building"):
         return s
     row = row_of(s)
@@ -219,13 +221,13 @@ def checked(
     room = known_plan._room_of(s.foundation or {})
     looked = 0
     there_too = functools.partial(doors, s)
-    for off, turn, there in spots(row, getattr(s.envelope, "geom", None), lines, read, end_door=end_door(s), doors=there_too):
+    for off, turn, there, end in spots(row, getattr(s.envelope, "geom", None), lines, read, end_door=end_door(s), doors=there_too):
         looked += 1
         for near in door_plans.NEAR_FT:
             if spent():
                 return _noted(s, {"tried": looked - (not near), "spent": True})
-            other = screen(known_plan._asked(design, {"building": list(there.exterior.coords), "room": room}, near))
-            if held_plan.rank(other) == held_plan.GREEN and read.passes(row_of(other), lines):
+            other = screen(known_plan._asked(design, {"building": list(there.exterior.coords), "room": room}, near), end)
+            if other is not None and held_plan.rank(other) == held_plan.GREEN and read.passes(row_of(other), lines):
                 return _noted(other, {"tried": looked, "moved_ft": round(off, 1), "turned_deg": round(turn, 1)})
     return _noted(s, {"tried": looked})
 

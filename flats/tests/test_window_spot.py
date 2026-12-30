@@ -50,7 +50,7 @@ def _written(s, rule=wc.DOORS_TO_STREET):
     return _row(ring=s.drawing["building"], rule=rule, colour=s.signed.colour.value)
 
 
-def _there(asked, colour=Colour.green):
+def _there(asked, end=False, colour=Colour.green):
     return _plan([list(p) for p in asked.stairs.spot], colour)
 
 
@@ -76,11 +76,11 @@ def test_only_a_plan_the_whole_screen_calls_green_is_taken() -> None:
     and doors are the screen's to say."""
     seen = []
 
-    def screen(asked, passes=0):
+    def screen(asked, end=False, passes=0):
         seen.append(asked)
-        return _there(asked, Colour.green if len(seen) == passes else Colour.yellow)
+        return _there(asked, colour=Colour.green if len(seen) == passes else Colour.yellow)
 
-    out = _checked(_plan(), lambda asked: screen(asked, passes=4))
+    out = _checked(_plan(), lambda asked, end: screen(asked, passes=4))
     assert held_plan.rank(out) == held_plan.GREEN and len(seen) == 4
 
     seen.clear()
@@ -93,30 +93,30 @@ def test_only_a_plan_the_whole_screen_calls_green_is_taken() -> None:
 def test_a_green_the_screen_draws_back_where_its_windows_fail_is_not_taken() -> None:
     """The windows are read of the plan the screen found, not of the spot it was asked for."""
     s = _plan()
-    out = _checked(s, lambda asked: _plan())
+    out = _checked(s, lambda *a: _plan())
     assert out.drawing is s.drawing and "moved_ft" not in out.foundation[ws.KEY]
 
 
 @pytest.mark.parametrize("s", [_plan(WIDE), _plan(colour=Colour.yellow), _plan(colour=Colour.red)])
 def test_a_plan_with_window_enough_and_one_not_green_are_left_alone(s) -> None:
-    assert _checked(s, lambda asked: pytest.fail("asked")) is s
+    assert _checked(s, lambda *a: pytest.fail("asked")) is s
 
 
 def test_a_lot_with_no_terrain_is_left_alone() -> None:
     s = _plan()
-    assert ws.reader(None) is None and _checked(s, lambda asked: pytest.fail("asked"), read=None) is s
+    assert ws.reader(None) is None and _checked(s, lambda *a: pytest.fail("asked"), read=None) is s
 
 
 def test_yards_with_no_room_to_turn_cost_no_screen() -> None:
     s = _plan(yards=shapely.box(5, 10, 40, 115))
-    out = _checked(s, lambda asked: pytest.fail("nowhere to look"))
+    out = _checked(s, lambda *a: pytest.fail("nowhere to look"))
     assert out.drawing is s.drawing and out.foundation[ws.KEY] == {"tried": 0}
 
 
 def test_ground_that_leaves_too_much_wall_bare_is_no_place_to_look() -> None:
     """Each spot is read on the ground under it, not on the drawn plan's."""
     deep = dataclasses.replace(READ, ground=_flat(40.0))
-    out = _checked(_plan(), lambda asked: pytest.fail("no spot passes"), read=deep)
+    out = _checked(_plan(), lambda *a: pytest.fail("no spot passes"), read=deep)
     assert out.foundation[ws.KEY] == {"tried": 0}
 
 
@@ -125,13 +125,18 @@ def test_home_1_s_end_on_the_street_is_a_place_only_where_the_code_lets_one_door
     yards = shapely.box(5, 6, 40, 118)
     row = _written(_plan())
     assert ws.spots(row, yards, LINES, READ) == []
-    assert ws.spots(row, yards, LINES, READ, end_door=True)
+    got = ws.spots(row, yards, LINES, READ, end_door=True)
+    assert got and all(end for *_, end in got)
+    # It is the building with that door that is screened there, or none is taken.
+    told = []
+    _checked(_plan(yards=yards), lambda asked, end: told.append(end), end_door=lambda s: True)
+    assert told and all(told)
 
 
 def test_a_street_behind_is_asked_of_wherever_the_building_stands() -> None:
     """On a lot with streets on two sides the plan has to pass on both of them."""
     both = _lot(SOUTH, EAST)
-    for off, turn, there in ws.spots(_written(_plan()), YARDS, both, READ, end_door=True):
+    for off, turn, there, _ in ws.spots(_written(_plan()), YARDS, both, READ, end_door=True):
         rows = [r for w in (ws.STREET, ws.AWAY, ws.END)
                 for r in ws._stood(_written(_plan()), list(there.exterior.coords), w, ws._streets(both, HELD))]
         assert any(READ.passes(r, both) for r in rows), (off, turn)
@@ -164,7 +169,7 @@ def test_the_batch_asks_each_finished_answer(green, monkeypatch) -> None:  # noq
     monkeypatch.setattr(quadfit, "townhouse_doors", lambda s: 4)
     monkeypatch.setattr(ws, "reader", lambda terrain: SimpleNamespace(
         held=lambda row, lines: True, passes=lambda row, lines: len(asked) > 1))
-    monkeypatch.setattr(ws, "spots", lambda *a, **kw: [(4.0, 90.0, shapely.Polygon(green.drawing["building"]))])
+    monkeypatch.setattr(ws, "spots", lambda *a, **kw: [(4.0, 90.0, shapely.Polygon(green.drawing["building"]), False)])
     monkeypatch.setattr(quadfit, "_WORKER", {
         "rules": type("R", (), {"layers": {}})(), "corridors": {}, "designs": [green.design],
         "policy": None, "relief": None, "step_deg": 1.0})
@@ -182,16 +187,16 @@ def test_a_spot_whose_doors_face_where_the_code_does_not_let_them_is_no_place_to
         asked.append(end)
         return False
 
-    out = _checked(_plan(), lambda asked: pytest.fail("its doors face no street"), doors=doors)
+    out = _checked(_plan(), lambda *a: pytest.fail("its doors face no street"), doors=doors)
     assert asked and out.foundation[ws.KEY] == {"tried": 0}
 
 
 def test_the_looking_stops_when_the_lot_has_had_its_share() -> None:
     seen = []
 
-    def screen(asked):
+    def screen(asked, end):
         seen.append(asked)
-        return _there(asked, Colour.yellow)
+        return _there(asked, colour=Colour.yellow)
 
     out = _checked(_plan(), screen, spent=lambda: len(seen) >= 2)
     assert len(seen) == 2 and out.foundation[ws.KEY] == {"tried": 1, "spent": True}
