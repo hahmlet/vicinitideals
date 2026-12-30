@@ -41,8 +41,9 @@ pair, nor does a strip of the neighbour's own under 8 ft, which a car runs over.
 The first signal is followed past the lots that touch: a drive may cross a GREEN lot
 and the next one to a home two lots back (FOLLOWUPS 631). Every built lot within
 500 ft that opens on no street is asked which lots its mapped way cannot do without.
-Of 118 GREENs with such a home one lot further back and no mapped way across them, all
-were clear on the winter 2024 aerial, so no other signal is carried that far.
+Of 109 GREENs with such a home one lot further back and no mapped way across them, 108
+were clear on the winter 2024 aerial and one had gravel a few feet over its line, so no
+other signal is carried that far.
 
 A neighbour with a street of its own is listed too where one mapped driveway runs
 15 ft or more within 5 ft of the line between the two lots (FOLLOWUPS 576): next
