@@ -257,7 +257,7 @@ lots:
   "1N2E35DA  -05300": {item: 576, why: "the paved driveway to the house behind sits across the line and bends about 10 ft onto this lot. One reader has measured it since and that ground is set aside; a second reader has to agree"}
   "1N2E36DA  -04500": {item: 576, why: "a driveway from the street crosses this lot into the back of the lot next door, and the building and parking are drawn on it; whether next door needs it is not settled"}
   "1S2E15DA  -00600": {item: 576, why: "the front driveway of the building next door runs on across this lot to the street, and the building and parking are drawn on it; the other building may be the same property; not settled"}
-  "22E17DA01200": {item: 576, why: "the only driveway seen to the house on the southwest side crosses the rear of this lot, a strip about 16 ft wide. One reader has measured it since and that ground is set aside; a second reader has to agree"}
+  "22E17DA01200": {item: 576, why: "the only driveway seen to the house on the southwest side crosses the rear of this lot, a strip about 16 ft wide. One reader has measured it; a second reader has to agree before that ground comes off the lot"}
   # GREENs beside a neighbour that has a street of its own and still drives over them: read 2026-12-30 on the city's winter 2024 photos.
   # The depths are one reader's; none has a row in others_ways.csv yet.
   "1N1E15AC  -05700": {item: 576, why: "one parking court sits across the line with the building next door, and cars from both back out over it; the plan does not allow for it"}
