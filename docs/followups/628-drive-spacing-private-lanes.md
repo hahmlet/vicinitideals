@@ -11,3 +11,5 @@ Found 2026-12-30 by Read-42B (../vicinitideals-worktrees/rel42.reading/batch1.re
 **Next:** read the named lots, measure the other 698 and the other places with a spacing figure, then make the check read these lanes in placement so the drive can slide clear.
 
 **12-30, measured (Lane-Spacing) over run 175 and every place with a distance:** 26 live GREENs have no spot on their street line clear of a private lane. 13 firm (Portland 9, Oregon City 3, Forest Grove 1; one at $100k a home or less, 6211 SE 136th Ave) are held by name in rel42; 13 more, beside car-park entries that two or more tax lots use, turn YELLOW with rel43. 122 more only need the drive moved along the same frontage and should stay GREEN. Fix built on flats/lane-spacing-628, in trial.
+
+**Correction, 12-30:** the counts just above are too high and are being re-measured. For Portland they used the distance asked at a traffic signal (75 or 150 ft); most lane mouths have none (50 or 75 ft). The three Oregon City lots also need a check against the small-lot exception (16.12.035.txt#L22). No 628 hold goes in until the corrected list arrives.
