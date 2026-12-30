@@ -1,6 +1,6 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-29, late evening. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
@@ -26,6 +26,7 @@ Nothing right now.
   - It would settle the building-code review of the home itself. It would not replace a city's zoning rules, except through Oregon Homes. Foundations on sloped ground, and each site, are still reviewed locally.
   - By our reading, each different footprint is its own plan: rows of 4, 3, 2 and 1 homes would be four plans. Fewer sizes and one fixed set of windows keep it cheaper.
   - The first thing to settle is which of two state routes fits, because walls left open for inspection on site may rule out the factory-building route. You or your architect or engineer can ask plans.prefab@dcbs.oregon.gov.
+- **Parking studies, by hand (about 15 minutes).** The best one we can't fetch ourselves is a Washington County count of parked cars. Open https://digitalcollections.library.oregon.gov/nodes/view/277471, then the same address ending in 278388, 278389 and 278390. Save "Parking Inventory, Occupancy, and Turnover Study" and any memo with counts, and put them in the Files for Agent folder.
 - **Oregon Homes (state rule from January 1).** Ask a land-use lawyer, someone who permits fourplexes in Portland or Gresham, and a factory builder or architect with state-approved plans. It changes no colours until you say so. Details: [558](followups/558-oregon-homes-path.md).
 
 ## Decided 2026-12-28
