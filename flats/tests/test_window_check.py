@@ -618,7 +618,7 @@ def test_once_approved_more_glass_opens_a_side_door_lot_where_it_stands_and_a_tu
     more = dataclasses.replace(RULES, approved=RULES.approved | {"stair_end_4"})
     got, said = w.run(frame, lots, more, DESIGNS, _flat(2.5))
     assert said["held"] == ["A  -2"] and got["colour"][0] == "green"
-    assert "one more window in home 1's end wall fixes it" in json.loads(got["flags"][0])[0]["source"]
+    assert "already approved: the side-door building with one more window in home 1's end wall" in json.loads(got["flags"][0])[0]["source"]
 
 
 def _reasons():
@@ -765,3 +765,152 @@ def test_an_estimate_note_quotes_the_wall_that_is_short_and_says_so_when_none_is
 def test_a_miss_under_a_square_foot_keeps_its_decimal():
     assert w.Miss(("front",), 243.6, 244.1, False).text().endswith("243.6 sq ft of the 244.1 asked, 0.5 short")
     assert w.Miss(("front",), 200.0, 244.1, False).text().endswith("200 sq ft of the 244 asked, 44 short")
+
+
+# --- a private lane only OpenStreetMap shows (FOLLOWUPS 610) ------------------------
+
+
+def _beside(line=EAST, lots=3, on="lot", **more):
+    return {"lines": [line], "lots": lots, "on": on, "own": lots == 1, "osm": "1", "name": "", "class": "service", **more}
+
+
+def _with(*lanes, streets=(SOUTH,), place=CLACK, rules=None, **row):
+    lot = {**_lot(*streets), w.LANES: list(lanes)}
+    rules = rules or HELD
+    got, said = w.run(pd.DataFrame([_row(place=place, **row)]), {"A  -1": lot}, rules, DESIGNS, _flat(), _stands)
+    words = " ".join(f.get("source", "") for f in json.loads(got["flags"][0]))
+    return got["colour"][0], words, said
+
+
+def test_the_wall_beside_a_private_lane_that_serves_other_homes_owes_a_streets_windows():
+    # 15765 SE Ruby Dr (21E11DA03600), GREEN until false-green round 10 found the lane.
+    assert _with()[0] == "green"
+    colour, words, said = _with(_beside(lots=5))
+    assert colour == "yellow" and said["held"] == ["A  -1"] and said["lanes"] == {"clackamas-county": {"lots": 1, "held": 1}}
+    assert "the last home's end" in words and "A private lane that serves 5 lots runs along the side of the lot" in words
+    assert "zdo.202.definitions.txt#L469" in words
+
+
+def test_clackamas_county_counts_a_way_to_one_home_over_somebody_elses_land():
+    # ZDO 202: a road is a way to "one or more lots", and a home's drive on its own land is its driveway.
+    assert _with(_beside(lots=1, own=False))[0] == "yellow" and _with(_beside(lots=1, own=True))[0] == "green"
+    assert _with(_beside(lots=1, own=False), place=WASHCO)[0] == "green"
+
+
+def test_a_plan_with_home_1s_door_on_the_street_end_is_counted_for_its_lane_too():
+    """4546 NE 47th Ave: held as it should be, and left out of the count and of the one-house list."""
+    door = {"end_door": STREET_END}
+    rules = dataclasses.replace(HELD, side_door_only=w.HOLD)
+    colour, _, said = _with(_beside(lots=5), rules=rules, **door)
+    assert colour == "yellow" and said["lanes"] == {"clackamas-county": {"lots": 1, "held": 1}}
+    colour, _, said = _with(_beside(lots=1), rules=rules, **door)
+    assert colour == "green" and said["one_house_lanes"] == {"clackamas-county": ["A  -1"]}
+
+
+def test_a_drive_to_one_house_is_no_street_and_the_lot_is_listed_until_steph_says_it_is():
+    colour, words, said = _with(_beside(lots=1))
+    assert (colour, words) == ("green", "") and said["one_house_lanes"] == {"clackamas-county": ["A  -1"]} and not said["lanes"]
+    one = dataclasses.replace(HELD, lanes={k: dataclasses.replace(v, from_lots=1) for k, v in HELD.lanes.items()})
+    assert _with(_beside(lots=1), rules=one)[0] == "yellow"
+    # A lane with a name, or drawn as a road, is more than one house's.
+    assert _with(_beside(lots=1, name="Elm Lane"))[0] == _with(_beside(lots=1, **{"class": "residential"}))[0] == "yellow"
+    # 219 NW Ebberts Ave, Hillsboro, beside NW Arch Lane: a named way is a street's own ground there too.
+    assert _with(_beside(lots=3, name="Arch Lane"), place=("or/washington/hillsboro", "R-7"))[0] == "yellow"
+
+
+@pytest.mark.parametrize(("place", "lots", "on", "colour"), [
+    (PDX, 3, "lot", "green"), (PDX, 3, "tract", "yellow"), (PDX, 1, "tract", "green"),
+    (WASHCO, 2, "lot", "yellow"), (WASHCO, 1, "lot", "green"),
+    (("or/washington/hillsboro", "R-7"), 3, "lot", "green"), (("or/washington/hillsboro", "R-7"), 2, "tract", "yellow"),
+    (("or/washington/beaverton", "RMB"), 2, "lot", "yellow"),
+    (("or/washington/forest-grove", "R-5"), 2, "tract", "green"), (("or/washington/forest-grove", "R-5"), 3, "lot", "yellow"),
+    (("or/washington/sherwood", "MDRH"), 9, "tract", "green"), (("or/clackamas/oregon-city", "R-6"), 9, "tract", "green"),
+])
+def test_each_place_says_which_private_lane_is_a_street(place, lots, on, colour):
+    assert _with(_beside(lots=lots, on=on), place=place)[0] == colour
+
+
+def test_a_lane_beside_home_1s_end_is_answered_by_the_side_door_building_and_never_picks_the_front():
+    colour, words, _ = _with(_beside(WEST))
+    assert colour == "green" and words.startswith("enough window for the code with a building change that is already approved")
+    # A lane nearer the back wall than the street is the front: the doors stay where they were drawn.
+    row = _row(place=CLACK, ring=[[10, 90], [90, 90], [90, 115], [10, 115], [10, 90]])
+    lot = w.with_lanes(_lot(SOUTH), [_beside(NORTH)])
+    (_, at), _ = w.posed(row, lot, HELD)
+    assert at.street == ("front", "back")
+    near = _lot(SOUTH, NORTH)
+    assert w.posed(row, near, HELD)[0][0].fl != w.posed(row, lot, HELD)[0][0].fl
+
+
+def test_a_lane_makes_no_true_corner_and_opens_no_far_end_windows():
+    # Windows in the far end are for two real streets that meet; the screen's own corner word stands on those.
+    a = w.check(_row(place=CLACK), w.with_lanes(_lot(SOUTH), [_beside()]), HELD, DESIGNS, _flat(), _stands)
+    assert a.state == "misses" and not a.clears
+
+
+def test_a_lane_never_lowers_what_the_street_wall_owes():
+    # Washington County asks 15 percent of the front street and 5 of another: a lane narrower than the street may be the front too.
+    short = [100, 0, 100, 60]
+    lot = w.with_lanes(
+        _lot(SOUTH, lines=(SOUTH, short, [100, 60, 100, 120], NORTH, WEST)), [_beside(short)])
+    (_, at), _ = w.posed(_row(place=WASHCO), lot, HELD)
+    assert set(at.front_street) == {"front", "plumbing_end"}
+
+
+def test_every_reading_is_asked_with_and_without_each_lane():
+    lot = {**_lot(SOUTH), w.AGAIN: _lot(SOUTH, WEST)}
+    got = w.readings(lot, [_beside(EAST), _beside(NORTH)])
+    assert [len(some) for _, some in got] == [0, 0, 1, 1, 1, 1, 2, 2]
+    # A line that is a street's already asks nothing new.
+    assert len(w.readings(_lot(SOUTH, EAST), [_beside(EAST)])) == 1
+
+
+def test_a_lane_read_off_older_lot_lines_is_counted_and_changes_nothing():
+    colour, _, said = _with(_beside([140, 0, 140, 120]))
+    assert colour == "green" and said["lanes_moved"] == ["A  -1"]
+
+
+def test_the_street_table_brings_the_lanes_of_the_file(tmp_path, monkeypatch):
+    pd.DataFrame([_lot(SOUTH)]).to_parquet(tmp_path / w.LOTS)
+    monkeypatch.setattr(w.side_lanes, "load", lambda: {"A  -1": [_beside()], "B": [_beside()]})
+    assert w.street_table(tmp_path, ["A  -1"])["A  -1"][w.LANES] == [_beside()]
+    assert w.streets_beside("A  -1 ", CLACK[0], HELD) == [_beside()] and w.streets_beside("A  -1", "or/multnomah/gresham", HELD) == []
+
+
+@pytest.mark.parametrize("layer", list(HELD.lanes))
+def test_every_place_quotes_its_own_words_for_a_street(layer):
+    lane = HELD.lanes[layer]
+    path, _, at = lane.cite.partition("#L")
+    first, _, last = at.partition("-L")
+    lines = (w.ROOT / path).read_text(encoding="utf-8", errors="replace").splitlines()
+    text = _words(" ".join(lines[int(first) - 1:int(last or first)]))
+    assert _words(lane.quote) and _words(lane.quote) in text
+
+
+@pytest.mark.parametrize("change", [
+    lambda d: d["lanes"].pop("or/washington/beaverton"),
+    lambda d: d["lanes"]["or/washington/beaverton"].update(from_lots=0),
+    lambda d: d["lanes"]["or/washington/beaverton"].update(ground="hill"),
+    lambda d: d["lanes"]["or/washington/beaverton"].update(one_lot="any"),
+])
+def test_a_place_with_a_window_share_and_no_answer_on_lanes_stops_the_run(change, tmp_path):
+    doc = yaml.safe_load(w.RULES.read_text(encoding="utf-8"))
+    change(doc)
+    (tmp_path / "r.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
+    with pytest.raises(ValueError, match="lanes"):
+        w.load_rules(tmp_path / "r.yaml")
+
+
+# --- the words where an approved change fixes it ------------------------------------
+
+
+def test_a_lot_an_approved_change_fixes_says_that_first_and_never_too_little_window():
+    # False-green round 10: 31 of 50 GREEN pages said "too little window for the code".
+    a = _ask(_lot(SOUTH, WEST), place=CLACK)
+    assert w.said(a).startswith("too little window for the code on ")
+    words = w.said(a, RULES.approved)
+    assert words.startswith("enough window for the code with a building change that is already approved: the side-door building")
+    assert "too little" not in words and "fixes it" not in words and "The standard drawing alone is short on " in words
+    # One not approved, or not shown to work, is short as before.
+    assert w.said(a, frozenset()).startswith("too little window")
+    assert w.said(dataclasses.replace(a, swap=w.UNREAD), RULES.approved).startswith("too little window")
