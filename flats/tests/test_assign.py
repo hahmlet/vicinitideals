@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from flats.ingest import maintained_street
 from flats.ingest.assign import (
     NOT_MEASURED,
     POCKET_DISAGREES,
@@ -38,6 +39,16 @@ NARROW = "1S2E05DA -02300"  # 3,000 sqft, but no 20 ft circle fits in its outlin
 ZONED_OUT = "1S2E05DA -02400"  # big enough, dropped for a reason arithmetic does not settle
 GHOST = "1N1E29DD -09999"  # measured by the bridge, absent from the lot table
 CONDO = "1N1E29DD -90001"  # measured by the bridge; the lot table dropped it as a condominium unit
+
+
+ASKED = maintained_street.asked
+
+
+@pytest.fixture(autouse=True)
+def _streets_kept_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The lots here have no lot lines, and a Portland GREEN with none is held
+    (flats.ingest.maintained_street): only that check's own test asks it."""
+    monkeypatch.setattr(maintained_street, "asked", lambda _frame: set())
 
 
 def _bridge_row(tlid: str, design: str, **over) -> dict:
@@ -196,6 +207,7 @@ def test_a_green_on_a_street_nobody_keeps_up_goes_out_yellow(world: dict[str, Pa
     from flats.geom import street_upkeep
     from flats.tests.test_maintained_street import BARE, KEPT, SOUTH, _map, _quadfit
 
+    monkeypatch.setattr(maintained_street, "asked", ASKED)
     for street, colour, reason in ((KEPT, "green", None), (BARE, "yellow", "STREET_NOT_MAINTAINED"), (None, "yellow", "STREET_UPKEEP_UNREAD")):
         monkeypatch.setattr(street_upkeep, "load", lambda street=street: _map(street or KEPT))
         _quadfit(world["quadfit"], SOUTH if street else None, MEASURED)

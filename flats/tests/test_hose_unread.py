@@ -58,9 +58,11 @@ def test_a_red_row_and_one_whose_hose_was_measured_are_left_alone() -> None:
     assert out is frame and lots == []
 
 
-def test_the_map_step_asks_it_last(world) -> None:  # noqa: F811
+def test_the_map_step_asks_it_last(world, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
+    from flats.ingest import maintained_street
     from flats.ingest.assign import assign
 
+    monkeypatch.setattr(maintained_street, "asked", lambda _frame: set())  # no lot lines here to ask it of
     path = world["bridge"] / "lots.parquet"
     frame = pd.read_parquet(path)
     frame.loc[frame["TLID"].isin([MEASURED, GHOST]), "unchecked"] = OPEN
