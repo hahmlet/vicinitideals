@@ -2337,6 +2337,19 @@ jurisdictions:
         quote: or/multnomah/portland/trn-10.40.txt#L60
         fail_quote: or/multnomah/portland/trn-10.40.txt#L59
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+    # D.1 measures from "the corner of a lot where two streets intersect",
+    # one distance for a subject street whatever street crosses it (Table 1).
+    # Where no station of a crossing street can be placed (a bend, a knuckle,
+    # a street's end, two street names meeting end to end), the corner is
+    # read off the block's own outline (flats/geom/block_corner.py, FOLLOWUPS
+    # 616, 2026-12-30): every outward turn of it is a corner, both ends of a
+    # rounded one ("must not be placed within the curve", #L48). The outside
+    # of a bend turns inward and has none, as the top of a "T" has none.
+    block_corner:
+      cite: PBOT TRN-10.40 D.1, any portion of a driveway separated from the corner of a lot where two streets intersect; not within the curve of a large radius property corner
+      quote: or/multnomah/portland/trn-10.40.txt#L44,L48
+      words: "corner of a lot where two streets intersect"
+      ruling: 2026-12-09-pdx-t-across-let-through
     # The code measures to the driveway itself, so a frontage is read for the
     # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
     # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
