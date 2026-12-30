@@ -14,3 +14,5 @@ Wave 1, 12-30: the cheapest 105, three readers (w1-A, -B, -C). Wrong ones are he
 **Wave 2 (70 lots, w2-A and w2-C):** being read.
 
 **w2-C, 12-30 (35 lots):** 34 right, 1 wrong (2642 SE 103rd, item 638). Permits: 714 NE 157th (six cottages under review), 7909 SE Harney (part of a planned 92-home site). Price too low: 12652 NE Halsey sold 2026-08 for $412,000. Best buys: 5735 NE Alberta, 601 NE 118th, 4400 SE 99th, 603 SE 141st, 3430 SE 157th, 12435 SE Reedway, 12831 NE Wasco, 1821 SE 139th, 1040 Woodlawn (Oregon City), 406 SE 109th.
+
+**w2-A, 12-30 (35 lots):** 34 right, 1 wrong (13508 SE Stark, car trade, 638). 4525 WI/ SE Stark later turned YELLOW by 634. Best buys: 8785 SW Dolph (empty, $83,672), 4830 SE 136th, 15653 SE Alder, 5604 SE Nehalem, 7624 SE Cooper, 1401 SE 148th, 2941 SE 136th, 835 SE 141st, 6607 SE Duke, 10707 NE Siskiyou. Prices for 636: 6408 SE Clatsop (sold 2022 for $502,000), 2821 SE 112th, 3615 SE Pinehurst, 3710 N/ NE 122nd (none).
