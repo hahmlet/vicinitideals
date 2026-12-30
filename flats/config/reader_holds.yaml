@@ -399,3 +399,5 @@ lots:
   "1S2E20BC  -02500": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with a few old vehicles and scrap in the yard on the 2006, 2012 and 2024 photos; the county calls it a shop or garage."}
   # Held under 610 until now for its windows; its drive is one of the 19 of 619 above.
   "1S117AD02700": {item: 619, why: "The drive is drawn onto SW Oscar Ln, a private road of the plat next door, and this lot is not part of that plat."}
+  # Read among rel42's new GREENs, 2026-12-30 (batch 1, Read-42C).
+  "22E18AA00800": {item: 628, why: "The drive is drawn about 10 feet from a private lane that meets McNary Road on the other side. The county asks 25 feet between driveways and lanes, counting both sides of the road. A spot further south may do", cite: ["or/clackamas/_unincorporated/roadway.220.txt#L25-L30", "or/clackamas/_unincorporated/roadway.220.txt#L39"]}
