@@ -18,7 +18,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Waiting on your answer
 
-Nothing right now.
+- **Gresham:** allow a Gresham-only version with more glass in the back wall and a window in the far end wall, if the price is reasonable? Glass is all that holds back 407 lots there, and Gresham has no greens today. Pick: yes.
 
 ## For you to do, when you like
 
@@ -27,6 +27,10 @@ Nothing right now.
   - By our reading, each different footprint is its own plan: rows of 4, 3, 2 and 1 homes would be four plans. Fewer sizes and one fixed set of windows keep it cheaper.
   - The first thing to settle is which of two state routes fits, because walls left open for inspection on site may rule out the factory-building route. You or your architect or engineer can ask plans.prefab@dcbs.oregon.gov.
 - **Oregon Homes (state rule from January 1).** Ask a land-use lawyer, someone who permits fourplexes in Portland or Gresham, and a factory builder or architect with state-approved plans. It changes no colours until you say so. Details: [558](followups/558-oregon-homes-path.md).
+
+## Decided 2026-12-30
+
+- Every building gets 4-inch trim on all windows and window grids on the street side, in every city, not only Oregon City. Roughly $600 to $850 a building.
 
 ## Decided 2026-12-28
 
