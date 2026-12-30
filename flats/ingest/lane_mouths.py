@@ -23,6 +23,10 @@ A lane that serves this lot alone is its own drive, not another access. Unincorp
 Clackamas County alone counts as well a way to one other lot over land not that lot's
 (``one_lot`` in ``window_rules.yaml``: its "road" is a way to "one or more lots"). The map
 draws many lanes and not all, so the count is a least and a lane not drawn is still not seen.
+A way read on an aerial photo and found a car park's aisle or one complex's own drive is no
+street beside the lots named with it (``no_street`` in ``window_rules.yaml``;
+``2026-12-30-drive-inside-one-site-is-no-street-coordinator-call``) and no corner to them
+either, but where the place spaces a drive from any access (:data:`ANY_ACCESS`).
 
 **Which side.** An entry with ``across_t`` measures from the lot's own side of the street: a
 lane running off from the far side is no corner there. Every other entry counts both.
@@ -73,6 +77,10 @@ OFF_FT = 75.0
 PAST_FT = 80.0
 #: Lots further than this from a mouth never ask about it (the file's own bound).
 FAR_FT = 330.0
+
+#: The places whose text spaces a drive from any "existing access", a car park's too
+#: (roadway.220.txt#L28-L29), and not from a street's corner alone.
+ANY_ACCESS = frozenset({"or/clackamas/_unincorporated"})
 
 
 @dataclass(frozen=True)
@@ -125,21 +133,26 @@ def load(path: Path = PATH) -> Mouths:
 
 
 @lru_cache(maxsize=1)
-def one_lot_layers() -> frozenset[str]:
-    """The places where a way to one lot over another's land is a road."""
+def _streets() -> tuple[frozenset[str], Mapping[str, frozenset[str]]]:
+    """The places where a way to one lot over another's land is a road, and by lot the ways
+    looked at and found no street."""
     from flats.ingest.window_check import load_rules
 
-    return frozenset(layer for layer, lane in load_rules().lanes.items() if lane.one_lot)
+    rules = load_rules()
+    return frozenset(layer for layer, lane in rules.lanes.items() if lane.one_lot), rules.no_street
 
 
 def counts(m: Mouth, tlid: str, layer: str) -> bool:
     """Whether the lane is an access or corner to a drive on lot ``tlid`` (see the module)."""
+    one_lot, no_street = _streets()
+    if layer not in ANY_ACCESS and m.osm in no_street.get(tlid.rstrip(), ()):
+        return False
     others = [t for t in m.of if t != tlid.rstrip()]
     if m.of and not others:
         return False
     if m.road or m.lots > 2 or len(others) == 2:
         return True
-    return len(others) == 1 and m.over != others[0] and layer in one_lot_layers()
+    return len(others) == 1 and m.over != others[0] and layer in one_lot
 
 
 def _along(chain: Sequence[Any], p: tuple[float, float]) -> tuple[float, float, tuple[float, float]]:
@@ -372,7 +385,7 @@ def build(
             if row["class"] != side_lanes.LANE:
                 keep["class"] = row["class"]
             out.append(keep)
-    return out
+    return sorted(out, key=lambda r: (r["at"], r["to"], r["osm"]))
 
 
 def main(argv: Sequence[str] | None = None) -> int:

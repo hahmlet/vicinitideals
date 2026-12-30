@@ -12,7 +12,7 @@ import pandas as pd
 import pytest
 import yaml
 
-from flats.ingest import strip_lines
+from flats.ingest import lane_mouths, strip_lines
 from flats.ingest import window_check as w
 
 pytestmark = pytest.mark.unit
@@ -931,6 +931,10 @@ def test_a_shops_own_drive_is_no_street_for_the_lot_it_was_read_beside_and_for_n
 def test_every_way_let_off_is_still_beside_its_lot_and_its_place_says_so_in_its_own_words():
     doc, held = yaml.safe_load(w.RULES.read_text(encoding="utf-8"))["no_street"], w.side_lanes.load()
     for way, row in doc["ways"].items():
+        if row.get("for") == "drive_spacing":
+            assert not any(x["osm"] == way for tlid in row["lots"] for x in held.get(tlid, ()))
+            assert any(m.osm == way for m in lane_mouths.load().all)
+            continue
         for tlid in row["lots"]:
             beside = [x for x in held[tlid] if x["osm"] == way]
             assert beside and any(HELD.lanes[row["in"]].counts(x) for x in beside), (way, tlid)

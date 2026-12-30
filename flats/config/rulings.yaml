@@ -14003,8 +14003,9 @@
     unincorporated Clackamas County an internal street. A real private road stays a street
     at any distance from the building. A way whose kind is in doubt stays a street.
   effect: >-
-    `no_street` in window_rules.yaml: 14 ways, each looked at on the 2024 aerial photo, and
-    the 19 lots they let off. Left a street for doubt: the drives of 1973 SE 122nd Ave, 2904
+    `no_street` in window_rules.yaml: 16 ways, each looked at on the 2024 aerial photo, and
+    the 21 lots they let off. The driveway spacing reads the same list (FOLLOWUPS 628), but in
+    unincorporated Clackamas County, which spaces a drive from any "existing access". Left a street for doubt: the drives of 1973 SE 122nd Ave, 2904
     SE Hawthorne Blvd, 5409 SW Scholls Ferry Rd, 11700 and 11800 SW Butner Rd, 5820 SW Menlo
     Dr, 9960 and 10020 SW Marjorie Ln and 14600 SW Farmington Rd, which more than one
     property uses or may use. A condominium's drive also stays a street. FOLLOWUPS 627.
