@@ -2217,13 +2217,13 @@
 {"tlid":"1N1E13BA  -02300","lanes":[{"lines":[[7656233.4,702632.7,7656243.2,702985.7]],"lots":7,"on":"tract","own":false,"osm":"833821770","name":"","class":"service"}]}
 {"tlid":"1N1E13BC  -04701","lanes":[{"lines":[[7655134.7,701325.7,7654653.3,701337.5]],"lots":1,"on":"lot","own":true,"osm":"158455000","name":"Northeast Liberty Street","class":"service"}]}
 {"tlid":"1N1E13DD  -04700","lanes":[{"lines":[[7658359.0,699239.2,7658688.8,699230.2]],"lots":1,"on":"tract","own":true,"osm":"354601262","name":"","class":"service"}]}
-{"tlid":"1N1E13DD  -05900","lanes":[{"lines":[[7658431.2,698550.8,7658336.8,698552.1]],"lots":1,"on":"tract","own":true,"osm":"749743368","name":"","class":"service"}]}
+{"tlid":"1N1E13DD  -05900","lanes":[{"lines":[[7658431.2,698550.8,7658336.8,698552.1]],"lots":1,"on":"tract","own":true,"osm":"749743368","name":"","class":"service","condo":"1N1E13DD  -80000"}]}
 {"tlid":"1N1E14AC  -22308","lanes":[{"lines":[[7651233.5,702476.9,7651338.0,702474.0]],"lots":4,"on":"tract","own":false,"osm":"855267308","name":"","class":"service"}]}
-{"tlid":"1N1E14BC  -01800","lanes":[{"lines":[[7648840.3,702465.7,7648837.2,702362.9]],"lots":13,"on":"tract","own":false,"osm":"829530986","name":"","class":"service"}]}
-{"tlid":"1N1E14BC  -01900","lanes":[{"lines":[[7648826.8,702350.1,7648822.1,702200.2]],"lots":13,"on":"tract","own":false,"osm":"829530986","name":"","class":"service"}]}
+{"tlid":"1N1E14BC  -01800","lanes":[{"lines":[[7648840.3,702465.7,7648837.2,702362.9]],"lots":13,"on":"tract","own":false,"osm":"829530986","name":"","class":"service","condo":"1N1E14BC  -90000"}]}
+{"tlid":"1N1E14BC  -01900","lanes":[{"lines":[[7648826.8,702350.1,7648822.1,702200.2]],"lots":13,"on":"tract","own":false,"osm":"829530986","name":"","class":"service","condo":"1N1E14BC  -90000"}]}
 {"tlid":"1N1E14BC  -90000","lanes":[{"lines":[[7648836.7,702349.8,7648840.3,702465.7]],"lots":13,"on":"tract","own":false,"osm":"829530986","name":"","class":"service"}]}
 {"tlid":"1N1E15BB  -10500","lanes":[{"lines":[[7644085.2,703474.3,7644081.9,703374.4]],"lots":2,"on":"tract","own":false,"osm":"421836341","name":"","class":"service"}]}
-{"tlid":"1N1E15CC  -16700","lanes":[{"lines":[[7643396.3,699005.5,7643394.9,698965.6]],"lots":18,"on":"tract","own":false,"osm":"749424557","name":"","class":"service"}]}
+{"tlid":"1N1E15CC  -16700","lanes":[{"lines":[[7643396.3,699005.5,7643394.9,698965.6]],"lots":18,"on":"tract","own":false,"osm":"749424557","name":"","class":"service","condo":"1N1E15CC  -90000"}]}
 {"tlid":"1N1E15CD  -12100","lanes":[{"lines":[[7645651.9,699092.4,7645640.3,698757.3]],"lots":2,"on":"lot","own":false,"osm":"169150181","name":"North Kerby Avenue","class":"service"}]}
 {"tlid":"1N1E15CD  -12200","lanes":[{"lines":[[7645656.2,699217.4,7645651.9,699092.4]],"lots":2,"on":"lot","own":false,"osm":"169150181","name":"North Kerby Avenue","class":"service"}]}
 {"tlid":"1N1E15DD  -13700","lanes":[{"lines":[[7648452.3,698951.7,7648455.0,699051.7]],"lots":3,"on":"tract","own":false,"osm":"117316803","name":"","class":"service"}]}
@@ -2233,7 +2233,7 @@
 {"tlid":"1N1E16CD  -15600","lanes":[{"lines":[[7639965.9,699038.6,7639866.0,699042.4]],"lots":1,"on":"tract","own":true,"osm":"1517811339","name":"","class":"service"}]}
 {"tlid":"1N1E16CD  -15800","lanes":[{"lines":[[7639869.2,698992.7,7639964.2,698989.0]],"lots":1,"on":"tract","own":true,"osm":"1517811339","name":"","class":"service"}]}
 {"tlid":"1N1E16DC  -16100","lanes":[{"lines":[[7641333.9,698985.2,7641330.5,698885.2]],"lots":1,"on":"tract","own":false,"osm":"1425659960","name":"","class":"service"}]}
-{"tlid":"1N1E22AA  -17400","lanes":[{"lines":[[7647287.1,697609.1,7647185.0,697612.4]],"lots":5,"on":"tract","own":false,"osm":"1425082782","name":"","class":"service"}]}
+{"tlid":"1N1E22AA  -17400","lanes":[{"lines":[[7647287.1,697609.1,7647185.0,697612.4]],"lots":5,"on":"tract","own":false,"osm":"1425082782","name":"","class":"service","condo":"1N1E22AA  -90000"}]}
 {"tlid":"1N1E22AB  -04800","lanes":[{"lines":[[7646594.6,697800.5,7646582.3,697415.7]],"lots":1,"on":"tract","own":true,"osm":"171935084","name":"","class":"service"}]}
 {"tlid":"1N1E22AB  -08900","lanes":[{"lines":[[7647030.3,697927.4,7647031.9,698007.3]],"lots":1,"on":"tract","own":true,"osm":"1425082785","name":"","class":"service"}]}
 {"tlid":"1N1E22AC  -16402","lanes":[{"lines":[[7646226.2,697319.1,7646227.8,697369.1]],"lots":1,"on":"tract","own":false,"osm":"5537637","name":"","class":"service"}]}
@@ -2258,9 +2258,9 @@
 {"tlid":"1N1E22DD  -13000","lanes":[{"lines":[[7648285.2,694140.6,7648183.4,694142.8]],"lots":1,"on":"tract","own":true,"osm":"1473676187","name":"","class":"service"}]}
 {"tlid":"1N1E22DD  -13700","lanes":[{"lines":[[7648182.0,694092.8,7648384.7,694088.5]],"lots":1,"on":"tract","own":true,"osm":"1473676187","name":"","class":"service"}]}
 {"tlid":"1N1E23AC  -03700","lanes":[{"lines":[[7652170.5,697157.3,7652120.5,697158.9]],"lots":2,"on":"tract","own":false,"osm":"410710450","name":"","class":"service"},{"lines":[[7652119.6,697128.9,7652069.6,697130.5]],"lots":2,"on":"tract","own":false,"osm":"410710450","name":"","class":"service"}]}
-{"tlid":"1N1E23BA  -03200","lanes":[{"lines":[[7650321.0,698301.8,7650322.3,698344.7]],"lots":1,"on":"tract","own":false,"osm":"791765626","name":"","class":"service"}]}
-{"tlid":"1N1E23BA  -03300","lanes":[{"lines":[[7650322.3,698344.7,7650323.5,698387.5]],"lots":1,"on":"tract","own":false,"osm":"791765626","name":"","class":"service"}]}
-{"tlid":"1N1E23BA  -03400","lanes":[{"lines":[[7650323.5,698387.5,7650325.0,698437.5]],"lots":1,"on":"tract","own":false,"osm":"791765626","name":"","class":"service"}]}
+{"tlid":"1N1E23BA  -03200","lanes":[{"lines":[[7650321.0,698301.8,7650322.3,698344.7]],"lots":1,"on":"tract","own":false,"osm":"791765626","name":"","class":"service","condo":"1N1E23BA  -80000"}]}
+{"tlid":"1N1E23BA  -03300","lanes":[{"lines":[[7650322.3,698344.7,7650323.5,698387.5]],"lots":1,"on":"tract","own":false,"osm":"791765626","name":"","class":"service","condo":"1N1E23BA  -80000"}]}
+{"tlid":"1N1E23BA  -03400","lanes":[{"lines":[[7650323.5,698387.5,7650325.0,698437.5]],"lots":1,"on":"tract","own":false,"osm":"791765626","name":"","class":"service","condo":"1N1E23BA  -80000"}]}
 {"tlid":"1N1E23BB  -21100","lanes":[{"lines":[[7648823.0,697405.0,7648922.9,697402.0]],"lots":1,"on":"tract","own":true,"osm":"410102940","name":"","class":"service"}]}
 {"tlid":"1N1E23BC  -05700","lanes":[{"lines":[[7648765.4,697211.7,7648665.4,697214.7]],"lots":2,"on":"tract","own":false,"osm":"410186309","name":"","class":"service"}]}
 {"tlid":"1N1E23BC  -05800","lanes":[{"lines":[[7648663.4,697164.7,7648665.4,697214.7]],"lots":3,"on":"tract","own":false,"osm":"410186309","name":"","class":"service"}]}
@@ -2272,8 +2272,8 @@
 {"tlid":"1N1E25DC  -17400","lanes":[{"lines":[[7657268.8,687872.0,7656836.7,687881.3]],"lots":1,"on":"tract","own":false,"osm":"465483434","name":"","class":"service"}]}
 {"tlid":"1N1E25DD  -10000","lanes":[{"lines":[[7658560.9,688500.1,7658565.7,688637.2]],"lots":2,"on":"tract","own":false,"osm":"5527155","name":"Hancock Street - Sandy Boulevard Alley","class":"service"}]}
 {"tlid":"1N1E26AD  -00500","lanes":[{"lines":[[7653469.1,691688.8,7653569.1,691685.7]],"lots":1,"on":"tract","own":false,"osm":"749718553","name":"","class":"service"}]}
-{"tlid":"1N1E26BB  -07600","lanes":[{"lines":[[7649018.8,692654.4,7649014.8,692529.5]],"lots":6,"on":"tract","own":false,"osm":"25714023","name":"","class":"service"}]}
-{"tlid":"1N1E26BB  -08000","lanes":[{"lines":[[7649014.8,692529.5,7649010.8,692404.5]],"lots":6,"on":"tract","own":false,"osm":"25714023","name":"","class":"service"}]}
+{"tlid":"1N1E26BB  -07600","lanes":[{"lines":[[7649018.8,692654.4,7649014.8,692529.5]],"lots":6,"on":"tract","own":false,"osm":"25714023","name":"","class":"service","condo":"1N1E26BB  -70000"}]}
+{"tlid":"1N1E26BB  -08000","lanes":[{"lines":[[7649014.8,692529.5,7649010.8,692404.5]],"lots":6,"on":"tract","own":false,"osm":"25714023","name":"","class":"service","condo":"1N1E26BB  -70000"}]}
 {"tlid":"1N1E26CA  -06700","lanes":[{"lines":[[7650257.3,690092.4,7650157.4,690095.5]],"lots":1,"on":"tract","own":true,"osm":"439441768","name":"","class":"service"}]}
 {"tlid":"1N1E26CB  -07101","lanes":[{"lines":[[7648422.5,690123.7,7648347.6,690126.0]],"lots":1,"on":"tract","own":true,"osm":"1144627329","name":"","class":"service"}]}
 {"tlid":"1N1E26CB  -07200","lanes":[{"lines":[[7648346.6,690094.8,7648436.5,690091.9]],"lots":1,"on":"tract","own":true,"osm":"1144627329","name":"","class":"service"}]}
@@ -2291,7 +2291,7 @@
 {"tlid":"1N1E26CC  -13200","lanes":[{"lines":[[7648995.1,688121.7,7648895.3,688124.8]],"lots":1,"on":"tract","own":false,"osm":"381867112","name":"","class":"service"}]}
 {"tlid":"1N1E26CC  -13400","lanes":[{"lines":[[7648638.6,688232.9,7648738.5,688229.8]],"lots":2,"on":"tract","own":false,"osm":"803563287","name":"","class":"service"}]}
 {"tlid":"1N1E26CC  -13900","lanes":[{"lines":[[7648635.5,688133.0,7648535.3,688136.1]],"lots":1,"on":"tract","own":false,"osm":"803563286","name":"","class":"service"}]}
-{"tlid":"1N1E26CD  -04300","lanes":[{"lines":[[7650068.5,689178.5,7649968.6,689181.7]],"lots":5,"on":"tract","own":false,"osm":"1525547280","name":"","class":"service"}]}
+{"tlid":"1N1E26CD  -04300","lanes":[{"lines":[[7650068.5,689178.5,7649968.6,689181.7]],"lots":5,"on":"tract","own":false,"osm":"1525547280","name":"","class":"service","condo":"1N1E26CD  -80000"}]}
 {"tlid":"1N1E26DB  -14801","lanes":[{"lines":[[7651643.8,689637.8,7651543.8,689641.0]],"lots":5,"on":"tract","own":false,"osm":"443485836","name":"","class":"service"}]}
 {"tlid":"1N1E26DB  -15000","lanes":[{"lines":[[7651539.9,689516.0,7651639.9,689512.9]],"lots":5,"on":"tract","own":false,"osm":"443485836","name":"","class":"service"}]}
 {"tlid":"1N1E26DB  -15200","lanes":[{"lines":[[7651543.2,689621.0,7651540.7,689541.0]],"lots":5,"on":"tract","own":false,"osm":"443485836","name":"","class":"service"}]}
@@ -2310,9 +2310,9 @@
 {"tlid":"1N1E27AC  -02800","lanes":[{"lines":[[7646002.0,691261.3,7645999.0,691141.3]],"lots":3,"on":"tract","own":false,"osm":"403329303","name":"","class":"service"}]}
 {"tlid":"1N1E27AC  -03500","lanes":[{"lines":[[7646324.4,690952.6,7646454.4,690949.1]],"lots":1,"on":"tract","own":false,"osm":"403329309","name":"","class":"service"},{"lines":[[7646454.8,690964.1,7646536.3,690962.0]],"lots":1,"on":"tract","own":false,"osm":"403329309","name":"","class":"service"}]}
 {"tlid":"1N1E27AC  -03800","lanes":[{"lines":[[7646325.2,690982.6,7646455.1,690979.1]],"lots":2,"on":"tract","own":false,"osm":"403329309","name":"","class":"service"}]}
-{"tlid":"1N1E27AD  -05900","lanes":[{"lines":[[7647829.5,691756.6,7647828.4,691721.4]],"lots":5,"on":"tract","own":false,"osm":"885105705","name":"","class":"service"}]}
-{"tlid":"1N1E27AD  -06000","lanes":[{"lines":[[7647828.4,691721.4,7647827.2,691684.5]],"lots":5,"on":"tract","own":false,"osm":"885105705","name":"","class":"service"}]}
-{"tlid":"1N1E27AD  -06100","lanes":[{"lines":[[7647827.2,691684.5,7647826.0,691648.0]],"lots":5,"on":"tract","own":false,"osm":"885105705","name":"","class":"service"}]}
+{"tlid":"1N1E27AD  -05900","lanes":[{"lines":[[7647829.5,691756.6,7647828.4,691721.4]],"lots":5,"on":"tract","own":false,"osm":"885105705","name":"","class":"service","condo":"1N1E27AD  -70000"}]}
+{"tlid":"1N1E27AD  -06000","lanes":[{"lines":[[7647828.4,691721.4,7647827.2,691684.5]],"lots":5,"on":"tract","own":false,"osm":"885105705","name":"","class":"service","condo":"1N1E27AD  -70000"}]}
+{"tlid":"1N1E27AD  -06100","lanes":[{"lines":[[7647827.2,691684.5,7647826.0,691648.0]],"lots":5,"on":"tract","own":false,"osm":"885105705","name":"","class":"service","condo":"1N1E27AD  -70000"}]}
 {"tlid":"1N1E27AD  -08000","lanes":[{"lines":[[7647086.7,691680.2,7647186.7,691677.1]],"lots":1,"on":"tract","own":true,"osm":"619452892","name":"","class":"service"}]}
 {"tlid":"1N1E27AD  -17400","lanes":[{"lines":[[7648127.1,690896.1,7648122.5,690751.2]],"lots":3,"on":"tract","own":false,"osm":"462610300","name":"","class":"service"}]}
 {"tlid":"1N1E27AD  -17600","lanes":[{"lines":[[7648175.5,690844.6,7648177.1,690894.6]],"lots":3,"on":"tract","own":false,"osm":"462610300","name":"","class":"service"}]}
@@ -2349,18 +2349,18 @@
 {"tlid":"1N1E30D   -00600","lanes":[{"lines":[[7632281.4,690498.1,7632252.3,690494.3],[7632252.3,690494.3,7632184.6,690476.0]],"lots":1,"on":"tract","own":false,"osm":"1127812784","name":"Northwest Belgrave Avenue","class":"residential"}]}
 {"tlid":"1N1E30D   -00700","lanes":[{"lines":[[7632184.6,690476.0,7632083.3,690448.8]],"lots":1,"on":"tract","own":false,"osm":"1127812784","name":"Northwest Belgrave Avenue","class":"residential"}]}
 {"tlid":"1N1E31DC  -01000","lanes":[{"lines":[[7629677.5,683608.7,7629777.4,683605.8]],"lots":2,"on":"tract","own":false,"osm":"501381406","name":"","class":"service"},{"lines":[[7629777.4,683605.8,7629774.6,683505.8]],"lots":2,"on":"tract","own":false,"osm":"501381406","name":"","class":"service"}]}
-{"tlid":"1N1E32AD  -06100","lanes":[{"lines":[[7637299.6,686363.9,7637271.3,686241.8]],"lots":2,"on":"tract","own":false,"osm":"5510396","name":"","class":"service"}]}
+{"tlid":"1N1E32AD  -06100","lanes":[{"lines":[[7637299.6,686363.9,7637271.3,686241.8]],"lots":2,"on":"tract","own":false,"osm":"5510396","name":"","class":"service","condo":"1N1E32AD  -90000"}]}
 {"tlid":"1N1E32BD  -04900","lanes":[{"lines":[[7634982.8,685847.3,7634808.4,685749.4]],"lots":1,"on":"tract","own":true,"osm":"749692464","name":"","class":"service"}]}
 {"tlid":"1N1E33AB  -08100","lanes":[{"lines":[[7640689.0,687299.3,7640789.0,687299.2]],"lots":2,"on":"tract","own":false,"osm":"423989116","name":"","class":"service"}]}
 {"tlid":"1N1E33AB  -08300","lanes":[{"lines":[[7640689.0,687299.3,7640688.9,687202.3]],"lots":2,"on":"tract","own":false,"osm":"423989113","name":"","class":"service"}]}
-{"tlid":"1N1E33AB  -08700","lanes":[{"lines":[[7640429.2,687562.6,7640689.2,687562.3]],"lots":9,"on":"tract","own":false,"osm":"471665813","name":"","class":"service"}]}
-{"tlid":"1N1E33AB  -11100","lanes":[{"lines":[[7640529.8,688082.4,7640529.9,688182.4]],"lots":17,"on":"tract","own":false,"osm":"471666447","name":"","class":"service"}]}
+{"tlid":"1N1E33AB  -08700","lanes":[{"lines":[[7640429.2,687562.6,7640689.2,687562.3]],"lots":9,"on":"tract","own":false,"osm":"471665813","name":"","class":"service","condo":"1N1E33AB  -90000"}]}
+{"tlid":"1N1E33AB  -11100","lanes":[{"lines":[[7640529.8,688082.4,7640529.9,688182.4]],"lots":17,"on":"tract","own":false,"osm":"471666447","name":"","class":"service","condo":"1N1E33AB  -80000"}]}
 {"tlid":"1N1E33AC  -00600","lanes":[{"lines":[[7641468.2,686521.5,7641468.3,686621.5]],"lots":1,"on":"tract","own":true,"osm":"419052351","name":"","class":"service"}]}
 {"tlid":"1N1E33AC  -00800","lanes":[{"lines":[[7641428.3,686621.6,7641428.2,686561.6]],"lots":1,"on":"tract","own":true,"osm":"419052351","name":"","class":"service"}]}
 {"tlid":"1N1E33AC  -08700","lanes":[{"lines":[[7640687.7,686002.3,7640687.8,686102.3]],"lots":14,"on":"tract","own":false,"osm":"372775212","name":"","class":"service"}]}
-{"tlid":"1N1E33AC  -08900","lanes":[{"lines":[[7640527.8,686102.4,7640527.7,686002.4]],"lots":12,"on":"tract","own":false,"osm":"372775214","name":"","class":"service"}]}
+{"tlid":"1N1E33AC  -08900","lanes":[{"lines":[[7640527.8,686102.4,7640527.7,686002.4]],"lots":12,"on":"tract","own":false,"osm":"372775214","name":"","class":"service","condo":"1N1E33AC  -60000"}]}
 {"tlid":"1N1E33AC  -10500","lanes":[{"lines":[[7640598.2,686522.4,7640518.2,686522.5]],"lots":4,"on":"tract","own":false,"osm":"369463303","name":"","class":"service"}]}
-{"tlid":"1N1E33AC  -10700","lanes":[{"lines":[[7640538.2,686522.4,7640538.1,686422.4]],"lots":4,"on":"tract","own":false,"osm":"369463303","name":"","class":"service"}]}
+{"tlid":"1N1E33AC  -10700","lanes":[{"lines":[[7640538.2,686522.4,7640538.1,686422.4]],"lots":4,"on":"tract","own":false,"osm":"369463303","name":"","class":"service","condo":"1N1E33AC  -50000"}]}
 {"tlid":"1N1E33BA  -00102","lanes":[{"lines":[[7640069.9,688212.9,7640269.9,688212.7]],"lots":2,"on":"lot","own":false,"osm":"1302944449","name":"Northwest Quimby Street","class":"service"}]}
 {"tlid":"1N1E33BA  -00105","lanes":[{"lines":[[7640269.9,688212.7,7640069.9,688212.9]],"lots":1,"on":"tract","own":false,"osm":"1302944449","name":"Northwest Quimby Street","class":"service"},{"lines":[[7640069.9,688242.9,7640039.9,688242.9]],"lots":1,"on":"lot","own":true,"osm":"1302944449","name":"Northwest Quimby Street","class":"service"}]}
 {"tlid":"1N1E33BA  -01400","lanes":[{"lines":[[7639959.2,687563.0,7639909.2,687563.1]],"lots":1,"on":"tract","own":false,"osm":"1072487081","name":"","class":"service"}]}
@@ -2372,11 +2372,11 @@
 {"tlid":"1N1E33BA  -50000","lanes":[{"lines":[[7640169.2,687562.8,7640069.2,687562.9]],"lots":1,"on":"tract","own":false,"osm":"471665803","name":"","class":"service"}]}
 {"tlid":"1N1E33BC  -12300","lanes":[{"lines":[[7638448.5,686784.5,7638448.6,686884.5]],"lots":4,"on":"tract","own":false,"osm":"371532417","name":"","class":"service"}]}
 {"tlid":"1N1E33BD  -07800","lanes":[{"lines":[[7639437.6,685903.5,7639437.7,686003.5]],"lots":2,"on":"tract","own":false,"osm":"377384107","name":"","class":"service"}]}
-{"tlid":"1N1E33BD  -09900","lanes":[{"lines":[[7639518.0,686263.4,7639517.8,686163.4]],"lots":10,"on":"tract","own":false,"osm":"374781034","name":"","class":"service"}]}
+{"tlid":"1N1E33BD  -09900","lanes":[{"lines":[[7639518.0,686263.4,7639517.8,686163.4]],"lots":10,"on":"tract","own":false,"osm":"374781034","name":"","class":"service","condo":"1N1E33BD  -90000"}]}
 {"tlid":"1N1E33BD  -11500","lanes":[{"lines":[[7639548.2,686523.4,7639648.2,686523.3]],"lots":1,"on":"tract","own":true,"osm":"1330311260","name":"","class":"service"}]}
 {"tlid":"1N1E33BD  -14100","lanes":[{"lines":[[7639078.3,686623.9,7639078.2,686523.9]],"lots":1,"on":"tract","own":true,"osm":"374381735","name":"","class":"service"}]}
 {"tlid":"1N1E33BD  -14400","lanes":[{"lines":[[7639128.3,686573.8,7639228.3,686573.7]],"lots":1,"on":"tract","own":false,"osm":"374381736","name":"","class":"service"}]}
-{"tlid":"1N1E33BD  -16900","lanes":[{"lines":[[7639127.5,685843.8,7639127.4,685743.8]],"lots":2,"on":"tract","own":false,"osm":"940247671","name":"","class":"service"}]}
+{"tlid":"1N1E33BD  -16900","lanes":[{"lines":[[7639127.5,685843.8,7639127.4,685743.8]],"lots":2,"on":"tract","own":false,"osm":"940247671","name":"","class":"service","condo":"1N1E33BD  -40000"}]}
 {"tlid":"1N1E33CA  -01900","lanes":[{"lines":[[7639227.2,685533.7,7639127.2,685533.8]],"lots":1,"on":"tract","own":true,"osm":"376173374","name":"","class":"service"}]}
 {"tlid":"1N1E33CA  -02100","lanes":[{"lines":[[7639147.2,685483.8,7639227.2,685483.7]],"lots":1,"on":"tract","own":true,"osm":"376173374","name":"","class":"service"}]}
 {"tlid":"1N1E33CA  -05400","lanes":[{"lines":[[7639366.2,684561.5,7639355.7,684648.8]],"lots":2,"on":"tract","own":false,"osm":"370139255","name":"","class":"service"}]}
@@ -2389,7 +2389,7 @@
 {"tlid":"1N1E33CD  -01900","lanes":[{"lines":[[7639647.2,684026.4,7639648.1,684262.6]],"lots":1,"on":"tract","own":true,"osm":"379694854","name":"","class":"service"}]}
 {"tlid":"1N1E33CD  -04500","lanes":[{"lines":[[7639291.4,683670.5,7639294.6,683770.5]],"lots":7,"on":"tract","own":false,"osm":"504284826","name":"","class":"service"}]}
 {"tlid":"1N1E33CD  -07200","lanes":[{"lines":[[7639211.9,682982.1,7639235.3,683039.3]],"lots":1,"on":"tract","own":false,"osm":"511182215","name":"","class":"service"}]}
-{"tlid":"1N1E33CD  -08300","lanes":[{"lines":[[7639693.9,683298.8,7639654.1,683202.3]],"lots":13,"on":"tract","own":false,"osm":"509517443","name":"","class":"service"}]}
+{"tlid":"1N1E33CD  -08300","lanes":[{"lines":[[7639693.9,683298.8,7639654.1,683202.3]],"lots":13,"on":"tract","own":false,"osm":"509517443","name":"","class":"service","condo":"1N1E33CD  -90000"}]}
 {"tlid":"1N1E33DB  -00100","lanes":[{"lines":[[7641467.2,685481.5,7641467.3,685581.5]],"lots":1,"on":"tract","own":true,"osm":"369939731","name":"","class":"service"}]}
 {"tlid":"1N1E33DB  -00500","lanes":[{"lines":[[7641417.3,685581.6,7641417.2,685481.6]],"lots":1,"on":"tract","own":true,"osm":"369939731","name":"","class":"service"}]}
 {"tlid":"1N1E33DC  -04100","lanes":[{"lines":[[7641453.1,683360.0,7641545.4,683322.0]],"lots":2,"on":"tract","own":false,"osm":"527181952","name":"","class":"service"}]}
@@ -2408,8 +2408,8 @@
 {"tlid":"1N1E34AB  -01400","lanes":[{"lines":[[7646549.3,687531.0,7646645.5,687402.4]],"lots":1,"on":"lot","own":true,"osm":"5538892","name":"North Winner's Circle","class":"living_street"}]}
 {"tlid":"1N1E34AD  -01400","lanes":[{"lines":[[7646992.9,686499.2,7646956.0,686500.4]],"lots":2,"on":"tract","own":false,"osm":"517101250","name":"","class":"service"}]}
 {"tlid":"1N1E34CA  -01400","lanes":[{"lines":[[7644647.2,685478.4,7644747.2,685478.3]],"lots":1,"on":"tract","own":true,"osm":"1168905453","name":"","class":"service"}]}
-{"tlid":"1N1E35AA  -00700","lanes":[{"lines":[[7652717.3,687794.9,7652720.4,687894.9]],"lots":3,"on":"tract","own":false,"osm":"1485042853","name":"","class":"service"}]}
-{"tlid":"1N1E35AB  -70000","lanes":[{"lines":[[7651728.1,687205.6,7651731.2,687305.5]],"lots":45,"on":"tract","own":false,"osm":"864999626","name":"","class":"service"}]}
+{"tlid":"1N1E35AA  -00700","lanes":[{"lines":[[7652717.3,687794.9,7652720.4,687894.9]],"lots":3,"on":"tract","own":false,"osm":"1485042853","name":"","class":"service","condo":"1N1E35AA  -60000"}]}
+{"tlid":"1N1E35AB  -70000","lanes":[{"lines":[[7651728.1,687205.6,7651731.2,687305.5]],"lots":45,"on":"tract","own":false,"osm":"864999626","name":"","class":"service","condo":"1N1E35AB  -90000"}]}
 {"tlid":"1N1E35BC  -00200","lanes":[{"lines":[[7649463.6,686451.6,7649013.5,686465.8]],"lots":4,"on":"lot","own":false,"osm":"119496809","name":"Northeast Pacific Street","class":"service"}]}
 {"tlid":"1N1E35BC  -00400","lanes":[{"lines":[[7648943.6,686467.9,7648743.7,686474.2]],"lots":1,"on":"tract","own":false,"osm":"217693826","name":"Northeast Pacific Street","class":"service"}]}
 {"tlid":"1N1E35BC  -01500","lanes":[{"lines":[[7649013.5,686465.8,7649103.5,686462.9]],"lots":3,"on":"lot","own":false,"osm":"119496809","name":"Northeast Pacific Street","class":"service"}]}
@@ -2876,8 +2876,8 @@
 {"tlid":"1N236DD06800","lanes":[{"lines":[[7594429.1,685323.8,7594356.3,685326.1]],"lots":2,"on":"tract","own":false,"osm":"159256434","name":"Northeast Wandering Lane","class":"service"},{"lines":[[7594347.6,685319.8,7594340.8,685127.3]],"lots":6,"on":"lot","own":false,"osm":"159256432","name":"Northeast Bluehill Lane","class":"service"}]}
 {"tlid":"1N236DD07000","lanes":[{"lines":[[7594523.1,685311.5,7594475.3,685313.1]],"lots":2,"on":"lot","own":false,"osm":"159256433","name":"Northeast Archwood Lane","class":"service"}]}
 {"tlid":"1N2E17CD  -02000","lanes":[{"lines":[[7666325.4,698347.2,7666249.1,698232.1]],"lots":1,"on":"tract","own":true,"osm":"463019778","name":"","class":"service"}]}
-{"tlid":"1N2E18CB  -05200","lanes":[{"lines":[[7659252.1,699917.9,7659256.5,700082.3]],"lots":1,"on":"tract","own":false,"osm":"1423085943","name":"","class":"service"}]}
-{"tlid":"1N2E18CC  -70000","lanes":[{"lines":[[7659313.1,699493.1,7659143.2,699497.7]],"lots":7,"on":"tract","own":false,"osm":"1409934916","name":"","class":"service"}]}
+{"tlid":"1N2E18CB  -05200","lanes":[{"lines":[[7659252.1,699917.9,7659256.5,700082.3]],"lots":1,"on":"tract","own":false,"osm":"1423085943","name":"","class":"service","condo":"1N2E18CB  -90000"}]}
+{"tlid":"1N2E18CC  -70000","lanes":[{"lines":[[7659313.1,699493.1,7659143.2,699497.7]],"lots":7,"on":"tract","own":false,"osm":"1409934916","name":"","class":"service","condo":"1N2E18CC  -60000"}]}
 {"tlid":"1N2E18CC  -80000","lanes":[{"lines":[[7660678.2,698942.9,7660664.4,698404.3]],"lots":1,"on":"tract","own":false,"osm":"5515552","name":"","class":"service"}]}
 {"tlid":"1N2E18DD  -09400","lanes":[{"lines":[[7663716.9,699013.0,7663635.8,699014.9]],"lots":4,"on":"tract","own":false,"osm":"918613817","name":"","class":"service"}]}
 {"tlid":"1N2E19AB  -00400","lanes":[{"lines":[[7662859.5,698253.1,7662838.5,697630.7]],"lots":2,"on":"tract","own":false,"osm":"117316823","name":"","class":"service"}]}
@@ -2893,11 +2893,11 @@
 {"tlid":"1N2E19BD  -08207","lanes":[{"lines":[[7661031.6,696371.8,7661029.4,696307.3]],"lots":17,"on":"tract","own":false,"osm":"980411453","name":"","class":"service"}]}
 {"tlid":"1N2E19BD  -08208","lanes":[{"lines":[[7661029.4,696307.3,7661027.6,696257.3]],"lots":18,"on":"tract","own":false,"osm":"980411453","name":"","class":"service"}]}
 {"tlid":"1N2E19BD  -08400","lanes":[{"lines":[[7661137.5,696253.7,7661145.8,696489.0]],"lots":2,"on":"tract","own":false,"osm":"758922721","name":"","class":"service"}]}
-{"tlid":"1N2E19BD  -12500","lanes":[{"lines":[[7660632.7,695981.2,7660472.8,695986.4]],"lots":11,"on":"tract","own":false,"osm":"915623392","name":"","class":"service"}]}
+{"tlid":"1N2E19BD  -12500","lanes":[{"lines":[[7660632.7,695981.2,7660472.8,695986.4]],"lots":11,"on":"tract","own":false,"osm":"915623392","name":"","class":"service","condo":"1N2E19BD  -70000"}]}
 {"tlid":"1N2E19CB  -15800","lanes":[{"lines":[[7659183.0,694549.1,7659248.0,694547.0]],"lots":2,"on":"lot","own":false,"osm":"1487726970","name":"Northeast Shaver Court","class":"service"}]}
 {"tlid":"1N2E19CC  -16802","lanes":[{"lines":[[7659509.0,693286.5,7659541.8,693285.4]],"lots":7,"on":"tract","own":false,"osm":"1487726960","name":"","class":"service"}]}
 {"tlid":"1N2E19CC  -16811","lanes":[{"lines":[[7659570.2,693299.5,7659509.3,693301.5]],"lots":7,"on":"tract","own":false,"osm":"1487726960","name":"","class":"service"}]}
-{"tlid":"1N2E19DA  -07200","lanes":[{"lines":[[7663512.2,694501.7,7663508.5,694401.8]],"lots":5,"on":"tract","own":false,"osm":"808520529","name":"","class":"service"}]}
+{"tlid":"1N2E19DA  -07200","lanes":[{"lines":[[7663512.2,694501.7,7663508.5,694401.8]],"lots":5,"on":"tract","own":false,"osm":"808520529","name":"","class":"service","condo":"1N2E19DA  -90000"}]}
 {"tlid":"1N2E19DA  -11502","lanes":[{"lines":[[7663767.4,695432.6,7663765.8,695495.2]],"lots":2,"on":"tract","own":false,"osm":"249836926","name":"","class":"service"},{"lines":[[7663732.7,695496.3,7663735.9,695584.9]],"lots":2,"on":"tract","own":false,"osm":"249836922","name":"","class":"service"}]}
 {"tlid":"1N2E19DA  -11503","lanes":[{"lines":[[7663600.6,695489.3,7663766.1,695483.8]],"lots":3,"on":"tract","own":false,"osm":"249836925","name":"","class":"service"}]}
 {"tlid":"1N2E19DD  -07600","lanes":[{"lines":[[7663104.7,693285.9,7663108.4,693385.8]],"lots":1,"on":"tract","own":true,"osm":"1422530603","name":"","class":"service"}]}
@@ -2916,7 +2916,7 @@
 {"tlid":"1N2E22BC  -04200","lanes":[{"lines":[[7675736.3,696416.9,7675686.3,696418.2]],"lots":1,"on":"tract","own":true,"osm":"1524125706","name":"","class":"service"}]}
 {"tlid":"1N2E22BC  -04300","lanes":[{"lines":[[7675686.3,696418.2,7675636.4,696419.5]],"lots":1,"on":"tract","own":true,"osm":"1524125706","name":"","class":"service"}]}
 {"tlid":"1N2E22CC  -07400","lanes":[{"lines":[[7675261.1,693153.6,7675264.4,693278.5]],"lots":4,"on":"tract","own":false,"osm":"749435835","name":"","class":"service"}]}
-{"tlid":"1N2E22CD  -07200","lanes":[{"lines":[[7676480.0,692717.4,7676486.0,692946.6]],"lots":6,"on":"tract","own":false,"osm":"1390820420","name":"","class":"service"}]}
+{"tlid":"1N2E22CD  -07200","lanes":[{"lines":[[7676480.0,692717.4,7676486.0,692946.6]],"lots":6,"on":"tract","own":false,"osm":"1390820420","name":"","class":"service","condo":"1N2E22CD  -90000"}]}
 {"tlid":"1N2E22CD  -TR-A","lanes":[{"lines":[[7676362.2,693483.1,7676346.5,693472.0],[7676346.5,693472.0,7676340.2,693464.8]],"lots":5,"on":"lot","own":false,"osm":"5535749","name":"Northeast 107th Place","class":"service"},{"lines":[[7676331.5,693447.7,7676328.6,693428.8],[7676328.6,693428.8,7676329.5,693310.8]],"lots":5,"on":"lot","own":false,"osm":"5535749","name":"Northeast 107th Place","class":"service"}]}
 {"tlid":"1N2E22DA  -01000","lanes":[{"lines":[[7679492.2,694625.3,7680026.2,694610.6]],"lots":2,"on":"tract","own":false,"osm":"142530937","name":"","class":"service"}]}
 {"tlid":"1N2E22DA  -01100","lanes":[{"lines":[[7679914.8,694289.7,7679904.1,693862.0]],"lots":2,"on":"tract","own":false,"osm":"142530945","name":"","class":"service"}]}
@@ -2924,7 +2924,7 @@
 {"tlid":"1N2E22DD  -00600","lanes":[{"lines":[[7679608.9,693190.6,7680202.8,693178.3]],"lots":1,"on":"tract","own":false,"osm":"672522612","name":"","class":"service"}]}
 {"tlid":"1N2E23CA  -00300","lanes":[{"lines":[[7682471.9,695028.0,7682327.4,695068.4]],"lots":1,"on":"tract","own":false,"osm":"619320787","name":"","class":"service"}]}
 {"tlid":"1N2E23CC  -01600","lanes":[{"lines":[[7680275.3,692685.6,7680425.7,692683.2]],"lots":1,"on":"tract","own":true,"osm":"463517132","name":"","class":"service"}]}
-{"tlid":"1N2E25AA  -00300","lanes":[{"lines":[[7689982.0,691898.4,7690750.8,691875.6]],"lots":3,"on":"tract","own":false,"osm":"154246315","name":"","class":"service"}]}
+{"tlid":"1N2E25AA  -00300","lanes":[{"lines":[[7689982.0,691898.4,7690750.8,691875.6]],"lots":3,"on":"tract","own":false,"osm":"154246315","name":"","class":"service","condo":"1N2E25AA  -90000"}]}
 {"tlid":"1N2E25BA  -00818","lanes":[{"lines":[[7687487.1,692300.7,7687537.2,692299.3]],"lots":5,"on":"tract","own":false,"osm":"763555950","name":"","class":"service"}]}
 {"tlid":"1N2E25BA  -00825","lanes":[{"lines":[[7687539.4,692323.2,7687487.9,692324.7]],"lots":5,"on":"tract","own":false,"osm":"763555950","name":"","class":"service"}]}
 {"tlid":"1N2E25BA  -00826","lanes":[{"lines":[[7687449.4,692308.0,7687380.1,692310.1]],"lots":1,"on":"tract","own":true,"osm":"915944913","name":"Northeast 149th Avenue","class":"service"}]}
@@ -2937,8 +2937,8 @@
 {"tlid":"1N2E25CC  -07502","lanes":[{"lines":[[7685905.8,687321.2,7685897.2,687148.7]],"lots":1,"on":"tract","own":false,"osm":"763288775","name":"","class":"service"}]}
 {"tlid":"1N2E25DD  -03800","lanes":[{"lines":[[7690524.8,688192.8,7690522.0,688114.0],[7690522.0,688114.0,7690519.0,688104.2]],"lots":3,"on":"tract","own":false,"osm":"619031351","name":"","class":"service"}]}
 {"tlid":"1N2E25DD  -04200","lanes":[{"lines":[[7690546.8,688106.9,7690548.8,688192.3]],"lots":3,"on":"tract","own":false,"osm":"619031351","name":"","class":"service"}]}
-{"tlid":"1N2E27AC  -00501","lanes":[{"lines":[[7678527.5,691081.4,7678531.2,691200.1]],"lots":2,"on":"tract","own":false,"osm":"1516632047","name":"","class":"service"}]}
-{"tlid":"1N2E27AC  -00601","lanes":[{"lines":[[7678517.2,691200.4,7678513.5,691082.5]],"lots":2,"on":"tract","own":false,"osm":"1516632047","name":"","class":"service"},{"lines":[[7678513.5,691082.5,7678430.0,691084.5]],"lots":2,"on":"tract","own":false,"osm":"1516632047","name":"","class":"service"}]}
+{"tlid":"1N2E27AC  -00501","lanes":[{"lines":[[7678527.5,691081.4,7678531.2,691200.1]],"lots":2,"on":"tract","own":false,"osm":"1516632047","name":"","class":"service","condo":"1N2E27AC  -80000"}]}
+{"tlid":"1N2E27AC  -00601","lanes":[{"lines":[[7678517.2,691200.4,7678513.5,691082.5]],"lots":2,"on":"tract","own":false,"osm":"1516632047","name":"","class":"service","condo":"1N2E27AC  -80000"},{"lines":[[7678513.5,691082.5,7678430.0,691084.5]],"lots":2,"on":"tract","own":false,"osm":"1516632047","name":"","class":"service","condo":"1N2E27AC  -80000"}]}
 {"tlid":"1N2E27AC  -05700","lanes":[{"lines":[[7677634.4,690589.5,7677636.5,690658.5]],"lots":1,"on":"tract","own":false,"osm":"1516632032","name":"","class":"service"}]}
 {"tlid":"1N2E27AC  -09103","lanes":[{"lines":[[7677625.7,690151.8,7677718.1,690149.7]],"lots":2,"on":"tract","own":false,"osm":"1516632034","name":"","class":"service"}]}
 {"tlid":"1N2E27AC  -80000","lanes":[{"lines":[[7678531.2,691200.1,7678525.1,691006.3]],"lots":2,"on":"tract","own":false,"osm":"1516632047","name":"","class":"service"}]}
@@ -2998,21 +2998,21 @@
 {"tlid":"1N2E32DD  -13800","lanes":[{"lines":[[7668620.1,682382.9,7668527.7,682386.2]],"lots":3,"on":"tract","own":false,"osm":"609347883","name":"","class":"service"}]}
 {"tlid":"1N2E33AA  -01200","lanes":[{"lines":[[7673428.2,686317.4,7673382.2,686510.6]],"lots":1,"on":"lot","own":true,"osm":"606527414","name":"Gateway Transit Center","class":"service"}]}
 {"tlid":"1N2E33AD  -03100","lanes":[{"lines":[[7674015.4,684966.9,7673897.3,684970.9]],"lots":4,"on":"tract","own":false,"osm":"463529953","name":"","class":"service"},{"lines":[[7673897.3,684970.9,7673895.0,684904.1]],"lots":3,"on":"tract","own":false,"osm":"463529952","name":"","class":"service"}]}
-{"tlid":"1N2E33BD  -05000","lanes":[{"lines":[[7671512.2,685088.1,7671514.2,685141.6]],"lots":6,"on":"tract","own":false,"osm":"1240964483","name":"","class":"service"}]}
+{"tlid":"1N2E33BD  -05000","lanes":[{"lines":[[7671512.2,685088.1,7671514.2,685141.6]],"lots":6,"on":"tract","own":false,"osm":"1240964483","name":"","class":"service","condo":"1N2E33BD  -80000"}]}
 {"tlid":"1N2E33BD  -80002","lanes":[{"lines":[[7671500.8,685134.6,7671505.7,685242.2]],"lots":6,"on":"tract","own":false,"osm":"1240964483","name":"","class":"service"},{"lines":[[7671505.7,685242.2,7671469.7,685243.5]],"lots":4,"on":"tract","own":false,"osm":"1240964482","name":"","class":"service"}]}
 {"tlid":"1N2E33DB  -06401","lanes":[{"lines":[[7671959.7,683605.0,7672009.7,683603.2]],"lots":1,"on":"tract","own":false,"osm":"169171831","name":"","class":"service"}]}
 {"tlid":"1N2E34AB  -03500","lanes":[{"lines":[[7678339.3,687186.8,7678336.3,687112.4]],"lots":1,"on":"tract","own":true,"osm":"1192103242","name":"","class":"service"}]}
 {"tlid":"1N2E34AC  -08000","lanes":[{"lines":[[7677614.4,685043.9,7677474.0,685046.9]],"lots":2,"on":"tract","own":false,"osm":"703878571","name":"","class":"service"}]}
 {"tlid":"1N2E34AD  -01000","lanes":[{"lines":[[7679585.7,684607.3,7679591.7,684768.7]],"lots":3,"on":"tract","own":false,"osm":"463512487","name":"","class":"service"}]}
-{"tlid":"1N2E34CA  -09700","lanes":[{"lines":[[7676576.6,683708.3,7676396.6,683712.8]],"lots":4,"on":"tract","own":false,"osm":"866502727","name":"","class":"service"}]}
-{"tlid":"1N2E34CA  -10200","lanes":[{"lines":[[7676439.6,683352.1,7676448.3,683525.6]],"lots":2,"on":"tract","own":false,"osm":"829677561","name":"","class":"service"}]}
-{"tlid":"1N2E34CA  -13500","lanes":[{"lines":[[7676614.5,683420.1,7676725.9,683416.2]],"lots":6,"on":"tract","own":false,"osm":"917679444","name":"","class":"service"},{"lines":[[7676725.9,683416.2,7676722.9,683336.7]],"lots":2,"on":"tract","own":false,"osm":"1391028915","name":"","class":"service"}]}
-{"tlid":"1N2E34CA  -70000","lanes":[{"lines":[[7676725.9,683416.2,7676875.5,683410.8]],"lots":6,"on":"tract","own":false,"osm":"917679444","name":"","class":"service"}]}
+{"tlid":"1N2E34CA  -09700","lanes":[{"lines":[[7676576.6,683708.3,7676396.6,683712.8]],"lots":4,"on":"tract","own":false,"osm":"866502727","name":"","class":"service","condo":"1N2E34CA  -80000"}]}
+{"tlid":"1N2E34CA  -10200","lanes":[{"lines":[[7676439.6,683352.1,7676448.3,683525.6]],"lots":2,"on":"tract","own":false,"osm":"829677561","name":"","class":"service","condo":"1N2E34CA  -90000"}]}
+{"tlid":"1N2E34CA  -13500","lanes":[{"lines":[[7676614.5,683420.1,7676725.9,683416.2]],"lots":6,"on":"tract","own":false,"osm":"917679444","name":"","class":"service","condo":"1N2E34CA  -90000"},{"lines":[[7676725.9,683416.2,7676722.9,683336.7]],"lots":2,"on":"tract","own":false,"osm":"1391028915","name":"","class":"service"}]}
+{"tlid":"1N2E34CA  -70000","lanes":[{"lines":[[7676725.9,683416.2,7676875.5,683410.8]],"lots":6,"on":"tract","own":false,"osm":"917679444","name":"","class":"service","condo":"1N2E34CA  -90000"}]}
 {"tlid":"1N2E34CB  -12400","lanes":[{"lines":[[7675414.7,683393.6,7675426.4,683641.7]],"lots":1,"on":"tract","own":true,"osm":"1453327077","name":"","class":"service"}]}
 {"tlid":"1N2E34CC  -00703","lanes":[{"lines":[[7675037.8,682365.0,7674667.2,682378.6]],"lots":2,"on":"tract","own":false,"osm":"600143062","name":"","class":"service"}]}
 {"tlid":"1N2E34CC  -01900","lanes":[{"lines":[[7674740.2,682229.8,7675030.2,682217.9]],"lots":4,"on":"tract","own":false,"osm":"398448765","name":"","class":"service"}]}
 {"tlid":"1N2E34CD  -10000","lanes":[{"lines":[[7676133.9,682144.6,7676199.1,682141.4]],"lots":2,"on":"tract","own":false,"osm":"1390558092","name":"","class":"service"}]}
-{"tlid":"1N2E34CD  -11800","lanes":[{"lines":[[7675992.7,683133.8,7675999.8,683262.4]],"lots":5,"on":"tract","own":false,"osm":"125402963","name":"","class":"service"}]}
+{"tlid":"1N2E34CD  -11800","lanes":[{"lines":[[7675992.7,683133.8,7675999.8,683262.4]],"lots":5,"on":"tract","own":false,"osm":"125402963","name":"","class":"service","condo":"1N2E34CD  -90000"}]}
 {"tlid":"1N2E34DA  -08800","lanes":[{"lines":[[7679690.5,683341.6,7679692.8,683417.6]],"lots":1,"on":"tract","own":false,"osm":"763070315","name":"","class":"service"}]}
 {"tlid":"1N2E35BD  -04600","lanes":[{"lines":[[7682248.2,684570.9,7682252.7,684696.8]],"lots":2,"on":"tract","own":false,"osm":"154247972","name":"","class":"service"}]}
 {"tlid":"1N2E35BD  -04800","lanes":[{"lines":[[7682259.8,684697.1,7682262.3,684767.2]],"lots":2,"on":"tract","own":false,"osm":"154247972","name":"","class":"service"}]}
@@ -3022,12 +3022,12 @@
 {"tlid":"1N2E35CC  -05100","lanes":[{"lines":[[7680126.3,682686.6,7680121.9,682574.5]],"lots":3,"on":"tract","own":false,"osm":"749718531","name":"","class":"service"}]}
 {"tlid":"1N2E35CC  -05300","lanes":[{"lines":[[7680147.9,682574.2,7680152.0,682679.9]],"lots":3,"on":"tract","own":false,"osm":"749718531","name":"","class":"service"}]}
 {"tlid":"1N2E35CD  -80000","lanes":[{"lines":[[7681592.0,682234.2,7681397.0,682237.4]],"lots":1,"on":"tract","own":false,"osm":"1220389680","name":"","class":"service"}]}
-{"tlid":"1N2E35CD  -90000","lanes":[{"lines":[[7681397.0,682237.4,7681592.0,682234.2]],"lots":1,"on":"tract","own":false,"osm":"1220389680","name":"","class":"service"}]}
+{"tlid":"1N2E35CD  -90000","lanes":[{"lines":[[7681397.0,682237.4,7681592.0,682234.2]],"lots":1,"on":"tract","own":false,"osm":"1220389680","name":"","class":"service","condo":"1N2E35CD  -80000"}]}
 {"tlid":"1N2E35DB  -07100","lanes":[{"lines":[[7683054.9,683500.8,7682899.9,683502.6]],"lots":1,"on":"tract","own":false,"osm":"749485701","name":"","class":"service"}]}
 {"tlid":"1N2E35DB  -07200","lanes":[{"lines":[[7683209.8,683499.0,7683054.9,683500.8]],"lots":1,"on":"tract","own":false,"osm":"749485701","name":"","class":"service"}]}
-{"tlid":"1N2E35DD  -00200","lanes":[{"lines":[[7684856.6,682828.3,7685166.5,682822.2]],"lots":1,"on":"tract","own":true,"osm":"496231840","name":"","class":"service"}]}
-{"tlid":"1N2E35DD  -05100","lanes":[{"lines":[[7684191.8,682702.0,7684501.7,682695.5]],"lots":8,"on":"tract","own":false,"osm":"1220385693","name":"","class":"service"}]}
-{"tlid":"1N2E36AA  -00100","lanes":[{"lines":[[7690661.0,686789.6,7690586.9,686791.2]],"lots":9,"on":"tract","own":false,"osm":"913007684","name":"","class":"service"}]}
+{"tlid":"1N2E35DD  -00200","lanes":[{"lines":[[7684856.6,682828.3,7685166.5,682822.2]],"lots":1,"on":"tract","own":true,"osm":"496231840","name":"","class":"service","condo":"1N2E35DD  -90000"}]}
+{"tlid":"1N2E35DD  -05100","lanes":[{"lines":[[7684191.8,682702.0,7684501.7,682695.5]],"lots":8,"on":"tract","own":false,"osm":"1220385693","name":"","class":"service","condo":"1N2E35DD  -80000"}]}
+{"tlid":"1N2E36AA  -00100","lanes":[{"lines":[[7690661.0,686789.6,7690586.9,686791.2]],"lots":9,"on":"tract","own":false,"osm":"913007684","name":"","class":"service","condo":"1N2E36AA  -90000"}]}
 {"tlid":"1N2E36AA  -01200","lanes":[{"lines":[[7690642.6,686378.4,7690473.2,686392.7]],"lots":1,"on":"lot","own":true,"osm":"749414932","name":"","class":"service"}]}
 {"tlid":"1N2E36AA  -90000","lanes":[{"lines":[[7690483.2,686643.9,7690486.9,686793.4]],"lots":1,"on":"lot","own":true,"osm":"795944384","name":"","class":"service"}]}
 {"tlid":"1N2E36AB  -07600","lanes":[{"lines":[[7688334.6,686848.0,7688336.8,686997.5]],"lots":1,"on":"tract","own":false,"osm":"856768278","name":"","class":"service"}]}
@@ -3040,9 +3040,9 @@
 {"tlid":"1N2E36CA  -00500","lanes":[{"lines":[[7687642.5,684384.6,7687638.2,684269.7]],"lots":1,"on":"tract","own":false,"osm":"761157065","name":"","class":"service"}]}
 {"tlid":"1N2E36CA  -00600","lanes":[{"lines":[[7687542.8,684106.9,7687871.1,684096.7]],"lots":1,"on":"tract","own":false,"osm":"761157063","name":"","class":"service"}]}
 {"tlid":"1N2E36CB  -01600","lanes":[{"lines":[[7686486.2,683504.1,7686344.4,683508.5]],"lots":1,"on":"tract","own":true,"osm":"900782350","name":"","class":"service"}]}
-{"tlid":"1N2E36CB  -07700","lanes":[{"lines":[[7685394.8,683329.1,7685494.6,683326.2]],"lots":2,"on":"tract","own":false,"osm":"761147237","name":"","class":"service"}]}
-{"tlid":"1N2E36CB  -07800","lanes":[{"lines":[[7685324.8,683331.2,7685394.8,683329.1]],"lots":2,"on":"tract","own":false,"osm":"761147237","name":"","class":"service"}]}
-{"tlid":"1N2E36CC  -03000","lanes":[{"lines":[[7685914.8,682809.7,7685918.3,682909.1]],"lots":6,"on":"tract","own":false,"osm":"496231845","name":"","class":"service"}]}
+{"tlid":"1N2E36CB  -07700","lanes":[{"lines":[[7685394.8,683329.1,7685494.6,683326.2]],"lots":2,"on":"tract","own":false,"osm":"761147237","name":"","class":"service","condo":"1N2E36CB  -70000"}]}
+{"tlid":"1N2E36CB  -07800","lanes":[{"lines":[[7685324.8,683331.2,7685394.8,683329.1]],"lots":2,"on":"tract","own":false,"osm":"761147237","name":"","class":"service","condo":"1N2E36CB  -70000"}]}
+{"tlid":"1N2E36CC  -03000","lanes":[{"lines":[[7685914.8,682809.7,7685918.3,682909.1]],"lots":6,"on":"tract","own":false,"osm":"496231845","name":"","class":"service","condo":"1N2E36CC  -80000"}]}
 {"tlid":"1N2E36CC  -05501","lanes":[{"lines":[[7685400.7,682537.1,7685461.5,682535.9]],"lots":4,"on":"tract","own":false,"osm":"496231841","name":"","class":"service"}]}
 {"tlid":"1N2E36CC  -05502","lanes":[{"lines":[[7685319.8,682538.7,7685400.7,682537.1]],"lots":3,"on":"tract","own":false,"osm":"496231841","name":"","class":"service"}]}
 {"tlid":"1N2E36CC  -05503","lanes":[{"lines":[[7685162.6,682541.8,7685319.8,682538.7]],"lots":3,"on":"tract","own":false,"osm":"496231841","name":"","class":"service"}]}
@@ -7292,7 +7292,7 @@
 {"tlid":"1S1E08DD  -13300","lanes":[{"lines":[[7636361.7,672849.1,7636237.1,672772.1]],"lots":1,"on":"tract","own":false,"osm":"315260257","name":"","class":"service"}]}
 {"tlid":"1S1E08DD  -13900","lanes":[{"lines":[[7636467.7,672940.7,7636390.6,672876.9]],"lots":1,"on":"tract","own":false,"osm":"171968115","name":"","class":"service"}]}
 {"tlid":"1S1E09    -00600","lanes":[{"lines":[[7641535.9,676533.4,7641503.0,676191.7]],"lots":2,"on":"lot","own":false,"osm":"1520783334","name":"Southwest Perimeter Court","class":"service"},{"lines":[[7640916.8,675740.3,7640922.8,676482.1]],"lots":3,"on":"lot","own":false,"osm":"159066819","name":"Southwest Research Drive","class":"service"}]}
-{"tlid":"1S1E09AA  -00200","lanes":[{"lines":[[7641696.2,677400.7,7641711.0,677426.8]],"lots":1,"on":"tract","own":true,"osm":"462227549","name":"","class":"service"}]}
+{"tlid":"1S1E09AA  -00200","lanes":[{"lines":[[7641696.2,677400.7,7641711.0,677426.8]],"lots":1,"on":"tract","own":true,"osm":"462227549","name":"","class":"service","condo":"1S1E09AA  -80000"}]}
 {"tlid":"1S1E09AB  -01100","lanes":[{"lines":[[7640663.5,677633.0,7640606.5,677634.5]],"lots":1,"on":"tract","own":false,"osm":"1041471467","name":"","class":"service"}]}
 {"tlid":"1S1E09AB  -01200","lanes":[{"lines":[[7640671.8,677653.4,7640607.0,677655.1]],"lots":1,"on":"tract","own":false,"osm":"1041471467","name":"","class":"service"}]}
 {"tlid":"1S1E09AB  -01600","lanes":[{"lines":[[7640606.5,677634.5,7640663.5,677633.0]],"lots":1,"on":"tract","own":false,"osm":"1041471467","name":"","class":"service"}]}
@@ -7312,12 +7312,12 @@
 {"tlid":"1S1E10BA  -00600","lanes":[{"lines":[[7644438.9,677416.3,7644540.1,677208.4]],"lots":2,"on":"tract","own":false,"osm":"496381422","name":"","class":"service"}]}
 {"tlid":"1S1E10BB  -06700","lanes":[{"lines":[[7643162.4,676939.3,7643164.5,676989.3]],"lots":1,"on":"tract","own":false,"osm":"427271972","name":"","class":"service"}]}
 {"tlid":"1S1E10BB  -06800","lanes":[{"lines":[[7643160.4,676889.3,7643162.4,676939.3]],"lots":1,"on":"tract","own":true,"osm":"427271972","name":"","class":"service"}]}
-{"tlid":"1S1E10BC  -04600","lanes":[{"lines":[[7643364.5,675793.1,7643367.1,675843.1]],"lots":12,"on":"tract","own":false,"osm":"895044653","name":"","class":"service"}]}
-{"tlid":"1S1E10BC  -09300","lanes":[{"lines":[[7643253.8,675343.3,7643163.3,675348.0]],"lots":2,"on":"tract","own":false,"osm":"135896706","name":"","class":"service"}]}
-{"tlid":"1S1E10BC  -80000","lanes":[{"lines":[[7643209.8,675305.5,7643268.4,675302.5]],"lots":2,"on":"tract","own":false,"osm":"135896706","name":"","class":"service"}]}
+{"tlid":"1S1E10BC  -04600","lanes":[{"lines":[[7643364.5,675793.1,7643367.1,675843.1]],"lots":12,"on":"tract","own":false,"osm":"895044653","name":"","class":"service","condo":"1S1E10BC  -50000"}]}
+{"tlid":"1S1E10BC  -09300","lanes":[{"lines":[[7643253.8,675343.3,7643163.3,675348.0]],"lots":2,"on":"tract","own":false,"osm":"135896706","name":"","class":"service","condo":"1S1E10BC  -90000"}]}
+{"tlid":"1S1E10BC  -80000","lanes":[{"lines":[[7643209.8,675305.5,7643268.4,675302.5]],"lots":2,"on":"tract","own":false,"osm":"135896706","name":"","class":"service","condo":"1S1E10BC  -90000"}]}
 {"tlid":"1S1E10BD  -01500","lanes":[{"lines":[[7644644.5,675306.0,7644642.0,675256.0]],"lots":3,"on":"tract","own":false,"osm":"766856517","name":"","class":"service"}]}
 {"tlid":"1S1E10CA  -00600","lanes":[{"lines":[[7645028.4,673637.1,7645031.0,673688.7]],"lots":3,"on":"tract","own":false,"osm":"328431276","name":"","class":"service"}]}
-{"tlid":"1S1E10CA  -01100","lanes":[{"lines":[[7644585.3,674167.5,7644593.1,674317.3]],"lots":6,"on":"tract","own":false,"osm":"328304639","name":"","class":"service"}]}
+{"tlid":"1S1E10CA  -01100","lanes":[{"lines":[[7644585.3,674167.5,7644593.1,674317.3]],"lots":6,"on":"tract","own":false,"osm":"328304639","name":"","class":"service","condo":"1S1E10CA  -80000"}]}
 {"tlid":"1S1E10CB  -03900","lanes":[{"lines":[[7643287.0,673714.4,7643289.8,673774.3]],"lots":1,"on":"tract","own":false,"osm":"330617992","name":"","class":"service"}]}
 {"tlid":"1S1E10CD  -00600","lanes":[{"lines":[[7645153.1,672961.0,7645125.5,672665.3]],"lots":5,"on":"lot","own":false,"osm":"1108026933","name":"South Moody Avenue","class":"service"}]}
 {"tlid":"1S1E10CD  -01500","lanes":[{"lines":[[7644620.6,672556.1,7644740.9,672551.5]],"lots":2,"on":"tract","own":false,"osm":"135903225","name":"","class":"service"},{"lines":[[7644612.5,672516.3,7644620.6,672556.1]],"lots":2,"on":"tract","own":false,"osm":"135903225","name":"","class":"service"}]}
@@ -7329,8 +7329,8 @@
 {"tlid":"1S1E10CD  -07100","lanes":[{"lines":[[7644220.1,672456.2,7644110.2,672460.4]],"lots":1,"on":"tract","own":false,"osm":"326643309","name":"","class":"service"}]}
 {"tlid":"1S1E10DC  -00103","lanes":[{"lines":[[7645508.5,673628.2,7646054.4,673599.8]],"lots":1,"on":"tract","own":false,"osm":"763030751","name":"","class":"service"}]}
 {"tlid":"1S1E10DC  -00700","lanes":[{"lines":[[7645137.0,672784.5,7645153.1,672961.0]],"lots":4,"on":"tract","own":false,"osm":"1108026933","name":"South Moody Avenue","class":"service"}]}
-{"tlid":"1S1E11AB  -17000","lanes":[{"lines":[[7650875.1,676639.0,7650874.1,676605.7]],"lots":4,"on":"tract","own":false,"osm":"462403204","name":"","class":"service"}]}
-{"tlid":"1S1E11AB  -17001","lanes":[{"lines":[[7650874.1,676605.7,7650873.0,676572.4]],"lots":4,"on":"tract","own":false,"osm":"462403204","name":"","class":"service"}]}
+{"tlid":"1S1E11AB  -17000","lanes":[{"lines":[[7650875.1,676639.0,7650874.1,676605.7]],"lots":4,"on":"tract","own":false,"osm":"462403204","name":"","class":"service","condo":"1S1E11AB  -90000"}]}
+{"tlid":"1S1E11AB  -17001","lanes":[{"lines":[[7650874.1,676605.7,7650873.0,676572.4]],"lots":4,"on":"tract","own":false,"osm":"462403204","name":"","class":"service","condo":"1S1E11AB  -90000"}]}
 {"tlid":"1S1E11AD  -14900","lanes":[{"lines":[[7652092.2,675434.8,7652038.7,675436.6]],"lots":3,"on":"tract","own":false,"osm":"1378373441","name":"","class":"service"}]}
 {"tlid":"1S1E11AD  -15000","lanes":[{"lines":[[7652038.7,675436.6,7652092.2,675434.8]],"lots":2,"on":"tract","own":false,"osm":"1378373440","name":"","class":"service"}]}
 {"tlid":"1S1E11BA  -06100","lanes":[{"lines":[[7649947.9,677053.5,7649904.8,677054.9]],"lots":2,"on":"tract","own":false,"osm":"311687890","name":"","class":"service"}]}
@@ -7346,25 +7346,25 @@
 {"tlid":"1S1E12AD  -08400","lanes":[{"lines":[[7657824.7,674676.0,7657864.7,674675.2]],"lots":1,"on":"tract","own":true,"osm":"127387426","name":"","class":"service"}]}
 {"tlid":"1S1E12BC  -17900","lanes":[{"lines":[[7653316.8,675074.1,7653416.8,675071.9]],"lots":2,"on":"tract","own":false,"osm":"132500779","name":"","class":"service"}]}
 {"tlid":"1S1E12BD  -03800","lanes":[{"lines":[[7655849.1,674867.6,7655812.6,674967.1]],"lots":1,"on":"tract","own":true,"osm":"1115681390","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -17300","lanes":[{"lines":[[7654988.2,675132.3,7654948.2,675133.4]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -17400","lanes":[{"lines":[[7654948.2,675133.4,7654908.3,675134.6]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -17500","lanes":[{"lines":[[7654908.3,675134.6,7654868.3,675135.7]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -17600","lanes":[{"lines":[[7654868.3,675135.7,7654828.3,675136.8]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -17700","lanes":[{"lines":[[7654828.3,675136.8,7654788.3,675137.9]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -17800","lanes":[{"lines":[[7654788.3,675137.9,7654748.3,675139.1]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -18500","lanes":[{"lines":[[7654748.3,675139.1,7654745.4,675009.1]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -18700","lanes":[{"lines":[[7654987.1,675082.3,7654988.2,675132.3]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
-{"tlid":"1S1E12BD  -18800","lanes":[{"lines":[[7654985.3,675002.4,7654987.1,675082.3]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service"}]}
+{"tlid":"1S1E12BD  -17300","lanes":[{"lines":[[7654988.2,675132.3,7654948.2,675133.4]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
+{"tlid":"1S1E12BD  -17400","lanes":[{"lines":[[7654948.2,675133.4,7654908.3,675134.6]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
+{"tlid":"1S1E12BD  -17500","lanes":[{"lines":[[7654908.3,675134.6,7654868.3,675135.7]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
+{"tlid":"1S1E12BD  -17600","lanes":[{"lines":[[7654868.3,675135.7,7654828.3,675136.8]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
+{"tlid":"1S1E12BD  -17700","lanes":[{"lines":[[7654828.3,675136.8,7654788.3,675137.9]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
+{"tlid":"1S1E12BD  -17800","lanes":[{"lines":[[7654788.3,675137.9,7654748.3,675139.1]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
+{"tlid":"1S1E12BD  -18500","lanes":[{"lines":[[7654748.3,675139.1,7654745.4,675009.1]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
+{"tlid":"1S1E12BD  -18700","lanes":[{"lines":[[7654987.1,675082.3,7654988.2,675132.3]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
+{"tlid":"1S1E12BD  -18800","lanes":[{"lines":[[7654985.3,675002.4,7654987.1,675082.3]],"lots":12,"on":"tract","own":false,"osm":"462429553","name":"","class":"service","condo":"1S1E12BD  -90000"}]}
 {"tlid":"1S1E12BD  -19000","lanes":[{"lines":[[7654811.1,674817.2,7654611.2,674822.8]],"lots":1,"on":"tract","own":false,"osm":"617329716","name":"","class":"service"}]}
 {"tlid":"1S1E12CA  -01701","lanes":[{"lines":[[7654906.5,674039.4,7655014.2,674036.3]],"lots":1,"on":"tract","own":false,"osm":"1370774507","name":"","class":"service"}]}
 {"tlid":"1S1E12CB  -12300","lanes":[{"lines":[[7654167.7,674659.4,7654127.7,674660.2]],"lots":1,"on":"tract","own":true,"osm":"915679240","name":"","class":"service"}]}
 {"tlid":"1S1E12CB  -12500","lanes":[{"lines":[[7654127.7,674660.2,7654087.7,674661.1]],"lots":1,"on":"tract","own":true,"osm":"915679240","name":"","class":"service"}]}
 {"tlid":"1S1E12CB  -14007","lanes":[{"lines":[[7653925.6,674368.5,7654009.3,674366.1]],"lots":5,"on":"tract","own":false,"osm":"1483933005","name":"","class":"service"}]}
-{"tlid":"1S1E12DB  -06500","lanes":[{"lines":[[7656425.1,673361.6,7656370.1,673363.2]],"lots":1,"on":"tract","own":true,"osm":"1243431553","name":"","class":"service"}]}
-{"tlid":"1S1E12DC  -00800","lanes":[{"lines":[[7656721.8,673231.1,7656722.8,673285.1]],"lots":3,"on":"tract","own":false,"osm":"462417222","name":"","class":"service"}]}
-{"tlid":"1S1E12DC  -00900","lanes":[{"lines":[[7656720.8,673179.2,7656721.8,673231.1]],"lots":3,"on":"tract","own":false,"osm":"462417222","name":"","class":"service"}]}
-{"tlid":"1S1E12DC  -03100","lanes":[{"lines":[[7656285.6,673365.8,7656281.8,673192.3]],"lots":3,"on":"tract","own":false,"osm":"462417222","name":"","class":"service"}]}
-{"tlid":"1S1E12DD  -18000","lanes":[{"lines":[[7657201.7,672769.8,7657301.7,672767.0]],"lots":1,"on":"tract","own":false,"osm":"898267178","name":"","class":"service"}]}
+{"tlid":"1S1E12DB  -06500","lanes":[{"lines":[[7656425.1,673361.6,7656370.1,673363.2]],"lots":1,"on":"tract","own":true,"osm":"1243431553","name":"","class":"service","condo":"1S1E12DC  -90000"}]}
+{"tlid":"1S1E12DC  -00800","lanes":[{"lines":[[7656721.8,673231.1,7656722.8,673285.1]],"lots":3,"on":"tract","own":false,"osm":"462417222","name":"","class":"service","condo":"1S1E12DC  -90000"}]}
+{"tlid":"1S1E12DC  -00900","lanes":[{"lines":[[7656720.8,673179.2,7656721.8,673231.1]],"lots":3,"on":"tract","own":false,"osm":"462417222","name":"","class":"service","condo":"1S1E12DC  -90000"}]}
+{"tlid":"1S1E12DC  -03100","lanes":[{"lines":[[7656285.6,673365.8,7656281.8,673192.3]],"lots":3,"on":"tract","own":false,"osm":"462417222","name":"","class":"service","condo":"1S1E12DC  -90000"}]}
+{"tlid":"1S1E12DD  -18000","lanes":[{"lines":[[7657201.7,672769.8,7657301.7,672767.0]],"lots":1,"on":"tract","own":false,"osm":"898267178","name":"","class":"service","condo":"1S1E12DD  -90000"}]}
 {"tlid":"1S1E13AD  -08000","lanes":[{"lines":[[7657283.8,670243.9,7657383.8,670241.2]],"lots":1,"on":"lot","own":true,"osm":"5521124","name":"Southeast Mitchell Street","class":"residential"}]}
 {"tlid":"1S1E13AD  -08100","lanes":[{"lines":[[7657383.8,670241.2,7657283.8,670243.9]],"lots":1,"on":"lot","own":false,"osm":"5521124","name":"Southeast Mitchell Street","class":"residential"}]}
 {"tlid":"1S1E13BC  -00100","lanes":[{"lines":[[7654182.6,670529.0,7654534.0,670518.8]],"lots":1,"on":"tract","own":true,"osm":"462406204","name":"","class":"service"}]}
@@ -7376,12 +7376,12 @@
 {"tlid":"1S1E14DB  -12315","lanes":[{"lines":[[7651327.9,668800.0,7651353.7,668799.3]],"lots":6,"on":"tract","own":false,"osm":"904911513","name":"","class":"service"}]}
 {"tlid":"1S1E14DB  -12316","lanes":[{"lines":[[7651354.3,668821.3,7651328.3,668822.1]],"lots":6,"on":"tract","own":false,"osm":"904911513","name":"","class":"service"}]}
 {"tlid":"1S1E15    -00101","lanes":[{"lines":[[7644777.1,670907.4,7644783.7,670991.7]],"lots":5,"on":"tract","own":false,"osm":"135903246","name":"","class":"service"}]}
-{"tlid":"1S1E15BA  -00601","lanes":[{"lines":[[7644654.4,671376.4,7644310.6,671385.0]],"lots":1,"on":"tract","own":true,"osm":"135903224","name":"","class":"service"}]}
+{"tlid":"1S1E15BA  -00601","lanes":[{"lines":[[7644654.4,671376.4,7644310.6,671385.0]],"lots":1,"on":"tract","own":true,"osm":"135903224","name":"","class":"service","condo":"1S1E15BA  -60000"}]}
 {"tlid":"1S1E15BA  -02300","lanes":[{"lines":[[7644291.2,671556.0,7644176.6,671562.2]],"lots":4,"on":"lot","own":false,"osm":"5536810","name":"South Julia Street","class":"service"}]}
 {"tlid":"1S1E15BA  -05000","lanes":[{"lines":[[7643962.7,672264.8,7643961.0,672218.9]],"lots":3,"on":"tract","own":false,"osm":"326643311","name":"","class":"service"}]}
 {"tlid":"1S1E15BA  -05400","lanes":[{"lines":[[7644110.7,671565.7,7644291.2,671556.0]],"lots":4,"on":"lot","own":false,"osm":"5536810","name":"South Julia Street","class":"service"}]}
 {"tlid":"1S1E15BA  -60000","lanes":[{"lines":[[7644783.7,670991.7,7644588.2,670996.9]],"lots":5,"on":"tract","own":false,"osm":"135903246","name":"","class":"service"},{"lines":[[7644619.2,671195.6,7644267.2,671205.0]],"lots":1,"on":"tract","own":false,"osm":"135903247","name":"","class":"service"}]}
-{"tlid":"1S1E15BB  -02000","lanes":[{"lines":[[7643302.5,672265.9,7643472.4,672259.4]],"lots":4,"on":"tract","own":false,"osm":"327627153","name":"","class":"service"},{"lines":[[7643459.1,672174.9,7643299.2,672181.0]],"lots":10,"on":"tract","own":false,"osm":"326643310","name":"","class":"service"}]}
+{"tlid":"1S1E15BB  -02000","lanes":[{"lines":[[7643302.5,672265.9,7643472.4,672259.4]],"lots":4,"on":"tract","own":false,"osm":"327627153","name":"","class":"service"},{"lines":[[7643459.1,672174.9,7643299.2,672181.0]],"lots":10,"on":"tract","own":false,"osm":"326643310","name":"","class":"service","condo":"1S1E15BB  -60000"}]}
 {"tlid":"1S1E15BC  -04300","lanes":[{"lines":[[7643762.4,670492.6,7643769.6,670690.8]],"lots":8,"on":"tract","own":false,"osm":"324866185","name":"","class":"service"}]}
 {"tlid":"1S1E15BC  -05300","lanes":[{"lines":[[7643842.8,670016.6,7643683.7,670025.0]],"lots":1,"on":"tract","own":false,"osm":"324866227","name":"","class":"service"}]}
 {"tlid":"1S1E15BD  -00100","lanes":[{"lines":[[7644458.5,671070.4,7644456.8,671000.4]],"lots":1,"on":"tract","own":false,"osm":"135903245","name":"","class":"service"}]}
@@ -7396,7 +7396,7 @@
 {"tlid":"1S1E15CC  -02803","lanes":[{"lines":[[7643640.3,667301.3,7643642.2,667351.2]],"lots":2,"on":"tract","own":false,"osm":"310789839","name":"","class":"service"}]}
 {"tlid":"1S1E15CC  -03500","lanes":[{"lines":[[7643540.3,667305.0,7643640.3,667301.3]],"lots":3,"on":"tract","own":false,"osm":"310789839","name":"","class":"service"}]}
 {"tlid":"1S1E15CC  -03700","lanes":[{"lines":[[7643640.9,667317.2,7643541.0,667321.0]],"lots":3,"on":"tract","own":false,"osm":"310789839","name":"","class":"service"}]}
-{"tlid":"1S1E15CD  -14200","lanes":[{"lines":[[7644575.7,667156.0,7644675.7,667152.3]],"lots":2,"on":"tract","own":false,"osm":"320988284","name":"","class":"service"}]}
+{"tlid":"1S1E15CD  -14200","lanes":[{"lines":[[7644575.7,667156.0,7644675.7,667152.3]],"lots":2,"on":"tract","own":false,"osm":"320988284","name":"","class":"service","condo":"1S1E15CD  -50000"}]}
 {"tlid":"1S1E16BA  -01000","lanes":[{"lines":[[7639557.5,672058.3,7639573.4,672035.1],[7639573.4,672035.1,7639594.0,672015.9]],"lots":1,"on":"tract","own":true,"osm":"5541052","name":"","class":"service"}]}
 {"tlid":"1S1E16BA  -03601","lanes":[{"lines":[[7638713.2,672162.9,7638635.2,672165.6]],"lots":1,"on":"tract","own":true,"osm":"797847152","name":"","class":"service"}]}
 {"tlid":"1S1E16BA  -03700","lanes":[{"lines":[[7638813.3,672159.3,7638713.2,672162.9]],"lots":1,"on":"tract","own":true,"osm":"797847152","name":"","class":"service"}]}
@@ -7412,7 +7412,7 @@
 {"tlid":"1S1E16CC  -05100","lanes":[{"lines":[[7637236.8,668002.2,7637351.0,667998.9]],"lots":1,"on":"tract","own":true,"osm":"289802899","name":"","class":"service"}]}
 {"tlid":"1S1E16CC  -05200","lanes":[{"lines":[[7637351.0,667998.9,7637401.0,667997.4]],"lots":1,"on":"tract","own":true,"osm":"289802899","name":"","class":"service"}]}
 {"tlid":"1S1E16CC  -05300","lanes":[{"lines":[[7637451.0,667995.9,7637448.5,667896.0]],"lots":2,"on":"tract","own":false,"osm":"289802892","name":"","class":"service"},{"lines":[[7637401.0,667997.4,7637451.0,667995.9]],"lots":1,"on":"tract","own":true,"osm":"289802899","name":"","class":"service"}]}
-{"tlid":"1S1E16CC  -10400","lanes":[{"lines":[[7637368.9,667478.1,7637488.0,667474.6]],"lots":3,"on":"tract","own":false,"osm":"292995720","name":"","class":"service"}]}
+{"tlid":"1S1E16CC  -10400","lanes":[{"lines":[[7637368.9,667478.1,7637488.0,667474.6]],"lots":3,"on":"tract","own":false,"osm":"292995720","name":"","class":"service","condo":"1S1E16CC  -80000"}]}
 {"tlid":"1S1E16CC  -60000","lanes":[{"lines":[[7638035.3,667358.6,7638040.3,667558.6]],"lots":3,"on":"tract","own":false,"osm":"291052662","name":"","class":"service"}]}
 {"tlid":"1S1E16CC  -90000","lanes":[{"lines":[[7637453.4,668095.9,7637451.0,667995.9]],"lots":2,"on":"tract","own":false,"osm":"289802892","name":"","class":"service"}]}
 {"tlid":"1S1E16CC  -TR-A","lanes":[{"lines":[[7637607.9,667466.1,7637605.6,667375.2]],"lots":3,"on":"lot","own":false,"osm":"238377370","name":"Southwest 23rd Place","class":"service"}]}
@@ -7431,7 +7431,7 @@
 {"tlid":"1S1E17BA  -03700","lanes":[{"lines":[[7633677.0,672643.9,7633601.1,672647.0]],"lots":1,"on":"tract","own":false,"osm":"898269176","name":"","class":"service"}]}
 {"tlid":"1S1E17BA  -04300","lanes":[{"lines":[[7633576.0,672606.0,7633676.0,672601.9]],"lots":1,"on":"tract","own":false,"osm":"898269176","name":"","class":"service"}]}
 {"tlid":"1S1E17BC  -04600","lanes":[{"lines":[[7632129.3,670959.5,7632180.9,670924.2]],"lots":2,"on":"tract","own":false,"osm":"1517231534","name":"","class":"service"}]}
-{"tlid":"1S1E17BC  -05500","lanes":[{"lines":[[7632788.1,670801.2,7632884.2,670773.1]],"lots":1,"on":"tract","own":true,"osm":"295958893","name":"","class":"service"}]}
+{"tlid":"1S1E17BC  -05500","lanes":[{"lines":[[7632788.1,670801.2,7632884.2,670773.1]],"lots":1,"on":"tract","own":true,"osm":"295958893","name":"","class":"service","condo":"1S1E17BC  -90000"}]}
 {"tlid":"1S1E17BC  -08400","lanes":[{"lines":[[7632309.8,670570.9,7632387.4,670548.8]],"lots":2,"on":"tract","own":false,"osm":"296015005","name":"","class":"service"}]}
 {"tlid":"1S1E17BC  -08500","lanes":[{"lines":[[7632387.4,670548.8,7632486.9,670520.4]],"lots":2,"on":"tract","own":false,"osm":"296015005","name":"","class":"service"}]}
 {"tlid":"1S1E17BD  -04500","lanes":[{"lines":[[7634626.5,670480.3,7634616.2,670073.1]],"lots":4,"on":"tract","own":false,"osm":"295787177","name":"","class":"service"}]}
@@ -7470,7 +7470,7 @@
 {"tlid":"1S1E19AC  -08600","lanes":[{"lines":[[7629233.1,666150.7,7629234.5,666200.6]],"lots":3,"on":"lot","own":false,"osm":"749703570","name":"Southwest 55th Avenue","class":"service"}]}
 {"tlid":"1S1E19AC  -08700","lanes":[{"lines":[[7629231.7,666100.7,7629233.1,666150.7]],"lots":3,"on":"lot","own":false,"osm":"749703570","name":"Southwest 55th Avenue","class":"service"}]}
 {"tlid":"1S1E19AC  -11100","lanes":[{"lines":[[7630087.5,665025.2,7630091.9,665131.1]],"lots":3,"on":"tract","own":false,"osm":"386434858","name":"","class":"service"}]}
-{"tlid":"1S1E19AD  -90000","lanes":[{"lines":[[7631561.1,666114.4,7631556.7,665951.8]],"lots":1,"on":"tract","own":true,"osm":"349378595","name":"","class":"service"}]}
+{"tlid":"1S1E19AD  -90000","lanes":[{"lines":[[7631561.1,666114.4,7631556.7,665951.8]],"lots":1,"on":"tract","own":true,"osm":"349378595","name":"","class":"service","condo":"1S1E19AD  -80000"}]}
 {"tlid":"1S1E19BA  -14200","lanes":[{"lines":[[7628579.7,666398.0,7628582.8,666507.5]],"lots":2,"on":"tract","own":false,"osm":"1511175142","name":"","class":"service"}]}
 {"tlid":"1S1E19BA  -14400","lanes":[{"lines":[[7628572.8,666507.9,7628569.7,666398.4]],"lots":2,"on":"tract","own":false,"osm":"1511175142","name":"","class":"service"}]}
 {"tlid":"1S1E19BC  -03928","lanes":[{"lines":[[7626905.1,665333.5,7626901.3,665243.6]],"lots":1,"on":"tract","own":false,"osm":"776915489","name":"Southwest Canby Street","class":"residential"}]}
@@ -7498,7 +7498,7 @@
 {"tlid":"1S1E20AA  -03400","lanes":[{"lines":[[7636243.8,666586.1,7636116.4,666591.3]],"lots":2,"on":"tract","own":false,"osm":"298031899","name":"","class":"service"}]}
 {"tlid":"1S1E20AA  -03500","lanes":[{"lines":[[7636116.4,666591.3,7636243.8,666586.1]],"lots":1,"on":"tract","own":false,"osm":"298031899","name":"","class":"service"}]}
 {"tlid":"1S1E20AB  -00100","lanes":[{"lines":[[7635720.5,667209.6,7635835.4,667205.1]],"lots":1,"on":"tract","own":true,"osm":"297644056","name":"","class":"service"}]}
-{"tlid":"1S1E20AB  -00800","lanes":[{"lines":[[7635528.5,667373.2,7635525.9,667267.9]],"lots":1,"on":"tract","own":true,"osm":"297644059","name":"","class":"service"}]}
+{"tlid":"1S1E20AB  -00800","lanes":[{"lines":[[7635528.5,667373.2,7635525.9,667267.9]],"lots":1,"on":"tract","own":true,"osm":"297644059","name":"","class":"service","condo":"1S1E20AB  -90000"}]}
 {"tlid":"1S1E20AB  -03900","lanes":[{"lines":[[7635112.3,666413.7,7635040.4,666416.5]],"lots":1,"on":"tract","own":true,"osm":"307848685","name":"","class":"service"}]}
 {"tlid":"1S1E20BC  -01100","lanes":[{"lines":[[7633209.3,665012.9,7633206.7,664917.9]],"lots":2,"on":"tract","own":false,"osm":"961165576","name":"","class":"service"}]}
 {"tlid":"1S1E20BD  -09100","lanes":[{"lines":[[7633218.6,664917.4,7633220.9,665023.8]],"lots":2,"on":"tract","own":false,"osm":"961165576","name":"","class":"service"}]}
@@ -7520,15 +7520,15 @@
 {"tlid":"1S1E20DB  -05600","lanes":[{"lines":[[7635448.4,664241.1,7634881.9,664267.5]],"lots":1,"on":"tract","own":true,"osm":"238377934","name":"","class":"service"}]}
 {"tlid":"1S1E20DB  -06500","lanes":[{"lines":[[7634811.8,664756.9,7634880.5,664753.9]],"lots":1,"on":"tract","own":true,"osm":"291272899","name":"","class":"service"}]}
 {"tlid":"1S1E20DD  -02800","lanes":[{"lines":[[7636399.2,663264.9,7636398.2,663222.8]],"lots":3,"on":"tract","own":false,"osm":"5514723","name":"","class":"service"}]}
-{"tlid":"1S1E20DD  -05100","lanes":[{"lines":[[7636134.2,662643.5,7636131.3,662528.4]],"lots":1,"on":"tract","own":true,"osm":"343746403","name":"","class":"service"},{"lines":[[7636072.5,662559.6,7636074.4,662644.6]],"lots":2,"on":"tract","own":false,"osm":"343746414","name":"","class":"service"}]}
+{"tlid":"1S1E20DD  -05100","lanes":[{"lines":[[7636134.2,662643.5,7636131.3,662528.4]],"lots":1,"on":"tract","own":true,"osm":"343746403","name":"","class":"service","condo":"1S1E20DD  -80000"},{"lines":[[7636072.5,662559.6,7636074.4,662644.6]],"lots":2,"on":"tract","own":false,"osm":"343746414","name":"","class":"service","condo":"1S1E20DD  -90000"}]}
 {"tlid":"1S1E20DD  -06201","lanes":[{"lines":[[7636754.8,663052.4,7636751.8,662928.2]],"lots":2,"on":"tract","own":false,"osm":"238378046","name":"","class":"service"}]}
 {"tlid":"1S1E20DD  -06700","lanes":[{"lines":[[7636765.1,662778.5,7636995.4,662772.9]],"lots":1,"on":"tract","own":true,"osm":"336864072","name":"","class":"service"}]}
 {"tlid":"1S1E20DD  -07400","lanes":[{"lines":[[7636999.0,662780.6,7637003.0,662947.8]],"lots":2,"on":"tract","own":false,"osm":"336864072","name":"","class":"service"}]}
-{"tlid":"1S1E21AC  -80000","lanes":[{"lines":[[7640391.6,665632.0,7640345.2,665621.0]],"lots":20,"on":"tract","own":false,"osm":"741875376","name":"","class":"service"},{"lines":[[7640347.4,665614.1,7640206.1,665569.7]],"lots":20,"on":"tract","own":false,"osm":"741875376","name":"","class":"service"}]}
-{"tlid":"1S1E21AC  -80001","lanes":[{"lines":[[7640206.1,665569.7,7640164.2,665556.5]],"lots":20,"on":"tract","own":false,"osm":"741875376","name":"","class":"service"}]}
+{"tlid":"1S1E21AC  -80000","lanes":[{"lines":[[7640391.6,665632.0,7640345.2,665621.0]],"lots":20,"on":"tract","own":false,"osm":"741875376","name":"","class":"service","condo":"1S1E21AC  -90000"},{"lines":[[7640347.4,665614.1,7640206.1,665569.7]],"lots":20,"on":"tract","own":false,"osm":"741875376","name":"","class":"service","condo":"1S1E21AC  -90000"}]}
+{"tlid":"1S1E21AC  -80001","lanes":[{"lines":[[7640206.1,665569.7,7640164.2,665556.5]],"lots":20,"on":"tract","own":false,"osm":"741875376","name":"","class":"service","condo":"1S1E21AC  -90000"}]}
 {"tlid":"1S1E21AC  -90000","lanes":[{"lines":[[7640164.2,665556.5,7640347.4,665614.1]],"lots":20,"on":"tract","own":false,"osm":"741875376","name":"","class":"service"}]}
 {"tlid":"1S1E21BA  -09300","lanes":[{"lines":[[7638751.6,666683.3,7638915.1,666678.7]],"lots":2,"on":"tract","own":false,"osm":"407407477","name":"","class":"service"}]}
-{"tlid":"1S1E21BA  -80000","lanes":[{"lines":[[7638685.4,666648.8,7638492.9,666654.3]],"lots":1,"on":"tract","own":false,"osm":"1499229642","name":"","class":"service"},{"lines":[[7638495.0,666755.8,7638710.7,666749.6]],"lots":2,"on":"tract","own":false,"osm":"298681235","name":"","class":"service"}]}
+{"tlid":"1S1E21BA  -80000","lanes":[{"lines":[[7638685.4,666648.8,7638492.9,666654.3]],"lots":1,"on":"tract","own":false,"osm":"1499229642","name":"","class":"service"},{"lines":[[7638495.0,666755.8,7638710.7,666749.6]],"lots":2,"on":"tract","own":false,"osm":"298681235","name":"","class":"service","condo":"1S1E21BA  -90000"}]}
 {"tlid":"1S1E21BA  -90000","lanes":[{"lines":[[7638717.9,666749.4,7638495.0,666755.8]],"lots":2,"on":"tract","own":false,"osm":"298681235","name":"","class":"service"}]}
 {"tlid":"1S1E21BB  -01400","lanes":[{"lines":[[7638105.8,666622.6,7638676.1,666606.6]],"lots":6,"on":"tract","own":false,"osm":"1499229642","name":"","class":"service"}]}
 {"tlid":"1S1E21CB  -02200","lanes":[{"lines":[[7637970.2,664257.4,7637972.0,664341.2]],"lots":1,"on":"tract","own":false,"osm":"300170732","name":"","class":"service"}]}
@@ -7541,7 +7541,7 @@
 {"tlid":"1S1E22AC  -00200","lanes":[{"lines":[[7645285.2,665528.7,7645242.5,665541.6]],"lots":2,"on":"tract","own":false,"osm":"317022863","name":"","class":"service"}]}
 {"tlid":"1S1E22AC  -00300","lanes":[{"lines":[[7645255.7,665529.3,7645266.7,665500.5],[7645266.7,665500.5,7645281.5,665440.7]],"lots":2,"on":"tract","own":false,"osm":"317022863","name":"","class":"service"},{"lines":[[7645281.5,665440.7,7645276.5,665528.8]],"lots":2,"on":"tract","own":false,"osm":"317022863","name":"","class":"service"}]}
 {"tlid":"1S1E22AC  -04300","lanes":[{"lines":[[7645274.0,665368.9,7645284.6,665157.1]],"lots":3,"on":"tract","own":false,"osm":"317022863","name":"","class":"service"}]}
-{"tlid":"1S1E22BA  -09600","lanes":[{"lines":[[7644706.9,665878.1,7644697.5,665941.7],[7644697.5,665941.7,7644699.5,665999.3]],"lots":4,"on":"tract","own":false,"osm":"317022910","name":"","class":"service"}]}
+{"tlid":"1S1E22BA  -09600","lanes":[{"lines":[[7644706.9,665878.1,7644697.5,665941.7],[7644697.5,665941.7,7644699.5,665999.3]],"lots":4,"on":"tract","own":false,"osm":"317022910","name":"","class":"service","condo":"1S1E22BA  -80000"}]}
 {"tlid":"1S1E22BB  -00600","lanes":[{"lines":[[7643618.1,666721.9,7643614.3,666622.0]],"lots":3,"on":"lot","own":false,"osm":"1015667057","name":"South California Street","class":"service"}]}
 {"tlid":"1S1E22BB  -00700","lanes":[{"lines":[[7643614.3,666622.0,7643618.1,666721.9]],"lots":3,"on":"lot","own":false,"osm":"1015667057","name":"South California Street","class":"service"}]}
 {"tlid":"1S1E22BD  -00101","lanes":[{"lines":[[7644817.8,665518.9,7644813.0,665591.9],[7644813.0,665591.9,7644812.0,665648.0]],"lots":20,"on":"tract","own":false,"osm":"135903228","name":"","class":"service"},{"lines":[[7644812.0,665648.0,7644816.3,665666.8],[7644816.3,665666.8,7644816.3,665857.0]],"lots":22,"on":"tract","own":false,"osm":"135903228","name":"","class":"service"},{"lines":[[7644816.3,665857.0,7644838.9,665885.4]],"lots":29,"on":"tract","own":false,"osm":"135903228","name":"","class":"service"},{"lines":[[7644838.9,665885.4,7644838.6,665994.1]],"lots":29,"on":"tract","own":false,"osm":"135903228","name":"","class":"service"}]}
@@ -7549,9 +7549,9 @@
 {"tlid":"1S1E22BD  -04600","lanes":[{"lines":[[7644494.3,665269.3,7644497.4,665369.3]],"lots":1,"on":"tract","own":false,"osm":"317022901","name":"","class":"service"}]}
 {"tlid":"1S1E22BD  -90000","lanes":[{"lines":[[7644715.4,665341.8,7644765.1,665261.9]],"lots":2,"on":"tract","own":false,"osm":"317022923","name":"","class":"service"},{"lines":[[7644765.1,665261.9,7644735.4,665196.2]],"lots":2,"on":"tract","own":false,"osm":"317022923","name":"","class":"service"}]}
 {"tlid":"1S1E22CA  -00200","lanes":[{"lines":[[7644691.3,664347.2,7644506.4,664352.9]],"lots":2,"on":"lot","own":false,"osm":"193612820","name":"South Fulton Park Place","class":"residential"}]}
-{"tlid":"1S1E23BA  -01800","lanes":[{"lines":[[7650323.4,666272.1,7650324.5,666372.1]],"lots":2,"on":"tract","own":false,"osm":"462396040","name":"","class":"service"}]}
-{"tlid":"1S1E23CB  -13500","lanes":[{"lines":[[7648035.2,663383.0,7648134.2,663380.3]],"lots":6,"on":"tract","own":false,"osm":"1368279557","name":"","class":"service"}]}
-{"tlid":"1S1E23CD  -12300","lanes":[{"lines":[[7649446.4,662357.8,7649449.2,662457.8]],"lots":3,"on":"tract","own":false,"osm":"1525229307","name":"","class":"service"}]}
+{"tlid":"1S1E23BA  -01800","lanes":[{"lines":[[7650323.4,666272.1,7650324.5,666372.1]],"lots":2,"on":"tract","own":false,"osm":"462396040","name":"","class":"service","condo":"1S1E23BA  -90000"}]}
+{"tlid":"1S1E23CB  -13500","lanes":[{"lines":[[7648035.2,663383.0,7648134.2,663380.3]],"lots":6,"on":"tract","own":false,"osm":"1368279557","name":"","class":"service","condo":"1S1E23CB  -80000"}]}
+{"tlid":"1S1E23CD  -12300","lanes":[{"lines":[[7649446.4,662357.8,7649449.2,662457.8]],"lots":3,"on":"tract","own":false,"osm":"1525229307","name":"","class":"service","condo":"1S1E23CD  -80000"}]}
 {"tlid":"1S1E23CD  -14500","lanes":[{"lines":[[7649510.8,662876.2,7649460.8,662877.6]],"lots":1,"on":"tract","own":false,"osm":"348800174","name":"","class":"service"}]}
 {"tlid":"1S1E23DA  -00800","lanes":[{"lines":[[7652603.3,664087.2,7652600.6,663987.2]],"lots":4,"on":"tract","own":false,"osm":"120762178","name":"Southeast 22nd Avenue","class":"service"}]}
 {"tlid":"1S1E23DA  -80000","lanes":[{"lines":[[7652620.2,663970.6,7652623.3,664086.6]],"lots":4,"on":"tract","own":false,"osm":"120762178","name":"Southeast 22nd Avenue","class":"service"}]}
@@ -7620,9 +7620,9 @@
 {"tlid":"1S1E29DC  -03600","lanes":[{"lines":[[7635112.0,657621.0,7635114.6,657716.2]],"lots":2,"on":"tract","own":false,"osm":"494569242","name":"","class":"service"}]}
 {"tlid":"1S1E30DA  -00801","lanes":[{"lines":[[7631137.9,659573.4,7631141.4,659713.3]],"lots":3,"on":"tract","own":false,"osm":"492651955","name":"","class":"service"}]}
 {"tlid":"1S1E30DA  -01600","lanes":[{"lines":[[7631111.4,659714.5,7631107.6,659561.5]],"lots":3,"on":"tract","own":false,"osm":"492651955","name":"","class":"service"}]}
-{"tlid":"1S1E30DA  -06500","lanes":[{"lines":[[7631468.7,658284.7,7631471.7,658394.7]],"lots":1,"on":"tract","own":true,"osm":"1502255882","name":"","class":"service"}]}
-{"tlid":"1S1E31AA  -05500","lanes":[{"lines":[[7630358.5,656483.3,7630361.4,656583.0]],"lots":2,"on":"tract","own":false,"osm":"896454026","name":"","class":"service"}]}
-{"tlid":"1S1E31AA  -05602","lanes":[{"lines":[[7630331.3,656583.8,7630330.0,656537.9]],"lots":2,"on":"tract","own":false,"osm":"896454026","name":"","class":"service"}]}
+{"tlid":"1S1E30DA  -06500","lanes":[{"lines":[[7631468.7,658284.7,7631471.7,658394.7]],"lots":1,"on":"tract","own":true,"osm":"1502255882","name":"","class":"service","condo":"1S1E30DD  -90000"}]}
+{"tlid":"1S1E31AA  -05500","lanes":[{"lines":[[7630358.5,656483.3,7630361.4,656583.0]],"lots":2,"on":"tract","own":false,"osm":"896454026","name":"","class":"service","condo":"1S1E31AA  -80000"}]}
+{"tlid":"1S1E31AA  -05602","lanes":[{"lines":[[7630331.3,656583.8,7630330.0,656537.9]],"lots":2,"on":"tract","own":false,"osm":"896454026","name":"","class":"service","condo":"1S1E31AA  -80000"}]}
 {"tlid":"1S1E31AA  -06700","lanes":[{"lines":[[7630548.0,656088.9,7630455.9,656091.4]],"lots":3,"on":"lot","own":false,"osm":"419113433","name":"Southwest Arnold Street","class":"residential"}]}
 {"tlid":"1S1E31AA  -10900","lanes":[{"lines":[[7630423.1,656080.3,7630542.0,656077.1]],"lots":3,"on":"lot","own":false,"osm":"419113433","name":"Southwest Arnold Street","class":"residential"}]}
 {"tlid":"1S1E31AA  -11000","lanes":[{"lines":[[7630347.0,656094.4,7630455.9,656091.4],[7630455.9,656091.4,7630548.0,656088.9]],"lots":2,"on":"lot","own":false,"osm":"419113433","name":"Southwest Arnold Street","class":"residential"}]}
@@ -7635,7 +7635,7 @@
 {"tlid":"1S1E31BC  -01400","lanes":[{"lines":[[7626327.7,655279.0,7626334.3,655478.7]],"lots":1,"on":"tract","own":false,"osm":"1501690652","name":"","class":"service"}]}
 {"tlid":"1S1E31BC  -02200","lanes":[{"lines":[[7626317.8,654979.5,7626320.2,655051.8]],"lots":2,"on":"tract","own":false,"osm":"766121962","name":"","class":"service"}]}
 {"tlid":"1S1E31BC  -02300","lanes":[{"lines":[[7626316.2,654929.6,7626317.8,654979.5]],"lots":2,"on":"tract","own":false,"osm":"766121962","name":"","class":"service"}]}
-{"tlid":"1S1E31BD  -02300","lanes":[{"lines":[[7627997.8,655663.7,7628154.8,655556.0]],"lots":4,"on":"tract","own":false,"osm":"889030453","name":"","class":"service"}]}
+{"tlid":"1S1E31BD  -02300","lanes":[{"lines":[[7627997.8,655663.7,7628154.8,655556.0]],"lots":4,"on":"tract","own":false,"osm":"889030453","name":"","class":"service","condo":"1S1E31BD  -90000"}]}
 {"tlid":"1S1E31CA  -00100","lanes":[{"lines":[[7627936.6,654616.7,7628925.4,654578.0]],"lots":3,"on":"tract","own":false,"osm":"175968472","name":"G Street","class":"service"}]}
 {"tlid":"1S1E31CB  -00100","lanes":[{"lines":[[7627415.1,654530.5,7627340.2,654640.1]],"lots":1,"on":"lot","own":true,"osm":"5524514","name":"Southwest Stephenson Street","class":"service"}]}
 {"tlid":"1S1E31CB  -04600","lanes":[{"lines":[[7626946.1,653707.4,7627031.3,653704.8]],"lots":3,"on":"tract","own":false,"osm":"749460138","name":"","class":"service"}]}
@@ -8773,11 +8773,11 @@
 {"tlid":"1S225BB00500","lanes":[{"lines":[[7590065.9,662302.9,7590073.4,662573.6]],"lots":1,"on":"lot","own":true,"osm":"5388000","name":"","class":"service"},{"lines":[[7590203.5,662568.8,7590209.6,662400.2],[7590209.6,662400.2,7590206.0,662281.8]],"lots":2,"on":"lot","own":false,"osm":"443870117","name":"","class":"service"}]}
 {"tlid":"1S225BB02100","lanes":[{"lines":[[7589634.7,663598.8,7589852.7,663393.2]],"lots":1,"on":"lot","own":true,"osm":"1153610933","name":"","class":"service"}]}
 {"tlid":"1S225BB02200","lanes":[{"lines":[[7589852.7,663393.2,7589634.7,663598.8]],"lots":1,"on":"lot","own":false,"osm":"1153610933","name":"","class":"service"}]}
-{"tlid":"1S2E01AB  -03000","lanes":[{"lines":[[7688101.0,681461.9,7688108.0,681712.0]],"lots":4,"on":"tract","own":false,"osm":"902721516","name":"","class":"service"}]}
+{"tlid":"1S2E01AB  -03000","lanes":[{"lines":[[7688101.0,681461.9,7688108.0,681712.0]],"lots":4,"on":"tract","own":false,"osm":"902721516","name":"","class":"service","condo":"1S2E01AB  -90000"}]}
 {"tlid":"1S2E01BA  -03900","lanes":[{"lines":[[7687085.7,680783.8,7687087.4,680849.6]],"lots":1,"on":"tract","own":false,"osm":"154246379","name":"","class":"service"}]}
 {"tlid":"1S2E01BA  -07700","lanes":[{"lines":[[7686932.0,680499.7,7686781.8,680504.0]],"lots":1,"on":"tract","own":true,"osm":"915740028","name":"","class":"service"}]}
-{"tlid":"1S2E01BA  -08300","lanes":[{"lines":[[7686596.4,680726.7,7686707.0,680724.7]],"lots":1,"on":"tract","own":false,"osm":"895057933","name":"","class":"service"}]}
-{"tlid":"1S2E01BA  -08400","lanes":[{"lines":[[7686457.1,680729.3,7686596.4,680726.7]],"lots":1,"on":"tract","own":false,"osm":"895057933","name":"","class":"service"}]}
+{"tlid":"1S2E01BA  -08300","lanes":[{"lines":[[7686596.4,680726.7,7686707.0,680724.7]],"lots":1,"on":"tract","own":false,"osm":"895057933","name":"","class":"service","condo":"1S2E01BA  -60000"}]}
+{"tlid":"1S2E01BA  -08400","lanes":[{"lines":[[7686457.1,680729.3,7686596.4,680726.7]],"lots":1,"on":"tract","own":false,"osm":"895057933","name":"","class":"service","condo":"1S2E01BA  -60000"}]}
 {"tlid":"1S2E01BD  -03400","lanes":[{"lines":[[7686781.3,680488.1,7686881.3,680485.2]],"lots":1,"on":"tract","own":true,"osm":"915740028","name":"","class":"service"}]}
 {"tlid":"1S2E01BD  -05701","lanes":[{"lines":[[7686691.8,680122.4,7686547.1,680126.6]],"lots":1,"on":"tract","own":false,"osm":"747242962","name":"","class":"service"}]}
 {"tlid":"1S2E01BD  -90000","lanes":[{"lines":[[7686621.6,680100.4,7686691.2,680098.5]],"lots":1,"on":"tract","own":false,"osm":"747242962","name":"","class":"service"}]}
@@ -8791,17 +8791,17 @@
 {"tlid":"1S2E02CA  -02200","lanes":[{"lines":[[7682324.1,678222.7,7682246.0,678225.3]],"lots":1,"on":"lot","own":false,"osm":"149702835","name":"Southeast Stephens Street","class":"service"}]}
 {"tlid":"1S2E02CA  -02300","lanes":[{"lines":[[7682246.0,678225.3,7682324.1,678222.7]],"lots":1,"on":"lot","own":true,"osm":"149702835","name":"Southeast Stephens Street","class":"service"}]}
 {"tlid":"1S2E02CA  -TR-A","lanes":[{"lines":[[7682014.2,678074.9,7681864.5,678079.9]],"lots":2,"on":"lot","own":false,"osm":"130001042","name":"Southeast Harrison Street","class":"service"},{"lines":[[7681859.4,678086.0,7681827.8,678087.1]],"lots":2,"on":"lot","own":false,"osm":"130001042","name":"Southeast Harrison Street","class":"service"},{"lines":[[7681819.7,678081.3,7681780.1,678082.7]],"lots":2,"on":"lot","own":false,"osm":"130001042","name":"Southeast Harrison Street","class":"service"}]}
-{"tlid":"1S2E03AD  -10200","lanes":[{"lines":[[7678590.1,679551.8,7678716.1,679549.4]],"lots":7,"on":"tract","own":false,"osm":"462837732","name":"","class":"service"}]}
-{"tlid":"1S2E03AD  -10300","lanes":[{"lines":[[7678515.1,679553.2,7678590.1,679551.8]],"lots":7,"on":"tract","own":false,"osm":"462837732","name":"","class":"service"}]}
+{"tlid":"1S2E03AD  -10200","lanes":[{"lines":[[7678590.1,679551.8,7678716.1,679549.4]],"lots":7,"on":"tract","own":false,"osm":"462837732","name":"","class":"service","condo":"1S2E03AD  -90000"}]}
+{"tlid":"1S2E03AD  -10300","lanes":[{"lines":[[7678515.1,679553.2,7678590.1,679551.8]],"lots":7,"on":"tract","own":false,"osm":"462837732","name":"","class":"service","condo":"1S2E03AD  -90000"}]}
 {"tlid":"1S2E03BA  -05700","lanes":[{"lines":[[7676018.0,681796.5,7676021.8,681901.8]],"lots":2,"on":"tract","own":false,"osm":"185355065","name":"","class":"service"}]}
 {"tlid":"1S2E03CA  -05100","lanes":[{"lines":[[7677082.9,678022.7,7676911.9,678029.0]],"lots":2,"on":"tract","own":false,"osm":"5511973","name":"","class":"service"}]}
-{"tlid":"1S2E03CD  -05400","lanes":[{"lines":[[7676529.5,677802.3,7676314.0,677810.2]],"lots":1,"on":"tract","own":true,"osm":"1390558074","name":"","class":"service"}]}
+{"tlid":"1S2E03CD  -05400","lanes":[{"lines":[[7676529.5,677802.3,7676314.0,677810.2]],"lots":1,"on":"tract","own":true,"osm":"1390558074","name":"","class":"service","condo":"1S2E03CD  -80000"}]}
 {"tlid":"1S2E03CD  -07600","lanes":[{"lines":[[7676030.4,676951.3,7676021.3,676657.9]],"lots":2,"on":"tract","own":false,"osm":"554547293","name":"","class":"service"},{"lines":[[7675662.6,677989.0,7676318.8,677963.9]],"lots":2,"on":"tract","own":false,"osm":"554547297","name":"","class":"service"}]}
 {"tlid":"1S2E03DA  -01800","lanes":[{"lines":[[7678610.2,678875.7,7678999.8,678865.0]],"lots":2,"on":"tract","own":false,"osm":"172325851","name":"","class":"service"}]}
 {"tlid":"1S2E03DA  -03500","lanes":[{"lines":[[7679725.5,677997.5,7679166.3,678017.5]],"lots":2,"on":"tract","own":false,"osm":"5512833","name":"","class":"service"}]}
-{"tlid":"1S2E03DA  -05700","lanes":[{"lines":[[7679293.3,679032.1,7679290.7,678882.1]],"lots":2,"on":"tract","own":false,"osm":"1072948087","name":"","class":"service"}]}
-{"tlid":"1S2E03DC  -08600","lanes":[{"lines":[[7677453.7,676707.5,7677527.2,676704.6]],"lots":4,"on":"tract","own":false,"osm":"894598245","name":"","class":"service"}]}
-{"tlid":"1S2E03DC  -13500","lanes":[{"lines":[[7677126.0,677017.4,7677219.0,677013.8]],"lots":6,"on":"tract","own":false,"osm":"462834765","name":"","class":"service"}]}
+{"tlid":"1S2E03DA  -05700","lanes":[{"lines":[[7679293.3,679032.1,7679290.7,678882.1]],"lots":2,"on":"tract","own":false,"osm":"1072948087","name":"","class":"service","condo":"1S2E03DA  -80000"}]}
+{"tlid":"1S2E03DC  -08600","lanes":[{"lines":[[7677453.7,676707.5,7677527.2,676704.6]],"lots":4,"on":"tract","own":false,"osm":"894598245","name":"","class":"service","condo":"1S2E03DC  -80000"}]}
+{"tlid":"1S2E03DC  -13500","lanes":[{"lines":[[7677126.0,677017.4,7677219.0,677013.8]],"lots":6,"on":"tract","own":false,"osm":"462834765","name":"","class":"service","condo":"1S2E03DC  -90000"}]}
 {"tlid":"1S2E04A   -01506","lanes":[{"lines":[[7674030.5,681775.1,7674025.9,681646.2]],"lots":4,"on":"tract","own":false,"osm":"125223125","name":"","class":"service"}]}
 {"tlid":"1S2E04A   -01507","lanes":[{"lines":[[7674290.8,681763.1,7674289.1,681683.8]],"lots":3,"on":"tract","own":false,"osm":"125223134","name":"","class":"service"}]}
 {"tlid":"1S2E04A   -01604","lanes":[{"lines":[[7673540.4,681588.6,7673803.3,681579.0]],"lots":2,"on":"tract","own":false,"osm":"256381056","name":"","class":"service"},{"lines":[[7673781.0,680960.4,7673751.0,680961.4]],"lots":2,"on":"tract","own":false,"osm":"125223125","name":"","class":"service"}]}
@@ -8831,16 +8831,16 @@
 {"tlid":"1S2E05DC  -13600","lanes":[{"lines":[[7667536.7,677122.1,7667535.2,677072.1]],"lots":4,"on":"tract","own":false,"osm":"749687626","name":"","class":"service"}]}
 {"tlid":"1S2E05DC  -13700","lanes":[{"lines":[[7667535.2,677072.1,7667533.8,677022.1]],"lots":4,"on":"tract","own":false,"osm":"749687626","name":"","class":"service"}]}
 {"tlid":"1S2E05DD  -01800","lanes":[{"lines":[[7668599.8,677124.2,7668599.0,677095.6]],"lots":1,"on":"tract","own":false,"osm":"1354692994","name":"","class":"service"}]}
-{"tlid":"1S2E06AA  -01408","lanes":[{"lines":[[7663901.9,681169.2,7663900.7,681136.2]],"lots":9,"on":"tract","own":false,"osm":"774944508","name":"","class":"service"}]}
+{"tlid":"1S2E06AA  -01408","lanes":[{"lines":[[7663901.9,681169.2,7663900.7,681136.2]],"lots":9,"on":"tract","own":false,"osm":"774944508","name":"","class":"service","condo":"1S2E06AA  -80000"}]}
 {"tlid":"1S2E06AA  -09800","lanes":[{"lines":[[7663029.1,682396.6,7663028.2,682250.3]],"lots":7,"on":"tract","own":false,"osm":"5538070","name":"Southeast 59th Court","class":"service"}]}
 {"tlid":"1S2E06BA  -01300","lanes":[{"lines":[[7660940.7,682355.8,7660943.5,682455.8]],"lots":3,"on":"tract","own":false,"osm":"538126297","name":"","class":"service"}]}
 {"tlid":"1S2E06BA  -01400","lanes":[{"lines":[[7660943.5,682455.8,7660940.7,682355.8]],"lots":1,"on":"tract","own":false,"osm":"538126297","name":"","class":"service"}]}
 {"tlid":"1S2E06BA  -01500","lanes":[{"lines":[[7660918.5,682456.5,7660915.7,682356.5]],"lots":2,"on":"tract","own":false,"osm":"538126297","name":"","class":"service"}]}
-{"tlid":"1S2E06BB  -13200","lanes":[{"lines":[[7659323.5,681386.1,7659326.9,681510.3]],"lots":9,"on":"tract","own":false,"osm":"768456871","name":"","class":"service"}]}
-{"tlid":"1S2E06CD  -14000","lanes":[{"lines":[[7661072.9,677258.5,7661071.6,677208.6]],"lots":15,"on":"tract","own":false,"osm":"421259956","name":"","class":"service"}]}
-{"tlid":"1S2E07BA  -00200","lanes":[{"lines":[[7661071.6,677208.6,7661070.2,677158.6]],"lots":15,"on":"tract","own":false,"osm":"421259956","name":"","class":"service"}]}
-{"tlid":"1S2E07BA  -00300","lanes":[{"lines":[[7661068.9,677108.6,7661067.5,677058.6]],"lots":15,"on":"tract","own":false,"osm":"421259956","name":"","class":"service"}]}
-{"tlid":"1S2E07BA  -00301","lanes":[{"lines":[[7661070.2,677158.6,7661068.9,677108.6]],"lots":15,"on":"tract","own":false,"osm":"421259956","name":"","class":"service"}]}
+{"tlid":"1S2E06BB  -13200","lanes":[{"lines":[[7659323.5,681386.1,7659326.9,681510.3]],"lots":9,"on":"tract","own":false,"osm":"768456871","name":"","class":"service","condo":"1S2E06BB  -70000"}]}
+{"tlid":"1S2E06CD  -14000","lanes":[{"lines":[[7661072.9,677258.5,7661071.6,677208.6]],"lots":15,"on":"tract","own":false,"osm":"421259956","name":"","class":"service","condo":"1S2E06CD  -90000"}]}
+{"tlid":"1S2E07BA  -00200","lanes":[{"lines":[[7661071.6,677208.6,7661070.2,677158.6]],"lots":15,"on":"tract","own":false,"osm":"421259956","name":"","class":"service","condo":"1S2E06CD  -90000"}]}
+{"tlid":"1S2E07BA  -00300","lanes":[{"lines":[[7661068.9,677108.6,7661067.5,677058.6]],"lots":15,"on":"tract","own":false,"osm":"421259956","name":"","class":"service","condo":"1S2E06CD  -90000"}]}
+{"tlid":"1S2E07BA  -00301","lanes":[{"lines":[[7661070.2,677158.6,7661068.9,677108.6]],"lots":15,"on":"tract","own":false,"osm":"421259956","name":"","class":"service","condo":"1S2E06CD  -90000"}]}
 {"tlid":"1S2E07BD  -10800","lanes":[{"lines":[[7660606.1,674730.1,7660756.0,674725.9]],"lots":2,"on":"tract","own":false,"osm":"276149384","name":"","class":"service"}]}
 {"tlid":"1S2E07BD  -10900","lanes":[{"lines":[[7660656.9,674758.7,7660606.9,674760.1]],"lots":2,"on":"tract","own":false,"osm":"276149384","name":"","class":"service"}]}
 {"tlid":"1S2E07CB  -12600","lanes":[{"lines":[[7658822.1,674475.9,7658747.3,674470.3]],"lots":1,"on":"tract","own":true,"osm":"462420030","name":"","class":"service"}]}
@@ -8875,18 +8875,18 @@
 {"tlid":"1S2E08DA  -00900","lanes":[{"lines":[[7668779.5,674217.3,7668821.5,674216.1]],"lots":1,"on":"tract","own":false,"osm":"462675710","name":"","class":"service"}]}
 {"tlid":"1S2E08DA  -01000","lanes":[{"lines":[[7668737.6,674218.6,7668779.5,674217.3]],"lots":1,"on":"tract","own":false,"osm":"462675710","name":"","class":"service"}]}
 {"tlid":"1S2E08DA  -01100","lanes":[{"lines":[[7668823.0,674260.5,7668821.5,674216.1]],"lots":1,"on":"tract","own":false,"osm":"462675710","name":"","class":"service"},{"lines":[[7668821.5,674216.1,7668737.6,674218.6]],"lots":1,"on":"tract","own":false,"osm":"462675710","name":"","class":"service"}]}
-{"tlid":"1S2E08DB  -04200","lanes":[{"lines":[[7667554.7,673330.1,7667299.4,673337.6]],"lots":3,"on":"tract","own":false,"osm":"1523767031","name":"","class":"service"}]}
+{"tlid":"1S2E08DB  -04200","lanes":[{"lines":[[7667554.7,673330.1,7667299.4,673337.6]],"lots":3,"on":"tract","own":false,"osm":"1523767031","name":"","class":"service","condo":"1S2E08DB  -70000"}]}
 {"tlid":"1S2E08DD  -01100","lanes":[{"lines":[[7668867.2,672834.1,7668863.7,672734.2]],"lots":1,"on":"tract","own":false,"osm":"1356510261","name":"","class":"service"}]}
 {"tlid":"1S2E08DD  -05100","lanes":[{"lines":[[7668897.7,671994.3,7668837.8,671996.2]],"lots":1,"on":"tract","own":false,"osm":"185503638","name":"","class":"service"}]}
 {"tlid":"1S2E08DD  -05200","lanes":[{"lines":[[7668957.7,671992.5,7668897.7,671994.3]],"lots":1,"on":"tract","own":false,"osm":"185503638","name":"","class":"service"}]}
 {"tlid":"1S2E08DD  -05300","lanes":[{"lines":[[7669026.9,671990.3,7668957.7,671992.5]],"lots":1,"on":"tract","own":false,"osm":"185503638","name":"","class":"service"}]}
-{"tlid":"1S2E08DD  -07000","lanes":[{"lines":[[7668493.8,672354.0,7668315.4,672358.4]],"lots":4,"on":"tract","own":false,"osm":"915747330","name":"","class":"service"}]}
+{"tlid":"1S2E08DD  -07000","lanes":[{"lines":[[7668493.8,672354.0,7668315.4,672358.4]],"lots":4,"on":"tract","own":false,"osm":"915747330","name":"","class":"service","condo":"1S2E08DD  -70000"}]}
 {"tlid":"1S2E08DD  -09601","lanes":[{"lines":[[7668249.8,672283.5,7668134.8,672286.3]],"lots":5,"on":"tract","own":false,"osm":"1396301280","name":"","class":"service"}]}
 {"tlid":"1S2E08DD  -09602","lanes":[{"lines":[[7668312.0,672282.0,7668249.8,672283.5]],"lots":5,"on":"tract","own":false,"osm":"1396301280","name":"","class":"service"}]}
 {"tlid":"1S2E08DD  -10202","lanes":[{"lines":[[7668307.0,672082.1,7668129.0,672086.4]],"lots":5,"on":"tract","own":false,"osm":"475173833","name":"","class":"service"}]}
 {"tlid":"1S2E08DD  -11200","lanes":[{"lines":[[7668076.3,671977.7,7667976.4,671980.6]],"lots":7,"on":"tract","own":false,"osm":"1309934526","name":"","class":"service"}]}
 {"tlid":"1S2E09AA  -03500","lanes":[{"lines":[[7673262.0,675548.9,7673265.0,675655.8]],"lots":7,"on":"tract","own":false,"osm":"189899719","name":"Southeast 98th Avenue","class":"service"}]}
-{"tlid":"1S2E09AB  -01900","lanes":[{"lines":[[7672135.1,675401.2,7671892.0,675408.4]],"lots":1,"on":"tract","own":false,"osm":"760445370","name":"","class":"service"}]}
+{"tlid":"1S2E09AB  -01900","lanes":[{"lines":[[7672135.1,675401.2,7671892.0,675408.4]],"lots":1,"on":"tract","own":false,"osm":"760445370","name":"","class":"service","condo":"1S2E09AB  -70000"}]}
 {"tlid":"1S2E09AB  -03900","lanes":[{"lines":[[7672132.4,676602.3,7671990.9,676606.5]],"lots":1,"on":"tract","own":true,"osm":"169172890","name":"","class":"service"}]}
 {"tlid":"1S2E09AB  -TR-A","lanes":[{"lines":[[7673265.3,675667.8,7673247.8,675582.2]],"lots":7,"on":"lot","own":false,"osm":"189899719","name":"Southeast 98th Avenue","class":"service"}]}
 {"tlid":"1S2E09BA  -00400","lanes":[{"lines":[[7671451.7,676470.0,7671460.8,676780.4]],"lots":3,"on":"tract","own":false,"osm":"392615002","name":"","class":"service"}]}
@@ -8897,32 +8897,32 @@
 {"tlid":"1S2E09BA  -08603","lanes":[{"lines":[[7670728.0,676761.6,7670702.3,676762.7]],"lots":13,"on":"tract","own":false,"osm":"462672251","name":"","class":"service"}]}
 {"tlid":"1S2E09BB  -TR-A","lanes":[{"lines":[[7670209.0,676199.5,7670276.3,676197.9]],"lots":4,"on":"lot","own":false,"osm":"236594652","name":"Southeast Clinton Court","class":"service"}]}
 {"tlid":"1S2E09BC  -02600","lanes":[{"lines":[[7670128.5,674425.7,7670313.3,674421.3]],"lots":1,"on":"tract","own":false,"osm":"817495817","name":"","class":"service"}]}
-{"tlid":"1S2E09BC  -06800","lanes":[{"lines":[[7669928.2,675157.8,7669934.8,675382.7]],"lots":2,"on":"tract","own":false,"osm":"895124462","name":"","class":"service"}]}
+{"tlid":"1S2E09BC  -06800","lanes":[{"lines":[[7669928.2,675157.8,7669934.8,675382.7]],"lots":2,"on":"tract","own":false,"osm":"895124462","name":"","class":"service","condo":"1S2E09BC  -80000"}]}
 {"tlid":"1S2E09BC  -13800","lanes":[{"lines":[[7669295.8,674875.1,7669210.9,674877.5]],"lots":1,"on":"tract","own":false,"osm":"462667640","name":"","class":"service"}]}
 {"tlid":"1S2E09BD  -00800","lanes":[{"lines":[[7671559.8,674519.9,7671744.5,674514.6]],"lots":1,"on":"tract","own":true,"osm":"758299206","name":"","class":"service"}]}
-{"tlid":"1S2E09BD  -05901","lanes":[{"lines":[[7670922.5,675071.6,7670815.8,675074.1]],"lots":9,"on":"tract","own":false,"osm":"131615381","name":"","class":"service"}]}
-{"tlid":"1S2E09BD  -05902","lanes":[{"lines":[[7670815.8,675074.1,7670742.6,675075.8]],"lots":9,"on":"tract","own":false,"osm":"131615381","name":"","class":"service"}]}
-{"tlid":"1S2E09BD  -06602","lanes":[{"lines":[[7670910.0,674652.0,7670805.0,674654.5]],"lots":6,"on":"tract","own":false,"osm":"912628200","name":"","class":"service"}]}
-{"tlid":"1S2E09BD  -07800","lanes":[{"lines":[[7670731.4,674696.3,7670551.6,674700.5]],"lots":4,"on":"tract","own":false,"osm":"759511264","name":"","class":"service"}]}
+{"tlid":"1S2E09BD  -05901","lanes":[{"lines":[[7670922.5,675071.6,7670815.8,675074.1]],"lots":9,"on":"tract","own":false,"osm":"131615381","name":"","class":"service","condo":"1S2E09BD  -40000"}]}
+{"tlid":"1S2E09BD  -05902","lanes":[{"lines":[[7670815.8,675074.1,7670742.6,675075.8]],"lots":9,"on":"tract","own":false,"osm":"131615381","name":"","class":"service","condo":"1S2E09BD  -40000"}]}
+{"tlid":"1S2E09BD  -06602","lanes":[{"lines":[[7670910.0,674652.0,7670805.0,674654.5]],"lots":6,"on":"tract","own":false,"osm":"912628200","name":"","class":"service","condo":"1S2E09BD  -60000"}]}
+{"tlid":"1S2E09BD  -07800","lanes":[{"lines":[[7670731.4,674696.3,7670551.6,674700.5]],"lots":4,"on":"tract","own":false,"osm":"759511264","name":"","class":"service","condo":"1S2E09BD  -80000"}]}
 {"tlid":"1S2E09BD  -08601","lanes":[{"lines":[[7670575.6,675511.2,7670660.6,675509.2]],"lots":2,"on":"tract","own":false,"osm":"896410011","name":"","class":"service"}]}
 {"tlid":"1S2E09BD  -08603","lanes":[{"lines":[[7670660.6,675509.2,7670708.0,675508.1]],"lots":2,"on":"tract","own":false,"osm":"896410011","name":"","class":"service"}]}
 {"tlid":"1S2E09BD  -08604","lanes":[{"lines":[[7670708.0,675508.1,7670755.4,675506.9]],"lots":2,"on":"tract","own":false,"osm":"896410011","name":"","class":"service"}]}
-{"tlid":"1S2E09BD  -70000","lanes":[{"lines":[[7670548.7,674605.7,7670728.6,674601.4]],"lots":4,"on":"tract","own":false,"osm":"759511264","name":"","class":"service"}]}
-{"tlid":"1S2E09BD  -80000","lanes":[{"lines":[[7670728.6,674601.4,7670548.7,674605.7]],"lots":7,"on":"tract","own":false,"osm":"895124468","name":"","class":"service"}]}
+{"tlid":"1S2E09BD  -70000","lanes":[{"lines":[[7670548.7,674605.7,7670728.6,674601.4]],"lots":4,"on":"tract","own":false,"osm":"759511264","name":"","class":"service","condo":"1S2E09BD  -80000"}]}
+{"tlid":"1S2E09BD  -80000","lanes":[{"lines":[[7670728.6,674601.4,7670548.7,674605.7]],"lots":7,"on":"tract","own":false,"osm":"895124468","name":"","class":"service","condo":"1S2E09BD  -70000"}]}
 {"tlid":"1S2E09DA  -00901","lanes":[{"lines":[[7674322.6,672811.6,7674232.7,672814.5]],"lots":1,"on":"lot","own":true,"osm":"1530504739","name":"","class":"residential"}]}
 {"tlid":"1S2E09DA  -01000","lanes":[{"lines":[[7674149.5,672805.2,7674322.2,672799.7]],"lots":1,"on":"lot","own":true,"osm":"1530504739","name":"","class":"residential"}]}
 {"tlid":"1S2E09DA  -06400","lanes":[{"lines":[[7673617.3,673092.7,7673732.0,673089.8]],"lots":1,"on":"tract","own":false,"osm":"936812331","name":"","class":"service"}]}
 {"tlid":"1S2E09DA  -06603","lanes":[{"lines":[[7673732.0,673089.8,7673617.3,673092.7]],"lots":2,"on":"tract","own":false,"osm":"936812331","name":"","class":"service"},{"lines":[[7673514.0,673144.3,7673733.2,673139.8]],"lots":3,"on":"tract","own":false,"osm":"467479167","name":"","class":"service"}]}
 {"tlid":"1S2E09DA  -06700","lanes":[{"lines":[[7673500.6,673083.3,7673616.9,673076.7]],"lots":2,"on":"tract","own":false,"osm":"936812331","name":"","class":"service"}]}
-{"tlid":"1S2E10AB  -01400","lanes":[{"lines":[[7677739.9,675343.4,7678028.0,675331.1]],"lots":4,"on":"tract","own":false,"osm":"1071460185","name":"","class":"service"}]}
+{"tlid":"1S2E10AB  -01400","lanes":[{"lines":[[7677739.9,675343.4,7678028.0,675331.1]],"lots":4,"on":"tract","own":false,"osm":"1071460185","name":"","class":"service","condo":"1S2E10AB  -90000"}]}
 {"tlid":"1S2E10AC  -08303","lanes":[{"lines":[[7677682.6,675055.6,7677462.6,675064.1]],"lots":1,"on":"tract","own":false,"osm":"980565141","name":"","class":"service"}]}
 {"tlid":"1S2E10AC  -10600","lanes":[{"lines":[[7677347.7,673994.1,7677344.3,673858.9]],"lots":2,"on":"tract","own":false,"osm":"462682006","name":"","class":"service"}]}
-{"tlid":"1S2E10AD  -04002","lanes":[{"lines":[[7679460.2,674414.6,7679633.3,674407.9]],"lots":8,"on":"tract","own":false,"osm":"618210569","name":"","class":"service"}]}
+{"tlid":"1S2E10AD  -04002","lanes":[{"lines":[[7679460.2,674414.6,7679633.3,674407.9]],"lots":8,"on":"tract","own":false,"osm":"618210569","name":"","class":"service","condo":"1S2E10AD  -90000"}]}
 {"tlid":"1S2E10BA  -03901","lanes":[{"lines":[[7676189.8,676283.1,7675955.0,676292.2]],"lots":10,"on":"tract","own":false,"osm":"462682483","name":"","class":"service"}]}
 {"tlid":"1S2E10BA  -04200","lanes":[{"lines":[[7675791.5,676233.4,7675714.4,676236.4]],"lots":3,"on":"tract","own":false,"osm":"853592076","name":"Southeast Clinton Court","class":"service"}]}
 {"tlid":"1S2E10BA  -06201","lanes":[{"lines":[[7676303.3,675617.7,7676224.0,675620.6]],"lots":1,"on":"tract","own":false,"osm":"912637945","name":"","class":"service"}]}
 {"tlid":"1S2E10BA  -90000","lanes":[{"lines":[[7675955.0,676292.2,7676189.8,676283.1]],"lots":10,"on":"tract","own":false,"osm":"462682483","name":"","class":"service"}]}
-{"tlid":"1S2E10BB  -01900","lanes":[{"lines":[[7675138.8,676323.8,7674900.1,676333.0]],"lots":10,"on":"tract","own":false,"osm":"462682444","name":"","class":"service"}]}
+{"tlid":"1S2E10BB  -01900","lanes":[{"lines":[[7675138.8,676323.8,7674900.1,676333.0]],"lots":10,"on":"tract","own":false,"osm":"462682444","name":"","class":"service","condo":"1S2E10BB  -90000"}]}
 {"tlid":"1S2E10CA  -00100","lanes":[{"lines":[[7676981.9,673542.2,7676892.2,673539.4]],"lots":1,"on":"tract","own":true,"osm":"1392188326","name":"","class":"service"}]}
 {"tlid":"1S2E10CA  -00300","lanes":[{"lines":[[7676669.7,673528.2,7676675.1,673720.2]],"lots":1,"on":"tract","own":true,"osm":"462681796","name":"","class":"service"}]}
 {"tlid":"1S2E10CA  -03000","lanes":[{"lines":[[7676823.8,673486.7,7676980.5,673491.6]],"lots":1,"on":"tract","own":true,"osm":"1392188326","name":"","class":"service"}]}
@@ -8931,14 +8931,14 @@
 {"tlid":"1S2E10CD  -00400","lanes":[{"lines":[[7676948.2,672503.1,7676856.3,672505.9]],"lots":1,"on":"tract","own":true,"osm":"5509992","name":"","class":"service"}]}
 {"tlid":"1S2E10CD  -00500","lanes":[{"lines":[[7676843.5,672484.8,7676947.6,672481.6]],"lots":1,"on":"tract","own":true,"osm":"5509992","name":"","class":"service"}]}
 {"tlid":"1S2E10CD  -00800","lanes":[{"lines":[[7676638.4,672281.2,7676941.8,672271.8]],"lots":1,"on":"tract","own":false,"osm":"918127736","name":"","class":"service"}]}
-{"tlid":"1S2E10CD  -06800","lanes":[{"lines":[[7676378.5,671661.9,7676375.4,671558.0]],"lots":6,"on":"tract","own":false,"osm":"1378692411","name":"","class":"service"}]}
-{"tlid":"1S2E10CD  -08900","lanes":[{"lines":[[7676375.4,671558.0,7676369.8,671367.1]],"lots":6,"on":"tract","own":false,"osm":"1378692411","name":"","class":"service"}]}
+{"tlid":"1S2E10CD  -06800","lanes":[{"lines":[[7676378.5,671661.9,7676375.4,671558.0]],"lots":6,"on":"tract","own":false,"osm":"1378692411","name":"","class":"service","condo":"1S2E10CD  -80000"}]}
+{"tlid":"1S2E10CD  -08900","lanes":[{"lines":[[7676375.4,671558.0,7676369.8,671367.1]],"lots":6,"on":"tract","own":false,"osm":"1378692411","name":"","class":"service","condo":"1S2E10CD  -80000"}]}
 {"tlid":"1S2E10DA  -04000","lanes":[{"lines":[[7679098.4,672945.6,7679094.2,672811.7]],"lots":8,"on":"tract","own":false,"osm":"462682064","name":"","class":"service"}]}
-{"tlid":"1S2E10DA  -04200","lanes":[{"lines":[[7679093.7,672795.7,7679091.4,672721.8]],"lots":7,"on":"tract","own":false,"osm":"462682064","name":"","class":"service"}]}
+{"tlid":"1S2E10DA  -04200","lanes":[{"lines":[[7679093.7,672795.7,7679091.4,672721.8]],"lots":7,"on":"tract","own":false,"osm":"462682064","name":"","class":"service","condo":"1S2E10DA  -90000"}]}
 {"tlid":"1S2E11AA  -00100","lanes":[{"lines":[[7684917.7,676155.3,7684921.6,676295.1]],"lots":1,"on":"tract","own":false,"osm":"462844999","name":"","class":"service"}]}
-{"tlid":"1S2E11AA  -08900","lanes":[{"lines":[[7684317.0,676098.9,7684622.0,676094.6]],"lots":13,"on":"tract","own":false,"osm":"462844885","name":"","class":"service"}]}
-{"tlid":"1S2E11AA  -09600","lanes":[{"lines":[[7684314.6,676011.8,7684107.6,676017.6]],"lots":1,"on":"tract","own":true,"osm":"462844313","name":"","class":"service"}]}
-{"tlid":"1S2E11AA  -09700","lanes":[{"lines":[[7684107.6,676017.6,7683923.4,676022.8]],"lots":1,"on":"tract","own":true,"osm":"462844313","name":"","class":"service"}]}
+{"tlid":"1S2E11AA  -08900","lanes":[{"lines":[[7684317.0,676098.9,7684622.0,676094.6]],"lots":13,"on":"tract","own":false,"osm":"462844885","name":"","class":"service","condo":"1S2E11AA  -70000"}]}
+{"tlid":"1S2E11AA  -09600","lanes":[{"lines":[[7684314.6,676011.8,7684107.6,676017.6]],"lots":1,"on":"tract","own":true,"osm":"462844313","name":"","class":"service","condo":"1S2E11AA  -90000"}]}
+{"tlid":"1S2E11AA  -09700","lanes":[{"lines":[[7684107.6,676017.6,7683923.4,676022.8]],"lots":1,"on":"tract","own":true,"osm":"462844313","name":"","class":"service","condo":"1S2E11AA  -90000"}]}
 {"tlid":"1S2E11AB  -06200","lanes":[{"lines":[[7682991.2,676089.6,7683280.5,676085.3]],"lots":3,"on":"tract","own":false,"osm":"462843558","name":"","class":"service"}]}
 {"tlid":"1S2E11AB  -09602","lanes":[{"lines":[[7682347.0,675467.2,7682630.9,675462.9]],"lots":2,"on":"tract","own":false,"osm":"913402591","name":"","class":"service"}]}
 {"tlid":"1S2E11AB  -10000","lanes":[{"lines":[[7682487.1,675702.1,7682637.0,675699.9]],"lots":1,"on":"tract","own":false,"osm":"913402590","name":"","class":"service"}]}
@@ -8963,24 +8963,24 @@
 {"tlid":"1S2E11CD  -05300","lanes":[{"lines":[[7681863.1,671430.4,7681857.4,671176.8]],"lots":3,"on":"tract","own":false,"osm":"1072995365","name":"","class":"service"}]}
 {"tlid":"1S2E11DA  -03505","lanes":[{"lines":[[7684314.9,673294.8,7684317.0,673368.5]],"lots":1,"on":"tract","own":true,"osm":"1299891154","name":"","class":"service"}]}
 {"tlid":"1S2E11DA  -03602","lanes":[{"lines":[[7684327.2,673301.3,7684329.0,673368.0]],"lots":2,"on":"tract","own":false,"osm":"1299891154","name":"","class":"service"}]}
-{"tlid":"1S2E11DB  -01600","lanes":[{"lines":[[7683302.2,673245.4,7683375.8,673242.7]],"lots":4,"on":"tract","own":false,"osm":"761157518","name":"","class":"service"}]}
-{"tlid":"1S2E11DB  -01800","lanes":[{"lines":[[7683375.8,673242.7,7683442.4,673240.3]],"lots":4,"on":"tract","own":false,"osm":"761157518","name":"","class":"service"}]}
-{"tlid":"1S2E11DB  -05300","lanes":[{"lines":[[7683109.4,673328.1,7683249.3,673325.1]],"lots":2,"on":"tract","own":false,"osm":"787461066","name":"","class":"service"}]}
-{"tlid":"1S2E11DB  -06000","lanes":[{"lines":[[7683258.7,673665.9,7682924.0,673674.9]],"lots":7,"on":"tract","own":false,"osm":"1433917140","name":"","class":"service"}]}
-{"tlid":"1S2E11DB  -11000","lanes":[{"lines":[[7682450.4,673034.9,7682652.3,673030.2]],"lots":2,"on":"tract","own":false,"osm":"950102276","name":"","class":"service"}]}
+{"tlid":"1S2E11DB  -01600","lanes":[{"lines":[[7683302.2,673245.4,7683375.8,673242.7]],"lots":4,"on":"tract","own":false,"osm":"761157518","name":"","class":"service","condo":"1S2E11DB  -70000"}]}
+{"tlid":"1S2E11DB  -01800","lanes":[{"lines":[[7683375.8,673242.7,7683442.4,673240.3]],"lots":4,"on":"tract","own":false,"osm":"761157518","name":"","class":"service","condo":"1S2E11DB  -70000"}]}
+{"tlid":"1S2E11DB  -05300","lanes":[{"lines":[[7683109.4,673328.1,7683249.3,673325.1]],"lots":2,"on":"tract","own":false,"osm":"787461066","name":"","class":"service","condo":"1S2E11DB  -90000"}]}
+{"tlid":"1S2E11DB  -06000","lanes":[{"lines":[[7683258.7,673665.9,7682924.0,673674.9]],"lots":7,"on":"tract","own":false,"osm":"1433917140","name":"","class":"service","condo":"1S2E11DB  -80000"}]}
+{"tlid":"1S2E11DB  -11000","lanes":[{"lines":[[7682450.4,673034.9,7682652.3,673030.2]],"lots":2,"on":"tract","own":false,"osm":"950102276","name":"","class":"service","condo":"1S2E11DB  -50000"}]}
 {"tlid":"1S2E11DC  -05700","lanes":[{"lines":[[7682967.7,672150.5,7682884.1,672172.3]],"lots":2,"on":"lot","own":false,"osm":"420918122","name":"Southeast Gladstone Street","class":"residential"}]}
 {"tlid":"1S2E11DC  -05800","lanes":[{"lines":[[7682884.1,672172.3,7682967.7,672150.5]],"lots":2,"on":"lot","own":false,"osm":"420918122","name":"Southeast Gladstone Street","class":"residential"}]}
-{"tlid":"1S2E12AC  -03400","lanes":[{"lines":[[7688081.7,674819.0,7687972.1,674822.3]],"lots":2,"on":"tract","own":false,"osm":"618211931","name":"","class":"service"}]}
+{"tlid":"1S2E12AC  -03400","lanes":[{"lines":[[7688081.7,674819.0,7687972.1,674822.3]],"lots":2,"on":"tract","own":false,"osm":"618211931","name":"","class":"service","condo":"1S2E12AC  -90000"}]}
 {"tlid":"1S2E12BA  -03600","lanes":[{"lines":[[7686879.8,675935.4,7686890.0,676291.4]],"lots":1,"on":"tract","own":false,"osm":"921150856","name":"","class":"service"}]}
 {"tlid":"1S2E12BA  -03900","lanes":[{"lines":[[7686734.7,676086.6,7686884.0,676082.4]],"lots":1,"on":"tract","own":false,"osm":"135372594","name":"","class":"service"}]}
 {"tlid":"1S2E12BC  -00700","lanes":[{"lines":[[7686357.0,674608.6,7686355.0,674536.5]],"lots":1,"on":"tract","own":false,"osm":"855876513","name":"","class":"service"}]}
 {"tlid":"1S2E12BC  -00800","lanes":[{"lines":[[7686355.0,674536.5,7686353.2,674471.5]],"lots":1,"on":"tract","own":false,"osm":"855876513","name":"","class":"service"}]}
 {"tlid":"1S2E12BC  -00900","lanes":[{"lines":[[7686353.2,674471.5,7686351.4,674406.5]],"lots":1,"on":"tract","own":false,"osm":"855876513","name":"","class":"service"}]}
-{"tlid":"1S2E12BC  -05900","lanes":[{"lines":[[7685257.5,674319.7,7685151.1,674323.5]],"lots":8,"on":"tract","own":false,"osm":"156542765","name":"","class":"service"}]}
-{"tlid":"1S2E12BC  -06000","lanes":[{"lines":[[7685332.5,674317.0,7685257.5,674319.7]],"lots":8,"on":"tract","own":false,"osm":"156542765","name":"","class":"service"}]}
+{"tlid":"1S2E12BC  -05900","lanes":[{"lines":[[7685257.5,674319.7,7685151.1,674323.5]],"lots":8,"on":"tract","own":false,"osm":"156542765","name":"","class":"service","condo":"1S2E12BC  -60000"}]}
+{"tlid":"1S2E12BC  -06000","lanes":[{"lines":[[7685332.5,674317.0,7685257.5,674319.7]],"lots":8,"on":"tract","own":false,"osm":"156542765","name":"","class":"service","condo":"1S2E12BC  -60000"}]}
 {"tlid":"1S2E12BC  -06904","lanes":[{"lines":[[7685138.0,673737.8,7685217.1,673735.6]],"lots":1,"on":"tract","own":false,"osm":"156552375","name":"","class":"service"}]}
-{"tlid":"1S2E12BC  -08101","lanes":[{"lines":[[7685424.4,674358.7,7685428.7,674515.4]],"lots":2,"on":"tract","own":false,"osm":"156542769","name":"","class":"service"}]}
-{"tlid":"1S2E12BC  -09200","lanes":[{"lines":[[7686042.2,673856.6,7686047.8,674056.6]],"lots":6,"on":"tract","own":false,"osm":"761399444","name":"","class":"service"}]}
+{"tlid":"1S2E12BC  -08101","lanes":[{"lines":[[7685424.4,674358.7,7685428.7,674515.4]],"lots":2,"on":"tract","own":false,"osm":"156542769","name":"","class":"service","condo":"1S2E12BC  -80000"}]}
+{"tlid":"1S2E12BC  -09200","lanes":[{"lines":[[7686042.2,673856.6,7686047.8,674056.6]],"lots":6,"on":"tract","own":false,"osm":"761399444","name":"","class":"service","condo":"1S2E12BC  -70000"}]}
 {"tlid":"1S2E12BC  -10601","lanes":[{"lines":[[7686193.2,673799.2,7686190.9,673715.2]],"lots":1,"on":"tract","own":false,"osm":"1299899953","name":"","class":"service"}]}
 {"tlid":"1S2E12BC  -10602","lanes":[{"lines":[[7686191.7,673745.2,7686193.2,673799.2]],"lots":1,"on":"tract","own":false,"osm":"1299899953","name":"","class":"service"}]}
 {"tlid":"1S2E12BD  -08800","lanes":[{"lines":[[7686366.7,674236.3,7686377.1,674613.8]],"lots":1,"on":"tract","own":false,"osm":"1022440371","name":"","class":"service"}]}
@@ -8993,17 +8993,17 @@
 {"tlid":"1S2E14AA  -01900","lanes":[{"lines":[[7683979.0,670725.3,7683975.9,670607.3]],"lots":2,"on":"lot","own":false,"osm":"5529063","name":"Southeast Holgate Court","class":"service"}]}
 {"tlid":"1S2E14AA  -02000","lanes":[{"lines":[[7683995.1,670724.9,7683993.3,670660.2]],"lots":2,"on":"lot","own":false,"osm":"5529063","name":"Southeast Holgate Court","class":"service"}]}
 {"tlid":"1S2E14AA  -02100","lanes":[{"lines":[[7683993.3,670660.2,7683995.1,670724.9]],"lots":1,"on":"lot","own":false,"osm":"5529063","name":"Southeast Holgate Court","class":"service"}]}
-{"tlid":"1S2E14AC  -01900","lanes":[{"lines":[[7683318.7,669083.7,7683190.2,669086.3]],"lots":1,"on":"tract","own":true,"osm":"1384396733","name":"","class":"service"}]}
+{"tlid":"1S2E14AC  -01900","lanes":[{"lines":[[7683318.7,669083.7,7683190.2,669086.3]],"lots":1,"on":"tract","own":true,"osm":"1384396733","name":"","class":"service","condo":"1S2E14AC  -60000"}]}
 {"tlid":"1S2E14AC  -TR-A","lanes":[{"lines":[[7682609.3,668964.9,7682608.1,668895.7]],"lots":4,"on":"lot","own":false,"osm":"238506844","name":"Southeast 134th Avenue","class":"service"}]}
 {"tlid":"1S2E14BB  -07700","lanes":[{"lines":[[7679586.7,670197.5,7679676.6,670195.7]],"lots":3,"on":"lot","own":false,"osm":"104692546","name":"Southeast Liebe Street","class":"residential"}]}
-{"tlid":"1S2E14BC  -01500","lanes":[{"lines":[[7679841.1,670009.9,7679904.0,670007.2]],"lots":13,"on":"tract","own":false,"osm":"749446542","name":"","class":"service"}]}
-{"tlid":"1S2E14BC  -01600","lanes":[{"lines":[[7679778.1,670012.7,7679841.1,670009.9]],"lots":13,"on":"tract","own":false,"osm":"749446542","name":"","class":"service"}]}
-{"tlid":"1S2E14BC  -01700","lanes":[{"lines":[[7679618.0,670019.7,7679778.1,670012.7]],"lots":13,"on":"tract","own":false,"osm":"749446542","name":"","class":"service"}]}
-{"tlid":"1S2E14BC  -01800","lanes":[{"lines":[[7679577.5,670021.5,7679618.0,670019.7]],"lots":13,"on":"tract","own":false,"osm":"749446542","name":"","class":"service"}]}
-{"tlid":"1S2E14CC  -05900","lanes":[{"lines":[[7680711.5,666685.3,7680864.6,666680.7]],"lots":1,"on":"tract","own":false,"osm":"1078115352","name":"","class":"service"}]}
+{"tlid":"1S2E14BC  -01500","lanes":[{"lines":[[7679841.1,670009.9,7679904.0,670007.2]],"lots":13,"on":"tract","own":false,"osm":"749446542","name":"","class":"service","condo":"1S2E14BB  -90000"}]}
+{"tlid":"1S2E14BC  -01600","lanes":[{"lines":[[7679778.1,670012.7,7679841.1,670009.9]],"lots":13,"on":"tract","own":false,"osm":"749446542","name":"","class":"service","condo":"1S2E14BB  -90000"}]}
+{"tlid":"1S2E14BC  -01700","lanes":[{"lines":[[7679618.0,670019.7,7679778.1,670012.7]],"lots":13,"on":"tract","own":false,"osm":"749446542","name":"","class":"service","condo":"1S2E14BB  -90000"}]}
+{"tlid":"1S2E14BC  -01800","lanes":[{"lines":[[7679577.5,670021.5,7679618.0,670019.7]],"lots":13,"on":"tract","own":false,"osm":"749446542","name":"","class":"service","condo":"1S2E14BB  -90000"}]}
+{"tlid":"1S2E14CC  -05900","lanes":[{"lines":[[7680711.5,666685.3,7680864.6,666680.7]],"lots":1,"on":"tract","own":false,"osm":"1078115352","name":"","class":"service","condo":"1S2E14CC  -60000"}]}
 {"tlid":"1S2E14CC  -60000","lanes":[{"lines":[[7680864.6,666680.7,7680711.5,666685.3]],"lots":2,"on":"tract","own":false,"osm":"1078115352","name":"","class":"service"}]}
 {"tlid":"1S2E14CD  -00100","lanes":[{"lines":[[7682067.1,667380.2,7682058.4,667056.3]],"lots":1,"on":"tract","own":false,"osm":"190499668","name":"","class":"service"}]}
-{"tlid":"1S2E14DB  -04100","lanes":[{"lines":[[7683094.2,667845.5,7682948.2,667849.9]],"lots":9,"on":"tract","own":false,"osm":"703868174","name":"","class":"service"}]}
+{"tlid":"1S2E14DB  -04100","lanes":[{"lines":[[7683094.2,667845.5,7682948.2,667849.9]],"lots":9,"on":"tract","own":false,"osm":"703868174","name":"","class":"service","condo":"1S2E14DB  -80000"}]}
 {"tlid":"1S2E14DC  -02400","lanes":[{"lines":[[7682869.6,666727.5,7683065.9,666719.3]],"lots":2,"on":"tract","own":false,"osm":"896430937","name":"","class":"service"}]}
 {"tlid":"1S2E14DC  -04700","lanes":[{"lines":[[7682469.5,666256.5,7682558.3,666256.7]],"lots":1,"on":"tract","own":false,"osm":"940525597","name":"","class":"service"}]}
 {"tlid":"1S2E15AA  -00100","lanes":[{"lines":[[7679451.6,671068.5,7679456.2,671158.4]],"lots":3,"on":"tract","own":false,"osm":"1551042123","name":"","class":"service"}]}
@@ -9014,13 +9014,13 @@
 {"tlid":"1S2E15AB  -10701","lanes":[{"lines":[[7676978.7,670301.1,7677110.7,670303.7]],"lots":1,"on":"tract","own":true,"osm":"761396748","name":"","class":"service"}]}
 {"tlid":"1S2E15AD  -01900","lanes":[{"lines":[[7678191.9,669403.0,7678308.5,669405.3]],"lots":1,"on":"tract","own":true,"osm":"5514289","name":"","class":"service"}]}
 {"tlid":"1S2E15AD  -03000","lanes":[{"lines":[[7678268.7,668859.7,7678273.7,668979.5]],"lots":1,"on":"tract","own":false,"osm":"893235836","name":"","class":"service"}]}
-{"tlid":"1S2E15BB  -07502","lanes":[{"lines":[[7675097.0,670185.3,7675096.0,670124.4]],"lots":1,"on":"tract","own":false,"osm":"1393983271","name":"","class":"service"}]}
+{"tlid":"1S2E15BB  -07502","lanes":[{"lines":[[7675097.0,670185.3,7675096.0,670124.4]],"lots":1,"on":"tract","own":false,"osm":"1393983271","name":"","class":"service","condo":"1S2E15BB  -80000"}]}
 {"tlid":"1S2E15BB  -08600","lanes":[{"lines":[[7674277.7,670225.7,7674477.8,670226.6]],"lots":3,"on":"tract","own":false,"osm":"146831548","name":"","class":"service"}]}
 {"tlid":"1S2E15BB  -14200","lanes":[{"lines":[[7674615.7,671176.5,7674679.6,671174.6]],"lots":1,"on":"tract","own":false,"osm":"757248269","name":"","class":"service"}]}
 {"tlid":"1S2E15BC  -05000","lanes":[{"lines":[[7674365.7,669931.0,7674366.9,670011.8]],"lots":1,"on":"tract","own":true,"osm":"796950307","name":"","class":"service"}]}
 {"tlid":"1S2E15BC  -05200","lanes":[{"lines":[[7674338.2,670067.3,7674335.8,669925.9]],"lots":1,"on":"tract","own":true,"osm":"796950307","name":"","class":"service"}]}
 {"tlid":"1S2E15CC  -90000","lanes":[{"lines":[[7675107.4,667412.6,7675101.3,667312.8]],"lots":6,"on":"tract","own":false,"osm":"1370914778","name":"","class":"service"}]}
-{"tlid":"1S2E15DA  -00300","lanes":[{"lines":[[7679200.1,668819.3,7679194.5,668520.6]],"lots":10,"on":"tract","own":false,"osm":"1422575687","name":"","class":"service"}]}
+{"tlid":"1S2E15DA  -00300","lanes":[{"lines":[[7679200.1,668819.3,7679194.5,668520.6]],"lots":10,"on":"tract","own":false,"osm":"1422575687","name":"","class":"service","condo":"1S2E15DA  -80000"}]}
 {"tlid":"1S2E16AB  -03500","lanes":[{"lines":[[7672684.8,670809.8,7672679.1,670715.9]],"lots":2,"on":"tract","own":false,"osm":"917249625","name":"","class":"service"}]}
 {"tlid":"1S2E16AB  -03700","lanes":[{"lines":[[7672699.1,670714.7,7672704.8,670808.6]],"lots":2,"on":"tract","own":false,"osm":"917249625","name":"","class":"service"}]}
 {"tlid":"1S2E16BC  -08100","lanes":[{"lines":[[7669693.7,669398.8,7669688.1,669252.9]],"lots":1,"on":"tract","own":false,"osm":"462678275","name":"","class":"service"}]}
@@ -9062,11 +9062,11 @@
 {"tlid":"1S2E20DB  -03900","lanes":[{"lines":[[7666326.2,662961.2,7666156.2,662964.4]],"lots":1,"on":"tract","own":true,"osm":"462214150","name":"","class":"service"}]}
 {"tlid":"1S2E20DB  -07200","lanes":[{"lines":[[7667118.9,662946.9,7667201.0,662945.3]],"lots":2,"on":"tract","own":false,"osm":"917687117","name":"","class":"service"}]}
 {"tlid":"1S2E20DB  -08000","lanes":[{"lines":[[7667201.0,662945.3,7667279.0,662943.8]],"lots":2,"on":"tract","own":false,"osm":"917687117","name":"","class":"service"}]}
-{"tlid":"1S2E21CD  -06100","lanes":[{"lines":[[7670178.9,661823.8,7670182.4,662009.1]],"lots":1,"on":"tract","own":true,"osm":"1309503410","name":"","class":"service"}]}
+{"tlid":"1S2E21CD  -06100","lanes":[{"lines":[[7670178.9,661823.8,7670182.4,662009.1]],"lots":1,"on":"tract","own":true,"osm":"1309503410","name":"","class":"service","condo":"1S2E21CD  -90000"}]}
 {"tlid":"1S2E21DA  -03800","lanes":[{"lines":[[7673334.8,662887.4,7673347.0,663321.6]],"lots":2,"on":"tract","own":false,"osm":"5512556","name":"","class":"service"}]}
 {"tlid":"1S2E21DA  -03900","lanes":[{"lines":[[7673331.4,662769.8,7673334.8,662887.4]],"lots":2,"on":"tract","own":false,"osm":"5512556","name":"","class":"service"}]}
 {"tlid":"1S2E21DA  -05000","lanes":[{"lines":[[7673285.8,662923.6,7673282.0,662788.5]],"lots":2,"on":"tract","own":false,"osm":"5512556","name":"","class":"service"}]}
-{"tlid":"1S2E22AB  -00200","lanes":[{"lines":[[7678226.7,666382.0,7678216.3,665993.5]],"lots":9,"on":"tract","own":false,"osm":"462680089","name":"","class":"service"}]}
+{"tlid":"1S2E22AB  -00200","lanes":[{"lines":[[7678226.7,666382.0,7678216.3,665993.5]],"lots":9,"on":"tract","own":false,"osm":"462680089","name":"","class":"service","condo":"1S2E22AB  -90000"}]}
 {"tlid":"1S2E22BA  -03305","lanes":[{"lines":[[7675810.9,665041.2,7676075.7,665032.2]],"lots":2,"on":"tract","own":false,"osm":"898312555","name":"","class":"service"}]}
 {"tlid":"1S2E22C   -00200","lanes":[{"lines":[[7676651.8,660924.1,7676213.7,660937.3]],"lots":1,"on":"lot","own":true,"osm":"95018323","name":"","class":"service"},{"lines":[[7676213.7,660937.3,7676463.1,661157.6]],"lots":1,"on":"lot","own":true,"osm":"95018297","name":"","class":"service"}]}
 {"tlid":"1S2E22C   -00201","lanes":[{"lines":[[7676463.1,661157.6,7676660.4,661331.9]],"lots":1,"on":"lot","own":true,"osm":"95018297","name":"","class":"service"}]}

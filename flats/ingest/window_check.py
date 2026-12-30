@@ -272,6 +272,8 @@ class Rule:
 
 #: What ``one_lot`` of a place's ``lanes`` may say.
 OTHER_LAND = "other_land"
+#: What ``condominium`` of a place's ``lanes`` may say.
+DRIVEWAY = "driveway"
 
 
 @dataclass(frozen=True)
@@ -286,6 +288,16 @@ class Lane:
     #: A way to one lot is a street too where it runs over somebody else's land
     #: (``one_lot: other_land``): not that lot's own driveway.
     one_lot: bool = False
+    #: The zones whose rule on where parking stands beside a street reaches such a lane too
+    #: (``parking``, :mod:`flats.ingest.side_roads`); "*" every zone, none where it does not.
+    parking: tuple[str, ...] = ()
+    #: A condominium's drive on its own common ground is the site's driveway there, no street
+    #: (``condominium: driveway``).
+    condo_drive: bool = False
+
+    def keeps_parking(self, zone: str | None) -> bool:
+        """Whether parking in ``zone`` is kept off such a lane as off any street."""
+        return "*" in self.parking or zone in self.parking
 
     def counts(self, row: Mapping[str, Any], from_lots: int | None = None) -> bool:
         """Whether ``row`` of :mod:`flats.ingest.side_lanes` is a street."""
@@ -294,6 +306,8 @@ class Lane:
             return False
         if side_lanes.is_road(row):
             return True
+        if self.condo_drive and row.get("condo"):
+            return False
         if self.one_lot and not row["own"]:
             least = 1
         return row["lots"] >= least and (self.ground != side_lanes.TRACT or row["on"] == side_lanes.TRACT)
@@ -301,12 +315,18 @@ class Lane:
 
 def _lane(layer: str, row: Mapping[str, Any]) -> Lane:
     least = row["from_lots"]
+    parking = row.get("parking")
+    if parking is not None and (least == "never" or not parking["zones"] or not (parking["cite"] and parking["quote"])):
+        raise ValueError(f"lanes: {layer}: parking names its zones, cites and quotes its rule, and is of a place that has such streets")
     if least == "never":
         return Lane(0, side_lanes.LOT, row["cite"], row["quote"])
     if type(least) is not int or least < 1 or row["ground"] not in ("any", side_lanes.TRACT) or row.get("one_lot", OTHER_LAND) != OTHER_LAND:
         raise ValueError(f"lanes: {layer}: from_lots is 1 or more or never, ground any or tract, and one_lot {OTHER_LAND}")
+    condo = row.get("condominium")
+    if condo is not None and (condo["is"] != DRIVEWAY or not (condo["cite"] and condo["quote"] and condo["ruling"])):
+        raise ValueError(f"lanes: {layer}: condominium is a {DRIVEWAY}, cited, quoted and by a ruling")
     ground = side_lanes.TRACT if row["ground"] == side_lanes.TRACT else side_lanes.LOT
-    return Lane(least, ground, row["cite"], row["quote"], "one_lot" in row)
+    return Lane(least, ground, row["cite"], row["quote"], "one_lot" in row, tuple(map(str, parking["zones"])) if parking else (), condo is not None)
 
 
 def _no_street(doc: Mapping[str, Any], places: Iterable[str]) -> dict[str, frozenset[str]]:

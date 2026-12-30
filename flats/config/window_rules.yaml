@@ -76,6 +76,17 @@ not_a_street: [freeway, connector, limited, rail]
 #     somebody else's land, whatever from_lots says.
 #   ground: any | tract. `tract`: only one on ground of its own, or on no tax lot, not one
 #     across another lot's land by easement.
+#   parking: the place's rule on where parking may stand reaches such a lane too: it is kept
+#     behind the building along it as along a street (flats/ingest/side_roads.py, FOLLOWUPS
+#     627). Named only where the rule's words say plainly "the street", with the zones it
+#     governs. Left out, and so not read: a place whose rule names a public street, a class
+#     of street or the front yard alone, and Beaverton's 60.05.20.6, whose "abutting Primary
+#     Frontage" the text does not settle for a private street.
+#   condominium: driveway. A condominium's drive on its own common ground is the site's
+#     driveway and no street there. Read off `condo` of the lane's row, which flats/ingest/
+#     side_lanes.py writes only where the county's lot numbers show the common ground, the
+#     whole drive stands on it and only that condominium's units use it; never a way with a
+#     name or drawn as a road. No row of this kind: such a drive counts like any lane.
 # A place with a window share and no line here stops the run.
 lanes:
   or/multnomah/portland:
@@ -84,11 +95,26 @@ lanes:
     cite: flats/provenance/docs/or/multnomah/portland/33.910/33.910.030.txt#L838
     quote: "A right-of-way that is not dedicated or deeded to the public will be in a tract."
     note: "a Street is a right-of-way (L998). 33.654.150 B lets a street's parts next to a public street, and an alley, lie in an easement, and an alley is no street lot line (L555)"
+    parking:
+      zones: ["*"]
+      cite: flats/provenance/docs/or/multnomah/portland/33.266/33.266.120.txt#L13-L17
+      quote: "Vehicle area is prohibited between the primary structure and the street except as follows."
+      note: "'street' is 33.910's own word, tract and all, and a building line runs along each front and side street lot line (33.910.030.txt#L61)"
+    condominium:
+      is: driveway
+      ruling: 2026-12-30-portland-condominium-drive-is-a-driveway-coordinator-call
+      cite: flats/provenance/docs/or/multnomah/portland/33.910/33.910.030.txt#L1035
+      quote: "A piece of land created and designated as part of a land division"
+      note: "a private right-of-way 'will be in a tract' (L838), and a condominium's common ground is none: no land division made it. A driveway is 'the area that provides vehicular access to a site' (L190)"
   or/multnomah/_unincorporated:
     from_lots: 2
     ground: any
     cite: flats/provenance/docs/or/multnomah/_unincorporated/39.2000.definitions.txt#L1085-L1087
     quote: "The entire right-of-way of any public or private way that provides ingress to, or egress from property by vehicles"
+    parking:
+      zones: ["*"]
+      cite: flats/provenance/docs/or/multnomah/_unincorporated/33.266.txt#L286-L288,L294-L297
+      quote: "Vehicle area is prohibited between the primary structure and the street except as follows."
   or/multnomah/troutdale:
     from_lots: 2
     ground: any
@@ -109,6 +135,11 @@ lanes:
     ground: tract
     cite: flats/provenance/docs/or/washington/hillsboro/12.01/12.01.500.txt#L565
     quote: "A right-of-way or tract intended for motor vehicle, pedestrian or bicycle travel and/or access to abutting property."
+    parking:
+      zones: [SCC-DT]
+      cite: flats/provenance/docs/or/washington/hillsboro/12.61/12.61.400.txt#L18
+      quote: "In no case shall parking or vehicular circulation be located between the building and the street."
+      note: "the one Hillsboro zone we read with such a ban"
   or/washington/beaverton:
     from_lots: 2
     ground: any
@@ -137,6 +168,11 @@ lanes:
     ground: any
     cite: flats/provenance/docs/or/clackamas/milwaukie/19/19.201.txt#L669
     quote: "A right-of-way that is not dedicated or deeded to the public is usually in a tract or easement."
+    parking:
+      zones: ["*"]
+      cite: flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.3.txt#L161
+      quote: "shall not be located directly between the façade of a primary building(s) and an abutting street right-of-way."
+      note: "a right-of-way may be privately owned (19.201.txt#L668). The downtown and Central Milwaukie zones say the same in their own words: 19.304.5.txt#L206, 19.303.4.txt#L145-L146"
   or/clackamas/wilsonville:
     from_lots: 2
     ground: any

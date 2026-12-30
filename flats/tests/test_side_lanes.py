@@ -162,3 +162,65 @@ def test_a_row_nobody_can_read_stops_the_run(row, tmp_path):
 def test_a_lot_table_place_is_named_off_its_rules_layer():
     assert s.jurisdiction("or/washington/_unincorporated") == "washington_unincorporated"
     assert s.jurisdiction("or/washington/forest-grove") == "forest_grove"
+
+
+# --- a condominium's own drive (FOLLOWUPS 627) --------------------------------------
+
+#: A condominium east of ours: its common ground with two units on it, and the drive up the ground's west side.
+GROUND = box(100, 0, 230, 300).difference(box(140, 40, 180, 80)).difference(box(140, 120, 180, 160))
+CONDO = [("1S2E  -70000", GROUND, False), ("1S2E  -70001", box(140, 40, 180, 80), True), ("1S2E  -70002", box(140, 120, 180, 160), True)]
+DRIVE = [(115.0, -20.0), (115.0, 60.0), (115.0, 140.0), (145.0, 140.0)]
+SPUR = [(115.0, 60.0), (145.0, 60.0)]
+
+
+def _condo(ways, *more, rows=CONDO, reasons=(s.COMMON_GROUND, s.UNIT, s.UNIT), edges=SIDES, roads=()):
+    rows = [("OWN", OWN, True), *rows, *more]
+    condos = s.condominiums([r[0] for r in rows[1:4]], reasons)
+    lots = s.Lots([r[0] for r in rows], [r[1] for r in rows], [r[2] for r in rows], {"OWN"}, condos)
+    net = s.Lanes(ways, STREET)
+    return s.beside(edges, lots.named["OWN"], net, range(len(ways)), lots, roads)
+
+
+def test_a_condominiums_drive_on_its_common_ground_is_known_by_the_countys_numbers():
+    [got] = _condo([DRIVE, SPUR])
+    assert got["condo"] == "1S2E  -70000" and got["lots"] == 2 and got["on"] == s.TRACT
+
+
+@pytest.mark.parametrize("case", ["no units", "not the ground", "a tract", "named", "another lot", "ours", "over a neighbour", "no way out"])
+def test_any_other_drive_beside_a_lot_is_no_condominiums(case):
+    ways, more, kw = [DRIVE, SPUR], [], {}
+    if case == "no units":
+        kw["reasons"] = (s.COMMON_GROUND, None, None)
+    elif case == "not the ground":
+        kw["reasons"] = (None, s.UNIT, s.UNIT)
+    elif case == "a tract":  # platted as part of a land division: an ordinary number of its own under the drive
+        kw["rows"] = [("1S2E  -70000", GROUND.difference(STRIP), False), *CONDO[1:]]
+        more = [("1S2E  -04500", STRIP, False)]
+    elif case == "named":
+        kw["roads"] = {0, 1}
+    elif case == "another lot":  # the house behind goes out by the same drive
+        ways, more = [DRIVE, SPUR, [(115.0, 140.0), (115.0, 330.0)]], [("NORTH", box(0, 300, 230, 420), True)]
+    elif case == "ours":
+        ways = [DRIVE, SPUR, [(115.0, 60.0), (60.0, 60.0)]]
+    elif case == "over a neighbour":  # it comes in from the east over somebody's land
+        ways = [[(500.0, -20.0), (500.0, 140.0), (115.0, 140.0), (115.0, 20.0)], [(115.0, 60.0), (145.0, 60.0)]]
+        more = [("EAST", box(230, 0, 600, 300), False)]
+    elif case == "no way out":
+        ways = [[(115.0, 10.0), *DRIVE[1:]], SPUR]
+    got = _condo(ways, *more, **kw)
+    assert got and all("condo" not in x for x in got)
+
+
+def test_a_lane_that_may_be_a_street_is_kept_before_the_condominiums_drive_on_the_same_side():
+    # A strip of its own lies between, with the way in to one home; the condominium's drive behind it has two units.
+    strip, ground = box(100, 0, 112, 420), GROUND.difference(box(100, 0, 112, 420))
+    ways = [[(106.0, -20.0), (106.0, 330.0), (60.0, 330.0)], [(120.0, -20.0), (120.0, 140.0), (145.0, 140.0)]]
+    rows = [("1S2E  -70000", ground, False), *CONDO[1:]]
+    [got] = _condo(ways, ("STRIP", strip, False), ("HOME", box(0, 300, 100, 420), True), rows=rows)
+    assert "condo" not in got and got["way"] == 0
+
+
+def test_only_the_countys_run_of_numbers_with_its_ground_and_a_unit_is_a_condominium():
+    names = ["1S2E12BC  -70000", "1S2E12BC  -70001", "1S2E12BC  -80000", "1S2E12BC  -90001", "1S2E12BC  -00100", "11E25AA70000"]
+    why = [s.COMMON_GROUND, s.UNIT, s.COMMON_GROUND, s.UNIT, None, s.COMMON_GROUND]
+    assert s.condominiums(names, why) == {"1S2E12BC  -70000": "1S2E12BC  -70000", "1S2E12BC  -70001": "1S2E12BC  -70000"}

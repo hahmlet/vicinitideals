@@ -8,8 +8,9 @@ side, and its place calls that a street.
 :data:`PATH` holds, one lot a line, each lot line that such a lane runs beside, and
 how many lots the lane serves. :mod:`flats.ingest.window_check` judges the lot with the
 line a street line and without it, and keeps the worse, where the lot's place calls a
-lane for that many lots a street (``lanes`` in ``window_rules.yaml``). Nothing else reads it: the
-yards, the front line and the driveway spacing are read off the lot table alone.
+lane for that many lots a street (``lanes`` in ``window_rules.yaml``). :mod:`flats.ingest.side_roads`
+keeps the parking behind the building along it, where the place's parking rule reaches such a
+street. Nothing else reads it: the yards and the front line are read off the lot table alone.
 
 **What is beside a line** (:func:`beside`). The lane runs along it, within
 :data:`REACH_FT`, for :data:`ALONG_FT` of it or :data:`SHARE` of a short one, and the
@@ -25,6 +26,11 @@ counts are short where a driveway is not drawn, so the count is a least.
 ``lot``: another lot's own land, or this one's. Portland and Hillsboro call a private way a street
 only on a tract of its own; one with a name, or drawn as a road, is taken for that wherever the map draws it.
 
+**A condominium's own drive** (``condo``: the county's number of the common ground, where the
+county record has it). Common ground is no tract: no land division made it. A row carries the
+number only where :func:`common_drive` finds the whole drive on that ground and nobody else
+on it. What a place makes of it is ``condominium`` in ``window_rules.yaml``.
+
     python -m flats.ingest.side_lanes --s4 s4_lots.parquet --s1 s1_lots.parquet \\
         --osm osm_roads.geojson --streets s1_streets.parquet
 """
@@ -34,6 +40,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from collections import defaultdict
 from collections.abc import Collection, Iterable, Mapping, Sequence
@@ -63,6 +70,14 @@ NEAR_FT = 20.0
 EMPTY_FT = 10.0
 #: The drawn lane may be this far off its own ground.
 GROUND_FT = 6.0
+#: A condominium's drive comes over the edge of the street within this many ft of where the
+#: map joins it to the street; anywhere else it stands on the common ground.
+STREET_EDGE_FT = 60.0
+#: Multnomah County numbers a condominium's records in one run of ten thousand: the common
+#: ground ``...-70000``, its units ``...-70001`` on.
+CONDO_RE = re.compile(r"^(\d.*-[4-9])\d{4}$")
+#: The two readings of a condominium record (:mod:`flats.normalize.condo`).
+COMMON_GROUND, UNIT = "SUSPECT_CONDO_COMMON_AREA", "CONDO_AIR_PARCEL"
 #: The classes of the map that are lanes; any other road of it is a street a lane
 #: comes out on, unless Metro's file has no line within :data:`METRO_FT` of it.
 LANE = "service"
@@ -184,6 +199,24 @@ class Lanes:
         whole = {(w, i) for w in {w for w, _ in here} for i in range(len(self.ways[w]) - 1)}
         return here.union(whole, *got)
 
+    def whole(self, here: Collection[tuple[int, int]], near: Any, far: float = FAR_FT) -> set[tuple[int, int]] | None:
+        """All the lanes joined to the bits ``here`` short of a street, the way in included.
+        None where they run on past ``far``, or come out on no street the map draws."""
+        from shapely.geometry import Point
+
+        got, todo, street = set(here), list(here), False
+        while todo:
+            for p in self.ends(todo.pop()):
+                if p in self.streets:
+                    street = True
+                    continue
+                more = [b for b in self.joins[p] if b not in got]
+                if more and near.distance(Point(p)) > far:
+                    return None
+                got.update(more)
+                todo.extend(more)
+        return got if street else None
+
     def line(self, bits: Iterable[tuple[int, int]]) -> Any:
         from shapely.geometry import LineString
         from shapely.ops import linemerge
@@ -198,9 +231,13 @@ class Lanes:
 
 class Lots:
     """The county's tax lots: outlines, whether a building stands on each, and which
-    have a street of their own. Several numbers on one outline (condominiums) are one lot."""
+    have a street of their own. Several numbers on one outline (condominiums) are one lot.
+    ``condos``: the condominium each is part of (:func:`condominiums`)."""
 
-    def __init__(self, names: Sequence[str], polys: Sequence[Any], built: Sequence[bool], fronts: Collection[str]):
+    def __init__(
+        self, names: Sequence[str], polys: Sequence[Any], built: Sequence[bool], fronts: Collection[str],
+        condos: Mapping[str, str] | None = None,
+    ):
         import shapely
 
         first: dict[bytes, int] = {}
@@ -209,14 +246,18 @@ class Lots:
         self.built: list[bool] = []
         self.fronts: list[bool] = []
         self.names: list[str] = []
+        self.condo: list[str | None] = []
         for name, poly, has in zip(names, polys, built, strict=True):
             at = first.setdefault(shapely.to_wkb(poly), len(self.polys))
             if at == len(self.polys):
                 self.polys.append(poly)
                 self.names.append(name)
+                self.condo.append((condos or {}).get(name))
                 self.built.append(False)
                 self.fronts.append(False)
             self.named[name] = at
+            if self.condo[at] != (condos or {}).get(name):
+                self.condo[at] = None
             self.built[at] |= bool(has)
             self.fronts[at] |= name in fronts
         self.tree = shapely.STRtree(self.polys)
@@ -253,6 +294,48 @@ def served(net: Lanes, bits: Collection[tuple[int, int]], own: int | None, near:
     return got, uses
 
 
+def condominiums(names: Iterable[str], reasons: Iterable[str | None]) -> dict[str, str]:
+    """Which condominium each tax lot is part of, by its common ground's number: only where
+    the county record holds that ground and at least one of its units."""
+    runs: dict[str, dict[str, str | None]] = defaultdict(dict)
+    for name, reason in zip(names, reasons, strict=True):
+        if got := CONDO_RE.match(name):
+            runs[got[1] + "0000"][name] = reason
+    return {
+        name: ground for ground, run in runs.items()
+        if run.get(ground) == COMMON_GROUND and UNIT in run.values() for name in run
+    }
+
+
+def common_drive(
+    net: Lanes, bits: Collection[tuple[int, int]], across: Collection[int | None], own: int | None, near: Any, lots: Lots,
+) -> str | None:
+    """The common ground (its number) that the lane at ``bits`` is the condominium's own
+    drive over, or None. It is one where the ground across the lot line is that condominium's,
+    every lane joined to it stands on it as far as the street, and the lots that use any of
+    them are its units: not the lot ``own``, nor any other."""
+    import shapely
+    from shapely.geometry import Point
+
+    found = {lots.condo[i] if i is not None else None for i in across}
+    ground = found.pop() if len(found) == 1 else None
+    bits = net.whole(bits, near) if ground else None
+    if ground is None or bits is None:
+        return None
+    line = net.line(bits)
+    homes, uses = served(net, bits, own, near, lots)
+    if uses or not homes or any(lots.condo[i] != ground for i in homes):
+        return None
+    close = lots.near(line, GROUND_FT)
+    if any(
+        lots.condo[i] != ground and line.intersection(lots.polys[i].buffer(-GROUND_FT)).length > END_FT for i in close
+    ):
+        return None
+    common = shapely.union_all([lots.polys[i] for i in close if lots.condo[i] == ground]).buffer(GROUND_FT)
+    mouths = shapely.union_all([Point(p).buffer(STREET_EDGE_FT) for b in bits for p in net.ends(b) if p in net.streets])
+    return ground if line.difference(common).difference(mouths).length <= END_FT else None
+
+
 def sides(edges: Sequence[Sequence[Any]]) -> list[list[Sequence[Any]]]:
     """A lot's ordinary lines, one bent a little at each of several points held as one."""
     def way(e: Sequence[Any]) -> float:
@@ -275,10 +358,17 @@ def sides(edges: Sequence[Sequence[Any]]) -> list[list[Sequence[Any]]]:
     return runs
 
 
-def beside(edges: Sequence[Sequence[Any]], own: int | None, net: Lanes, near_ways: Iterable[int], lots: Lots) -> list[dict[str, Any]]:
+def _rank(row: Mapping[str, Any]) -> tuple[bool, int, bool]:
+    return "condo" not in row, row["lots"], row["on"] == TRACT
+
+
+def beside(
+    edges: Sequence[Sequence[Any]], own: int | None, net: Lanes, near_ways: Iterable[int], lots: Lots, roads: Collection[int] = (),
+) -> list[dict[str, Any]]:
     """The lines of one lot (``edges_json``) a lane runs beside, each with how many lots
     it serves and on what ground. Only an ordinary lot line is asked of: a street's or an
-    alley's is one already."""
+    alley's is one already. ``roads``: the ways with a name or drawn as a road, no
+    condominium's drive whatever ground they stand on."""
     from shapely.geometry import LineString, Point
 
     turn = 1.0 if sum(e[0] * e[3] - e[2] * e[1] for e in edges) > 0 else -1.0
@@ -329,7 +419,12 @@ def beside(edges: Sequence[Sequence[Any]], own: int | None, net: Lanes, near_way
                 # Its one house is on the ground it runs over: that house's own driveway.
                 "own": over is not None and homes == {over} and not uses, "way": w,
             }
-            if homes and (best is None or (row["lots"], row["on"] == TRACT) > (best["lots"], best["on"] == TRACT)):
+            if not homes:
+                continue
+            if w not in roads and (condo := common_drive(net, bits, across, own, LineString([here[0][:2], here[-1][2:4]]), lots)):
+                row["condo"] = condo
+            # A lane that may be a street is kept before a condominium's drive on the same side.
+            if best is None or _rank(row) > _rank(best):
                 best = row
         if best:
             got.append(best)
@@ -404,6 +499,7 @@ def build(
     gone = {id(r) for r in missed}
     net = Lanes([w["points"] for w in ways], [p for r in roads if id(r) not in gone for p in r["points"]])
     tree = shapely.STRtree(net.shapes)
+    named = {i for i, w in enumerate(ways) if is_road(w)}
     out = []
     for tlid, place, raw in zip(s4["TLID"], s4["jurisdiction"], s4["edges_json"], strict=True):
         count = places.get(place)
@@ -414,7 +510,7 @@ def build(
         near = sorted(int(i) for i in tree.query(ring, predicate="dwithin", distance=REACH_FT))
         name = str(tlid).rstrip()
         rows = []
-        for r in beside(edges, lots.named.get(name), net, near, lots) if near else ():
+        for r in beside(edges, lots.named.get(name), net, near, lots, named) if near else ():
             way = ways[r.pop("way")]
             row = {**r, "osm": way["osm"], "name": way["name"], "class": way["class"]}
             if count.ground != TRACT or r["on"] == TRACT or is_road(row):
@@ -447,11 +543,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         kinds = json.loads(kinds or "null") or [None] * len(edges)
         if any(e[4] == "F" and k not in DRIVES for e, k in zip(edges, kinds, strict=True)):
             fronts.add(str(tlid).rstrip())
-    s1 = pq.read_table(args.s1, columns=["TLID", "BLDGVAL", "wkb"]).to_pandas()
+    s1 = pq.read_table(args.s1, columns=["TLID", "BLDGVAL", "condo_reason", "wkb"]).to_pandas()
     s1 = s1[~s1["TLID"].str.contains(NOT_A_TAXLOT_RE.pattern, regex=True)]
+    names = [str(t).rstrip() for t in s1["TLID"]]
     lots = Lots(
-        [str(t).rstrip() for t in s1["TLID"]], shapely.from_wkb(s1["wkb"].to_numpy()),
-        list(s1["BLDGVAL"].fillna(0) > 0), fronts)
+        names, shapely.from_wkb(s1["wkb"].to_numpy()), list(s1["BLDGVAL"].fillna(0) > 0), fronts,
+        condominiums(names, s1["condo_reason"]))
     del s1
     lanes, roads = read_map(args.osm)
     metro = shapely.from_wkb(pq.read_table(args.streets, columns=["wkb"]).to_pandas()["wkb"].to_numpy())
