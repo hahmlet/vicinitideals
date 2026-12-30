@@ -19914,7 +19914,8 @@ def fire_checked(
             x0 = grid.minx + where.col * res
             y0 = grid.miny + where.row * res
             face, sign = (y0, 1.0) if where.low else (y0 + where.d_cells * res, -1.0)
-            bx0 = x0 if where.left else x0 + across - across_b
+            strip = s.design.yard_strip_ft
+            bx0 = x0 + strip if where.left else x0 + across - strip - across_b
 
             def band(left: float, right: float, start: float, end: float):
                 return Polygon(
@@ -20901,7 +20902,8 @@ def _beside_drawn(
         side_streets=_side_street_lines(here),
         beside_band_ft=beside.band_ft,
         beside_len_ft=beside.length_ft,
-        flank_gap_ft=design.flank_reserve_ft,
+        flank_gap_ft=design.flank_gap_ft,
+        yard_strip_ft=design.yard_strip_ft,
     )
 
 
@@ -21119,7 +21121,8 @@ def _court_drawn(
         paved_across_ft=None if fit.column else max(across.width_ft, across.lane_ft),
         gap_ft=gap,
         side_drive=side_drive,
-        flank_gap_ft=design.flank_reserve_ft,
+        flank_gap_ft=design.flank_gap_ft,
+        yard_strip_ft=design.yard_strip_ft,
         # An L with no lane stands where its rear alley is (FOLLOWUPS 281).
         stretch=(
             alley_stretch(here, design, got, env, fit) if fit.court_across_ft is not None else None
@@ -22624,7 +22627,8 @@ def _drawn_how(
             behind=behind,
             setback=setback,
             yard_moves=False,
-            flank_gap_ft=s.design.flank_reserve_ft,
+            flank_gap_ft=s.design.flank_gap_ft,
+            yard_strip_ft=s.design.yard_strip_ft,
             stair_lot=stair_lot_of(s),
         )
     if s.fit.column:
@@ -22674,7 +22678,8 @@ def _drawn_how(
         setback=setback,
         yard_moves=_lane_in_from_street(s),
         stretch=stretch,
-        flank_gap_ft=s.design.flank_reserve_ft,
+        flank_gap_ft=s.design.flank_gap_ft,
+        yard_strip_ft=s.design.yard_strip_ft,
         stair_lot=stair_lot_of(s),
         side_drive=s.fit.court_across_ft is not None and side_drive.side_fed(s),
         **_column_draw(s.design, s.rules, alley, s.fit, s.lot),
