@@ -109,6 +109,16 @@ def _touch(a: Edge, b: Edge) -> bool:
     return any(math.dist(p, q) <= _TOUCH_FT for p in _ends(a) for q in _ends(b))
 
 
+def _carries_on(a: Edge, b: Edge) -> bool:
+    """Whether ``b`` starts where ``a`` stops and goes on ahead. Two streets
+    that meet in the point of a wedge touch too, and turn back on each other."""
+    for p, far in (_ends(a), _ends(a)[::-1]):
+        for q, on in (_ends(b), _ends(b)[::-1]):
+            if math.dist(p, q) <= _TOUCH_FT:
+                return (far[0] - p[0]) * (on[0] - q[0]) + (far[1] - p[1]) * (on[1] - q[1]) < 0
+    return False
+
+
 def _across_ft(a: Edge, b: Edge) -> float:
     """How far ``b``'s middle lies from the endless line ``a`` is on."""
     size = math.hypot(a.x2 - a.x1, a.y2 - a.y1) or 1.0
@@ -120,7 +130,7 @@ def _same(a: Edge, b: Edge) -> bool:
     turn = bearing_delta(a.bearing_deg, b.bearing_deg)
     if turn <= BEARING_CLUSTER_TOL_DEG and _across_ft(a, b) <= SAME_LINE_FT:
         return True
-    return min(a.length_ft, b.length_ft) >= BEND_FT and turn < CORNER_MIN_DEG and _touch(a, b)
+    return min(a.length_ft, b.length_ft) >= BEND_FT and turn < CORNER_MIN_DEG and _carries_on(a, b)
 
 
 def _runs_on(run: Sequence[Edge], e: Edge) -> bool:
@@ -134,6 +144,17 @@ def _rounds(e: Edge, lines: Sequence[Edge]) -> bool:
     beside = [o for o in lines if o is not e and o.length_ft > e.length_ft and _touch(e, o)]
     return e.length_ft < ROUNDING_FT and (
         len(beside) >= 2 or any(bearing_delta(e.bearing_deg, o.bearing_deg) < CORNER_MIN_DEG for o in beside)
+    )
+
+
+def _curves(a: Sequence[Edge], b: Sequence[Edge]) -> bool:
+    """Whether two sets of lines are one street that curves: one carries on from
+    the other, and no line of either stands at a corner's turn from any other,
+    so small turns that add up to a corner stay two streets. (22E05CC03800 is
+    one street: four 40 ft lines, each 9 degrees off the last.)"""
+    both = [*a, *b]
+    return any(_carries_on(p, q) for p in a for q in b) and all(
+        bearing_delta(p.bearing_deg, q.bearing_deg) < CORNER_MIN_DEG for p in both for q in both
     )
 
 
@@ -167,7 +188,13 @@ def nearest(
             streets.append([e])
         else:
             home.append(e)
-    streets = [s for s in streets if s]
+    joined: list[list[Edge]] = []
+    for street in (s for s in streets if s):
+        while met := next((s for s in joined if _curves(s, street)), None):
+            joined.remove(met)
+            street = [*met, *street]
+        joined.append(street)
+    streets = joined
     if len(streets) < 2:
         return None
     building = Polygon([(float(p[0]), float(p[1])) for p in ring])

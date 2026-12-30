@@ -86,6 +86,24 @@ def test_a_lot_on_one_street_is_asked_nothing_new() -> None:
         assert door_nearest.nearest(_lot(*street, EAST), _box(5, 40, 85, 65)) is None
 
 
+def test_a_street_that_curves_in_short_lines_is_one_street() -> None:
+    """22E05CC03800: four lines under 40 ft, each 9 degrees off the last."""
+    curve = _line(0, 0, 38, 0), _line(38, 0, 75.5, 6), _line(75.5, 6, 111.6, 17.8), _line(111.6, 17.8, 145.4, 35)
+    assert door_nearest.nearest(_lot(*curve), _box(20, 45, 100, 70)) is None
+
+
+def test_small_turns_that_make_a_corner_leave_two_streets() -> None:
+    turn = _line(120, 0, 145, 14), _line(145, 14, 159, 39), _line(159, 39, 159, 150)
+    got = door_nearest.nearest(_lot(SOUTH, *turn), _box(60, 40, 85, 120))
+    assert SOUTH in got and turn[-1] not in got
+
+
+def test_two_streets_that_meet_in_a_point_are_two() -> None:
+    """A wedge: 27 degrees apart, but the one turns back from the other."""
+    slant = _line(120, 60, 0, 0)
+    assert door_nearest.nearest(_lot(SOUTH, slant), _box(60, 5, 85, 25)) in ((SOUTH,), (slant,))
+
+
 def test_the_rounding_of_a_corner_is_no_street_of_its_own() -> None:
     south, round_, west = _line(10, 0, 120, 0), _line(0, 10, 10, 0), _line(0, 120, 0, 10, EdgeClass.street_side)
     assert door_nearest.nearest(_lot(south, EAST, west, round_), _box(5, 6, 85, 31)) == (west,)
