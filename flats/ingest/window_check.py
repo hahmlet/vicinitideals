@@ -1189,6 +1189,32 @@ def _fails(row: Mapping[str, Any], a: Answer, rules: Rules) -> int:
     return HELD if not _kept(row, a, rules) else 2 if a.state == "misses" else 1
 
 
+def judged(
+    row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules, designs: Designs,
+    ground: Ground | None = None, swap: Swap | None = None, waiver: Cut | None = None,
+    lanes: Sequence[Mapping[str, Any]] | None = None,
+) -> Answer:
+    """:func:`check`, the worst of every reading of the lot's lines (:func:`readings`):
+    the plan has to pass on each. ``lanes`` are the private lanes to count as streets;
+    None is every one the lot's place counts, and none where its lines have moved since."""
+    if lot is None:
+        return check(row, lot, rules, designs, ground, swap, waiver)
+    if lanes is None:
+        try:
+            return judged(row, lot, rules, designs, ground, swap, waiver, streets_beside(str(row["TLID"]), row["layer_id"], rules))
+        except side_lanes.Moved:
+            lanes = ()
+    cite = rules.lanes[str(row["layer_id"])].cite if lanes else ""
+    return _worst(row, [
+        replace(check(row, x, rules, designs, ground, swap, waiver), lanes=some, lane_cite=cite if some else "")
+        for x, some in readings(lot, lanes)], rules)
+
+
+def holds(row: Mapping[str, Any], a: Answer, rules: Rules) -> bool:
+    """Whether :func:`run` would hold a GREEN ``row`` YELLOW on the answer ``a``."""
+    return _fails(row, a, rules) == HELD
+
+
 def run(
     frame_: Any, streets: Mapping[str, Mapping[str, Any]], rules: Rules, designs: Designs,
     ground: Ground | None = None, swap: Swap | None = None, waiver: Cut | None = None,
@@ -1223,16 +1249,8 @@ def run(
         tlid = str(row["TLID"]).rstrip()
         lot = streets.get(tlid)
 
-        def ask(
-            lanes: Sequence[Mapping[str, Any]], row: Mapping[str, Any] = row, lot: Mapping[str, Any] | None = lot,
-        ) -> Answer:
-            """The worst reading of the lot's lines: the plan has to pass on every one."""
-            if lot is None:
-                return check(row, lot, rules, designs, ground, swap, waiver)
-            cite = rules.lanes[str(row["layer_id"])].cite if lanes else ""
-            return _worst(row, [
-                replace(check(row, x, rules, designs, ground, swap, waiver), lanes=some, lane_cite=cite if some else "")
-                for x, some in readings(lot, lanes)], rules)
+        def ask(lanes: Sequence[Mapping[str, Any]], row: Mapping[str, Any] = row, lot: Mapping[str, Any] | None = lot) -> Answer:
+            return judged(row, lot, rules, designs, ground, swap, waiver, lanes)
 
         a = ask(())
         here = a.rule.id if a.rule else f"{row['layer_id']} {row['zone']}"
@@ -1298,6 +1316,6 @@ def run(
 
 
 __all__ = [
-    "Answer", "Glass", "Rules", "Stand", "bare_ground", "buildings", "check", "ground_at", "load_glass", "load_rules", "misses", "run",
-    "said", "stand", "street_table", "swap_at", "tries",
+    "Answer", "Glass", "Rules", "Stand", "bare_ground", "buildings", "check", "ground_at", "holds", "judged", "load_glass", "load_rules", "misses",
+    "run", "said", "stand", "street_table", "swap_at", "tries",
 ]

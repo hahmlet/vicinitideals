@@ -870,6 +870,17 @@ def test_a_lane_read_off_older_lot_lines_is_counted_and_changes_nothing():
     assert colour == "green" and said["lanes_moved"] == ["A  -1"]
 
 
+def test_a_plan_asked_about_by_itself_answers_for_its_lanes_as_the_assign_step_does(monkeypatch):
+    """What another check asks before it moves a building (FOLLOWUPS 598): the lanes are found by lot number."""
+    row, ask = _row(place=CLACK), lambda: w.judged(row, _lot(SOUTH), HELD, DESIGNS, _flat(), _stands)
+    assert not w.holds(row, ask(), HELD)
+    monkeypatch.setattr(w.side_lanes, "load", lambda: {"A  -1": [_beside(lots=5)]})
+    assert w.holds(row, ask(), HELD)
+    # Lanes read off lot lines that have moved since are nobody's.
+    monkeypatch.setattr(w.side_lanes, "load", lambda: {"A  -1": [_beside([7, 7, 9, 9], lots=5)]})
+    assert not w.holds(row, ask(), HELD)
+
+
 def test_the_street_table_brings_the_lanes_of_the_file(tmp_path, monkeypatch):
     pd.DataFrame([_lot(SOUTH)]).to_parquet(tmp_path / w.LOTS)
     monkeypatch.setattr(w.side_lanes, "load", lambda: {"A  -1": [_beside()], "B": [_beside()]})
