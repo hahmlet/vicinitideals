@@ -331,3 +331,8 @@ looked:
   - {county: multnomah, tlid: "1N2E27BC  -05500", kind: car_park, saw: "2930 NE 102ND AVE, the Kingdom Hall of Jehovah's Witnesses"}
   - {county: multnomah, tlid: "1N2E27BC  -05700", kind: car_park, saw: "2930 NE 102ND AVE, the Kingdom Hall of Jehovah's Witnesses"}
   - {county: multnomah, tlid: "1N2E22AC  -05800", kind: car_park, saw: "4647-4653 WI/ NE 115TH AVE, the apartments to the north park on part of it"}
+  - {county: multnomah, tlid: "1N2E34BC  -09600", kind: car_park, saw: "10401 WI/ NE GLISAN ST, Glisan Street Baptist Church (10401 NE Glisan), full of cars on the 2024 photo"}
+  - {county: multnomah, tlid: "1N2E27BD  -03500", kind: car_park, saw: "2830 NE 111TH DR, a Methodist church"}
+  - {county: multnomah, tlid: "1S2E15DA  -02700", kind: car_park, saw: "5601 WI/ SE 122ND AVE, a nursing home"}
+  - {county: multnomah, tlid: "1S2E21CD  -03700", kind: car_park, saw: "8329 WI/ SE 89TH AVE, an American Legion hall, a wing of which stands on the lot"}
+  - {county: multnomah, tlid: "1N2E33CA  -12900", kind: car_park, saw: "8705 WI/ E BURNSIDE ST, a Lutheran church"}

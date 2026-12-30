@@ -25,11 +25,17 @@ fewer homes; then it has no price per home.
 positive amount wins, and every quote carries its source and as-of date. A paid
 feed slots in ahead of the county roll by adding one entry that reads where the
 feed writes its value -- nothing else changes.
+
+**Two figures can only raise it** (FOLLOWUPS 620, the ``floors`` of
+:func:`quote_for`), so nothing makes a lot look cheaper than the best evidence
+held: land sales near a parking lot, and what the lot itself sold for in the last
+``recent_sale_months``. The largest of them and the first source is the price.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from pathlib import Path
@@ -60,6 +66,7 @@ class PriceSettings:
     road_from_pods: int
     pod_floor_sqft: Decimal
     default_per_home_max: Decimal
+    recent_sale_months: int
 
 
 @lru_cache(maxsize=1)
@@ -72,6 +79,7 @@ def settings() -> PriceSettings:
         road_from_pods=int(raw["road_from_pods"]),
         pod_floor_sqft=Decimal(str(raw["pod_floor_sqft"])),
         default_per_home_max=Decimal(str(raw["default_per_home_max"])),
+        recent_sale_months=int(raw["recent_sale_months"]),
     )
 
 
@@ -103,15 +111,37 @@ PRICE_SOURCES: tuple[PriceSource, ...] = (
 )
 
 
-#: Vacant parking lots only (FOLLOWUPS 550): the county values a parking lot far
-#: under what it would sell for, so land sales near it stand in. The caller puts
-#: the figure under ``nearby_sales`` and passes this ahead of the county roll.
+#: Vacant parking lots only (FOLLOWUPS 550): the county values many a parking lot
+#: far under what it would sell for, so land sales near it stand in where they say
+#: more (620: never where they say less). The caller puts the figure under
+#: ``nearby_sales`` and passes this as a floor.
 NEARBY_LAND_SALES = PriceSource(
     name="Nearby land sales",
     amount_path=("nearby_sales", "amount"),
     as_of_path=("nearby_sales", "as_of"),
     basis="empty lots and teardowns sold near this parking lot",
 )
+
+#: What the lot itself sold for lately (FOLLOWUPS 620). The caller puts the stored
+#: figure (:mod:`flats.ingest.lot_prices`) under ``recent_sale`` and passes this as a floor.
+RECENT_SALE = PriceSource(
+    name="Recent sale of this lot",
+    amount_path=("recent_sale", "amount"),
+    as_of_path=("recent_sale", "month"),
+    basis="more than the county's value",
+)
+#: Where the county roll puts a lot's last sale: its price, and its month as YYYYMM(DD).
+SALE_PRICE_PATH = ("assessor", "sale_price")
+SALE_DATE_PATH = ("assessor", "sale_date")
+#: A recorded amount under this is a transfer on paper ($0, $1), not a price.
+MIN_SALE = Decimal(1000)
+
+
+def sale_since(copy_date: date, months: int) -> str:
+    """The oldest month (YYYYMM) a sale may carry and still be recent, for a
+    county copy of ``copy_date``."""
+    last = copy_date.year * 12 + copy_date.month - 1 - months
+    return f"{last // 12:04d}{last % 12 + 1:02d}"
 
 
 @dataclass(frozen=True)
@@ -136,16 +166,25 @@ def quote_for(
     *,
     county_as_of: str = "",
     sources: Sequence[PriceSource] = PRICE_SOURCES,
+    floors: Sequence[PriceSource] = (),
 ) -> PriceQuote | None:
     """The first source that holds a positive price for this lot, with its
-    source name and as-of date; ``None`` when none does."""
-    for source in sources:
+    source name and as-of date, unless one of ``floors`` holds a higher one: then
+    the highest of those. ``None`` when nothing holds a price."""
+
+    def read(source: PriceSource) -> PriceQuote | None:
         amount = as_decimal(_dig(facts or {}, source.amount_path))
         if amount is None or amount <= 0:
-            continue
+            return None
         stated = _dig(facts or {}, source.as_of_path) if source.as_of_path else None
         return PriceQuote(amount, source.name, str(stated) if stated else county_as_of, source.basis)
-    return None
+
+    best = next((quote for source in sources if (quote := read(source)) is not None), None)
+    for source in floors:
+        quote = read(source)
+        if quote is not None and (best is None or quote.amount > best.amount):
+            best = quote
+    return best
 
 
 # --- the zone's unit and density ceilings ----------------------------------------
@@ -257,10 +296,11 @@ def price_per_home(
     proven: int | None = None,
     county_as_of: str = "",
     sources: Sequence[PriceSource] = PRICE_SOURCES,
+    floors: Sequence[PriceSource] = (),
 ) -> HomePrice:
     homes = homes_on(
         area_sqft, cfg, cap=cap, net_area_sqft=(facts or {}).get("net_area_sqft"), placed=placed, proven=proven
     )
-    quote = quote_for(facts, county_as_of=county_as_of, sources=sources)
+    quote = quote_for(facts, county_as_of=county_as_of, sources=sources, floors=floors)
     per_home = quote.amount / homes if quote is not None and homes > 0 else None
     return HomePrice(homes, per_home, quote)

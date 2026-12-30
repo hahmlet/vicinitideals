@@ -4,7 +4,7 @@ Held here: the stored price columns (``flats.lot_prices``) are filled from a
 lot's facts and its zone's density limits; the SQL form of the arithmetic
 (which the filter and the sort run over the whole county copy, on those stored
 columns) answers exactly what the Python form (which labels each row) answers;
-the price is over the homes shown to fit; what the lot's size might hold is a
+the price is over the homes shown to fit, and is the highest figure held (620); what the lot's size might hold is a
 second number beside it that no filter or sort reads; the filter keeps lots with no price; the colour
 never moves; and a query that runs past its clock gives a "too slow" page, not
 a hang.
@@ -12,6 +12,7 @@ a hang.
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -21,11 +22,11 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.routers import ui_flats
-from app.models.flats import FlatsLot, FlatsLotHomes, FlatsLotMark, FlatsLotPrice, FlatsLotResult
+from app.models.flats import FlatsLot, FlatsLotHomes, FlatsLotMark, FlatsLotPrice, FlatsLotResult, FlatsLotVacant
 from app.services import flats_price
 from flats.ingest import lot_prices
 from flats.score import price as price_calc
-from tests.api.test_ui_flats_lots import _login, _seed
+from tests.api.test_ui_flats_lots import _login, _seed, _today
 from tests.conftest import seed_org
 
 pytestmark = pytest.mark.asyncio
@@ -116,7 +117,7 @@ async def test_the_lots_page_names_the_price_source_and_shows_the_last_sale(
     assert "$250,000" in sale[A] and "2019-03" in sale[A]
     # A $1 transfer is not a price.
     assert "$" not in sale[B] and "1992" not in sale[B]
-    # A sale alone never fills in the price per home.
+    # A sale more than two years before the county copy never fills in the price per home.
     assert "$90,000" in sale[C] and "2023-11" in sale[C]
     assert "no price" in rows[C] and "ppu-source" not in rows[C]
 
@@ -420,4 +421,124 @@ async def test_sql_with_no_caps_at_all_is_still_valid(session: AsyncSession):
         .outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == FlatsLotPrice.lot_id).limit(1)
     )).scalar_one()
     assert got == 4
+    await session.rollback()
+
+
+def _month(back: int) -> str:
+    """The month ``back`` months before the test run's county copy, as the roll writes it."""
+    last = _copy_day().year * 12 + _copy_day().month - 1 - back
+    return f"{last // 12}{last % 12 + 1:02d}"
+
+
+def _copy_day() -> date:
+    return _today() - timedelta(days=1)  # what _seed dates its copy
+
+
+async def test_a_sale_of_the_lot_in_the_last_two_years_is_the_lowest_price_shown(
+    client: AsyncClient, session: AsyncSession
+):
+    """FOLLOWUPS 620: 8707 SE 92nd sold for $400,000 and was listed at $43,984 a home."""
+    await _login(client, session)
+    await _seed(session)
+    sale = _month(24)
+    await _price(session, A, {"total_value": 600_000, "sale_price": 500_000, "sale_date": _month(1)})
+    await _price(session, B, {"total_value": 175_936, "sale_price": 480_000, "sale_date": sale})
+    await _refresh(session)
+    await session.commit()
+    said = f"{sale[:4]}-{sale[4:]}"
+
+    async def row() -> str:
+        return (await client.get("/flats/lots")).text.split(B, 1)[1].split("</tr>", 1)[0]
+
+    before = (await client.get(f"/api/flats/lot/multnomah/{B}")).json()
+    shown = await row()
+    assert "$120,000" in shown and "Recent sale of this lot" in shown and "$43,984" not in shown
+    page = (await client.get(f"/flats/lots/multnomah/{B}")).text.split('id="lot-price"', 1)[1]
+    assert "It sold for that lately, more than the county's $175,936." in page
+    assert f'id="lot-price-asof">{said}<' in page and "shown, not used" not in page.split("lot-verdict", 1)[0]
+    assert before["price"]["per_home"] == 120_000 and before["price"]["sale_used"] is True
+    # The filter and the sort read the same figure.
+    assert B not in _rows((await client.get("/flats/lots?ppu=1&ppu_max=119999")).text)
+    assert B in _rows((await client.get("/flats/lots?ppu=1&ppu_max=120000")).text)
+    # A sale under the county's value changes nothing.
+    page = (await client.get(f"/flats/lots/multnomah/{A}")).text.split('id="lot-price"', 1)[1]
+    assert "$150,000" in page and "(not more than the price used)" in page
+
+    # A month older and it is only shown; the colour never moved.
+    await _price(session, B, {"total_value": 175_936, "sale_price": 480_000, "sale_date": _month(25)})
+    await _refresh(session)
+    await session.commit()
+    shown = await row()
+    assert "$43,984" in shown and "County real market value" in shown and "$480,000" in shown
+    after = (await client.get(f"/api/flats/lot/multnomah/{B}")).json()
+    for key in ("colour", "verdict", "designs"):
+        assert after[key] == before[key]
+
+
+async def test_one_sale_of_several_lots_is_shared_by_their_county_values(
+    client: AsyncClient, session: AsyncSession
+):
+    """The roll writes the whole price on every lot of a deal: 10412 SE Division and the
+    empty lot beside it both say $675,000."""
+    await _login(client, session)
+    await _seed(session)
+    lots = {t: (await session.execute(select(FlatsLot).where(FlatsLot.tlid == t))).scalar_one() for t in (A, B, C)}
+    lots[B].tlid, lots[C].tlid, lots[C].county = "1S2E08BA  -09600", "1S2E08BA  -09700", lots[A].county
+    sold = {"sale_price": 900_000, "sale_date": _month(3)}
+    for lot, value in ((lots[A], 200_000), (lots[B], 100_000)):
+        lot.facts = {**(lot.facts or {}), "assessor": {"total_value": value, **sold}}
+    # The same map and month at another price is another deal, and $500 is no price at all.
+    lots[C].facts = {**(lots[C].facts or {}), "assessor": {"total_value": 1, "sale_price": 500, "sale_date": _month(3)}}
+    await session.commit()
+
+    async def stored() -> dict[int, tuple]:
+        await _refresh(session)
+        await session.commit()
+        rows = (await session.execute(select(FlatsLotPrice).execution_options(populate_existing=True))).scalars()
+        return {r.lot_id: (r.recent_sale, r.recent_sale_lots) for r in rows}
+
+    got = await stored()
+    assert got[lots[A].id] == (Decimal("600000.00"), 2) and got[lots[B].id] == (Decimal("300000.00"), 2)
+    assert got[lots[C].id] == (None, None)
+    page = (await client.get(f"/flats/lots/multnomah/{A}")).text.split('id="lot-price"', 1)[1]
+    assert "$150,000" in page and "(its share of one sale of 2 lots)" in page
+
+    # The county values neither: the deal cannot be shared, so each keeps the whole price.
+    for tlid in (A, B):
+        lots[tlid].facts = {**lots[tlid].facts, "assessor": {"total_value": 0, **sold}}
+    await session.commit()
+    got = await stored()
+    assert got[lots[A].id] == got[lots[B].id] == (Decimal("900000.00"), 2)
+
+
+async def test_the_filter_s_price_is_the_label_s_whichever_figure_is_highest(session: AsyncSession):
+    await _seed(session)
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == A))).scalar_one()
+    cfg = price_calc.settings()
+    vacant = FlatsLotVacant(lot_id=lot.id, snapshot_id=lot.snapshot_id, status="vacant", reason="records_agree",
+                            checked_on=date(2026, 12, 27))
+    session.add(vacant)
+    for county in (None, 0, 100_000, 900_000):
+        for sale in (None, 90_000, 500_000):
+            for near in (None, 0, 400_000, 700_000):
+                for parking in (True, False):
+                    lot.facts = {**(lot.facts or {}), "assessor": {
+                        "total_value": county, "sale_price": sale, "sale_date": _month(2)}}
+                    vacant.near_amount, vacant.parking = near, parking
+                    await session.flush()
+                    await _refresh(session, {})
+                    stored = (await session.execute(
+                        select(FlatsLotPrice).where(FlatsLotPrice.lot_id == lot.id)
+                        .execution_options(populate_existing=True)
+                    )).scalar_one()
+                    amount = (await session.execute(
+                        select(flats_price.amount_column()).select_from(FlatsLotPrice)
+                        .outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == FlatsLotPrice.lot_id)
+                        .where(FlatsLotPrice.lot_id == lot.id)
+                    )).scalar_one()
+                    label = ui_flats._price_label(lot, 0, cfg, "", vacant, None, stored)
+                    held = [v for v in (county, sale, near if parking else None) if v]
+                    want = max(held, default=None)
+                    assert label["amount"] == want, (county, sale, near, parking)
+                    assert (float(amount) if amount is not None else None) == want, (county, sale, near, parking)
     await session.rollback()

@@ -266,7 +266,9 @@ def test_every_portland_use_table_limitation_is_ruled_and_none_blocks(qualified_
     # misprint above, so 33.120.100.B's notes [6]-[9] (radio frequency, basic
     # utilities, agriculture, RMP retail) pair with Table 120-1 again. All four
     # dismissed: none is about dwellings.
-    assert len(ruled) == 176
+    # 2026-12-30 (rel42 pack; pdx-lot-lines, FOLLOWUPS 615): 177 with Table 612-1 note [1],
+    # the IR column and an Impact Mitigation Plan, dismissed.
+    assert len(ruled) == 177
     assert [row for row in ruled if row.state == "unread"] == []
     assert not [row for row in qualified_rows() if row.blocking]
 

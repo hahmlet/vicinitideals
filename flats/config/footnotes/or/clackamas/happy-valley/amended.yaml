@@ -1,0 +1,90 @@
+# Rulings on the notes of the ordinances stored beside Happy Valley's code
+# (or/clackamas/happy-valley/amended/). An ordinance's notes are a layer of their own in
+# the register, so they are ruled here and not in happy-valley.yaml.
+#
+# Ordinance 607's Table 16.22.040-2 (R-5 and MUR-S), read 2026-12-30: the MUR-S width,
+# depth, frontage and coverage are encoded from it (FOLLOWUPS 612). Its notes are the
+# codified table's, renumbered, with townhouse for townhome.
+
+notes:
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L632"
+    digest: "a805852405f4"
+    state: dismissed
+    reason: >-
+      Not a note. The table is a redline, and its superscripts print on a line of their
+      own above the cell, so "1" here is the mark on the MUR-S column's minimum density
+      and the words after it are the table's own row. The minimum of 6 units a net acre
+      is a value of its own (MURS min_density_du_per_acre), and note 1 itself (L683) is
+      for cottage clusters.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L634"
+    digest: "e0928a7394eb"
+    state: dismissed
+    reason: >-
+      Not a note. "2" is the mark on "Lot width (minimum)", printed on the line above
+      it, and the words are the table's own rows: 40 feet of width and 60 feet of depth
+      in the MUR-S column, both encoded. The note the mark stands for is L685.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L637"
+    digest: "67c0fccad5fd"
+    state: dismissed
+    reason: >-
+      Not a note. "60 feet" is the MUR-S column's lot depth, printed one line below the
+      R-5 column's, and is the value encoded as min_lot_depth_ft.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L683"
+    digest: "52397b26f611"
+    state: dismissed
+    reason: >-
+      "Cottage clusters must meet a minimum density of four units per gross acre." A
+      cottage cluster is separate cottages about a common court. This building is four
+      attached homes.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L685"
+    digest: "984ec541a485"
+    state: encoded
+    encoded_as: "min_lot_width_ft variant `exempt: true when: [unit_lots]` in MURS; min_frontage_ft variant of 20 ft when: [unit_lots]."
+    reason: >-
+      "Townhouses are exempt from the lot width requirements. Street frontage controls
+      lot width for townhouses." The exemption is the width field's variant, and the
+      street frontage it points to is the townhouse row (L644), encoded beside it.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L687"
+    digest: "63e7254e6412"
+    state: dismissed
+    reason: >-
+      The interior side setback of a townhouse "may be reduced to zero" at the wall two
+      homes share. It loosens the 5 feet of the side row, which is what stays encoded at
+      the building's two ends; inside the building the shared walls are the building's
+      own. The codified table prints the same note.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L690"
+    digest: "61ad8aa1880d"
+    state: dismissed
+    reason: >-
+      "Cottage cluster housing is exempt from lot coverage requirements." This building
+      is not a cottage cluster, so the 60 percent is asked of it.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L691"
+    digest: "0919e0e581b5"
+    state: dismissed
+    reason: >-
+      "The single-family residential building height maximum is 45 feet at the front
+      elevation." Single-family houses only, and this building stands lower than 45 feet
+      in any case.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L693"
+    digest: "4c09ccb3fac7"
+    state: dismissed
+    reason: >-
+      For a quadplex divided by a middle housing land division the standards are asked
+      of the parent lot and not of the new lots. That is how the values are asked here:
+      of the whole lot the building stands on. It takes nothing away from that lot.
+
+  - quote: "or/clackamas/happy-valley/amended/ord607.txt#L696"
+    digest: "aa06cc0e4bd1"
+    state: dismissed
+    reason: >-
+      Coverage of a townhouse lot is "the greater of" the table's percentage or 1,000
+      square feet of building. It can only loosen the 60 percent, and only on a small
+      lot of one home; the 60 percent is what is asked of the plan.

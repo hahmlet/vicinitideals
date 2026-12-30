@@ -1391,6 +1391,17 @@ notes:
       note 3 sends lot width to 33.930.100.A for how it is measured. The value
       encoded from this table is an area, not a width
 
+  # Table 612-1, read 2026-12-30 for one cell: what each new lot of four townhouses
+  # needs of street line in IR (flats/config/unit_lots.yaml, FOLLOWUPS 615).
+  - quote: "or/multnomah/portland/33.612.txt#L81"
+    digest: "a3b4ebf3a519"
+    state: dismissed
+    reason: >-
+      the note marks the IR column, and an Impact Mitigation Plan is the plan a
+      campus files for its own land, which a private lot does not have. The 10 ft
+      of front lot line is asked of an IR lot as the table prints it. The figures
+      of the RM columns are not marked and are not encoded from this table
+
   # --- 33.420 / 33.825 / 33.846, read 2026-10-21 (FOLLOWUPS 109) -----------
   # The design overlay, design review and historic resource review chapters,
   # stored for the district and design-overlay screen. One note lifts a size

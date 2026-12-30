@@ -1063,6 +1063,18 @@ def settle() -> None:
     _trim()
 
 
+def _fresh_mb(held: float | None) -> float | None:
+    """What this worker held as its first lot began, kept from the first ask on.
+
+    Apart from :func:`screen_one`, which must keep nothing itself: a lot that
+    begins beneath a function that keeps something breaks the record of what it
+    ran (:mod:`flats.ingest.trace`)."""
+    global _FRESH_MB
+    if _FRESH_MB is None:
+        _FRESH_MB = held
+    return _FRESH_MB
+
+
 def screen_one(
     index: int, row: Mapping[str, Any], shared_mb: float = 0.0, shared_drop_mb: float = 0.0
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -1079,7 +1091,6 @@ def screen_one(
     ``held_mb``, what the worker held as the lot began, and ``fresh_mb``, what
     it held as its first did; ``rss_mb`` is what it holds once the lot's
     leavings are handed back."""
-    global _FRESH_MB
     from flats.ingest import trace
     from flats.ingest.quadfit import _work_chunk
 
@@ -1090,8 +1101,7 @@ def screen_one(
     held = _rss_mb()
     if held is not None:
         held = max(0.0, held - shared_mb)
-        if _FRESH_MB is None:
-            _FRESH_MB = held
+    fresh = _fresh_mb(held)
     started = time.time()
     if recorder is not None:
         recorder.begin()
@@ -1112,8 +1122,8 @@ def screen_one(
     rss = _rss_mb()
     if rss is not None:
         rss = max(0.0, rss - shared_mb)
-    if peak is not None and held is not None and _FRESH_MB is not None:
-        peak = lot_peak_mb(peak, held, _FRESH_MB)
+    if peak is not None and held is not None and fresh is not None:
+        peak = lot_peak_mb(peak, held, fresh)
     for record in records:
         record["_row"] = index
     timing = {
@@ -1123,7 +1133,7 @@ def screen_one(
         "rss_mb": rss,
         "peak_mb": peak,
         "held_mb": held,
-        "fresh_mb": _FRESH_MB,
+        "fresh_mb": fresh,
         "shared_mb": round(shared_mb, 1),
         "shared_drop_mb": round(shared_drop_mb, 1),
         "pid": os.getpid(),
