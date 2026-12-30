@@ -42,7 +42,8 @@ from flats.rules.loader import AREAS_ROOT
 
 AREA = AREAS_ROOT / "or" / "multnomah" / "portland" / "street-upkeep.geojson"
 KEPT, NOT_KEPT, UNREAD = "kept", "not_kept", "unread"
-#: A street line of a private road or drive, which this map does not draw.
+#: A street line of a private road or drive with no street of the map behind it: this
+#: map does not draw them.
 PRIVATE = "private"
 #: What a street line faces where the map draws no street.
 NO_RECORD = "no_record"
@@ -55,6 +56,9 @@ STEP_FT = 2.0
 #: Where no street is straight ahead (the bulb of a dead end), the nearest one
 #: counts if it lies no further than this off straight ahead.
 ASIDE_DEG = 20.0
+#: ... or if it runs straight at the lot and ends within this of the line: the whole
+#: width of a street's end is street line, and half of that width is sideways.
+END_FT, HALF_WIDTH_FT, HEAD_ON_DEG = 10.0, 30.0, 30.0
 #: ``street_kind_json`` words for a line that is no street of Portland's code, that
 #: no car can use, or that only a drive on somebody's own lot makes: no frontage.
 NOT_A_STREET = frozenset({"freeway", "limited", "rail", "path", "drive_on_lot", "drive_off_lot"})
@@ -119,7 +123,10 @@ class Upkeep:
             to = shapely.get_coordinates(
                 shapely.line_interpolate_point(self.geoms[gi], shapely.line_locate_point(self.geoms[gi], points[left][pi]))
             ) - at[left][pi]
-            straight = (to * out[left][pi]).sum(axis=1) >= off * math.cos(math.radians(ASIDE_DEG))
+            faces = (to * out[left][pi]).sum(axis=1)
+            straight = faces >= off * math.cos(math.radians(ASIDE_DEG))
+            for i in np.flatnonzero(~straight & (off <= HALF_WIDTH_FT) & (abs(faces) <= END_FT)):
+                straight[i] = _ends_at(self.geoms[gi[i]], points[left][pi[i]], out[left][pi[i]])
             got[left[pi[straight]]] = gi[straight]
         return got
 
@@ -135,45 +142,51 @@ class Upkeep:
             asked = [_lines(edges, kinds) for edges, kinds in some]
             ahead = iter(self.ahead(np.concatenate([a.at for a in asked]), np.concatenate([a.out for a in asked])))
             for a in asked:
-                feet: dict[str, float] = {PRIVATE: a.private} if a.private else {}
+                feet: dict[str, float] = {}
                 streets: dict[str, dict[str, None]] = {}
-                for ft, k in zip(a.feet, ahead):
-                    what = NO_RECORD if k < 0 else str(self.what[k])
+                for ft, bare, k in zip(a.feet, a.bare, ahead):
+                    what = bare if k < 0 else str(self.what[k])
                     feet[what] = feet.get(what, 0.0) + ft
                     if k >= 0:
                         streets.setdefault(what, {})[str(self.names[k])] = None
                 yield Frontage(feet, {what: tuple(names) for what, names in streets.items()})
 
 
+def _ends_at(street: Any, at: Any, out: np.ndarray) -> bool:
+    """Whether the end of ``street`` nearest ``at`` points at the lot, against ``out``."""
+    line = shapely.get_coordinates(street)
+    a, b = (line[0], line[1]) if shapely.Point(line[0]).distance(at) <= shapely.Point(line[-1]).distance(at) else (line[-1], line[-2])
+    away = b - a
+    return float(away @ out) >= math.hypot(*away) * math.cos(math.radians(HEAD_ON_DEG)) > 0
+
+
 @dataclass(frozen=True)
 class _Lines:
-    """A lot's street lines as the points they are asked at, the way out of each,
-    and the feet it stands for; and the feet a private road or drive makes a street."""
+    """A lot's street lines as the points they are asked at, the way out of each, the
+    feet it stands for, and what it is where the map draws nothing in front of it."""
 
     at: np.ndarray
     out: np.ndarray
     feet: Sequence[float]
-    private: float
+    bare: Sequence[str]
 
 
 def _lines(edges: Any, kinds: Any) -> _Lines:
     edges, kinds = _told(edges), _told(kinds)
     kinds = kinds if len(kinds) == len(edges) else [None] * len(edges)
     turn = 1.0 if sum(e[0] * e[3] - e[2] * e[1] for e in _near_zero(edges)) >= 0 else -1.0
-    at, out, feet, private = [np.empty((0, 2))], [np.empty((0, 2))], [], 0.0
+    at, out, feet, bare = [np.empty((0, 2))], [np.empty((0, 2))], [], []
     for e, kind in zip(edges, kinds, strict=True):
         length = math.dist(e[:2], e[2:4])
         if e[4] != "F" or not length or kind in NOT_A_STREET:
-            continue
-        if kind == DRIVE:
-            private += length
             continue
         n = max(1, round(length / STEP_FT))
         along = (np.arange(n) + 0.5) / n
         at.append(np.outer(1 - along, e[:2]) + np.outer(along, e[2:4]))
         out.append(np.tile([turn * (e[3] - e[1]) / length, -turn * (e[2] - e[0]) / length], (n, 1)))
         feet += [length / n] * n
-    return _Lines(np.concatenate(at), np.concatenate(out), feet, private)
+        bare += [PRIVATE if kind == DRIVE else NO_RECORD] * n
+    return _Lines(np.concatenate(at), np.concatenate(out), feet, bare)
 
 
 def _told(said: Any) -> Sequence[Any]:

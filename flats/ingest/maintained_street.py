@@ -14,7 +14,8 @@ over the street lines the screen read, here at the assign step, so it needs no s
   streets are (:attr:`~flats.geom.street_upkeep.Frontage.kept`);
 * a lot on a private road or drive passes, as the code says of "a private street that
   connects to a maintained street": Steph, 2026-09-30, "All private streets we care
-  about are connected to maintained streets";
+  about are connected to maintained streets". Beside a street the city does not keep
+  up that is not known, and the lot is held;
 * a lot whose street the map says is public land the city does not keep up is held
   YELLOW (:data:`NOT_MAINTAINED`);
 * so is one whose street is not on the map, is a county's or a park's by it, or whose
@@ -51,7 +52,7 @@ ASK = (
 def why(front: Frontage) -> tuple[str, str] | None:
     """The reason a lot with this ``front`` is held and the words for it, or None
     where it passes."""
-    if front.kept or front.enough(PRIVATE):
+    if front.kept or (front.enough(PRIVATE) and not front.ft(NOT_KEPT)):
         return None
     if touch := front.ft(KEPT):
         at = f" ({', '.join(front.streets.get(KEPT, ()))})"
@@ -78,7 +79,7 @@ def plan(table: Mapping[str, Mapping[str, Any]], tlids: Iterable[str], green: It
     """TLID -> why it is held and the words, for each of ``tlids`` that is. ``table`` is
     :func:`flats.ingest.window_check.street_table`'s: a lot with two readings of its
     lines passes on both or not at all. A ``green`` lot with no line read is held; any
-    other lot with none has been measured by nobody and says so already."""
+    other lot with none is held already, for having no street."""
     from flats.ingest.window_check import AGAIN
 
     upkeep = upkeep or street_upkeep.load()
@@ -95,6 +96,8 @@ def plan(table: Mapping[str, Mapping[str, Any]], tlids: Iterable[str], green: It
     out: dict[str, tuple[str, str]] = {}
     fronts = upkeep.fronts((row.get("edges_json"), row.get("street_kind_json")) for _t, row in read)
     for (t, _row), front in zip(read, fronts, strict=True):
+        if not front.feet and t not in green:
+            continue  # no street line at all: another check's to say
         if (said := why(front)) is not None and (t not in out or said[0] == NOT_MAINTAINED):
             out[t] = said
     return out
