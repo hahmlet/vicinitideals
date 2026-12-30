@@ -987,12 +987,24 @@ def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str,
     laid = laid.astype(object)
     laid = strip_lines.fold(laid.where(laid.notna(), None).to_dict("records"), opened)
     for key, new in zip(got, laid, strict=True):
-        other = new.get(strip_lines.OPEN)
-        if not other or all(new[c] == other[c] for c in ("edges_json", "street_kind_json")):
-            continue
-        got[key] = {c: new[c] for c in plain.columns}
-        if new.get(missed_streets.KIND) not in SURE:
-            got[key][AGAIN] = {c: other[c] for c in plain.columns}
+        if new.get(strip_lines.OPEN):
+            got[key] = read_lines(new, tuple(plain.columns)) or got[key]
+    return got
+
+
+def read_lines(
+    row: Mapping[str, Any], columns: Sequence[str] = ("TLID", "edges_json", "street_kind_json"),
+) -> dict[str, Any] | None:
+    """A lot's street lines (:func:`street_table`) off its ``row`` with the lines quadfit
+    misses laid over it: None where both its readings are the same ones."""
+    from flats.ingest import strip_lines
+
+    other = row.get(strip_lines.OPEN)
+    if other and all(row.get(c) == other.get(c) for c in ("edges_json", "street_kind_json")):
+        return None
+    got = {c: row.get(c) for c in columns}
+    if other and row.get(missed_streets.KIND) not in SURE:
+        got[AGAIN] = {c: other.get(c) for c in columns}
     return got
 
 
@@ -1038,6 +1050,23 @@ def _fails(row: Mapping[str, Any], a: Answer, rules: Rules) -> int:
     return 3 if not _kept(row, a, rules) else 2 if a.state == "misses" else 1
 
 
+def judged(
+    row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules, designs: Designs,
+    ground: Ground | None = None, swap: Swap | None = None, waiver: Cut | None = None,
+) -> Answer:
+    """:func:`check`, the worse of the two where the lot's lines are read two ways
+    (:data:`AGAIN`): the plan has to pass on both."""
+    a = check(row, lot, rules, designs, ground, swap, waiver)
+    if lot is not None and lot.get(AGAIN):
+        a = max(a, check(row, lot[AGAIN], rules, designs, ground, swap, waiver), key=lambda x: _fails(row, x, rules))
+    return a
+
+
+def holds(row: Mapping[str, Any], a: Answer, rules: Rules) -> bool:
+    """Whether :func:`run` would hold a GREEN ``row`` YELLOW on the answer ``a``."""
+    return _fails(row, a, rules) == 3
+
+
 def run(
     frame_: Any, streets: Mapping[str, Mapping[str, Any]], rules: Rules, designs: Designs,
     ground: Ground | None = None, swap: Swap | None = None, waiver: Cut | None = None,
@@ -1068,10 +1097,7 @@ def run(
                for k, v in row.items()}
         tlid = str(row["TLID"]).rstrip()
         lot = streets.get(tlid)
-        a = check(row, lot, rules, designs, ground, swap, waiver)
-        # Two readings of the lot's lines: the plan has to pass on both.
-        if lot is not None and lot.get(AGAIN):
-            a = max(a, check(row, lot[AGAIN], rules, designs, ground, swap, waiver), key=lambda x: _fails(row, x, rules))
+        a = judged(row, lot, rules, designs, ground, swap, waiver)
         here = a.rule.id if a.rule else f"{row['layer_id']} {row['zone']}"
         place = counts.setdefault(here, {})
         place[a.state] = place.get(a.state, 0) + 1
@@ -1114,6 +1140,6 @@ def run(
 
 
 __all__ = [
-    "Answer", "Glass", "Rules", "Stand", "bare_ground", "buildings", "check", "ground_at", "load_glass", "load_rules", "misses", "run",
-    "said", "stand", "street_table", "swap_at", "tries",
+    "Answer", "Glass", "Rules", "Stand", "bare_ground", "buildings", "check", "ground_at", "holds", "judged", "load_glass", "load_rules", "misses",
+    "read_lines", "run", "said", "stand", "street_table", "swap_at", "tries",
 ]

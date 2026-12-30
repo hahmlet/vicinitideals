@@ -267,7 +267,7 @@ from flats.ingest import foundation_cap
 from flats.foundation import settings as foundation_settings
 from flats.foundation import lowered as lowered_floor
 from flats.foundation.doors import entrance_required
-from flats.rules import step_projections, yard_walls
+from flats.rules import end_door as end_door_rule, step_projections, yard_walls
 from flats.ingest.flatter import (
     DRIVE_TOL_FT,
     _angles as _flatter_angles,
@@ -335,10 +335,12 @@ from flats.ingest import (
     street_paved,
     strip_lines,
     tied_streets,
+    true_corner,
     turned_last,
     unused_lane,
     washington_streams,
     widened_street,
+    window_spot,
 )
 from flats.ingest.finished_forms import APARTMENT, DOOR_HOMES, DOORS_SHORT, LAND_DIVISION, TOWNHOMES, works_as
 from flats.ingest.finished_forms import finished as forms_finished
@@ -1139,8 +1141,11 @@ def observed_facts(
       (:func:`traced_local_street`, FOLLOWUPS 53(f)).
     * ``corner_lot`` -- True where the frontage runs in two directions at
       least :data:`~flats.geom.corner.CORNER_MIN_DEG` apart, the test that
-      names a corner lot's front (:func:`flats.geom.corner.two_streets`);
-      False on a lot with one street direction. Two directions closer than
+      names a corner lot's front (:func:`flats.geom.corner.two_streets`), and
+      the two meet at the lot (:func:`flats.ingest.true_corner.corner`,
+      FOLLOWUPS 592: every code read but Gresham's asks it); False on a lot
+      with one street direction, or with a house lot's width of somebody
+      else's ground between its two streets, and left UNASKED between those. Two directions closer than
       that (s4 splits a street at 20 degrees) are a street that bends OR two
       streets meeting at a shallow angle, and the fact is left UNASKED there:
       a corner variant tightens some standards (Gresham's corner lot width,
@@ -1261,8 +1266,16 @@ def observed_facts(
         out["through_lot"] = through
         if _counts_streets(row, layers) and through:
             out["corner_lot"] = True
-        elif len(bearings) < 2 or two_streets(bearings):
-            out["corner_lot"] = len(bearings) >= 2
+        elif len(bearings) < 2:
+            out["corner_lot"] = False
+        elif two_streets(bearings):
+            # Two ways are two streets; whether they MEET is asked of the ring,
+            # except where the code counts streets (FOLLOWUPS 592).
+            corner = _counts_streets(row, layers) or true_corner.corner(
+                edges, [e[4] == STREET_CLASS for e in edges], row.get("TLID")
+            )
+            if corner is not None:
+                out["corner_lot"] = corner
         if corridors:
             out.update(
                 observed_corridors(
@@ -3146,6 +3159,16 @@ def road_standin_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
 
 
+def _two_fronts(lot: QuadfitLot, rules: ZoneResolution) -> bool:
+    """Whether the lot's two streets run two ways and never meet, in a code that
+    makes both of a through lot's lines a front (PCC 33.910.030: "a through lot
+    has two front lot lines regardless of whether the street lot lines are of
+    equal or unequal length"). The plan still names one of them, as it does a
+    corner's (:func:`flats.geom.corner.name_front`), so the other line, which
+    that calls the side street's, keeps the front yard (FOLLOWUPS 592)."""
+    return lot.facts.corner and lot.observed.get("corner_lot") is False and front_lot_line_through_rule(rules) == "both"
+
+
 def envelope_for(
     lot: QuadfitLot,
     rules: ZoneResolution,
@@ -3235,6 +3258,8 @@ def envelope_for(
     # A utility easement the code forbids building on, assumed along every
     # street line where Steph's ruling reaches the lot (FOLLOWUPS 43).
     setbacks = easement.floored(setbacks, lot.facts.easement_street_ft)
+    if _two_fronts(lot, rules) and setbacks.street_side_ft is not None:
+        setbacks = dataclasses.replace(setbacks, street_side_ft=max(setbacks.street_side_ft, setbacks.front_ft))
     if larger_side is not None and setbacks.side_larger_ft is not None:
         setbacks = dataclasses.replace(setbacks, larger_side=larger_side)
     strips = lot.edges.tier in (Tier.clean, Tier.corner)
@@ -23242,6 +23267,7 @@ def _known_by_reading(known: functools.partial[Any], one: Callable[..., list[Scr
 @repeats.a_run_of_lots()
 def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
+    windows = window_spot.reader(_WORKER.get("terrain"))
     for row in rows:
         foundation_cap.forget()
         repeats.next_lot()
@@ -23356,6 +23382,12 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 # And one RED since its cars cannot turn, without the planted
                 # strip that takes the room (FOLLOWUPS 601).
                 s = strip_turns_checked(s, lot, design, rules=_WORKER["rules"], again=unstripped)
+                # And one GREEN whose plan has too little window for its place is
+                # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).
+                s = window_spot.checked(
+                    s, design, window_spot.lines_of(row), windows, lambda one: row_for(hose_said(one)),
+                    functools.partial(on_its_own, lot), lambda one: end_door_rule.read(one.rules, one.design).passes,
+                )
                 answers.append((s, row_for(hose_said(s))))
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
