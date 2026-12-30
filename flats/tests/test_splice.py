@@ -58,6 +58,18 @@ def test_a_splice_replaces_only_the_lots_the_partial_run_screened(tmp_path: Path
     assert meta["zones"] == [] and meta["lots"] == 4
 
 
+@pytest.mark.parametrize("base_law, part_law", [("2026-12-16", "2027-01-01"), ("2027-01-01", "2026-12-23"), (None, "2027-01-01")])
+def test_a_splice_carries_the_later_law_not_the_bases(tmp_path: Path, base_law, part_law) -> None:
+    """rel31 to rel39 all said 2026-12-16, their first base's day. A run with
+    lots under the 2027 law must say so, or nothing stops it going live early."""
+    full = bridge(tmp_path / "full", ALL_RED, **({"law_on": base_law, "law_in_force": []} if base_law else {}))
+    part = bridge(tmp_path / "part", {"W1": "green"}, zones=["Wood Village:TC"], law_on=part_law, law_in_force=["new"])
+    meta = splice(full, part, tmp_path / "out", change="249")
+    assert meta["law_on"] == "2027-01-01"
+    assert meta["law_in_force"] == (["new"] if part_law == "2027-01-01" else [])
+    assert meta["lineage"]["splices"][-1]["law_on"] == part_law
+
+
 def test_splices_chain_on_one_full_run(tmp_path: Path) -> None:
     base = bridge(tmp_path / "full", ALL_RED)
     one = splice(base, bridge(tmp_path / "p1", {"W1": "green"}, tlids=["W1"]), tmp_path / "s1", change="one")

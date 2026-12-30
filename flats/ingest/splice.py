@@ -87,6 +87,17 @@ def _awake_full(meta: dict[str, Any]) -> bool:
     return _is_awake(meta) and not (meta.get("jurisdictions") or meta.get("zones") or meta.get("tlids"))
 
 
+def _law(bm: dict[str, Any], pm: dict[str, Any]) -> dict[str, Any]:
+    """The later law of the two runs. The base's own date would hide that some
+    lots were screened under a law not yet in force, and the promotion reads
+    this one to refuse such a run before its day (FOLLOWUPS 249)."""
+    dated = [m for m in (bm, pm) if m.get("law_on")]
+    if not dated:
+        return {}
+    late = max(dated, key=lambda m: str(m["law_on"]))
+    return {k: late[k] for k in ("law_on", "law_in_force") if k in late}
+
+
 def _full_of(bridge: Path, meta: dict[str, Any]) -> dict[str, Any]:
     """The full run a bridge directory descends from: itself, or its lineage's root."""
     if "lineage" in meta:
@@ -306,6 +317,7 @@ def splice(
            if _is_awake(pm) else {}),
         **({"institutional_added": len(left_out - set(old["TLID"]) - touched)} if left_out else {}),
         "finished_at": pm.get("finished_at"),
+        **({"law_on": pm["law_on"]} if pm.get("law_on") else {}),
         **({"measured": grown} if grown else {}),
         **({"added_columns": list(added_columns)} if added_columns else {}),
         **({"remeasured_red": remeasured} if remeasured else {}),
@@ -313,6 +325,7 @@ def splice(
     meta = {
         **bm,
         **grown,
+        **_law(bm, pm),
         "lots": int(both["TLID"].nunique()),
         "rows": len(both),
         **({"institutional": str(merged)} if merged is not None else {}),
