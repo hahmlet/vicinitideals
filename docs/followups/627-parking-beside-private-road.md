@@ -7,3 +7,5 @@ Found 2026-12-30 by the first reading of rel42 (../vicinitideals-worktrees/rel42
 Reach: 5 of rel42's first 46 Portland GREENs (1S1E27CD -01700, -01800; 1S2E03DA -03500; 1S2E10BB -01900; 1S2E12DA -00400), held by name; 610 held 5 more. Live run 175: 0 of 11,038 GREENs.
 
 **Fix:** the parking rule reads side_lanes.jsonl with the same `lanes` settings as the window check (window_rules.yaml), in placement so another spot is tried, then the named holds come off. A drive to one home is no street (Steph 2026-12-30). Check whether other places' parking rules need the same.
+
+**Also in this lane (12-30, Read-42C):** the lane list of 610 counts parking aisles, so some lots go YELLOW wrongly (1S109BA03600, 1S113BA07502, 1S115CC02800 for certain). Being sized and fixed: an aisle on the lot's own land, or one complex's parking aisle, is no street (coordinator call); in doubt it stays a street. Assign step only.
