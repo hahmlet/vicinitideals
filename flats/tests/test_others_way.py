@@ -84,9 +84,11 @@ def test_every_row_of_the_tables_is_whole_and_a_look_beats_the_maps() -> None:
 
 def test_the_finding_lots_are_in_the_table() -> None:
     table = ow.load()
-    for tlid, depth in (("22E07DC02206", 15), ("21E01DB02620", 17), ("22E17DA00100", 6), ("1N2E27BA -03700", 17)):
-        (way,) = table[tlid]
-        assert way.status == ow.MEASURED and way.depth_ft == depth, tlid
+    # 22E07DC02206 has two: its side of the road, and the road's round end past its south corner.
+    # 21E01DB02623 was read clear on a photo laid 3.6 ft off its lot line (FOLLOWUPS 586).
+    for tlid, *depths in (("22E07DC02206", 11, 12), ("21E01DB02620", 16.5), ("22E17DA00100", 7),
+                          ("1N2E27BA -03700", 17), ("21E01DB02623", 5)):
+        assert [(way.status, way.depth_ft) for way in table[tlid]] == [(ow.MEASURED, d) for d in depths], tlid
 
 
 @pytest.mark.parametrize(
@@ -308,6 +310,33 @@ def test_a_lot_whose_line_was_re_cut_is_held_not_guessed() -> None:
     row, counts = _bridged(CLACKAMAS, _way(line=(X0 + 500, Y0, X0 + 500, Y0 + D)))
     assert counts == {ow.MEASURED: 0, ow.LIKELY: 1}
     assert "not on the map any more" in ow.of_row(row).hold[0]
+
+
+@pytest.mark.parametrize("layer", [CLACKAMAS, PORTLAND])
+def test_a_line_written_from_its_other_end_cuts_the_same_side(layer) -> None:
+    # Walked against the ring it took the three OTHER sides of the lot
+    # (FOLLOWUPS 586), and the lot's own yards went with them.
+    right, _ = _bridged(layer, _way())
+    back, counts = _bridged(layer, _way(line=(*EAST[2:], *EAST[:2])))
+    assert counts == {ow.MEASURED: 1, ow.LIKELY: 0}
+    for key in ("lot_wkb", "wkb", ow.OFF_KEY):
+        assert (key in right) == (key in back)
+        if key in right:
+            assert _same(shapely.from_wkb(bytes(right[key])), shapely.from_wkb(bytes(back[key]))), key
+    assert json.loads(back["edges_json"]) == json.loads(right["edges_json"])
+    assert (back["area_sqft"], back["lot_width_ft"]) == (right["area_sqft"], right["lot_width_ft"])
+
+
+@pytest.mark.parametrize("flip", [False, True])
+def test_two_ways_on_lines_that_meet_are_both_cut(flip) -> None:
+    # The first cut moves the corner they share: the second line's end goes
+    # with it (22E07DC02206, a private road and its round end).
+    north = _way(line=(X0 + W, Y0 + D, X0, Y0 + D), depth_ft=10.0)
+    ways = (north, _way()) if flip else (_way(), north)
+    row, counts = _bridged(CLACKAMAS, *ways)
+    assert counts == {ow.MEASURED: 1, ow.LIKELY: 0}
+    assert ow.of_row(row).hold == ()
+    assert _same(_ground(row), shapely.box(X0, Y0, X0 + W - 12, Y0 + D - 10))
 
 
 def test_a_cleared_lot_and_a_lot_in_no_row_carry_nothing() -> None:

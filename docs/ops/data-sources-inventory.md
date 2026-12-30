@@ -59,6 +59,15 @@ For currently active sources and their field mappings, see [data-sources-active.
 - **Status:** Searched — nothing better than RLIS found
 - **Finding:** Replaced the Oregon Spatial Data Library. Searched for taxlot, parcel, cadastral, ORMAP. Found RLIS taxlots as the best result. No statewide layer combines polygon + owner + assessed value + zoning.
 
+## Aerial photos, for measuring (FOLLOWUPS 586)
+
+Measure only on a picture from `scripts/flats_air_photo.py`. The state's photos
+(OSIP, `imagery.oregonexplorer.info`) asked for in the lots' own EPSG:2913 come
+back drawn 3.6 ft too far west and 2.1 ft too far north; the script asks for them in
+the state's coordinates and lays them right. PortlandMaps' winter 2024 photo is
+right as asked and is the one to measure on; Oregon City's own server agrees with it
+to 0.0 ft. Esri's World Imagery is out by about 5 ft, unevenly: look, do not measure.
+
 ## Oregon Explorer (ims.oregonexplorer.info / maps.oregonexplorer.info)
 - **Status:** Inaccessible
 - **Finding:** Both servers return authentication errors (ERR_INVALID_AUTH_CREDENTIALS). Likely requires institutional credentials.

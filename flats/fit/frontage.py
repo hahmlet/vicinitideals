@@ -43,6 +43,7 @@ import numpy as np
 import shapely
 from shapely.geometry.base import BaseGeometry
 
+from flats.fit import repeats
 from flats.geom.corner import STREET_CLASS, THROUGH_MIN_FT, through_lot, two_streets
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, Edge, EdgeClass, LotEdges, bearing_delta
 
@@ -333,6 +334,15 @@ def _first_seen(pts: np.ndarray, lines: np.ndarray, shape: BaseGeometry | None) 
     never does."""
     if shape is None or shape.is_empty:
         return np.full(len(pts), np.inf)
+    if not repeats.on():
+        return _seen(pts, lines, shape)
+    # Each look is one point and one two-ended line, so their coordinates are
+    # the whole of them.
+    key = (len(pts), shapely.get_coordinates(pts).tobytes(), shapely.get_coordinates(lines).tobytes(), shapely.to_wkb(shape))
+    return repeats.kept("first seen", key, lambda: _seen(pts, lines, shape))
+
+
+def _seen(pts: np.ndarray, lines: np.ndarray, shape: BaseGeometry) -> np.ndarray:
     hit = shapely.intersection(lines, shape)
     got = shapely.distance(pts, hit)
     return np.where(np.isnan(got) | shapely.is_empty(hit), np.inf, got)

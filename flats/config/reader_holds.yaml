@@ -260,14 +260,12 @@ lots:
   # began to read the lines the screen reads (FOLLOWUPS 582): it holds them itself.
   # Read among rel38's new GREENs, 2026-12-28.
   "1S2E21CC  -03400": {item: 589, why: "the back ten feet or so of this lot is fenced off and holds two sheds that cross onto the rear neighbour's land, and the drawn parking stands on it; someone must find out who holds that ground"}
-  # Their private strip was measured on an aerial that sits about 3.6 ft west and 2.2 ft north of the lot lines (FOLLOWUPS 586).
-  "1S2E03DC  -09600": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
-  "1S2E01AD  -02400": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
   # Read among rel39's moves, 2026-12-29. Two were RED for one building spot, and one GREEN, on answers nobody could stand behind: each keeps
   # its earlier YELLOW answer (the release leaves the new one out) and stays held until its item settles it.
   "1S101DC04000": {item: 601, why: "the only road to this lot, SW 75th, is a private lane about 10 feet wide; a fire truck needs 20 feet, and the nearest road it can use is too far away for its hose"}
   "1S124AD04300": {item: 601, why: "a plan fits here only if the city does not require a 6-foot planted strip beside the parking, and the drive may be too close to the side line; both need checking"}
   "1S124AC02900": {item: 601, why: "the only building spot found sits over a public sewer line, so the sewer owner would have to agree or the line would have to move"}
-  # Screened on the county's street map of 2026-12-29, one turned RED and one YELLOW (FOLLOWUPS 596's trial of 12).
-  "1S123DD10400": {item: 596, why: "the county's newer street map shows the street here differently, and the plan drawn on the older map may not fit; being re-checked"}
-  "1S201BC08400": {item: 596, why: "the county's newer street map shows the street here differently, and the plan drawn on the older map may not fit; being re-checked"}
+  # Tried with OpenStreetMap's roads laid 4 ft further north-west (398's correction), one turned RED and one YELLOW (FOLLOWUPS 596's
+  # trial of 12). No street here was redrawn: the first was a joint our reading missed (mended in rel40), the second has no room to spare.
+  "1S123DD10400": {item: 596, why: "where SW Garden Lane bends, our reading could not tell that it is a quiet street, and the plan does not fit a wider road; the reading is mended, and the lot waits for its new scan and a second look"}
+  "1S201BC08400": {item: 596, why: "the drawn plan has no room to spare, and it changes if the middle of SW 203rd Place lies a foot or two nearer than our map puts it; being checked"}
