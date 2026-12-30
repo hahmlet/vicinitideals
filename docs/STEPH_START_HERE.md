@@ -21,6 +21,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 - **A driveway to one house beside our building:** does it count as a street, so that our wall facing it needs windows? 166 greens depend on it, such as 6511 SE Queen Rd and 7872 SE Southgate St, Milwaukie. Pick: no, they stay green.
 - **Trim material:** wood or fibre cement? Other kinds, such as PVC, foam or pressed wood, run into limits in some cities. Pick: wood, because the codes name it outright.
 - **Lots inside a church's approved site in Portland:** 60 greens, such as 5431 NE 20th Ave and 3728 SE 34th Ave; about 16 cost $100,000 a home or less. Four homes there need either a city review or the lot formally separated from the church's site, and nobody has read the church's approvals. Turn them yellow? Pick: yes. Church land stays in the screen either way.
+- **One owner has both lots, and the house next door parks or drives across ours:** about 11 lots, such as 4832 SE 80th Ave and 5545 SE 122nd Ave. Yellow, or green with a note? Pick: yellow, because the seller would have to give up that access or move it.
 
 ## For you to do, when you like
 
