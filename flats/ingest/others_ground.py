@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from flats.geom import drive_ground
-from flats.ingest import corner_court, load_rows, plat_road, state_highway, tract_shares
+from flats.ingest import load_rows, plat_road, state_highway, tract_shares
 from flats.score import flags as flag_plan
 from flats.score.screen import DRIVE_ON_OTHERS_GROUND, Screening, Triage
 
@@ -36,12 +36,8 @@ MARK = "somebody else's ground: "
 
 def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callable[[str], None] | None = None) -> Counter[str]:
     """Add every row's barred stretches to its lines no drive may open on
-    (module docstring), and count the lots by why. A barred private court is no street of
-    the corner's lowest-class rule either, where the code's words say so
-    (:mod:`flats.ingest.corner_court`): asked after the lines' classes are read."""
+    (module docstring), and count the lots by why."""
     import shapely
-
-    from flats.ingest.quadfit import _layer_id
 
     counts: Counter[str] = Counter()
     street = f'"{drive_ground.STREET_CLASS}"'
@@ -52,10 +48,9 @@ def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callabl
     private = [f'"{k}"' for k in drive_ground.PRIVATE_KINDS]
     homes = plat_road.load(fabric, {str(r["TLID"]) for r in reached if any(k in (r.get("street_kind_json") or "") for k in private)})
 
-    def read(row: dict[str, Any]) -> tuple[list[list[Any]], frozenset[int]]:
+    def read(row: dict[str, Any]) -> list[list[Any]]:
         edges, kinds = json.loads(row.get("edges_json") or "[]"), json.loads(row.get("street_kind_json") or "null")
         tlid = str(row["TLID"]).rstrip()
-        courts = plat_road.courts(edges, kinds, tlid, ground, homes)
         return drive_ground.barred(
             edges,
             kinds,
@@ -63,10 +58,10 @@ def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callabl
             ground.addresses.get(tlid),
             ground,
             tlid in ground.shares,
-            courts,
-        ), courts
+            plat_road.courts(edges, kinds, tlid, ground, homes),
+        )
 
-    for row, (got, courts) in zip(reached, load_rows.each(reached, read, label="ground a drive lands on", log=log), strict=True):
+    for row, got in zip(reached, load_rows.each(reached, read, label="ground a drive lands on", log=log), strict=True):
         if got:
             row[state_highway.ROW_KEY] = (
                 *(row.get(state_highway.ROW_KEY) or ()),
@@ -74,8 +69,6 @@ def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callabl
             )
             counts.update({g[4] for g in got})
             counts["lots"] += 1
-            if any(g[4] == drive_ground.COURT for g in got) and corner_court.mark(row, _layer_id(row), courts):
-                counts["court no street of the corner rule"] += 1
     return counts
 
 
