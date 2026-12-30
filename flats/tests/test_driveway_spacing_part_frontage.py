@@ -153,11 +153,32 @@ def test_the_stretch_is_still_spaced_from_a_busy_corner() -> None:
     assert answer != ds.CLEAR, why
 
 
-def test_portland_keeps_its_own_private_road_reading() -> None:
-    # Portland holds private_roads, not private_class: a private drive
-    # stopping short is not read here.
-    answer, why = _read(PORTLAND, _street(60.0), 1700)
-    assert RULING not in why
+def test_portland_reads_a_private_road_stopping_short_on_its_own_stretch() -> None:
+    # Portland holds private_roads, not private_class: no rule reaches a drive
+    # off a private road (PCC 17.28.110 B), and where the road stops short of
+    # the lot's far corner the drive is placed only beside it (FOLLOWUPS 616;
+    # 1S2E20DB  -03600, 7230 SE Lambert St: 45 ft of a 100 ft line).
+    network = StreetNetwork.build([_street(45.0)], ["OAK ST"])
+    cmap = _map(PORTLAND, [(_street(45.0), 1700)])
+    each: list = []
+    answer, why = ds.read_lot(_edges(), [0.0], network, cmap, ds.rules_for(PORTLAND), each=each)
+    assert answer == ds.CLEAR and RULING in why, why
+    beside = LineString(((X0 + 15, Y0), (X0 + 35, Y0)))
+    past = LineString(((X0 + 60, Y0), (X0 + 80, Y0)))
+    assert ds.span_clear(each, beside, 9.0) is True
+    assert ds.span_clear(each, past, 9.0) is not True
+
+
+def test_portland_a_public_street_stopping_short_is_not_read_as_private() -> None:
+    # The street 45 ft along is a public one the city's map gives no class:
+    # its stretch reads local and is spaced, never cleared as a private road.
+    _, why = _read(PORTLAND, _street(45.0), 1500)
+    assert "no driveway cut into a public street" not in why
+
+
+def test_portland_a_private_road_too_short_for_the_drive_stays_unread() -> None:
+    answer, why = _read(PORTLAND, _street(35.0), 1700)
+    assert answer == ds.UNREAD, why
 
 
 def test_the_stretch_is_the_part_beside_the_street() -> None:

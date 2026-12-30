@@ -10021,7 +10021,31 @@ def _way_in_drawn(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Scre
             return kept(way) and _shown_green(reads(dataclasses.replace(drawn, drawing=way)))
 
         return (reads and redraw(passed)) or redraw(kept) or drawn
-    return drawn or s
+    return _on_clear_frontage(drawn or s, lot, reads) or drawn or s
+
+
+def _on_clear_frontage(s: Screened, lot: QuadfitLot, reads: Callable[[Screened], Screened] | None) -> Screened | None:
+    """``s``, whose court opens straight on the street with no drive drawn, with
+    the code's own drive drawn to it where the spacing clears; None where none
+    is (FOLLOWUPS 624). With none drawn the court's whole end, 44 to 50 ft, is
+    read as the mouth, and a stretch as wide as the drive itself does not hold
+    it. Taken only where a car was found to use every stall from it and
+    ``reads`` all pass, and only in the last look
+    (:data:`flats.ingest.drive_elsewhere.NEARBY`): no other plan is redrawn."""
+    by, plan = getattr(lot, "drive_try", None), s.drawing or {}
+    if by is None or not by.nearby or reads is None or plan.get("lane") or plan.get(side_drive.KEY) or _route_held(plan):
+        return None
+    if drive_elsewhere.stands(s, lot, by):
+        return None
+
+    def passed(way: dict[str, Any]) -> bool:
+        at = dataclasses.replace(s, drawing=way)
+        return (
+            not _setback_bars(s, way[side_drive.KEY]) and _drive_ground_kept(s, lot, way)
+            and _shown_green(reads(at)) and drive_elsewhere.stands(at, lot, by)
+        )
+
+    return side_drive.mouth_drawn(s, passed)
 
 
 def _drive_place_reads(
@@ -12929,6 +12953,16 @@ def _finished(
             ground=steps_elsewhere.Ground.of(terrain, lot),
         ),
         courts=lambda s: () if s.facts is None else _fixes_offered(s.design, s.rules, s.facts, s.fit),
+    )
+    # And one still YELLOW on its drive's spot: spots all along the frontage that
+    # reads clear, not only the few nearest the street (FOLLOWUPS 624).
+    got = drive_elsewhere.replaced(
+        lot, got,
+        by=dataclasses.replace(
+            by, nearby=True, quick=all_holds.spot_clear,
+            every=lambda s, here: _spot_holds_clear(s, here, policy=policy, relief=relief),
+        ),
+        run=again, fronts=lambda s: _fronts_on_offer(lot, s), fronting=_front_taken, search=drive_elsewhere.NEARBY,
     )
     # And a GREEN whose drive bends over the lot, or meets the street at a
     # slant where the code prints the angle: the same for a spot with a straight,

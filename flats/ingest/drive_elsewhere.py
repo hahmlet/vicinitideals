@@ -154,6 +154,8 @@ class DriveTry:
     #: passes everything, though a note comes with it
     #: (:func:`flats.ingest.quadfit._stood_nearby`). None: not looked for.
     near: Callable[[Any, Any, Any, Any, Callable[[Any, dict[str, Any]], bool]], Any | None] | None = None
+    #: The plan looked for with ``near`` alone (:data:`NEARBY`).
+    nearby: bool = False
     #: The drive charged as a lane off the named front (:func:`fronted`).
     front: bool = False
     #: The court opened straight on the quieter front (:func:`court_on_front`).
@@ -373,7 +375,19 @@ def keeping(
     return both
 
 
-def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
+def own_drive_ft(s: Any) -> float:
+    """The width of the drive ``s``'s plan needs, as the fit charges it, feet:
+    never more than the :data:`~flats.geom.driveway_spacing.PASS_APRON_FT` a
+    search asked for before. The spacing clears a frontage on the plan's own
+    drive (FOLLOWUPS 616), so a stretch that holds one is worth a search
+    (FOLLOWUPS 624)."""
+    from flats.score import paper
+
+    wide = paper.drive_width(s.rules, s.design.parking.lane_width_ft)
+    return min(wide or driveway_spacing.PASS_APRON_FT, driveway_spacing.PASS_APRON_FT)
+
+
+def worth_trying(s: Any, lot: Any, by: DriveTry, room_ft: float = driveway_spacing.PASS_APRON_FT) -> bool:
     """Whether any frontage of ``lot`` reads clear, with its distances read,
     on a street the code lets the drive use, and holds one drive's width
     somewhere: with none, no placement can pass and nothing is searched. A
@@ -381,7 +395,12 @@ def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
     met`); where only the highway is asked about, any other street the code
     lets the drive use, or an alley, is somewhere. On a lot neither is asked
     of, whether any street lets the drive use it; one whose spacing was asked
-    and not read is held whatever is drawn."""
+    and not read is held whatever is drawn.
+    ``room_ft`` is the room asked of a clear frontage: the plan's own drive
+    (:func:`own_drive_ft`) for a plan held on where its drive stands, where
+    nothing is lost by looking; the wider default for the searches that may
+    move a plan that is GREEN as it stands. Every spot found is held to the
+    whole of its distances all the same (:func:`stands`)."""
     if not lot.state_highway_at and not driveway_spacing.spot_asked(tuple(lot.driveway_spacing_at or ())):
         streets = _streets(s, by)
         return DRIVE_FLAG not in _colouring(s.signed) and (not streets or any(ok for _, ok in streets))
@@ -411,7 +430,7 @@ def worth_trying(s: Any, lot: Any, by: DriveTry) -> bool:
         # between two streets' classes is one frontage, but not all of it is.
         for may, run in itertools.groupby(lines, key=lambda line: lets(driveway_spacing.path_of((line,))) and off_highway(line)):
             path = driveway_spacing.path_of(tuple(run))
-            if may and driveway_spacing.span_clear((got,), path, driveway_spacing.PASS_APRON_FT):
+            if may and driveway_spacing.span_clear((got,), path, room_ft):
                 return True
     return False
 
@@ -523,7 +542,7 @@ def replaced(
     could have named the front, ``fronting(f)`` a context that names one.
     ``search``: another search's terms than this module's."""
     if search is None:
-        search = Search(KEY, lambda s, lot, by: may_clear(s) and worth_trying(s, lot, by), _ways, passes)
+        search = Search(KEY, lambda s, lot, by: may_clear(s) and worth_trying(s, lot, by, own_drive_ft(s)), _ways, passes)
     out = list(got)
     if getattr(lot, "drive_try", None) is not None:
         return out
@@ -696,8 +715,11 @@ def spot_checked(
         return s
     if fc._red(s.screening) and fc._red(s.signed):
         return s
-    if stands(s, lot, by) or not worth_trying(s, lot, by):
+    if stands(s, lot, by) or not worth_trying(s, lot, by, own_drive_ft(s)):
         return s
+    if by.nearby:
+        near = None if by.near is None else by.near(s, lot, fitter, terrain, keeping(lambda at, drawn: True, s, lot))
+        return s if near is None else near
 
     def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter, plan: Any = s) -> Any | None:
         # (:func:`keeping`, inside the search, asks the drive first.)
@@ -738,7 +760,31 @@ def spot_checked(
     return s if moved is None else moved
 
 
+def _may_nearby(s: Any, lot: Any, by: DriveTry) -> bool:
+    """Whether the finished answer ``s`` is still held on its drive's spot,
+    and on nothing a new spot could not clear, with a frontage wide enough for
+    its drive."""
+    return DRIVE_FLAG in _colouring(s.signed) and may_clear(s) and worth_trying(s, lot, by, own_drive_ft(s))
+
+
+def _ways_nearby(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, float | None]]:
+    """The plan stood elsewhere, then with the owner's other front named."""
+    ways: list[tuple[str, str, float | None]] = [("stood on the clear frontage", "", None)]
+    return ways + [("the other street named the front, stood on the clear frontage", "", float(f)) for f in fronts[:1]]
+
+
+#: One more look, after every other search, for a plan still held on its
+#: drive's spot (FOLLOWUPS 624). The listings above screen the few spots
+#: nearest the street whose drive stands and take none that raises a note the
+#: first plan did not; where those few fail, the frontage that reads clear is
+#: never tried further along. Here spots over the whole of it are
+#: (:func:`flats.ingest.quadfit._stood_nearby`), and one is taken on the same
+#: terms, GREEN outright (:func:`passes`). Last, so no plan another search
+#: found is moved by it.
+NEARBY = Search("drive_nearby", _may_nearby, _ways_nearby, passes)
+
+
 __all__ = [
-    "DRIVE_HELD", "DriveTry", "KEY", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
-    "mirrored", "passes", "replaced", "spot_checked", "stands", "street_lets", "turned_about", "worth_trying",
+    "DRIVE_HELD", "DriveTry", "KEY", "NEARBY", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
+    "mirrored", "own_drive_ft", "passes", "replaced", "spot_checked", "stands", "street_lets", "turned_about", "worth_trying",
 ]

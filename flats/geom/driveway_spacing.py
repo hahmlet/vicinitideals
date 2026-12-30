@@ -182,7 +182,7 @@ import numpy as np
 import yaml
 
 from flats import kept
-from flats.geom import busy_fronts, house_drives, own_line
+from flats.geom import block_corner, busy_fronts, house_drives, own_line
 from flats.geom.corridor import FRONT_REACH_FT
 from flats.geom.corner_rank import Classed
 from flats.geom.cross_alley import alley_half_width
@@ -302,6 +302,11 @@ CROSS_ROW_MIN_READ = 2
 #: centreline set off the middle. The cross street then keeps the width the
 #: row holds. Not a code figure.
 CROSS_ROW_MIN_HALF_FT = 20.0
+#: The line followed along the lot's own block (:func:`own_side_half`) runs
+#: this far inside its lots. Not a code figure.
+OWN_SIDE_IN_FT = 5.0
+#: Ground no lot covers shorter than this along that line is drafting.
+OWN_SIDE_SLIVER_FT = 0.5
 #: A private road or drive (RLIS 1700 / 1800) meeting the frontage street
 #: whose width nothing measures is taken as 20 ft wide (10 ft each side of
 #: its centreline), where the 40 ft public-street default stood. Steph
@@ -786,6 +791,25 @@ class ZoneBar:
 
 
 @dataclass(frozen=True)
+class DriveWidth:
+    """An entry's ``drive`` (FOLLOWUPS 616): the code measures its distances
+    to the driveway itself, not to its wings or a curb cut (``quote`` prints
+    ``words``), so a frontage is read for the plan's own drive, ``width_ft``
+    wide, anywhere on it, and not for a 20 ft apron 5 ft in from each end.
+
+    A clear answer opens nothing on its own: the drive as drawn is held to
+    the same distances at its own place and width afterwards
+    (:func:`span_clear`, quadfit's ``drive_spot_checked``)."""
+
+    width_ft: float
+    cite: str
+    quote: str
+    words: str
+    width_cite: str
+    width_quote: str | None = None
+
+
+@dataclass(frozen=True)
 class SpacingRules:
     """One jurisdiction's spacing rules (one entry of the config file)."""
 
@@ -852,6 +876,13 @@ class SpacingRules:
     #: long enough straight street line holds a drive wherever the neighbours'
     #: are (:mod:`flats.geom.own_line`); None: a ``frontage`` class stays barred.
     own_line: own_line.OwnLine | None = None
+    #: The drive's own width, where the code measures to the driveway itself
+    #: (:class:`DriveWidth`); None: the 20 ft apron 5 ft in from each end.
+    drive: DriveWidth | None = None
+    #: The code spaces a drive from the corner of the lot's own block, one
+    #: figure whatever street crosses (:mod:`flats.geom.block_corner`,
+    #: Portland); None: read off the centrelines alone.
+    block_corner: block_corner.BlockCorner | None = None
     #: The code leaves houses' driveways out of the distance, so a ``frontage``
     #: class opens where every neighbour in reach is one
     #: (:mod:`flats.geom.house_drives`); None: it stays barred.
@@ -941,6 +972,12 @@ class SpacingRules:
             out.append((self.private_roads.quote, None, self.private_roads.cite))
             if self.private_roads.quote_also:
                 out.append((self.private_roads.quote_also, None, self.private_roads.cite))
+        if self.block_corner is not None:
+            out.append((self.block_corner.quote, None, self.block_corner.cite))
+        if self.drive is not None:
+            out.append((self.drive.quote, None, self.drive.cite))
+            if self.drive.width_quote:
+                out.append((self.drive.width_quote, self.drive.width_ft, self.drive.width_cite))
         if self.across_t is not None:
             out.append((self.across_t.quote, None, self.across_t.cite))
         if self.corner_rank is not None:
@@ -1207,6 +1244,13 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         private_roads=private,
         private_class=private_class,
         across_t=across,
+        block_corner=None if not raw.get("block_corner") else block_corner.BlockCorner(
+            *(str(raw["block_corner"][k]) for k in ("cite", "quote", "words", "ruling"))
+        ),
+        drive=None if not raw.get("drive") else DriveWidth(
+            float(raw["drive"]["width_ft"]), str(raw["drive"]["cite"]), str(raw["drive"]["quote"]),
+            str(raw["drive"]["words"]), str(raw["drive"]["width_cite"]), raw["drive"].get("width_quote"),
+        ),
         corner_rank=_corner_rank(raw.get("corner_rank")),
         townhouse_front=busy_fronts.parse(raw.get("townhouse_front")),
         own_line=own_line.parse(layer, raw.get("own_line"), rules),
@@ -2247,10 +2291,12 @@ def _cut(chain: Sequence[Edge], start: float, stop: float) -> tuple[Edge, ...]:
 
 def partial_reading(
     chain: Sequence[Edge], cmap: ClassMap | None, rules: SpacingRules, seen: list[int] | None = None
-) -> tuple[tuple[Edge, ...], str, bool] | None:
+) -> tuple[tuple[Edge, ...], str | None, bool] | None:
     """A frontage only part of which a street runs beside, read on that part
     alone (FOLLOWUPS 297 (a) and (b); lane proposal :data:`PARTIAL_RULING`):
-    ``(stretch, class, private)``, or None where it is not so read.
+    ``(stretch, class, private)``, or None where it is not so read. On an entry
+    with ``private_roads`` (Portland) the class of a private road's stretch is
+    None: the code reaches no drive there, so only where the drive goes is read.
 
     Each line of the chain is read as :func:`chain_class` reads it; a line
     that reads no class is read point by point (the same sample points
@@ -2295,7 +2341,7 @@ def partial_reading(
             return None
         drawn = [] if lines and untyped_read and all(cmap.untyped[i] for i in lines) else list(lines)
         if cmap.types[s] in PRIVATE_TYPES and not drawn:
-            return bad if rules.private_class is None else ("private",)
+            return bad if rules.private_class is None and rules.private_roads is None else ("private",)
         r, if_agreed = _drawn_rank(s, list(lines), cmap)
         return bad if r is None else ("rank", r, if_agreed)
 
@@ -2375,8 +2421,9 @@ def partial_reading(
         return None
     if hi - lo < PASS_APRON_FT + 2 * PASS_INSET_FT:
         return None
+    cls: str | None
     if private:
-        cls = rules.private_class.word  # type: ignore[union-attr]
+        cls = rules.private_class.word if rules.private_class is not None else None
     else:
         cls = rules.class_of_rank(max(ranks), spec)
         if cls is None:
@@ -2700,6 +2747,108 @@ def lot_half_width(chain: Sequence[Edge], station: float, half_width: float) -> 
     return min(half_width, room)
 
 
+def own_side_half(
+    chain: Sequence[Edge], station: float, point: tuple[float, float], fabric: Fabric | None
+) -> float | None:
+    """The cross street's half right-of-way on the LOT'S side of the frontage
+    street, read along the lot's own block (FOLLOWUPS 616): how far short of
+    the crossing centreline (``station``, along the frontage's line run
+    straight on) the private lots stop.
+
+    The codes measured from a right-of-way line measure from the one the
+    drive's own side of the street meets (Portland TRN-10.40 D.1 "the corner
+    of a lot where two streets intersect", Hillsboro Figure 230.6's Point A,
+    Oregon City 16.12.035 A.3 "on the same side of the road"), and that is
+    where the block's lots end. :func:`fabric_half_width` takes the widest
+    reading of either side, a block away on both, so a far corner cut back or
+    a street that jogs widens it (4705 NE 62nd Ave, 73 ft for a 25 ft half).
+
+    A line :data:`OWN_SIDE_IN_FT` inside the lots is followed from the
+    frontage's end toward the crossing street, and the FIRST ground on it no
+    private lot covers is taken as the street's: a rounded corner, a lot set
+    back, a walk or an alley before it all make the width larger, never
+    smaller. Never under :data:`CROSS_ROW_MIN_HALF_FT`. None (not measured)
+    where the crossing street meets inside the frontage, or the lots run to
+    within :data:`LOT_HALF_FLOOR_FT` of its centreline (a lot drawn into the
+    road, a street on private ground)."""
+    if fabric is None or not chain:
+        return None
+    from shapely.geometry import LineString, Point
+    from shapely.ops import unary_union
+
+    length = sum(e.length_ft for e in chain)
+    long = [e for e in chain if e.length_ft >= MIN_READ_EDGE_FT]
+    if not long:
+        return None
+    if station < 0.0:
+        gap, e, ax, ay, sign = -station, long[0], chain[0].x1, chain[0].y1, -1.0
+    elif station > length:
+        gap, e, ax, ay, sign = station - length, long[-1], chain[-1].x2, chain[-1].y2, 1.0
+    else:
+        return None
+    ux, uy = sign * (e.x2 - e.x1) / e.length_ft, sign * (e.y2 - e.y1) / e.length_ft
+    nx, ny = -uy, ux
+    side = (point[0] - ax) * nx + (point[1] - ay) * ny
+    if abs(side) < CROSS_ROW_NEAR_FT:
+        return None
+    if side > 0.0:
+        nx, ny = -nx, -ny
+    bx, by = ax + nx * OWN_SIDE_IN_FT, ay + ny * OWN_SIDE_IN_FT
+    line = LineString([(bx, by), (bx + ux * gap, by + uy * gap)])
+    lots = [fabric.polys[int(i)] for i in fabric.tree.query(line, predicate="intersects")]
+    bare = line.difference(unary_union([line.intersection(g) for g in lots])) if lots else line
+    starts = [
+        min(float(line.project(Point(c))) for c in piece.coords)
+        for piece in getattr(bare, "geoms", [bare])
+        if piece.length > OWN_SIDE_SLIVER_FT
+    ]
+    if not starts:
+        return None
+    own = gap - min(starts)
+    return None if own < LOT_HALF_FLOOR_FT else max(own, CROSS_ROW_MIN_HALF_FT)
+
+
+def _block_figure(cls: str, rules: SpacingRules) -> float | None:
+    """The one distance an entry with ``block_corner`` prints for a frontage of
+    class ``cls`` whatever street crosses it (the larger where a signal
+    splits it); None where it prints none, or more than one."""
+    rows = [r for r in rules.intersections if cls in r.on]
+    if rules.block_corner is None or cls in rules.frontage or cls in rules.unread or len(rows) != 1:
+        return None
+    row = rows[0]
+    if row.basis != "right_of_way_line" or row.centre or row.unread_cross:
+        return None
+    return row.figure_ft if set(rules.classes.values()) <= set(row.cross) else None
+
+
+def _off_block(
+    chain: Sequence[Edge], cls: str, rules: SpacingRules, network: StreetNetwork | None, fabric: Fabric | None,
+    *, mixed: bool = False,
+) -> list[tuple[Any, ...]] | None:
+    """The distances a drive on a frontage of class ``cls`` keeps from the
+    corners of its own block (:func:`flats.geom.block_corner.needs`), where
+    they leave room for one; None where they do not, or are not read.
+
+    ``mixed`` is a frontage beside streets of more than one class: None where
+    the block turns a corner on it, the lot's lines being then on two streets
+    and the drive the quieter one's (TRN-10.40 D.6), which this does not say."""
+    figure = _block_figure(cls, rules)
+    if figure is None:
+        return None
+    kept = block_corner.needs(chain, figure, network, fabric)
+    if kept is None:
+        return None
+    length = sum(e.length_ft for e in chain)
+    if mixed and any(-PASS_INSET_FT < at < length + PASS_INSET_FT for at, _ in kept):
+        return None
+    drive, inset = PASS_APRON_FT, PASS_INSET_FT
+    if rules.drive is not None:
+        drive, inset = min(rules.drive.width_ft, length), 0.0
+    if length < drive + 2.0 * inset or _best_clearance_with_allowances(length, kept, drive, inset=inset) < 0.0:
+        return None
+    return list(kept)
+
+
 def _allowance(basis: str, half_width: float) -> float:
     if basis == "centreline":
         return 0.0
@@ -2944,6 +3093,9 @@ def chain_answer(
     inset = PASS_INSET_FT if length >= PASS_APRON_FT + 2 * PASS_INSET_FT else 0.0
     if width <= 0:
         return UNREAD
+    drive, drive_inset = width, inset
+    if rules.drive is not None:
+        drive, drive_inset = min(rules.drive.width_ft, length), 0.0
     passing = chain_needs(junctions, on, rules)
     failing: list[tuple[float, float]] = []
     for junction in junctions:
@@ -2957,8 +3109,10 @@ def chain_answer(
                 failing.append((station, fail_ft))
     if not passing:
         return CLEAR
-    events = [(need[1], need[2]) for need in passing]
-    if _best_clearance_with_allowances(length, events, width, inset=inset) >= 0.0:
+    # A distance to the drive's centre (``need``'s fourth item) is half the
+    # drive less to its near side.
+    events = [(need[1], need[2] - (drive / 2.0 if len(need) > 3 and need[3] else 0.0)) for need in passing]
+    if _best_clearance_with_allowances(length, events, drive, inset=drive_inset) >= 0.0:
         return CLEAR
     # The top of a "T": the apron inside the window aligned with the opposing
     # street, that intersection's separation waived, every other one met.
@@ -3129,6 +3283,15 @@ def read_lot(
             if got_part is None:
                 continue
             stretch, part_cls, on_private = got_part
+            if part_cls is None:
+                # A private road beside part of the lot line, where no rule
+                # reaches a drive off one (``private_roads``): the drive
+                # stays on the stretch the road runs beside.
+                private.add(i)
+                partial[i] = sum(e.length_ft for e in chain)
+                whole_of[i] = lines_of(chain)
+                chains[i] = stretch
+                continue
             if rules.industrial is not None and part_cls not in rules.frontage and (
                 industrial or NO_INDUSTRIAL_READ
             ).may_be(network, frontage_lines(stretch, network)):
@@ -3159,6 +3322,25 @@ def read_lot(
                 continue
             classes[i] = got_cls
             around.add(i)
+    # A frontage still unread beside streets joined end to end
+    # (:func:`~flats.geom.block_corner.joint_ranks`), on an entry whose
+    # distances the block's own outline answers: read there alone. Streets of
+    # two classes are read only on a lot with no other frontage (which of a
+    # lot's streets is the quieter is then not asked), at the larger of their
+    # distances.
+    jointed: set[int] = set()
+    if None in classes and rules.block_corner is not None:
+        for i, (chain, cls) in enumerate(zip(chains, classes)):
+            if cls is not None or i in maybe_industrial or i in private:
+                continue
+            ranks = block_corner.joint_ranks(chain, cmap)
+            words = {rules.class_of_rank(rank, spec_of(rules.map)) for rank in ranks}
+            figures = {w: _block_figure(w, rules) for w in words if w is not None}
+            if not words or None in words or None in figures.values() or (len(words) > 1 and len(chains) > 1):
+                continue
+            classes[i] = max(figures, key=lambda w: (figures[w], w))
+            ranked[i] = sorted(ranks)
+            jointed.add(i)
     if classed is not None:
         classed.extend(
             Classed(whole_of.get(i, lines_of(chain)), cls, i in private, i in maybe_industrial, i in private_read)
@@ -3208,8 +3390,16 @@ def read_lot(
         every_spot: list[bool] = []
         if i in private:
             got, said = CLEAR, "private road or drive: no driveway cut into a public street"
+            if i in partial:
+                said = (
+                    f"read on the {sum(e.length_ft for e in chain):.0f} ft of a {partial[i]:.0f} ft frontage "
+                    f"a street runs beside ({PARTIAL_RULING}): {said}"
+                )
         elif cls is None:
             got, said = UNREAD, ("may be an industrial street" if i in maybe_industrial else "street class not read")
+        elif i in jointed:
+            every = f"every one {cls}" if len(ranked[i]) == 1 else f"read by the busier, {cls}"
+            got, said = UNREAD, f"streets joined end to end, {every}: intersections not read"
         elif i in at_end:
             got, said = end_answer(
                 chain, at_end[i], network, ends, cmap, rules, half_widths, industrial, every_spot,  # type: ignore[arg-type]
@@ -3252,6 +3442,12 @@ def read_lot(
                     f"read on the {part_ft:.0f} ft of a {partial[i]:.0f} ft frontage a street runs beside "
                     f"({PARTIAL_RULING}): {said}"
                 )
+        if got == UNREAD and cls is not None and rules.block_corner is not None:
+            kept = _off_block(chain, cls, rules, network, fabric, mixed=len(set(ranked[i])) > 1)
+            if kept is not None:
+                got, needs = CLEAR, kept
+                every_spot.append(True)
+                said += "; clear of every corner of its own block, read off the block's lots"
         if rules.county_roads is not None:
             got, said = _with_county_road(
                 chain, got, said, network, county_map, county_rules, half_widths, fabric, needs=needs
@@ -3512,6 +3708,9 @@ def _chain_reading(
                     half = min(half, alley)
         if cross_abuts_lot(chain, network, j.others, j.point):
             half = lot_half_width(chain, j.station, half)
+        own = own_side_half(chain, j.station, j.point, fabric)
+        if own is not None:
+            half = min(half, own)
         junctions.append((j.station, half, cross, signalized, t_half))
     got = chain_answer(length, junctions, cls, rules)
     if needs is not None:

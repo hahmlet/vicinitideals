@@ -117,7 +117,7 @@ def _alley_lot(width: float, types=(1500, 1600)):
 
 
 def test_a_lot_beside_an_alley_clears_portlands_25_feet() -> None:
-    # 25 ft from each corner and a 20 ft apron: 70 ft of frontage is enough
+    # 25 ft from each corner and the plan's 9 ft drive: 59 ft is enough
     # beside a 12 ft alley (6 ft of it past the lot's own line).
     (answer, why), each = _alley_lot(72.0)
     assert answer == ds.CLEAR, why
@@ -126,10 +126,15 @@ def test_a_lot_beside_an_alley_clears_portlands_25_feet() -> None:
     assert station == pytest.approx(-6.0) and feet == pytest.approx(31.0)
 
 
-def test_the_same_lot_beside_a_street_of_no_known_width_stays_unread() -> None:
-    assert _alley_lot(72.0, types=(1500, 2000))[0][0] == ds.UNREAD
-    # And no shorter one clears for being beside an alley.
-    assert _alley_lot(66.0)[0][0] == ds.UNREAD
+def test_the_same_lot_beside_a_street_of_no_known_width_reads_off_the_block() -> None:
+    # No half width places that street's corner, but the block's own outline
+    # turns at the lot's corner (FOLLOWUPS 616).
+    (answer, why), _ = _alley_lot(72.0, types=(1500, 2000))
+    assert answer == ds.CLEAR and "corner of its own block" in why
+    # 25 + 25 and the 9 ft drive are 59 ft; no shorter lot clears either way.
+    for types in ((1500, 1600), (1500, 2000)):
+        assert _alley_lot(59.0, types=types)[0][0] == ds.CLEAR
+        assert _alley_lot(58.0, types=types)[0][0] == ds.UNREAD
 
 
 # --- one class all round ----------------------------------------------------
