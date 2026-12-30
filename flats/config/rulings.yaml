@@ -13937,7 +13937,9 @@
     wholly on the part nobody keeps up and are YELLOW; 6101 SE 122nd Ave fronts
     125 ft of SE 122nd Ave and stays GREEN. The 7 lots on SE Roswell St and SE
     36th Ave are YELLOW: those streets lie in the City of Milwaukie, which the
-    code's list of who can accept a street (33.910.030) does not name. The
+    code's list of who can accept a street (33.910.030) does not name. Milwaukie's
+    own street layer (TS_Roadway_Classification_Service, read 2026-12-30) gives both
+    streets to Milwaukie for their whole length, so no listed body keeps them up. The
     unincorporated pockets Portland's code governs carry the same sentence and
     are asked the same way.
   source: FOLLOWUPS 608 build, 2026-12-30; not yet put to Steph
