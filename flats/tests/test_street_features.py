@@ -5,10 +5,13 @@ features they are counted against (FOLLOWUPS 606; Steph 2026-12-30, rulings.yaml
 from __future__ import annotations
 
 import dataclasses
+import json
 from types import SimpleNamespace
 
 import pytest
+import shapely
 import yaml
+from shapely.geometry import box
 
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier
 from flats.ingest import end_door, window_check
@@ -194,3 +197,47 @@ def test_nowhere_with_grids_counts_glass_today() -> None:
     for one in LISTS:
         if one.grids:
             assert all(rules.of(one.layer, zone).none for zone in one.zones)
+
+
+@pytest.fixture(scope="module")
+def fourplex(corpus, tmp_path_factory):
+    """An R-10 lot of 80 by 150 ft, screened whole: the building fits it end-on,
+    20 ft back, on the front setback."""
+    from flats.fit.slope import Terrain
+    from flats.ingest.quadfit import lot_from_row, screen_lot
+    from flats.score import relief, slack
+    from flats.tests.dem import plane, write_dem
+    from flats.tests.test_fire import X0, Y0, bridge_row
+    from flats.tests.test_quadfit_bridge import wide_streets
+
+    ground = box(X0, Y0, X0 + 80.0, Y0 + 150.0)
+    lines = [
+        [X0, Y0, X0 + 80.0, Y0, "F"], [X0 + 80.0, Y0, X0 + 80.0, Y0 + 150.0, "S"],
+        [X0 + 80.0, Y0 + 150.0, X0, Y0 + 150.0, "R"], [X0, Y0 + 150.0, X0, Y0, "S"],
+    ]
+    row = bridge_row(
+        TLID="22E05AA99179", jurisdiction="oregon_city", zone="R-10", area_sqft=12000.0, lot_depth_ft=150.0,
+        frontage_ft=80.0, lot_width_ft=80.0, edges_json=json.dumps(lines), wkb=shapely.to_wkb(ground),
+        lot_wkb=shapely.to_wkb(ground), road_widths_json=wide_streets(lines),
+    )
+    where = write_dem(tmp_path_factory.mktemp("oc") / "dem" / "tile.tif", ground.bounds, plane(1.0))
+    (s,) = screen_lot(
+        lot_from_row(row, corpus.layers), [POD], rules=corpus, policy=slack.load_policy(),
+        relief=relief.load_policy(), step_deg=30.0, terrain=Terrain(where.parent, None),
+    )
+    return s
+
+
+def test_an_oregon_city_lot_is_no_longer_held_on_its_end_door(fourplex) -> None:
+    codes = {f.code for f in fourplex.signed.flags}
+    assert {"END-DOOR", "WINDOW-GRIDS"} <= codes and "ENTRANCE-SIDE-DOOR" not in codes
+
+
+def test_the_same_plan_farther_back_is_held_for_a_spot_nearer_the_street(fourplex) -> None:
+    from flats.ingest.quadfit import drawn_door_turned
+
+    def back(ft: float) -> dict:
+        return {**fourplex.drawing, "building": [[x, y + ft] for x, y in fourplex.drawing["building"]]}
+
+    assert drawn_door_turned(fourplex, back(4.0)) is False
+    assert drawn_door_turned(fourplex, back(4.6)) is True
