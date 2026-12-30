@@ -283,6 +283,20 @@ no_street:
       is: one_home
       lots: ["1S2E09DA  -01000"]
       saw: "the drive of the one house behind, 3937 SE 102nd Ave, on that house's own strip; it ends at its garage"
+    # `for: drive_spacing`: the way is not beside the lot; it matters to the driveway spacing
+    # alone (flats/ingest/lane_mouths.py, FOLLOWUPS 628).
+    "462437903":
+      in: or/multnomah/portland
+      is: parking_aisle
+      lots: ["1S1E01DA  -06100"]
+      for: drive_spacing
+      saw: "the loop of the church's own car park beside 1844 SE Cesar E Chavez Blvd, half of it on this lot; no other use has it"
+    "871768862":
+      in: or/multnomah/portland
+      is: parking_aisle
+      lots: ["1N1E15DD  -00300"]
+      for: drive_spacing
+      saw: "the loop of the car park of the one business north of 5911 NE M L King Blvd, stalls along both arms; it ends there"
 
 # ONE ROW PER RULE. `layer` and `zones` ("*" is every zone; the first row naming
 # the zone wins). `form`: the row reaches only lots kept as that form.

@@ -311,6 +311,7 @@ from flats.ingest import (
     if_paved,
     known_plan,
     lane_in_line,
+    lane_mouths,
     last_looks,
     load_rows,
     low_wall,
@@ -6281,6 +6282,7 @@ def with_driveway_spacing(
             except (TypeError, ValueError):
                 bearings = ()
             each: list[driveway_spacing.FrontageAt] = []
+            classed = [] if classed is None else classed
             answer, why = driveway_spacing.read_lot(
                 edges_json or "[]",
                 bearings,
@@ -6302,7 +6304,11 @@ def with_driveway_spacing(
             )
             if maps.get(spacing.map or "") is None and spacing.map:
                 why = f"no {spacing.map} map in the snapshot; " + why
-            return answer, why, tuple(each)
+            # The private lanes only OpenStreetMap shows are corners too (FOLLOWUPS 628).
+            return lane_mouths.spaced(
+                answer, why, each, classed, spacing, network, lane_mouths.load(), str(row.get("TLID") or ""), lots,
+                signals.get(spacing.signals.map) if spacing.signals is not None else None,
+            )
 
         # The last of the three, ``driveway_spacing_at``: each street frontage's
         # own answer, and the distances a drive on it keeps, for a plan whose
