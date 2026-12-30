@@ -16,15 +16,13 @@ where the street line leaves room (:mod:`flats.ingest.drive_elsewhere`); a front
 no clear place is unread, never blocked: where the map draws a lane is some feet off.
 
 **Which lane counts** (:func:`counts`). One with a name, or drawn as a road, or serving two
-lots or more, the lot itself among them. A drive to one lot is that home's own driveway: the
-gap to a neighbour's drive is a flag and holds nothing (``2026-12-10-neighbour-driveway-gap-flag``,
-``2026-12-30-drive-to-one-home-is-no-street``). Unincorporated Clackamas County alone counts
-as well a way to one lot over somebody else's land (``one_lot`` in ``window_rules.yaml``: its
-"road" is a way to "one or more lots"), unless that lot is this one. A lane that comes in
-on this lot's own ground (``over``) is the lot's own drive, not another access, so only the
-other lots it serves are counted: a lot's car park a second lot also uses is no corner, a
-way over the lot to two homes behind it is. The map draws many lanes and not all, so the
-count is a least and a lane not drawn is still not seen.
+lots or more besides this one. A lane to one other lot is that neighbour's driveway, shared
+with this lot or not: the gap to a neighbour's drive is a flag and holds nothing
+(``2026-12-10-neighbour-driveway-gap-flag``, ``2026-12-30-drive-to-one-home-is-no-street``).
+A lane that serves this lot alone is its own drive, not another access. Unincorporated
+Clackamas County alone counts as well a way to one other lot over land not that lot's
+(``one_lot`` in ``window_rules.yaml``: its "road" is a way to "one or more lots"). The map
+draws many lanes and not all, so the count is a least and a lane not drawn is still not seen.
 
 **Which side.** An entry with ``across_t`` measures from the lot's own side of the street: a
 lane running off from the far side is no corner there. Every other entry counts both.
@@ -85,15 +83,12 @@ class Mouth:
     at: tuple[float, float]
     to: tuple[float, float]
     lots: int
-    #: The one lot served, where it is one (its TLID, no trailing spaces).
-    only: str
-    #: Its one lot is on the ground the lane runs over: that home's own driveway.
-    own: bool
+    #: The lots served, where they are one or two (TLIDs, no trailing spaces).
+    of: tuple[str, ...]
+    #: The lot whose ground the lane comes in on (as ``of``); "" for a strip of its own, a
+    #: street, or a lane drawn along a line.
+    over: str
     on: str
-    #: The lot whose ground the lane comes in on (its TLID, no trailing spaces), and whether
-    #: the lane serves that lot.
-    over: str = ""
-    over_served: bool = False
 
     @property
     def road(self) -> bool:
@@ -101,12 +96,12 @@ class Mouth:
 
 
 def _mouth(row: Mapping[str, Any]) -> Mouth:
-    if row["on"] not in (side_lanes.TRACT, side_lanes.LOT) or row["lots"] < 0 or bool(row.get("only")) != (row["lots"] == 1):
+    of = tuple(row.get("of", ()))
+    if row["on"] not in (side_lanes.TRACT, side_lanes.LOT) or row["lots"] < 0 or len(of) != (row["lots"] if row["lots"] <= 2 else 0):
         raise ValueError(f"{row} is no mouth this can read")
     return Mouth(
         str(row["osm"]), row.get("name", ""), row.get("class", side_lanes.LANE), (float(row["at"][0]), float(row["at"][1])),
-        (float(row["to"][0]), float(row["to"][1])), int(row["lots"]), row.get("only", ""), bool(row.get("own")), row["on"],
-        row.get("over", ""), bool(row.get("over_served")),
+        (float(row["to"][0]), float(row["to"][1])), int(row["lots"]), of, row.get("over", ""), row["on"],
     )
 
 
@@ -139,17 +134,12 @@ def one_lot_layers() -> frozenset[str]:
 
 def counts(m: Mouth, tlid: str, layer: str) -> bool:
     """Whether the lane is an access or corner to a drive on lot ``tlid`` (see the module)."""
-    here = tlid.rstrip()
-    if m.lots == 1 and m.only == here:
+    others = [t for t in m.of if t != tlid.rstrip()]
+    if m.of and not others:
         return False
-    lots = m.lots
-    if here and m.over == here:
-        lots -= m.over_served
-        if not lots:
-            return False
-    if m.road or lots >= 2:
+    if m.road or m.lots > 2 or len(others) == 2:
         return True
-    return lots == 1 and not m.own and layer in one_lot_layers()
+    return len(others) == 1 and m.over != others[0] and layer in one_lot_layers()
 
 
 def _along(chain: Sequence[Any], p: tuple[float, float]) -> tuple[float, float, tuple[float, float]]:
@@ -359,10 +349,8 @@ def build(
             for k in lots.near(beyond, 0.0):
                 on_ft[k] = float(beyond.intersection(lots.polys[k]).length)
             private = sum(on_ft.values())
-            only = next(iter(got)) if len(got) == 1 else None
-            own = only is not None and on_ft.get(only, 0.0) >= 0.5 * private
-            if own and not side_lanes.is_road(row):
-                continue
+            if len(got) == 1 and not side_lanes.is_road(row) and 0 < private <= 2 * on_ft.get(next(iter(got)), 0.0):
+                continue  # One home's drive on its own land counts nowhere.
             built = sum(v for k, v in on_ft.items() if lots.built[k])
             key = (p, round(to.x), round(to.y))
             if key in seen:
@@ -370,13 +358,8 @@ def build(
             seen.add(key)
             keep = {"osm": row["osm"], "at": list(p), "to": [round(to.x, 1), round(to.y, 1)], "lots": len(got)}
             keep["on"] = side_lanes.LOT if private and built >= 0.5 * private else side_lanes.TRACT
-            if only is not None:
-                keep["only"] = lots.names[only]
-                keep["own"] = own
-            if row["name"]:
-                keep["name"] = row["name"]
-            if row["class"] != side_lanes.LANE:
-                keep["class"] = row["class"]
+            if 0 < len(got) <= 2:
+                keep["of"] = sorted(lots.names[k] for k in got)
             first = beyond.intersection(at.buffer(OVER_FT))
             near_ft = {k: float(first.intersection(lots.polys[k]).length) for k in on_ft}
             most = max(near_ft, key=lambda k: near_ft[k], default=None)
@@ -384,7 +367,10 @@ def build(
                 inside = float(first.intersection(lots.polys[most].buffer(-OVER_IN_FT)).length)
                 if inside >= OVER_PART * sum(near_ft.values()):
                     keep["over"] = lots.names[most]
-                    keep["over_served"] = most in got
+            if row["name"]:
+                keep["name"] = row["name"]
+            if row["class"] != side_lanes.LANE:
+                keep["class"] = row["class"]
             out.append(keep)
     return out
 
