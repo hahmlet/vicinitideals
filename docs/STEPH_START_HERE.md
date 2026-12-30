@@ -10,8 +10,9 @@ Kept short by the agent. Last updated 2026-12-29, late evening. Phone copy (upda
 - **Price per home:** 174 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
 - **How sure are we?** Of 13 new greens read at the end, 12 were right and 1 was held yellow before going live. Of 32 redrawn plans looked at on photos, all were right.
 - **Faster:** loading a release took 13 minutes, down from 51. The slow filters on the Lots page now take about a second.
-- **Still being checked (green on the site today):** 51 lots, nearly all in Clackamas County, where a neighbour's driveway might cross the lot, and about 29 measured on an aerial photo that sits a few feet out of place.
-- **Next release:** those two checks, and a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
+- **Neighbours' driveways:** 51 greens, nearly all in Clackamas County, had never been checked for a neighbour's driveway crossing the lot. All 51 are now read on photos: none does.
+- **Still being checked (green on the site today):** about 29 lots measured on an aerial photo that sits a few feet out of place.
+- **Next release:** that check, and a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
 - **Suburb street-parking count:** finished. For information only; it changes no colours.
 - **Ignore the banner on the lot pages** that lists technical map names. Nothing in it affects a green lot. Plain wording is coming.
 
