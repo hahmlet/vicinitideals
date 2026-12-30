@@ -1293,7 +1293,7 @@ def next_room(s: Any) -> StairRoom | None:
     # after the first: dropped, the second pass took the withheld fix again
     # and the other-fixes search re-ran one fix six times (1S124CC07300).
     return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1, fixes_tried=cur.fixes_tried,
-                     by_wall=cur.by_wall)
+                     by_wall=cur.by_wall, yard_ft=cur.yard_ft)
 
 
 def near_room(s: Any) -> StairRoom | None:
@@ -1328,7 +1328,8 @@ def near_room(s: Any) -> StairRoom | None:
     kept = {k: max(getattr(cur, k), float(need.get(k) or 0.0)) for k in dict.fromkeys(_KEEP.values())}
     return StairRoom(**{k: max(v - STAIR_TIGHT_FT, 0.0) for k, v in kept.items()},
                      yard_risers=max(cur.yard_risers, int(need.get(YARD_RISERS) or 0)),
-                     passes=STAIR_PASSES, short_ft=STAIR_TIGHT_FT, by_wall=cur.by_wall)
+                     passes=STAIR_PASSES, short_ft=STAIR_TIGHT_FT, by_wall=cur.by_wall,
+                     yard_ft=cur.yard_ft)
 
 
 def unforgiven(s: Any) -> Any | None:
@@ -1677,7 +1678,7 @@ def reconciled(first: Any, alt: Any) -> Any:
     if facts.get("stair_room") is not None:
         kept = alt.design.stairs
         facts["stair_room"] = {**facts["stair_room"], "state": "moved",
-                               "kept": None if kept is None else kept.model_dump(),
+                               "kept": None if kept is None else kept.model_dump(exclude=None if kept.yard_ft else {"yard_ft"}),
                                "first_hits": stair_hits(first),
                                # What the stair-blocked spot read, kept where its
                                # colour is left behind (FOLLOWUPS 221 F-B).

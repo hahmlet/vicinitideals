@@ -566,6 +566,18 @@ class _Court:
     #: An L court (FOLLOWUPS 4(a)): the court behind is this wide, against
     #: the lane's outer edge, not the window's whole width. 0: the rectangle.
     l_ft: float = 0.0
+    #: The strip kept on the building's side away from its lane
+    #: (:attr:`flats.designs.model.StairRoom.yard_ft`).
+    yard_ft: float = 0.0
+
+
+def _stood_across(x0: Any, x1: Any, across_b: float, left: bool, yard_ft: float) -> tuple[Any, Any]:
+    """Where across the window from ``x0`` to ``x1`` the building stands:
+    against its low side (``left``) or its high one, or ``yard_ft`` in from it,
+    where that strip is kept clear (FOLLOWUPS 617)."""
+    if left:
+        return x0 + yard_ft, x0 + yard_ft + across_b
+    return x1 - yard_ft - across_b, x1 - yard_ft
 
 
 #: Feet a kept stair strip may cross the lot line by and still count as on
@@ -651,6 +663,7 @@ def _ways(
     *,
     across_b: float,
     deep_b: float,
+    yard_ft: float = 0.0,
 ) -> dict[tuple[bool, bool], np.ndarray] | None:
     """:func:`_held_ways`, less the windows whose building -- ``across_b`` by
     ``deep_b``, at the window's end and flank -- stands on ground closed to it
@@ -664,7 +677,7 @@ def _ways(
     out: dict[tuple[bool, bool], np.ndarray] = {}
     for (low, left), way in ways.items():
         hits = np.argwhere(way)
-        x0 = grid.minx + hits[:, 1] * grid.res + (0.0 if left else w_cells * grid.res - across_b)
+        x0 = grid.minx + hits[:, 1] * grid.res + (yard_ft if left else w_cells * grid.res - yard_ft - across_b)
         y0 = grid.miny + hits[:, 0] * grid.res + (0.0 if low else d_cells * grid.res - deep_b)
         bad = hits[shapely.intersects(off, shapely.box(x0, y0, x0 + across_b, y0 + deep_b))]
         out[(low, left)] = kept = way.copy()
@@ -748,7 +761,7 @@ def _court_boxes(
     them, in the grid's frame; None where the plan draws no court."""
     face = wy0 if low else wy1
     sign = 1.0 if low else -1.0
-    bx0 = wx0 if left else wx0 + court.across_ft - across_b
+    bx0, _ = _stood_across(wx0, wx0 + court.across_ft, across_b, left, court.yard_ft)
     if court.beside_band_ft > 0:
         lx0 = bx0 + across_b + court.flank_ft if left else bx0 - court.beside_band_ft - court.flank_ft
         a, b = 0.0, court.beside_len_ft
@@ -1352,6 +1365,7 @@ def _place(
     setback: Iterable[tuple[float, ...]] = (),
     l_cells: tuple[int, int] | None = None,
     l_len_ft: float = 0.0,
+    yard_ft: float = 0.0,
 ) -> _Placed | None:
     """The window of this size, and the way round, that puts the building
     nearest the street.
@@ -1412,7 +1426,7 @@ def _place(
     for grid in grids:
         # Street at the low end, the court past the high end; and the other
         # way; and (an L court) the lane on either side.
-        ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells, across_b=across_b, deep_b=deep_b)
+        ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells, across_b=across_b, deep_b=deep_b, yard_ft=yard_ft)
         if ways is None:
             continue
         sides = (False,) if lane_outside else (True, False)
@@ -1446,7 +1460,7 @@ def _place(
                     wx0[at], wy0[at], wx1[at], wy1[at], low=low, left=left, across_b=across_b, deep_b=deep_b,
                     res=res, pts=pts, gpts=gpts, l_cells=l_cells, l_len_ft=l_len_ft, court=court,
                     yard=yard_local, behind=behind_local, setback=setback_local, stretch=stretch, segs=segs,
-                    stair_lot=stair_lot, stair_ft=stairs.depth_ft if stairs is not None else 0.0,
+                    stair_lot=stair_lot, stair_ft=stairs.depth_ft if stairs is not None else 0.0, yard_ft=yard_ft,
                 )
                 building = windows.building
                 bad: tuple[Asked, ...] = (windows.court_bad, windows.stair_bad)
@@ -1558,10 +1572,11 @@ class _Windows:
         segs: np.ndarray,
         stair_lot: BaseGeometry | None,
         stair_ft: float,
+        yard_ft: float = 0.0,
     ) -> None:
         n = len(wx0)
         by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
-        bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
+        bx0, bx1 = _stood_across(wx0, wx1, across_b, left, yard_ft)
         self.res = res
         #: How far each building stands from the nearest street point.
         self.building = box_distance(bx0, by0, bx1, by1, pts)
@@ -1703,6 +1718,7 @@ def _options(
     l_len_ft: float = 0.0,
     across_sweep: bool = False,
     swept_work: list[int] | None = None,
+    yard_ft: float = 0.0,
 ) -> list[_Placed]:
     """Every way the window can stand on the lot with the building toward
     the street and the court behind it, thinned to a lattice
@@ -1742,7 +1758,7 @@ def _options(
     if not len(street):
         return out
     for grid in grids:
-        ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells, across_b=across_b, deep_b=deep_b)
+        ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells, across_b=across_b, deep_b=deep_b, yard_ft=yard_ft)
         yard_local = _lines_local(yard, grid) if spec is not None else np.empty((0, 4))
         behind_local = _lines_local(behind, grid) if spec is not None else np.empty((0, 4))
         setback_local = _setback_local(setback, grid) if spec is not None else np.empty((0, 6))
@@ -1778,7 +1794,7 @@ def _options(
                 way = ways[(low, left)][lattice[:, 0], lattice[:, 1]]
                 if not way.any():
                     continue
-                bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
+                bx0, bx1 = _stood_across(wx0, wx1, across_b, left, yard_ft)
                 building = box_distance(bx0, by0, bx1, by1, pts)
                 if max_front_ft is not None:
                     way = way & (building <= max_front_ft)
@@ -1806,7 +1822,7 @@ def _options(
                     if not len(hits):
                         continue
                     by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
-                    bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
+                    bx0, bx1 = _stood_across(wx0, wx1, across_b, left, yard_ft)
                     # The few near enough the street first: the rest is costly.
                     near, building = _within_ft(bx0, by0, bx1, by1, pts, max_front_ft)
                     if not len(near):
@@ -1835,7 +1851,7 @@ def _options(
                     court=spec, yard=yard_local, behind=behind_local, setback=setback_local,
                     stretch=stretch,
                     segs=segs, stair_lot=stair_lot, stair_ft=stair_ft, l_cells=l_cells,
-                    l_len_ft=l_len_ft, work=swept_work,
+                    l_len_ft=l_len_ft, work=swept_work, yard_ft=yard_ft,
                 )
             )
     frontmost = _pick_near(fronts, max((g.res for g in grids), default=0.0))
@@ -1867,6 +1883,7 @@ def _swept(
     l_cells: tuple[int, int] | None,
     l_len_ft: float,
     work: list[int] | None = None,
+    yard_ft: float = 0.0,
 ) -> list[_Placed]:
     """:func:`_options`' ``across_sweep``: of ``grid``'s windows ``hits``,
     for each end and flank, the one nearest the street in every column
@@ -1881,7 +1898,7 @@ def _swept(
                 continue
             wx0, wy0, wx1, wy1 = _boxes(grid, here, d_cells, w_cells)
             by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
-            bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
+            bx0, bx1 = _stood_across(wx0, wx1, across_b, left, yard_ft)
             near, building = _within_ft(bx0, by0, bx1, by1, pts, max_front_ft)
             if work is not None:
                 work.append((len(here) if max_front_ft is None else len(near)) * len(pts))
@@ -1946,6 +1963,7 @@ def draw(
     stair_lot: StairLot | None = None,
     across_sweep: bool = False,
     swept_work: list[int] | None = None,
+    yard_strip_ft: float = 0.0,
 ) -> Drawing | None:
     """The fit drawn: room, building, lane and court, in world coordinates.
 
@@ -2020,6 +2038,11 @@ def draw(
     strips stand on the lot wherever one does (:class:`StairLot`), as the
     yards are kept (a listing holds only those).
 
+    ``yard_strip_ft`` stands the building and its lane that far in from the
+    side of the room it would stand against, the court where it was
+    (:attr:`flats.designs.model.StairRoom.yard_ft`; the room is wide enough
+    for both already).
+
     ``swept_work`` collects what an ``across_sweep`` listing cost: windows
     measured, times the street points each was measured to.
     """
@@ -2088,6 +2111,7 @@ def draw(
             beside_len_ft=beside_len_ft,
             flank_ft=flank_gap_ft,
             l_ft=l_ft,
+            yard_ft=yard_strip_ft,
         )
         if yard or behind or setback or stretch is not None
         else None
@@ -2110,6 +2134,7 @@ def draw(
                 l_len_ft=l_len,
                 across_sweep=across_sweep,
                 swept_work=swept_work,
+                yard_ft=yard_strip_ft,
             )
         )
         return None
@@ -2137,6 +2162,7 @@ def draw(
         setback=setback,
         l_cells=l_cells,
         l_len_ft=l_len,
+        yard_ft=yard_strip_ft,
     )
     tight = False
     if placed is None and short_ft > 0:
@@ -2160,6 +2186,7 @@ def draw(
                 stairs=stair_lot,
                 behind=behind,
                 setback=setback,
+                yard_ft=yard_strip_ft,
             )
             tight = placed is not None
     fits = placed is not None
@@ -2180,6 +2207,7 @@ def draw(
             street=pts,
             lane_outside=lane_outside,
             groups=groups,
+            yard_ft=yard_strip_ft,
         )
         if placed is None:
             return None
@@ -2193,7 +2221,7 @@ def draw(
     face, sign = (y0, 1.0) if placed.low else (y0 + room_deep, -1.0)
     # The building's side of the room, and the lane beyond it.
     flank = beside_band_ft if beside_band_ft > 0 else lane_ft
-    bx0 = x0 if placed.left else x0 + across - across_b
+    bx0, _ = _stood_across(x0, x0 + across, across_b, placed.left, yard_strip_ft)
     # The stair strip kept between them (FOLLOWUPS 213) is the room's own.
     lx0 = bx0 + across_b + flank_gap_ft if placed.left else bx0 - flank - flank_gap_ft
 

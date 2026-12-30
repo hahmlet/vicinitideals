@@ -25,6 +25,18 @@ other check are read there as of any plan. The first the map would show GREEN,
 its street end facing the street and its steps measured at that door, is taken.
 Where none is, the lot keeps the answer it had.
 
+**The court behind, not in line with the building.** A row of four stalls and
+its dead end is 50 ft across; an end-on building, the room for its steps and
+its lane 42. The screen stands the building flush with one end of the court, so
+on a lot 60 ft across the 8 ft left over lie between the lane and the side line,
+where the code lets the lane and the court run and no square fits, and 9.5 ft
+are left on the building's other side. Where no spot of the whole plan leaves
+the square, the building and its lane are asked for slid over the court toward
+the lane's side (:func:`slid`, FOLLOWUPS 617; :attr:`flats.designs.model.
+StairRoom.yard_ft`): the lane then meets the court's end, as the car was driven
+(``flats/config/court_turns.json``), and the strip the square needs is kept on
+the other side. The building faces the same way, the court stays behind it.
+
 **Parking too near a light rail street.** On a street with a MAX line East
 Corridor lets a car park stand behind the building, and past the building's
 side only 100 ft back from the street (``or/multnomah/portland/33.521/
@@ -50,6 +62,7 @@ from typing import Any
 import shapely
 from shapely import affinity
 
+from flats.designs.model import StairRoom
 from flats.fit.searches import Work
 from flats.ingest import known_plan
 from flats.score import flags as flag_plan
@@ -71,6 +84,10 @@ REACH_FT = 12.0
 TRIES = 6
 #: How many depths of the ground behind the building are.
 BACK_TRIES = 2
+#: What the strip kept for the square is past the square itself: a cell of the
+#: ground the square is measured on at each side of it, then half that, for a
+#: lot with no more to give.
+SPARE_FT = (1.0, 0.5)
 #: How far apart two of them stand, or they are one look.
 APART_FT = 2.0
 #: How far over its yards' line the drawn outline may read.
@@ -180,6 +197,22 @@ def backed(side: Any, design: Any, leaves: Callable[[Any], bool]) -> Iterator[tu
                 return
 
 
+def slid(side: Any, design: Any) -> Iterator[tuple[Any, float]]:
+    """``design`` asked for with its building and lane slid over its court
+    toward the lane, each with how wide a strip that keeps on the building's
+    other side inside its yards: what the outdoor square asks past the side
+    yard, which the square may stand in."""
+    side_ft = side.rules.get("open_space_min_dimension_ft")
+    yard = side.rules.get("setback_side_ft")
+    if side_ft is None or not (side.drawing or {}).get("court") or side.fit.beside:
+        return
+    held = float(yard) if isinstance(yard, (int, float)) and not isinstance(yard, bool) else 0.0
+    for spare in SPARE_FT:
+        strip = float(side_ft) + spare - held
+        if strip > 0:
+            yield design.reserving(StairRoom(yard_ft=strip)), strip
+
+
 def _looks(side: Any, design: Any, held: str, leaves: Callable[[Any], bool]) -> Iterator[tuple[Any, dict[str, float]]]:
     """The designs to screen for what ``side`` is held on, each with what it
     changes."""
@@ -191,6 +224,8 @@ def _looks(side: Any, design: Any, held: str, leaves: Callable[[Any], bool]) -> 
     for dx, dy, off in spots(side, leaves):
         ring = moved(side.drawing, dx, dy)["building"]
         yield known_plan._asked(design, {"building": ring, "room": room}, 0.0), {"moved_ft": round(off, 1)}
+    for asked, strip in slid(side, design):
+        yield asked, {"yard_ft": strip}
 
 
 def stood(
@@ -199,8 +234,8 @@ def stood(
 ) -> tuple[Any | None, dict[str, Any] | None]:
     """The first plan ``takes`` accepts of those ``screen`` -- the whole screen
     of a design with its door on the street end -- finds with ``side``'s
-    building at one of its :func:`spots`, or its court further back
-    (:func:`backed`), and what was looked for; ``(None, None)`` where no yard
+    building at one of its :func:`spots`, or slid over its court
+    (:func:`slid`), or its court further back (:func:`backed`), and what was looked for; ``(None, None)`` where no yard
     check alone holds ``side`` (:func:`held_on`)."""
     held = held_on(side)
     if held is None:
@@ -214,4 +249,4 @@ def stood(
     return None, {"for": held, "tried": looked}
 
 
-__all__ = ["BAND", "KEY", "REACH_FT", "SQUARE", "STEP_FT", "TRIES", "afresh", "backed", "held_on", "moved", "noted", "spots", "stood"]
+__all__ = ["BAND", "KEY", "REACH_FT", "SQUARE", "STEP_FT", "TRIES", "afresh", "backed", "held_on", "moved", "noted", "slid", "spots", "stood"]

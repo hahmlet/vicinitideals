@@ -143,7 +143,7 @@ DOUBT = "the fire hose reaches it only from a private road on other land, and wh
 #: the court turn fixes it passed over, which set how deep the court is
 #: (1S111DD01900), and which side of its aisle the stalls stood on. Its long
 #: faces' own strips are the spot's to answer.
-ROOM = ("court_ft", "flank_ft", "short_ft", "fixes_tried", "by_wall")
+ROOM = ("court_ft", "flank_ft", "short_ft", "fixes_tried", "by_wall", "yard_ft")
 
 
 def of_row(row: Mapping[str, Any]) -> dict[str, dict[str, Any]]:

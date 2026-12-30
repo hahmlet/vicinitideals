@@ -354,6 +354,12 @@ class StairRoom(BaseModel):
     #: car's turn are asked of that arrangement alone
     #: (:func:`flats.ingest.court_mouth.needs`).
     by_wall: bool = False
+    #: A strip this wide kept on the building's OTHER side, away from its lane,
+    #: inside the ground the setbacks leave: the building and its lane stand that
+    #: far over from the side they would hug, and the court behind them stays
+    #: where it is, for an outdoor area to have the ground (FOLLOWUPS 617,
+    #: :func:`flats.ingest.end_spot.slid`). 0 on every other plan.
+    yard_ft: float = Field(default=0.0, ge=0)
 
 
 class DeliverySpec(BaseModel):
@@ -592,9 +598,23 @@ class Design(BaseModel):
 
     @property
     def flank_reserve_ft(self) -> float:
+        """What is kept across the lot beside the building past its lane or
+        beside court: the stair strip between them (:attr:`flank_gap_ft`) and
+        the strip on its other side (:attr:`yard_strip_ft`); 0 for a catalog
+        entry. What the lot is charged; the drawing asks for each."""
+        return self.flank_gap_ft + self.yard_strip_ft
+
+    @property
+    def flank_gap_ft(self) -> float:
         """The stair strip kept between the building's side and its lane or
         beside court (:attr:`StairRoom.flank_ft`); 0 for a catalog entry."""
         return self.stairs.flank_ft if self.stairs is not None else 0.0
+
+    @property
+    def yard_strip_ft(self) -> float:
+        """The strip kept on the building's side away from its lane
+        (:attr:`StairRoom.yard_ft`); 0 for a catalog entry."""
+        return self.stairs.yard_ft if self.stairs is not None else 0.0
 
     def reserving(self, room: StairRoom) -> Design:
         """This design with ``room`` kept for the steps: the rear standoff
