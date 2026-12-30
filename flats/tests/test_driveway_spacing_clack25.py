@@ -59,14 +59,16 @@ def test_the_arterial_100_ft_still_stands() -> None:
 @pytest.mark.parametrize("cross", ["local", "connector", "collector"])
 def test_a_drive_26_ft_from_the_road_clears(cross: str) -> None:
     # 30 ft of frontage: the 20 ft apron sits 5 ft in from each end, so its
-    # near side is 5 ft along. A road 21 ft before the frontage: 26 ft.
-    assert ds.chain_answer(30.0, [(-21.0, 30.0, cross)], "local", ds.rules_for(CLACKAMAS)) == ds.CLEAR
+    # centre is 15 ft along. A road 11 ft before the frontage: 26 ft, centre
+    # to centre as Table 2-1 measures (FOLLOWUPS 616; until then the near
+    # side was held to the 25 ft).
+    assert ds.chain_answer(30.0, [(-11.0, 30.0, cross)], "local", ds.rules_for(CLACKAMAS)) == ds.CLEAR
 
 
 @pytest.mark.parametrize("cross", ["local", "connector", "collector"])
 def test_a_drive_24_ft_from_the_road_is_not_shown_clear(cross: str) -> None:
-    got = ds.chain_answer(30.0, [(-19.0, 30.0, cross)], "local", ds.rules_for(CLACKAMAS))
-    # A centreline at the far end is 49 ft off: not a measured miss either.
+    got = ds.chain_answer(30.0, [(-9.0, 30.0, cross)], "local", ds.rules_for(CLACKAMAS))
+    # A centreline at the far end is 39 ft off: not a measured miss either.
     assert got == ds.UNREAD
 
 
@@ -84,8 +86,8 @@ def test_the_drive_slides_along_the_frontage_to_clear() -> None:
 
 def test_a_connector_frontage_is_held_the_same() -> None:
     rules = ds.rules_for(CLACKAMAS)
-    assert ds.chain_answer(30.0, [(-21.0, 30.0, "local")], "connector", rules) == ds.CLEAR
-    assert ds.chain_answer(30.0, [(-19.0, 30.0, "local")], "connector", rules) == ds.UNREAD
+    assert ds.chain_answer(30.0, [(-11.0, 30.0, "local")], "connector", rules) == ds.CLEAR
+    assert ds.chain_answer(30.0, [(-9.0, 30.0, "local")], "connector", rules) == ds.UNREAD
 
 
 # --- on the lot's geometry --------------------------------------------------
@@ -144,8 +146,9 @@ def test_an_arterial_corner_still_holds_100_ft() -> None:
     assert answer == ds.BLOCKED, why
     answer, why = _read(200.0, -20.0, "MAJOR ARTERIAL")
     assert answer == ds.CLEAR, why
-    # 100 ft by the arterial: past 25 ft, short of 100 ft's pass bound.
-    answer, why = _read(100.0, -20.0, "MINOR ARTERIAL")
+    # 90 ft by the arterial: past 25 ft, but the apron's centre stands 95 ft
+    # off at most, short of 100 ft.
+    answer, why = _read(90.0, -20.0, "MINOR ARTERIAL")
     assert answer == ds.UNREAD, why
 
 

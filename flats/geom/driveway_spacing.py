@@ -302,6 +302,11 @@ CROSS_ROW_MIN_READ = 2
 #: centreline set off the middle. The cross street then keeps the width the
 #: row holds. Not a code figure.
 CROSS_ROW_MIN_HALF_FT = 20.0
+#: The line followed along the lot's own block (:func:`own_side_half`) runs
+#: this far inside its lots. Not a code figure.
+OWN_SIDE_IN_FT = 5.0
+#: Ground no lot covers shorter than this along that line is drafting.
+OWN_SIDE_SLIVER_FT = 0.5
 #: A private road or drive (RLIS 1700 / 1800) meeting the frontage street
 #: whose width nothing measures is taken as 20 ft wide (10 ft each side of
 #: its centreline), where the 40 ft public-street default stood. Steph
@@ -786,6 +791,25 @@ class ZoneBar:
 
 
 @dataclass(frozen=True)
+class DriveWidth:
+    """An entry's ``drive`` (FOLLOWUPS 616): the code measures its distances
+    to the driveway itself, not to its wings or a curb cut (``quote`` prints
+    ``words``), so a frontage is read for the plan's own drive, ``width_ft``
+    wide, anywhere on it, and not for a 20 ft apron 5 ft in from each end.
+
+    A clear answer opens nothing on its own: the drive as drawn is held to
+    the same distances at its own place and width afterwards
+    (:func:`span_clear`, quadfit's ``drive_spot_checked``)."""
+
+    width_ft: float
+    cite: str
+    quote: str
+    words: str
+    width_cite: str
+    width_quote: str | None = None
+
+
+@dataclass(frozen=True)
 class SpacingRules:
     """One jurisdiction's spacing rules (one entry of the config file)."""
 
@@ -852,6 +876,9 @@ class SpacingRules:
     #: long enough straight street line holds a drive wherever the neighbours'
     #: are (:mod:`flats.geom.own_line`); None: a ``frontage`` class stays barred.
     own_line: own_line.OwnLine | None = None
+    #: The drive's own width, where the code measures to the driveway itself
+    #: (:class:`DriveWidth`); None: the 20 ft apron 5 ft in from each end.
+    drive: DriveWidth | None = None
     #: The code leaves houses' driveways out of the distance, so a ``frontage``
     #: class opens where every neighbour in reach is one
     #: (:mod:`flats.geom.house_drives`); None: it stays barred.
@@ -941,6 +968,10 @@ class SpacingRules:
             out.append((self.private_roads.quote, None, self.private_roads.cite))
             if self.private_roads.quote_also:
                 out.append((self.private_roads.quote_also, None, self.private_roads.cite))
+        if self.drive is not None:
+            out.append((self.drive.quote, None, self.drive.cite))
+            if self.drive.width_quote:
+                out.append((self.drive.width_quote, self.drive.width_ft, self.drive.width_cite))
         if self.across_t is not None:
             out.append((self.across_t.quote, None, self.across_t.cite))
         if self.corner_rank is not None:
@@ -1207,6 +1238,10 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         private_roads=private,
         private_class=private_class,
         across_t=across,
+        drive=None if not raw.get("drive") else DriveWidth(
+            float(raw["drive"]["width_ft"]), str(raw["drive"]["cite"]), str(raw["drive"]["quote"]),
+            str(raw["drive"]["words"]), str(raw["drive"]["width_cite"]), raw["drive"].get("width_quote"),
+        ),
         corner_rank=_corner_rank(raw.get("corner_rank")),
         townhouse_front=busy_fronts.parse(raw.get("townhouse_front")),
         own_line=own_line.parse(layer, raw.get("own_line"), rules),
@@ -2700,6 +2735,67 @@ def lot_half_width(chain: Sequence[Edge], station: float, half_width: float) -> 
     return min(half_width, room)
 
 
+def own_side_half(
+    chain: Sequence[Edge], station: float, point: tuple[float, float], fabric: Fabric | None
+) -> float | None:
+    """The cross street's half right-of-way on the LOT'S side of the frontage
+    street, read along the lot's own block (FOLLOWUPS 616): how far short of
+    the crossing centreline (``station``, along the frontage's line run
+    straight on) the private lots stop.
+
+    The codes measured from a right-of-way line measure from the one the
+    drive's own side of the street meets (Portland TRN-10.40 D.1 "the corner
+    of a lot where two streets intersect", Hillsboro Figure 230.6's Point A,
+    Oregon City 16.12.035 A.3 "on the same side of the road"), and that is
+    where the block's lots end. :func:`fabric_half_width` takes the widest
+    reading of either side, a block away on both, so a far corner cut back or
+    a street that jogs widens it (4705 NE 62nd Ave, 73 ft for a 25 ft half).
+
+    A line :data:`OWN_SIDE_IN_FT` inside the lots is followed from the
+    frontage's end toward the crossing street, and the FIRST ground on it no
+    private lot covers is taken as the street's: a rounded corner, a lot set
+    back, a walk or an alley before it all make the width larger, never
+    smaller. Never under :data:`CROSS_ROW_MIN_HALF_FT`. None (not measured)
+    where the crossing street meets inside the frontage, or the lots run to
+    within :data:`CROSS_ROW_NEAR_FT` of its centreline (a lot drawn into the
+    road, a street on private ground)."""
+    if fabric is None or not chain:
+        return None
+    from shapely.geometry import LineString, Point
+    from shapely.ops import unary_union
+
+    length = sum(e.length_ft for e in chain)
+    long = [e for e in chain if e.length_ft >= MIN_READ_EDGE_FT]
+    if not long:
+        return None
+    if station < 0.0:
+        gap, e, ax, ay, sign = -station, long[0], chain[0].x1, chain[0].y1, -1.0
+    elif station > length:
+        gap, e, ax, ay, sign = station - length, long[-1], chain[-1].x2, chain[-1].y2, 1.0
+    else:
+        return None
+    ux, uy = sign * (e.x2 - e.x1) / e.length_ft, sign * (e.y2 - e.y1) / e.length_ft
+    nx, ny = -uy, ux
+    side = (point[0] - ax) * nx + (point[1] - ay) * ny
+    if abs(side) < CROSS_ROW_NEAR_FT:
+        return None
+    if side > 0.0:
+        nx, ny = -nx, -ny
+    bx, by = ax + nx * OWN_SIDE_IN_FT, ay + ny * OWN_SIDE_IN_FT
+    line = LineString([(bx, by), (bx + ux * gap, by + uy * gap)])
+    lots = [fabric.polys[int(i)] for i in fabric.tree.query(line, predicate="intersects")]
+    bare = line.difference(unary_union([line.intersection(g) for g in lots])) if lots else line
+    starts = [
+        min(float(line.project(Point(c))) for c in piece.coords)
+        for piece in getattr(bare, "geoms", [bare])
+        if piece.length > OWN_SIDE_SLIVER_FT
+    ]
+    if not starts:
+        return None
+    own = gap - min(starts)
+    return None if own < CROSS_ROW_NEAR_FT else max(own, CROSS_ROW_MIN_HALF_FT)
+
+
 def _allowance(basis: str, half_width: float) -> float:
     if basis == "centreline":
         return 0.0
@@ -2944,6 +3040,9 @@ def chain_answer(
     inset = PASS_INSET_FT if length >= PASS_APRON_FT + 2 * PASS_INSET_FT else 0.0
     if width <= 0:
         return UNREAD
+    drive, drive_inset = width, inset
+    if rules.drive is not None:
+        drive, drive_inset = min(rules.drive.width_ft, length), 0.0
     passing = chain_needs(junctions, on, rules)
     failing: list[tuple[float, float]] = []
     for junction in junctions:
@@ -2957,8 +3056,10 @@ def chain_answer(
                 failing.append((station, fail_ft))
     if not passing:
         return CLEAR
-    events = [(need[1], need[2]) for need in passing]
-    if _best_clearance_with_allowances(length, events, width, inset=inset) >= 0.0:
+    # A distance to the drive's centre (``need``'s fourth item) is half the
+    # drive less to its near side.
+    events = [(need[1], need[2] - (drive / 2.0 if len(need) > 3 and need[3] else 0.0)) for need in passing]
+    if _best_clearance_with_allowances(length, events, drive, inset=drive_inset) >= 0.0:
         return CLEAR
     # The top of a "T": the apron inside the window aligned with the opposing
     # street, that intersection's separation waived, every other one met.
@@ -3512,6 +3613,9 @@ def _chain_reading(
                     half = min(half, alley)
         if cross_abuts_lot(chain, network, j.others, j.point):
             half = lot_half_width(chain, j.station, half)
+        own = own_side_half(chain, j.station, j.point, fabric)
+        if own is not None:
+            half = min(half, own)
         junctions.append((j.station, half, cross, signalized, t_half))
     got = chain_answer(length, junctions, cls, rules)
     if needs is not None:

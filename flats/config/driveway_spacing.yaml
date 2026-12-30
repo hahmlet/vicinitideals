@@ -516,6 +516,18 @@ jurisdictions:
           basis: right_of_way_line
           cite: Cornelius CMC 18.35 (A-2) Internal Access, no entrance or exit closer than 100 feet to any intersection of a public street, unless there is no reasonable alternative (the same sentence in 18.45 C-2, 18.54 LI, 18.55 M-1, 18.70 CR and 18.75 GMU)
           quote: or/washington/cornelius/cmc.18.35.a-2.txt#L302
+    # The code measures to the driveway itself, so a frontage is read for the
+    # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
+    # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
+    # same distances afterwards (quadfit's drive_spot_checked).
+    drive:
+      width_ft: 12
+      cite: Cornelius Public Works Standards 2.c.1, driveways on local streets back from the right-of-way of the intersecting street
+      quote: or/washington/cornelius/pws.2.streets.txt#L3-L5
+      words: "Driveways on local streets shall be a minimum 100-feet back"
+      width_cite: >-
+        Cornelius CMC 18.20.060 (C)(2), all driveways minimum pavement width of 12 feet
+      width_quote: or/washington/cornelius/18.20/18.20.060.txt#L53-L54
     street_end:
       cite: PWS 2 driveways 1, driveways on local streets back from the right-of-way of an arterial, collector, or industrial street
       quote: or/washington/cornelius/pws.2.streets.txt#L3-L4
@@ -837,6 +849,17 @@ jurisdictions:
         cite: OCMC Table 16.12.035.A, Local Streets, minimum distance from a street corner to a driveway 25 feet; 16.12.035.B
         quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L18
         quote_also: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
+    # The code measures to the driveway itself, so a frontage is read for the
+    # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
+    # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
+    # same distances afterwards (quadfit's drive_spot_checked).
+    drive:
+      width_ft: 12
+      cite: OCMC 16.12.035 A.3, the distance from a street corner to a driveway is measured to the nearest portion of the driveway
+      quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L21
+      words: "to the nearest portion of the driveway"
+      width_cite: >-
+        the plan's own 12 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft, "elsewhere the plan's 12 ft stands")
     street_end:
       cite: OCMC 16.12.035 A.3, the distance from a street corner to a driveway is measured along the right-of-way from the edge of the intersection right-of-way
       quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
@@ -2117,6 +2140,17 @@ jurisdictions:
         basis: curb_return
         cite: Hillsboro Design and Construction Standards Figure 230.6 note 3, the edge of driveway no less than 10 feet from the point of curvature of the curb (Point B) adjacent to any intersection
         quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L35-L37
+    # The code measures to the driveway itself, so a frontage is read for the
+    # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
+    # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
+    # same distances afterwards (quadfit's drive_spot_checked).
+    drive:
+      width_ft: 12
+      cite: Hillsboro Design and Construction Standards Figure 230.6 notes 1 to 3, the edge of driveway (Point C) from the point of intersection of right-of-way lines, or the curb
+      quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L37
+      words: "The edge of driveway (Point C)"
+      width_cite: >-
+        the plan's own 12 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft, "elsewhere the plan's 12 ft stands")
     street_end:
       cite: DCS 230.6, the edge of driveway no less than the figure from the point of intersection of right-of-way lines at an intersection, or from the point of curvature of the curb adjacent to any intersection
       quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L37
@@ -2303,6 +2337,18 @@ jurisdictions:
         quote: or/multnomah/portland/trn-10.40.txt#L60
         fail_quote: or/multnomah/portland/trn-10.40.txt#L59
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+    # The code measures to the driveway itself, so a frontage is read for the
+    # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
+    # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
+    # same distances afterwards (quadfit's drive_spot_checked).
+    drive:
+      width_ft: 9
+      cite: PBOT TRN-10.40 D.1, any portion of a driveway, excluding wings if required, separated from the corner of a lot where two streets intersect
+      quote: or/multnomah/portland/trn-10.40.txt#L44
+      words: "Any portion of a driveway, excluding wings"
+      width_cite: >-
+        PCC 33.266.120.D.2, minimum driveway width on private property 9 feet (rulings.yaml 2026-11-10-portland-driveway-9ft)
+      width_quote: or/multnomah/portland/33.266/33.266.120.txt#L37-L39
     street_end:
       cite: TRN-10.40 1, any portion of a driveway must be separated from the corner of a lot where two streets intersect
       quote: or/multnomah/portland/trn-10.40.txt#L44
