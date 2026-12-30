@@ -883,7 +883,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   FIRE-DEAD-END:
-    description: "Long dead-end street with nowhere seen for a fire truck to turn: the fire hose reaches only if the truck may drive the dead end past the length the fire code (or the city's amendment) allows without one; check with the fire marshal (Steph 2026-11-10)"
+    description: "Long dead-end street with nowhere seen for a fire truck to turn, or an end nobody has looked at: the fire hose reaches only if the truck may drive the dead end past the length the fire code (or the city's amendment) allows without one; check with the fire marshal (Steph 2026-11-10)"
     kind: categorical
     risk: possible
     severity: 5
@@ -898,7 +898,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   FIRE-NARROW-STREET:
-    description: "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road: its paving is recorded under 20 ft (26 ft in Canby, whose fire district asks 26), or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paved width is not measured; fire review often refuses such a street (Steph 2026-11-10; Canby, coordinator 2026-11-30; recorded paving, coordinator 2026-12-24)"
+    description: "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road: its paving is recorded under 20 ft (26 ft in Canby, whose fire district asks 26), or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paved width is not measured, or it is a lane the lot map draws no street strip for and nobody has measured its paving; fire review often refuses such a street (Steph 2026-11-10; Canby, coordinator 2026-11-30; recorded paving, coordinator 2026-12-24; unmeasured lane, coordinator 2026-12-30)"
     kind: categorical
     risk: likely
     severity: 5

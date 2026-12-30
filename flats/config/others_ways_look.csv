@@ -1,4 +1,5 @@
-# GREEN lots beside a neighbour with under 12 ft of street of its own (FOLLOWUPS 562).
+# GREEN lots beside a neighbour with under 12 ft of street of its own (FOLLOWUPS 562),
+# or with a mapped driveway along the line they share (FOLLOWUPS 576).
 # Written by scripts/flats_others_ways.py --look, which keeps every answered row. A reading
 # list: it colours nothing. Look at the aerial, then either set status to clear with a note,
 # or put a measured or likely row for the lot in others_ways.csv.
@@ -8,6 +9,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 11E25AA02000,11E25AA01300,6.8,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 11E25AA05300,11E25AA04200,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 11E25DC03300,11E25DC02900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+11E25DC03300,11E25DC03200,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+12E28BA00800,12E28BA00700,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 12E29AD06200,12E29AC03900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E29AD06600,12E29AD05600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 12E29BB02600,12E29BB02700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -32,6 +35,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 12E29CB15600,12E29CB13500,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 12E29CB15600,12E29CB13702,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 12E29CB15700,12E29CB13500,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+12E29CC10700,12E29CC10800,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 12E29CD02900,12E29CD02700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E29CD03000,12E29CD02700,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own drive west to Bell Ave.
 12E29CD03000,12E29CD03606,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own front on the Our Ct turnaround.
@@ -40,11 +44,17 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 12E30DB07100,12E30DB07000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E31AA03700,12E31AA03803,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 12E31AB04000,12E31AB04100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+12E31AD03600,12E31AD03602,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 12E32AC03000,12E32AC03102,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,"Vivian Ln, a private lane on its west side."
 12E32AC03300,12E32AC03201,9.6,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own strip and Vivian Ln on its east side.
 12E32BB01200,12E32BA02300,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. 2,500 sq ft back garden strip of 6800 SE Jack Rd (12E32BA02200, same sale)."
 12E32BD00600,12E32BD00400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N119BD05600,1N119BD08400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N127CC01800,1N134BB00100,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N128CD00200,1N128CD08300,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N134DA01600,1N134DA01700,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N134DB05100,1N134DB05500,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N1E02CB  -00700,1N1E02CB  -00600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N1E03DA  -00600,1N1E03DA  -01400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1E03DA  -00900,1N1E03DA  -01400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1E03DA  -01000,1N1E03DA  -01302,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -52,6 +62,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N1E03DA  -01100,1N1E03DA  -01302,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N1E03DA  -01301,1N1E03DA  -01302,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N1E07CB  -05000,1N1E07CB  -04900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N1E07DA  -10300,1N1E07DA  -10400,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N1E07DA  -13700,1N1E07DA  -13600,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N1E08CA  -07700,1N1E08CA  -07304,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1E08DA  -13600,1N1E08DA  -14000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E08DA  -13900,1N1E08DA  -14000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -75,6 +87,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N1E13BD  -06700,1N1E13BD  -06900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E13BD  -07800,1N1E13BD  -06900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E13DA  -06600,1N1E13DA  -06500,10.4,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1N1E13DC  -00600,1N1E13DC  -00300,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N1E13DC  -01600,1N1E13DC  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E13DC  -03800,1N1E13DC  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E13DD  -01100,1N1E13DD  -00900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -87,11 +100,13 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N1E16AC  -10501,1N1E16AC  -11600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E16CA  -02200,1N1E16CA  -03504,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1E16DA  -15900,1N1E16DA  -15500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N1E23DB  -19800,1N1E23DB  -19700,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N1E25CB  -00500,1N1E25CB  -00700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E25CB  -00600,1N1E25CB  -00700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E35AB  -01900,1N1E35AB  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N1E36AB  -17300,1N1E36AB  -18500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1W01AC  -06800,1N1W01DB  -02400,0.0,,clear,2026-12-27,same property as the land in front
+1N1W01AC  -07300,1N1W01AC  -07403,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N1W01AD  -01600,1N1W01AD  -02202,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1W01AD  -02100,1N1W01AD  -02202,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N1W01CA  -00800,1N1W01CA  -01600,0.0,,clear,2026-12-27,same property as the land in front
@@ -146,6 +161,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E18CD  -00300,1N2E18CD  -01700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E18CD  -00400,1N2E18CD  -01700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E18CD  -01800,1N2E18CD  -01700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E18CD  -05502,1N2E18CD  -05400,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E18CD  -10700,1N2E18CD  -09502,11.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E18CD  -10800,1N2E18CD  -09200,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E18CD  -10800,1N2E18CD  -09502,11.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -165,6 +181,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E18DC  -11900,1N2E18DC  -10802,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E18DC  -12000,1N2E18DC  -10802,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E18DD  -00900,1N2E18DD  -00400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E18DD  -00900,1N2E18DD  -01000,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E18DD  -01100,1N2E18DD  -00400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E18DD  -07400,1N2E18DD  -07500,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E18DD  -07400,1N2E18DD  -08502,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -187,6 +204,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E19AB  -04800,1N2E19AB  -04500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19AB  -04900,1N2E19AB  -04400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19AB  -04900,1N2E19AB  -04500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E19AC  -00900,1N2E19AC  -00800,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E19AC  -06500,1N2E19AC  -05102,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19AC  -06700,1N2E19AC  -05102,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E19AD  -07800,1N2E19AD  -07702,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -232,6 +250,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E19BC  -15800,1N2E19BC  -14910,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E19BC  -16200,1N2E19BC  -14515,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E19BC  -16200,1N2E19BC  -14516,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E19BC  -16800,1N2E19BC  -16900,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E19BD  -14200,1N2E19BD  -14300,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E19CA  -11901,1N2E19CA  -12400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E19CA  -12600,1N2E19CA  -12400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -243,6 +262,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E19DA  -00500,1N2E19DA  -00302,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E19DA  -01600,1N2E19DA  -00302,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E19DA  -11000,1N2E19DB  -00900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E19DB  -03300,1N2E19DB  -03400,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N2E19DB  -03400,1N2E19DB  -03300,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E19DB  -10100,1N2E19DB  -11600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E19DB  -10200,1N2E19DB  -11600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E19DB  -11500,1N2E19DB  -11600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -257,18 +278,23 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E20BC  -04900,1N2E20BC  -07500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E20BC  -11500,1N2E20BC  -10702,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E20BC  -11500,1N2E20BC  -10802,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1N2E20BC  -12400,1N2E20BC  -12500,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N2E20BC  -12500,1N2E20BC  -12400,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E20BD  -02100,1N2E20BD  -03100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E20BD  -02200,1N2E20BD  -03100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E20BD  -04200,1N2E20BD  -05202,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1N2E20BD  -04300,1N2E20BD  -04400,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E20BD  -04300,1N2E20BD  -05202,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E20BD  -12100,1N2E20BD  -12000,9.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E20DB  -20500,1N2E20DB  -20300,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E21AD  -06300,1N2E21AD  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E21AD  -06700,1N2E21AD  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E21AD  -07200,1N2E21AD  -07300,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E21AD  -07300,1N2E21AD  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E21AD  -13300,1N2E21AD  -13500,0.0,,clear,2026-12-27,same property as the land in front
 1N2E21AD  -13600,1N2E21AD  -13500,0.0,,clear,2026-12-27,same property as the land in front
 1N2E21AD  -13700,1N2E21AD  -13500,0.0,,clear,2026-12-27,same property as the land in front
+1N2E22AD  -01300,1N2E22AD  -00900,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E22AD  -01300,1N2E22AD  -01400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E22AD  -01500,1N2E22AD  -01400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E22BC  -09500,1N2E22BC  -09400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -284,6 +310,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E22CA  -10800,1N2E22CA  -10601,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E22CA  -12400,1N2E22CA  -12600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E22CA  -12800,1N2E22CA  -12600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1N2E22CB  -04300,1N2E22CB  -04200,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E22CB  -05100,1N2E22CB  -05402,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E22CB  -05500,1N2E22CB  -05402,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E22CB  -06300,1N2E22CB  -06402,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -313,6 +340,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E24CC  -07500,1N2E24    -02500,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E24CC  -07600,1N2E24    -02500,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E24CC  -07700,1N2E24    -02500,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1N2E24CD  -00300,1N2E24CD  -00200,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E24DC  -02200,1N2E24DC  -00263,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E25BA  -01300,1N2E25BB  -00100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E25BA  -01400,1N2E25BB  -00100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -353,10 +381,13 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E27BA  -02400,1N2E27BA  -03400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E27BA  -02400,1N2E27BA  -03600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E27BA  -03000,1N2E27BA  -03400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E27BA  -06901,1N2E27BA  -06902,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E27BB  -03700,1N2E27BB  -03601,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E27BB  -03700,1N2E27BB  -05900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E27BB  -03800,1N2E27BB  -03900,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E27BB  -03800,1N2E27BB  -05900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E27BC  -03300,1N2E27BC  -01300,11.3,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1N2E27BC  -04201,1N2E27BC  -04202,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E27BC  -04401,1N2E27BC  -04402,12.0,no way is mapped to it,clear,2026-12-27,own strip is open grass; vacant car storage used as one yard with the lots beside it
 1N2E27BC  -04500,1N2E27BC  -04402,12.0,no way is mapped to it,clear,2026-12-27,own strip is open grass; vacant car storage used as one yard with the lots beside it
 1N2E27BC  -04500,1N2E27BC  -04600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -365,6 +396,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E27BC  -08100,1N2E27BC  -08202,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E27BC  -08203,1N2E27BC  -08202,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E27BC  -08300,1N2E27BC  -08202,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1N2E27BD  -02200,1N2E27BD  -02100,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E27BD  -06400,1N2E27AC  -09107,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E27BD  -06500,1N2E27AC  -09107,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E27CA  -01500,1N2E27CA  -01400,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -387,6 +419,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E31AC  -00400,1N2E31AC  -01902,11.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E31AC  -00500,1N2E31AC  -01902,11.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E31CA  -06900,1N2E31CA  -07500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E31CA  -12100,1N2E31CA  -12200,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E31CC  -01300,1N2E31CC  -03300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E31CD  -01000,1N2E31CD  -01200,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E31CD  -01100,1N2E31CD  -01200,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -406,6 +439,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E31DC  -18801,1N2E31DC  -15500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E31DD  -01200,1N2E31DD  -01100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E32BD  -08400,1N2E32BD  -07903,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E33BB  -07700,1N2E33BB  -07600,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N2E33BC  -02500,1N2E33BC  -02400,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N2E33BC  -02600,1N2E33BC  -02700,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E33BD  -07900,1N2E33BD  -08100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E33CA  -00600,1N2E33DB  -09801,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E33CA  -00600,1N2E33DB  -09901,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -423,6 +459,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E34AC  -01100,1N2E34AC  -01200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E34AC  -01300,1N2E34AC  -01200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E34AC  -01400,1N2E34AC  -01200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E34AD  -00200,1N2E34AD  -00300,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E34AD  -00200,1N2E34AD  -03400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E34AD  -00600,1N2E34AD  -00700,0.0,,clear,2026-12-27,same property as the land in front
 1N2E34AD  -01300,1N2E34AD  -00700,0.0,,clear,2026-12-27,same property as the land in front
@@ -446,6 +483,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E34DC  -04800,1N2E34CD  -00500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E35AB  -06700,1N2E35AB  -08200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E35BA  -00400,1N2E35BA  -00200,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1N2E35BA  -00400,1N2E35BA  -00500,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E35BB  -07500,1N2E35BB  -07601,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E35DA  -01700,1N2E35DA  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E35DA  -04900,1N2E35DA  -05000,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -458,11 +496,17 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E35DB  -06300,1N2E35DB  -06402,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E35DB  -06500,1N2E35DB  -06402,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E35DB  -07000,1N2E35DB  -07200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E35DB  -07401,1N2E35DB  -07402,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E35DC  -01400,1N2E35DC  -01200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E35DD  -02300,1N2E35DD  -01700,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E36AA  -05100,1N2E36AA  -05200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E36AA  -05700,1N2E36AA  -05600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N2E36AA  -05801,1N2E36AA  -05802,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E36AB  -02100,1N2E36AB  -02202,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E36AB  -07800,1N2E36AB  -07700,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E36AC  -00900,1N2E36AC  -04501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E36AC  -02700,1N2E36AC  -02800,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N2E36AC  -04400,1N2E36AC  -04302,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E36AC  -04400,1N2E36AC  -04501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E36AC  -04500,1N2E36AC  -04501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E36AC  -04500,1N2E36AC  -04602,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -473,16 +517,21 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1N2E36AD  -06400,1N2E36AD  -06503,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E36AD  -07801,1N2E36AD  -07802,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E36AD  -07900,1N2E36AD  -07802,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1N2E36AD  -08200,1N2E36AD  -08300,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1N2E36AD  -08700,1N2E36AD  -08701,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E36AD  -08900,1N2E36AD  -06503,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1N2E36AD  -09000,1N2E36AD  -06000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E36AD  -09900,1N2E36AD  -09800,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E36CA  -00100,1N2E36CA  -00200,0.0,,clear,2026-12-27,same property as the land in front
 1N2E36CA  -00300,1N2E36CA  -00200,0.0,,clear,2026-12-27,same property as the land in front
 1N2E36CA  -00600,1N2E36CA  -00200,0.0,,clear,2026-12-27,same property as the land in front
 1N2E36CA  -03300,1N2E36CA  -03400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N2E36CA  -03600,1N2E36CA  -03400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1N2E36CA  -06800,1N2E36CA  -06900,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E36CA  -07002,1N2E36CA  -07001,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1N2E36DA  -00100,1N2E36DA  -00300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1N2E36DA  -00200,1N2E36DA  -00300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1N2E36DA  -02600,1N2E36DA  -02700,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1N2E36DA  -05400,1N2E36DA  -05900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N331CC05900,1N331CC05602,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1N3E35DD  -08100,1N3E35DD  -08000,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -514,6 +563,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S111DC01400,1S111DC01300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S112AD02101,1S112AD02100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S112AD02101,1S112AD02300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S113CB00200,1S113CB00301,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S113DD02800,1S113DD02700,8.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S113DD02801,1S113DD02700,8.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S113DD03000,1S113DD03100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -548,6 +598,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S118BC02000,1S118BC09900,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S118BC02000,1S118BC10000,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S118BD00104,1S118BA01400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S118BD00801,1S118BD06600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S118BD01302,1S118BD01303,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S119AA01602,1S119AA13000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S119BA06100,1S119BA11000,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -563,11 +614,14 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S125BC03308,1S125BC06600,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S125BC03308,1S125BC06700,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S125BC03309,1S125BC06600,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S125CB00500,1S125CB00401,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S125CB02900,1S125CB03500,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S125CB03000,1S125CB03500,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S125CD02300,1S125CD02501,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S126AD02800,1S126AD10400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S126AD03100,1S126AD10400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S126DA01300,1S126DA01201,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S126DA01300,1S126DA01203,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S136BA02701,1S136BA08100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S136BA02701,1S136BA08200,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S136BA03700,1S136BA03800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -576,6 +630,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S136BB05200,1S136BB06600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S136BB05200,1S136BB06700,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S136BC01500,1S136BC06100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S1E01BC  -04200,1S1E01BC  -04100,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S1E01DA  -05300,1S1E01DA  -05400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E01DA  -05600,1S1E01DA  -05400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E01DA  -08000,1S1E01DA  -05400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -606,6 +661,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S1E17CD  -03300,1S1E17CD  -03400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S1E17CD  -03500,1S1E17CD  -03400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S1E17CD  -11400,1S1E17CD  -11300,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S1E17CD  -11500,1S1E17CD  -11600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S1E18AB  -05300,1S1E18AB  -05100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S1E18AC  -06600,1S1E18BD  -06400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S1E18BD  -02500,1S1E18BD  -03800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -633,6 +689,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S1E20AC  -05300,1S1E20AC  -05400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S1E20AC  -09800,1S1E20AC  -09900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E20AC  -09800,1S1E20AC  -11800,5.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S1E20BD  -09401,1S1E20BD  -09403,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S1E20CC  -05000,1S1E20CC  -05400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E20DA  -01100,1S1E20DA  -01400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S1E21BC  -07500,1S1E21BC  -07603,11.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -642,8 +699,10 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S1E23BA  -02400,1S1E23BA  -02503,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S1E23BA  -02400,1S1E23BA  -02504,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S1E24AB  -00200,1S1E24AB  -00300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S1E24CD  -03700,1S1E24CD  -03600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S1E26AA  -01600,1S1E26AA  -01400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E26AA  -01600,1S1E26AA  -01700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S1E26AB  -08600,1S1E26AB  -08700,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S1E27CA  -01700,1S1E27CA  -02400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E27CA  -01900,1S1E27CA  -02100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E27CD  -00200,1S1E27CA  -02100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -663,12 +722,15 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S1E33BC  -08400,1S1E33BC  -08800,5.3,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E33BC  -08600,1S1E33BC  -08700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S1E33BC  -08701,1S1E33BC  -08700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S1E33BD  -03100,1S1E33BD  -03000,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S201AB00500,1S201AB01200,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S201BC01800,1S201BC17400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S201CD09529,1S201CD19800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S201DC00500,1S201DC00700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S201DC00500,1S201DC00800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S201DD02800,1S201DD03000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S201DD02800,1S201DD03100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S201DD04500,1S201DD04600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S202BB00900,1S202BB12100,8.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S203BC11000,1S203BC10900,8.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S203BC11000,1S203BC11500,8.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -711,7 +773,10 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E01BA  -01300,1S2E01AB  -06400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E01BB  -13200,1S2E01BC  -04500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E01BB  -13200,1S2E01BC  -04600,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E01BC  -11200,1S2E01BC  -11100,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E01BD  -01000,1S2E01BD  -00800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E01CA  -09100,1S2E01CA  -09000,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S2E01CB  -01400,1S2E01CB  -01500,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E01CB  -10000,1S2E01CC  -11400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E01CC  -08800,1S2E01CC  -09300,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E01CC  -09400,1S2E01CC  -09300,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -724,13 +789,17 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E01DC  -02700,1S2E01DC  -02602,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E01DC  -02800,1S2E01DC  -02900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E01DC  -03100,1S2E01DC  -02900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E01DC  -05800,1S2E01DC  -05901,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E01DC  -06001,1S2E01DC  -06002,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E01DC  -06200,1S2E01DC  -06100,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E01DC  -06500,1S2E01DC  -08000,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E01DC  -06500,1S2E01DC  -08100,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E01DC  -06600,1S2E01DC  -08000,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E02AA  -01700,1S2E02AA  -02001,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E02AA  -02100,1S2E02AA  -02001,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E02AA  -02200,1S2E02AA  -02001,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1S2E02AA  -04800,1S2E02AA  -04700,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S2E02AA  -04900,1S2E02AA  -05000,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E02AA  -07000,1S2E02AA  -06800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02AA  -10500,1S2E02AD  -04403,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E02AA  -11600,1S2E02AA  -11500,9.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -757,6 +826,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E02BA  -09600,1S2E02BA  -10300,0.0,,clear,2026-12-27,same property as the land in front
 1S2E02BA  -09700,1S2E02BA  -10100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02BA  -13000,1S2E02BA  -13200,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E02BC  -04700,1S2E02BC  -04800,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E02BD  -01200,1S2E02BD  -01800,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E02BD  -01900,1S2E02BD  -01800,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E02BD  -02200,1S2E02BD  -02300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -764,6 +834,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E02BD  -02500,1S2E02BD  -02400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CA  -04100,1S2E02CA  -04200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E02CA  -04500,1S2E02CA  -03100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E02CA  -05500,1S2E02CA  -05602,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E02CA  -08900,1S2E02CA  -11800,5.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CA  -10700,1S2E02CA  -10600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CA  -10800,1S2E02CA  -10500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -796,10 +867,14 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E02CD  -07500,1S2E02CD  -10210,12.0,,clear,2026-12-27,"reached by its own court, tract or wide strip"
 1S2E02CD  -10400,1S2E02CD  -10600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E02CD  -10500,1S2E02CD  -10600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E02CD  -10900,1S2E02CD  -10800,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E02DC  -01200,1S2E02DB  -07400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E02DD  -02300,1S2E02DD  -02600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E02DD  -06000,1S2E02DD  -05901,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S2E02DD  -06100,1S2E02DD  -06200,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E02DD  -09500,1S2E02DD  -09800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E02DD  -09700,1S2E02DD  -09800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E02DD  -10601,1S2E02DD  -10602,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E03AC  -02300,1S2E03AC  -02402,11.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E03AC  -02900,1S2E03AC  -03801,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E03AD  -08600,1S2E03AD  -06900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -844,6 +919,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E05DA  -06200,1S2E05DA  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E05DA  -06300,1S2E05DA  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E05DA  -06400,1S2E05DA  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E05DA  -06800,1S2E05DA  -06700,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E05DA  -06900,1S2E05DA  -06500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E05DC  -00500,1S2E05DB  -05200,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E05DC  -00500,1S2E05DB  -05300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -858,6 +934,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E05DC  -02400,1S2E05DC  -02004,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E05DC  -02400,1S2E05DC  -02600,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E05DC  -05100,1S2E05DC  -05500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E06AA  -12000,1S2E06AB  -05200,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E06AC  -13200,1S2E06AC  -13100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E06AD  -01800,1S2E06AD  -01500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E06AD  -03200,1S2E06AD  -05900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -883,6 +960,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E07DC  -10100,1S2E07DC  -09602,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E07DC  -10200,1S2E07DC  -09602,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E07DD  -10200,1S2E07DD  -10302,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E07DD  -11300,1S2E07DD  -11200,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E08AB  -06600,1S2E08AB  -06800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08AC  -06700,1S2E08AC  -06600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08AC  -08100,1S2E08AC  -06600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -890,6 +968,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E08AC  -17800,1S2E08AC  -18100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08AC  -17900,1S2E08AC  -18000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08AC  -17900,1S2E08AC  -18100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E08BA  -00100,1S2E05DC  -12800,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E08BC  -08000,1S2E08BC  -08100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08BD  -03100,1S2E08BD  -03200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08BD  -03100,1S2E08BD  -03302,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -902,6 +981,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E08BD  -07100,1S2E08BD  -07300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E08BD  -07200,1S2E08BD  -07300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E08BD  -07700,1S2E08BD  -07300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E08BD  -11900,1S2E08BD  -12000,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S2E08BD  -12000,1S2E08BD  -11900,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E08DB  -01300,1S2E08DA  -04500,11.7,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E08DB  -04000,1S2E08DB  -06900,0.0,,clear,2026-12-27,same property as the land in front
 1S2E08DB  -04200,1S2E08DB  -06900,0.0,,clear,2026-12-27,same property as the land in front
@@ -909,6 +990,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E08DC  -02900,1S2E08DD  -11100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E08DC  -03000,1S2E08DD  -10901,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08DC  -03000,1S2E08DD  -11100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E08DD  -06500,1S2E08DD  -06600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E08DD  -06500,1S2E08DD  -10100,0.0,,clear,2026-12-27,same property as the land in front
 1S2E08DD  -06600,1S2E08DD  -10100,0.0,,clear,2026-12-27,same property as the land in front
 1S2E08DD  -07600,1S2E08DD  -08900,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -933,6 +1015,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E09BD  -03800,1S2E09BD  -04503,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E09BD  -03900,1S2E09BD  -04503,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E09BD  -04000,1S2E09BD  -04503,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1S2E09BD  -08100,1S2E09BD  -08000,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E09CA  -07600,1S2E09CA  -06900,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E09CA  -07700,1S2E09CA  -06900,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E09CA  -07800,1S2E09CA  -06900,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -973,6 +1056,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E10AD  -10300,1S2E10AD  -08500,0.0,,clear,2026-12-27,same property as the land in front
 1S2E10AD  -11400,1S2E10AC  -01000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E10AD  -11600,1S2E10AC  -01000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E10AD  -11600,1S2E10AD  -11500,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E10AD  -11700,1S2E10AC  -01300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10AD  -11800,1S2E10AC  -01300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10BA  -03500,1S2E10BA  -03700,0.0,,clear,2026-12-27,same property as the land in front
@@ -990,7 +1074,9 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E10CC  -09800,1S2E10CC  -10500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10CC  -09900,1S2E10CC  -10500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10CD  -07700,1S2E10CD  -07600,8.2,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E10DA  -02201,1S2E10DA  -02202,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E10DA  -04000,1S2E10DA  -04100,6.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E10DA  -05600,1S2E10DA  -05500,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E10DA  -07200,1S2E10DB  -01700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E10DD  -04900,1S2E10DD  -10300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11AA  -05500,1S2E11AA  -05400,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -1010,6 +1096,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E11AB  -07700,1S2E11AB  -07701,0.0,,clear,2026-12-27,same property as the land in front
 1S2E11AB  -09000,1S2E11AB  -09100,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E11AC  -00200,1S2E11AB  -02702,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1S2E11AC  -01900,1S2E11AC  -02000,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E11AD  -00100,1S2E11AA  -03301,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11AD  -00100,1S2E11AD  -00601,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11AD  -00200,1S2E11AD  -00501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1017,6 +1104,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E11AD  -00300,1S2E11AD  -00501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11AD  -04600,1S2E11AD  -04502,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E11AD  -05900,1S2E11AA  -05400,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1S2E11AD  -09600,1S2E11AD  -09700,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S2E11AD  -10000,1S2E11AD  -10100,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E11AD  -12605,1S2E11AD  -12602,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E11AD  -12605,1S2E11AD  -12603,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11AD  -12605,1S2E11AD  -12604,0.0,,clear,2026-12-27,same property as the land in front
@@ -1024,6 +1113,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E11BA  -00700,1S2E11BA  -00800,11.8,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E11BA  -05400,1S2E11BA  -03700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11BA  -05500,1S2E11BA  -03700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E11BA  -07301,1S2E11BA  -07302,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E11BA  -08700,1S2E11BA  -07702,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E11BA  -08800,1S2E11BA  -07702,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E11BA  -08900,1S2E11BA  -07702,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -1035,6 +1125,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E11CA  -02300,1S2E11CA  -02402,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E11CA  -02300,1S2E11CA  -03500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11CA  -02500,1S2E11CA  -02402,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1S2E11CA  -08300,1S2E11CA  -08400,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E11CA  -09500,1S2E11CA  -09700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11CA  -09600,1S2E11CA  -09700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11CA  -12400,1S2E11CB  -01900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1056,6 +1147,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E11DA  -10100,1S2E11DA  -09909,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11DA  -10100,1S2E11DA  -09910,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11DA  -10100,1S2E11DA  -10403,12.0,,clear,2026-12-27,"reached by its own court, tract or wide strip"
+1S2E11DA  -11500,1S2E11DA  -11600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E11DB  -02000,1S2E11DB  -01300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11DB  -02200,1S2E11DA  -06800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E11DB  -02200,1S2E11DA  -06900,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1063,6 +1155,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E11DB  -06900,1S2E11DB  -07400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11DB  -07000,1S2E11DB  -07400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11DB  -07300,1S2E11DB  -07400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E11DB  -07600,1S2E11DB  -07500,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E11DC  -05400,1S2E11DC  -05301,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E11DC  -05400,1S2E11DC  -05700,11.3,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E11DC  -05500,1S2E11DC  -05700,11.3,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -1081,6 +1174,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E12AB  -09800,1S2E12AB  -09602,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E12AC  -00300,1S2E12AC  -00400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E12AD  -14600,1S2E12AD  -14700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E12AD  -16101,1S2E12AD  -16102,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E12BA  -01000,1S2E12AB  -09602,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E12BA  -01100,1S2E12AB  -09602,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E12BA  -01400,1S2E12AB  -09602,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -1093,10 +1187,13 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E12BC  -10500,1S2E12BC  -10604,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12CA  -06002,1S2E12CA  -06400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12CA  -10500,1S2E12CA  -10600,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1S2E12CB  -01700,1S2E12CB  -01802,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E12CB  -02000,1S2E12CB  -00700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12CB  -02900,1S2E12BC  -10604,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12CB  -03000,1S2E12BC  -10604,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12CB  -03100,1S2E12BC  -10604,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E12CB  -03600,1S2E12CB  -03502,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S2E12CB  -04202,1S2E12CB  -04201,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E12DA  -00400,1S2E12DA  -02500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12DA  -00400,1S2E12DA  -02800,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E12DA  -00500,1S2E12DA  -02400,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1121,6 +1218,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E14AC  -06100,1S2E14AC  -06000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E14AC  -06100,1S2E14AC  -06101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14AC  -06300,1S2E14AC  -06000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E14AD  -01012,1S2E14AD  -01013,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E14BC  -04800,1S2E14BC  -04902,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E14BC  -04901,1S2E14BC  -04902,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E14BC  -05300,1S2E14BC  -05100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1148,12 +1246,14 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E14DC  -00800,1S2E14DC  -00700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14DC  -00900,1S2E14DC  -00700,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E14DC  -02300,1S2E14DC  -02200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E14DD  -02301,1S2E14DD  -02302,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E14DD  -06900,1S2E23AA  -03400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15AA  -03600,1S2E15AA  -03849,10.5,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E15AA  -06800,1S2E15AB  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15AB  -01600,1S2E15AB  -01800,0.0,no way is mapped to it,clear,2026-12-29,"Vacant piece, never reached: no building and no driveway to it, so no driveway exists to block. Part of a public park, open to the rest of the park."
 1S2E15AB  -01700,1S2E15AB  -01800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15AB  -10900,1S2E15AB  -11300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E15AC  -00400,1S2E15AC  -00500,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E15AC  -07001,1S2E15AC  -07102,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E15AC  -10200,1S2E15AC  -10300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E15BA  -01300,1S2E15BA  -01402,11.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1176,6 +1276,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E15BC  -04601,1S2E15BB  -08100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E15BC  -04601,1S2E15BB  -08200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E15BD  -09800,1S2E15BD  -09700,9.9,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E15BD  -09900,1S2E15BD  -10000,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S2E15BD  -10000,1S2E15BD  -09900,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E15CA  -03100,1S2E15CA  -02400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15CA  -03200,1S2E15CA  -02400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E15DA  -00200,1S2E15DA  -00700,0.0,,clear,2026-12-27,same property as the land in front
@@ -1202,6 +1304,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E16AC  -04200,1S2E16AC  -04100,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E16AD  -07700,1S2E16AD  -06400,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E16AD  -07800,1S2E16AD  -06400,11.9,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E16BB  -14500,1S2E16BB  -14200,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E16BD  -07000,1S2E16BD  -06900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E16BD  -07000,1S2E16BD  -09200,9.9,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E16BD  -07700,1S2E16BD  -08300,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
@@ -1275,6 +1378,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E18AC  -03200,1S2E18AC  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E18AC  -03300,1S2E18AC  -01402,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S2E18AC  -03300,1S2E18AC  -01800,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+1S2E18AC  -03700,1S2E18AC  -03800,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E18AC  -04000,1S2E18AC  -00501,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E18AC  -04000,1S2E18AC  -04100,7.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E18AD  -01900,1S2E18AD  -01700,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -1298,6 +1402,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E19AA  -00900,1S2E19AA  -00616,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E19AA  -00900,1S2E19AA  -01100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E19AC  -02000,1S2E19AC  -01303,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S2E19AC  -02900,1S2E19AC  -03000,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E19AC  -02900,1S2E19AC  -03100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E19AC  -03200,1S2E19AC  -03100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E19AC  -15300,1S2E19AC  -15200,8.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1364,6 +1469,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E20CA  -03304,1S2E20CA  -04300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20CA  -06600,1S2E20CA  -04300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20CA  -07000,1S2E20CA  -07202,12.0,no way is mapped to it,clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
+1S2E20CA  -08700,1S2E20CA  -08800,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E20CA  -14700,1S2E20CA  -14500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E20CA  -14700,1S2E20CA  -14600,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E20CA  -14800,1S2E20CA  -14500,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1402,6 +1508,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E22BC  -03600,1S2E22BC  -03800,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E22BC  -04300,1S2E22BC  -04200,10.6,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S2E23AB  -00800,1S2E23AB  -00900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S2E23AB  -01000,1S2E23AB  -00600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S2E23AB  -01000,1S2E23AB  -00900,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E24DA  -01200,1S2E24DA  -01400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E24DA  -01300,1S2E24DA  -01400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1422,6 +1529,10 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S3E06CA  -09500,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E06CA  -09600,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E06CB  -07700,1S3E06CA  -10000,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+1S3E06CB  -10601,1S3E06CB  -10602,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S3E06CD  -03902,1S3E06CD  -03903,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S3E06CD  -04600,1S3E06CD  -04500,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S3E06DB  -03500,1S3E06DB  -03400,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S3E06DB  -09400,1S3E06DB  -09500,12.0,"a way is mapped, it may run elsewhere",clear,2026-12-27,its own strip to the street carries its way; no drive of its seen on our lot
 1S3E06DC  -05900,1S3E06DC  -04603,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E07BA  -01600,1S3E07BA  -01500,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -1429,6 +1540,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S3E07BA  -03600,1S3E07BA  -03400,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 1S3E07BA  -04300,1S3E07BA  -04700,7.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S3E07BA  -08900,1S3E07BA  -09000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S3E07BB  -09801,1S3E07BB  -09802,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S3E07BC  -13600,1S3E07CB  -09301,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CA  -10200,1S3E07CA  -10300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CA  -10500,1S3E07CA  -10300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1438,6 +1550,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S3E07CB  -10900,1S3E07CB  -11000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CB  -12100,1S3E07CB  -11000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CB  -12300,1S3E07CB  -11000,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+1S3E07CB  -12601,1S3E07CB  -12602,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 1S3E07CD  -02600,1S3E18BA  -05200,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CD  -02600,1S3E18BA  -05300,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S3E07CD  -02600,1S3E18BA  -05400,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1496,6 +1609,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E02DD00303,21E02DD00102,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E02DD05600,21E02DD04200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E11AB01900,21E11AB02003,8.3,"a way is mapped, it may run elsewhere",clear,2026-12-29,Private lane on its west side to Oak Grove Blvd.
+21E11AB02100,21E11AB01800,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 21E11AB02100,21E11AB02003,8.3,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E11AB02100,21E11AB02004,8.3,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E11AB02300,21E11AB02004,8.3,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1504,6 +1618,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E11AB06200,21E11AB06302,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E11AD04701,21E11AD04700,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E11CA03201,21E11CA03203,0.0,,clear,2026-12-27,same property as the land in front
+21E11DA02802,21E11DA02803,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 21E11DA03600,21E11DA03701,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Paved private lane on 21E11DA03705 to Ruby Dr; about 5 ft of grass between it and our line.
 21E12AA08402,21E12AD00200,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12AA08800,21E12AA01101,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1551,6 +1666,8 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E12CD03300,21E12CD01004,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12CD03300,21E12CD03401,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E12CD03300,21E12CD03402,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+21E12DB03101,21E12DB03100,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+21E13AB01500,21E13AB01600,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 21E13DD06500,21E13DD03300,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E14DD00600,21E14DA03500,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E22AA03200,21E22AA03001,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
@@ -1558,6 +1675,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 21E23AA00500,21E23AA00601,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 21E24BB01500,21E24BB01601,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 21E24BB01500,21E24BB01602,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
+21E24BD00900,21E24BD00901,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 21E24BD01800,21E24BD01801,8.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E03AD00513,22E03AD00401,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E03AD00513,22E03AD00402,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
@@ -1576,6 +1694,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E06CC04615,22E06CC04803,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E07AC01000,22E07AC00602,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Own strip and shared lane to Thiessen Rd.
 22E07AC04407,22E07AC04405,10.4,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+22E07BB01401,22E07BB01400,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 22E07BC06400,22E07BC06701,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Drive over 22E07BC06700's strip to Meadowlark Ln.
 22E07BC06600,22E07BC06701,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Drive over 22E07BC06700's strip to Meadowlark Ln; pavement about 8 ft off our line.
 22E07BC06800,22E07BC06701,0.0,"a way is mapped, it may run elsewhere",clear,2026-12-29,Drive over 22E07BC06700's strip to Meadowlark Ln.
@@ -1623,6 +1742,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E08CA04900,22E08CA05700,5.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E08DA04005,22E08DA05313,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E08DA04005,22E08DA05314,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+22E08DC00100,22E08DC00200,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 22E08DC03400,22E08DC03501,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E09CB01100,22E09CB01400,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E09CB01200,22E09CB01400,10.0,no way is mapped to it,clear,2026-12-29,"Own 10 ft strip to Clackamas Rd, used with 22E09CB01401's drive."
@@ -1647,6 +1767,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E17DA00500,22E17DA00401,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E17DA01200,22E17DA00401,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E17DA01200,22E17DA00491,10.4,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+22E18AA00803,22E18AA00804,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 22E18BB02302,22E18BB02303,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E18BD00900,22E18BD00801,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E18BD00900,22E18BD00802,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
@@ -1704,9 +1825,13 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E28BD00800,22E28BD01802,10.1,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
 22E28CA00900,22E28CA00706,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 22E28CA00900,22E28CA01100,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+2S109BB02917,2S109BB02920,,its garage or its parking is near the line,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+2S109BC04100,2S109BC04200,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 31E02AB04500,31E02AB03601,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 31E12AD14100,31E12AD07100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
+31E12CA04800,31E12CA04708,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 31E12DB08500,31E12DB04000,11.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
+31E12DB09700,31E12DB09701,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
 31E28DC02700,31E28DC02901,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 31E28DC02800,31E28DC02901,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 32E05BA03300,32E05BD00100,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"

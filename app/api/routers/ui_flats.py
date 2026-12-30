@@ -3926,7 +3926,7 @@ _ANY_PLACE_WORDS: dict[str, str] = {
     "MEASURE-WALL-OPENINGS": "The building code allows no door or window in a wall within 3 ft of a side or rear lot line, and the building's long walls have both; no fitting building was drawn here, so how far its walls would stand from those lines is not measured",
     "NEIGHBOUR-DRIVEWAY-GAP": "The code here asks a gap between this lot's new driveway and a driveway on the lot next door. The neighbours' driveways are not mapped, so the gap is not checked: look on site. A note; the colour does not move",
     # A lane measured on an aerial photo says its own width (flats_lot_words).
-    "FIRE-NARROW-STREET": "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road (26 ft in Canby): its paving is recorded, or measured on an aerial photo, as narrower than that, or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paving is not measured. Fire review often refuses such a street",
+    "FIRE-NARROW-STREET": "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road (26 ft in Canby): its paving is recorded, or measured on an aerial photo, as narrower than that, or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paving is not measured, or it is a lane the lot map draws no street strip for and nobody has measured its paving. Fire review often refuses such a street",
     "FRONT-YARD-AVERAGING": "The code here may set this lot's front yard by the front yards of the homes beside it. Those are not measured, so the front yard asked may be deeper than the one screened. A note; the colour does not move",
 }
 

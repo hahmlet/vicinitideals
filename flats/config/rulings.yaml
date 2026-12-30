@@ -14109,7 +14109,8 @@
     300 ft in Portland and Canby), the lot is YELLOW, never RED for this. The
     truck may still stop at the last point it can reach, so a lot the hose
     reaches from a street the truck can use keeps its colour. A lane nobody has
-    measured reads as it did.
+    measured is held YELLOW too (2026-12-30-unmeasured-private-lane; until then
+    it read as good enough).
   effect: >-
     flats/config/private_lanes.csv holds each stretch looked at: its paving, and
     what its end shows. flats/fit/narrow_paving.py `thin` takes the widths
@@ -14151,4 +14152,54 @@
   encoded_in:
     - flats/fit/fire.py
     - flats/ingest/tied_streets.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-30-unmeasured-private-lane
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lane that runs over private lots, so the lot map draws no street strip
+    for it and no city keeps its width, has not been measured on an aerial.
+    May a lot be GREEN because the fire truck reaches it along that lane?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No.
+    Unmeasured is not wide enough. The truck may use the lane only up to where
+    it leaves the public street; a lot the hose reaches only from farther along
+    it is YELLOW, never RED for this. The same at a lane's end on a private lot
+    that nobody has looked at, past the place's dead-end length. A width at or
+    over the clear width, recorded or read on an aerial by two readers
+    (flats/config/private_lanes.csv), or an end seen with room to turn, lifts
+    the hold for that stretch.
+  effect: >-
+    flats/fit/fire_roads.py `LANE_UNREAD` (FIRE-NARROW-STREET) and
+    `DEAD_END_UNSURE` (FIRE-DEAD-END). Counted on run 173: no GREEN lot of
+    15,093 rests on such a lane, 598 YELLOW lots do, so lanes are measured when
+    a lot needs one. FOLLOWUPS 587. Set off by 1S101DC04000, 14 ft of lane.
+  source: coordinator call 2026-12-30 (lane lane-measure-587, FOLLOWUPS 587)
+  encoded_in:
+    - flats/geom/private_lanes.py
+    - flats/fit/fire_roads.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-30-doubted-private-road-fire-yellow
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lot is screened with and without a street line that only a private road on
+    other land makes, and the worse is kept. Without it the fire hose is too
+    long; with it the hose reaches. Is the lot RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30 on how to apply three Steph rulings
+    (2026-11-10-narrow-street-fire-yellow, 2026-11-10-fire-long-dead-end-yellow,
+    and RED only where proven); Steph may overrule. No: YELLOW. The doubt is
+    whether the road makes a yard, not whether a truck can stand on it. RED
+    stays where the hose is too long from that road as well, or the truck
+    cannot use it. Never GREEN.
+  effect: >-
+    Flag LOT-READING-UNSETTLED. Asked after the whole screen, of a lot RED on
+    the hose alone, so no GREEN or YELLOW lot can move. The yards stay the worse
+    reading's. FOLLOWUPS 601.
+  source: coordinator call 2026-12-30 (lane lane-measure-587, FOLLOWUPS 601)
+  encoded_in:
+    - flats/ingest/doubted_road.py
     - flats/ingest/quadfit.py

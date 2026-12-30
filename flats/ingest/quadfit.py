@@ -289,6 +289,7 @@ from flats.ingest import (
     door_end,
     door_plans,
     door_spot,
+    doubted_road,
     drive_angles,
     drive_bends,
     drive_elsewhere,
@@ -2360,7 +2361,8 @@ class QuadfitLot:
     nearer_street: bool = False
     #: The street lines this reading leaves out because only a private road on
     #: other land makes them (:data:`DOUBTFUL_STREET_KINDS`), and whether the
-    #: hose may start from them all the same. Set only on the second try of a
+    #: hose may start from them all the same. Set only on the second try of a lot
+    #: RED on the hose alone (:mod:`flats.ingest.doubted_road`) and of a
     #: past plan the hose missed (:func:`hose_from_every_street`, FOLLOWUPS
     #: 601); what passes on it is held YELLOW.
     doubted_streets: tuple[tuple[float, float, float, float], ...] = ()
@@ -12689,6 +12691,9 @@ def _screen_lot_at(
         lot, got, differs=lambda: hose_starts_differ(lot, roads), again=one,
         longer=lambda s: _hose_as_every_lots(s, lot, roads, policy=policy, relief=relief),
     )
+    # One RED on the hose because the reading kept takes a private road out from
+    # under the truck: YELLOW where the hose reaches from it (FOLLOWUPS 601).
+    got = doubted_road.checked(lot, got, every_street=hose_from_every_street, again=one)
 
     def closed(here: QuadfitLot, design: Design) -> Screened | None:
         return next(iter(_screen_lot_at(
@@ -19984,7 +19989,9 @@ def _hose_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...
 def hose_from_every_street(lot: QuadfitLot) -> QuadfitLot | None:
     """``lot`` with its hose measured from every street it touches in both its
     readings, for a past plan tried again (:func:`flats.ingest.known_plan.
-    screened`, FOLLOWUPS 601); None where its second reading leaves none out.
+    screened`, FOLLOWUPS 601) and for any lot RED on the hose alone
+    (:func:`flats.ingest.doubted_road.checked`); None where its second reading
+    leaves none out.
 
     A private road on a neighbour's land makes no yard of the lot's in that
     reading, but the truck stands on it just the same (1S124AC02900: 128 ft of
@@ -23176,12 +23183,15 @@ def build_fire_roads(
     # (FOLLOWUPS 540).
     rough = street_surface.Beside.of(edges)
     # And the dead ends on private lots an aerial was looked at for
-    # (FOLLOWUPS 587); their measured widths are in the thin paving above.
+    # (FOLLOWUPS 587); their measured widths are in the thin paving above. A
+    # stretch on a private lot whose paving no record and no look gives is held
+    # until one does (rulings.yaml 2026-12-30-unmeasured-private-lane).
     ends = private_lanes.Ends()
+    measured = private_lanes.measured(edges)
     by_ft: dict[Any, Any] = dict(fire_roads.build_all(
         lines, kinds, links, polys, private, lengths=ruled.lengths, release=ruled.release,
         row_ft=ruled.row_ft, edges=edges, thin=narrow_paving.thin(edges, fire_roads.MIN_WIDTH_FT, wide=wide),
-        rough=rough, ends=ends,
+        rough=rough, ends=ends, measured=measured,
     ))
     # A place whose fire authority prints a wider road reads a cut of its own
     # at that width (fire_roads.yaml narrow_row.clear_ft_by_layer: Canby's
@@ -23190,7 +23200,7 @@ def build_fire_roads(
         for ft, pieces in fire_roads.build_all(
             lines, kinds, links, polys, private, lengths=fts, release=ruled.release,
             row_ft=row_ft, edges=edges, paved_ft=clear_ft, thin=narrow_paving.thin(edges, clear_ft, wide=wide),
-            rough=rough, ends=ends,
+            rough=rough, ends=ends, measured=measured,
         ).items():
             by_ft[(ft, row_ft)] = pieces
     for ft, pieces in by_ft.items():
