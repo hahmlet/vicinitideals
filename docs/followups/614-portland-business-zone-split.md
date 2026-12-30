@@ -7,3 +7,5 @@
 **No colour rests on it.** It matters to how the homes are sold: condominium ownership, or an ordinary land division, would have to be checked.
 
 **Offered to Steph 2026-12-30.** A plain note on those lots and a filter "can be sold as four separate lots". Pick: yes. Before building: check whether an ordinary division or condominium sale is open there.
+
+**Read further 2026-12-30 (Codes-West).** The filing date of the land division decides, not the building permit; staff may already refuse. Condominium: open (ORS 100.022; 33.920, 33.130). Ordinary division: open but slower, with public notice; each new lot needs 10 ft on a street (33.613.100): 428 GREENs stand side-on and could meet it, 141 stand end-on and mostly could not. State law sets the same limit elsewhere; only 9 commercial GREENs lie outside Portland.
