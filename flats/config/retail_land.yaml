@@ -384,6 +384,10 @@ looked:
   - {county: multnomah, tlid: "1N2E32AA  -10700", kind: car_business, saw: "1015-1033 NE 82nd Ave, about 25 cars on both 2024 photos; the state tank list has a fuel station here, 6 tanks"}
   # A car repair and dismantling yard behind a house (Cheap-C, coordinator 2026-12-30, FOLLOWUPS 638).
   - {county: multnomah, tlid: "1S2E10BB  -03100", kind: car_business, saw: "2642 SE 103rd Ave, cars repaired and taken apart in the yard on both 2024 photos; city complaints 2015-224076, 2016-147092 and 2024-095898"}
+  - {county: multnomah, tlid: "1S2E02AB  -06900", kind: car_business, saw: "13508 SE Stark St, cars sold and repaired from the house"}
+  # Batch 7 part Q, 2026-12-30.
+  - {county: washington, tlid: "1S116DB11000", kind: unclear, saw: "5175 SW ERICKSON AVE, a working business building with roll-up doors and a paved yard, not named anywhere; worth more than its land"}
+  - {county: multnomah, tlid: "1N2E27CA  -02100", kind: office, saw: "11134 NE SACRAMENTO ST, a 1964 church in use, with its own car park"}
   - {county: multnomah, tlid: "1N1E14CC  -05500", kind: cars_unclear, saw: "5800 WI/ NE MLK Blvd, trailers, sheds and a few vehicles on both 2024 photos; the county calls it a car dealership"}
   - {county: multnomah, tlid: "1N1E15AA  -04200", kind: cars_unclear, saw: "7205 NE MLK Blvd, tow and crane trucks, wrecks and trailers on both 2024 photos"}
   - {county: multnomah, tlid: "1N1E22AD  -09300", kind: cars_unclear, saw: "4612 N Williams Ave, 5 to 8 cars on gravel by a shop on both 2024 photos; the county calls it a shop/garage"}
