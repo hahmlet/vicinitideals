@@ -160,7 +160,7 @@ def test_the_standing_lot_times_keep_what_another_run_folded_in_meanwhile(tmp_pa
     _standing(path, ("b", 0.2, 3.0), run="second")  # another run ends while this one runs
     assert mine.absorb({"a": (1.0, 70.0, None)}, run="first", at=5.0) == 2
     table = pd.read_parquet(path).set_index("TLID")
-    assert list(table.columns) == ["acres", "seconds", "peak_mb", "run", "at"]
+    assert list(table.columns) == ["acres", "seconds", "peak_mb", "run", "at", "peak_basis"]
     assert table.loc["a", "seconds"] == 70.0 and table.loc["a", "at"] == 5.0
     assert table.loc["b", "run"] == "second"
     assert not list(tmp_path.glob(".*.tmp"))
@@ -174,7 +174,7 @@ def test_a_run_folds_the_lots_it_timed_into_the_standing_lot_times(tmp_path, fak
     assert done.standing_lots == 0 and done.meta()["lot_times"] == str(times)
     table = pd.read_parquet(times)
     assert set(table["TLID"]) == {r["TLID"] for r in rows}
-    assert list(table.columns) == ["TLID", "acres", "seconds", "peak_mb", "run", "at"]
+    assert list(table.columns) == ["TLID", "acres", "seconds", "peak_mb", "run", "at", "peak_basis"]
     assert set(table["run"]) == {str((tmp_path / "first").resolve())}
     # A new run folder: its own book is empty, every lot is costed from the table,
     # and the answers are the same as a run with neither.
@@ -470,6 +470,7 @@ def test_a_lot_on_a_worker_holding_the_parents_freed_pages_books_its_seconds_not
     monkeypatch.setattr(batch, "_reset_peak", lambda: True)
     monkeypatch.setattr(batch, "_peak_mb", lambda: 12_000.0)
     monkeypatch.setattr(batch, "_rss_mb", lambda pid="self": 11_500.0)
+    monkeypatch.setattr(batch, "_FRESH_MB", None)
     _, timing = batch.screen_one(0, _row("a", 2.0), shared_mb=500.0, shared_drop_mb=9_500.0)
     assert timing["shared_drop_mb"] == 9_500.0 and timing["peak_mb"] == 11_500.0
     book = batch.LotBook(tmp_path / "book.parquet")
@@ -1207,8 +1208,84 @@ def test_a_heavy_lot_is_collected_before_the_next_is_booked(monkeypatch) -> None
     monkeypatch.setattr(batch, "_reset_peak", lambda: True)
     monkeypatch.setattr(batch.gc, "collect", lambda: swept.append("collect"))
     monkeypatch.setattr(batch, "_trim", lambda: swept.append("trim"))
-    for peak, want in ((900.0, []), (1_500.0, ["trim"]), (12_000.0, ["collect", "trim"])):
+    monkeypatch.setattr(batch, "_rss_mb", lambda pid="self": 890.0)
+    monkeypatch.setattr(batch, "_FRESH_MB", None)
+    for peak, want in ((900.0, []), (1_000.0, ["trim"]), (12_000.0, ["collect", "trim"])):
         swept.clear()
         monkeypatch.setattr(batch, "_peak_mb", lambda peak=peak: peak)
         batch.screen_one(0, _row("a", 0.2))
         assert swept == want
+
+
+# --- a lot's own memory (FOLLOWUPS 574) ---------------------------------------------
+
+
+def test_a_lot_is_booked_at_its_own_memory_not_its_workers(monkeypatch) -> None:
+    """rel37: lots of under a second were booked at 3.3 GB, for the lots before them had left 2.6."""
+    holds = {"now": 1_000.0, "peak": 0.0}
+    monkeypatch.setattr(quadfit, "_work_chunk", lambda rows: _fake_records(rows[0]))
+    monkeypatch.setattr(batch, "_reset_peak", lambda: True)
+    monkeypatch.setattr(batch, "_trim", lambda: None)
+    monkeypatch.setattr(batch, "_rss_mb", lambda pid="self": holds["now"])
+    monkeypatch.setattr(batch, "_peak_mb", lambda: holds["peak"])
+    monkeypatch.setattr(batch, "_FRESH_MB", None)
+    booked = []
+    for now, peak in ((1_000.0, 1_300.0), (2_600.0, 2_650.0), (900.0, 1_200.0)):
+        holds.update(now=now, peak=peak)
+        booked.append(batch.screen_one(0, _row("a", 0.2))[1])
+    # 300 more than the fresh worker held; 50 more; and a worker that shrank is taken as it is.
+    assert [t["peak_mb"] for t in booked] == [1_300.0, 1_050.0, 1_200.0]
+    assert [(t["held_mb"], t["fresh_mb"]) for t in booked] == [(1_000.0, 1_000.0), (2_600.0, 1_000.0), (900.0, 1_000.0)]
+
+
+def test_a_peak_booked_with_its_workers_leavings_is_read_by_the_lots_seconds(tmp_path) -> None:
+    path = tmp_path / "times.parquet"
+    pd.DataFrame({
+        "TLID": ["quick", "plain", "slow", "giant", "own"], "acres": 0.2, "seconds": [0.4, 0.4, 250.0, 900.0, 0.4],
+        "peak_mb": [3_300.0, 1_100.0, 6_000.0, 6_000.0, 3_300.0], "run": "rel37", "at": 1.0,
+        "peak_basis": [None, None, None, None, batch.LOT_BASIS],
+    }).to_parquet(path)
+    held = {t: p for t, (_, _, p) in batch.LotTimes.open(path).entries.items()}
+    # A quick lot cannot have reached that; one booked below what it can is as booked, and so is a
+    # giant's peak, whoever's it was, and a peak known to be the lot's own.
+    assert held == {"quick": (batch.FRESH_GB + 0.3) * 1024, "plain": 1_100.0, "slow": (batch.FRESH_GB + 0.8) * 1024, "giant": 6_000.0, "own": 3_300.0}
+    # Neither is heavy: two heavy ones filled a laptop.
+    assert max(held["quick"], held["slow"]) * batch.STANDING_PEAK_MARGIN < batch.SMALL_GB * 1024
+    # Another run's lots folded in: the table keeps what it held, and which peaks are the lots' own.
+    batch.LotTimes.open(path).absorb({"new": (0.2, 0.4, 3_000.0), "quick": (0.2, 0.5, None)}, run="rel39")
+    table = pd.read_parquet(path).set_index("TLID")
+    assert table["peak_mb"].to_dict() == {"quick": 3_300.0, "plain": 1_100.0, "slow": 6_000.0, "giant": 6_000.0,
+                                          "own": 3_300.0, "new": 3_000.0}
+    assert set(table.index[table["peak_basis"] == batch.LOT_BASIS]) == {"own", "new"}
+
+
+def test_a_worker_that_has_loaded_keeps_its_maps_out_of_the_collectors_walk(tmp_path) -> None:
+    import subprocess
+    import sys
+
+    got = subprocess.run(
+        [sys.executable, "-c", "import gc; from flats.ingest import batch; maps = [[] for _ in range(9)]; "
+         "batch.settle(); print(gc.get_freeze_count() > 9)"],
+        capture_output=True, text=True, check=True, cwd=Path(__file__).resolve().parents[2],
+    )
+    assert got.stdout.strip() == "True"
+
+
+@pytest.mark.parametrize(("whole", "host_free", "free"), [
+    (94.0, 6.0, 2.0),  # 137 on 2026-12-28: 17 GB free by its own word, the host nearly out
+    (94.0, 3.0, 0.0),  # nothing starts beside what runs
+    (94.0, 40.0, 17.0),  # room on the host: the container's own limit holds
+    (42.0, 6.0, 17.0),  # a machine of its own (a laptop): its own word
+    (None, 6.0, 17.0),
+])
+def test_a_container_has_no_more_free_than_its_host(tmp_path, monkeypatch, whole, host_free, free) -> None:
+    pages = int(host_free * 2**30 / 4096)
+    (tmp_path / "meminfo").write_text(f"MemTotal: {42 * 2**20} kB\nMemFree: 1 kB\nMemAvailable: {17 * 2**20} kB\n")
+    (tmp_path / "vmstat").write_text(
+        f"nr_free_pages {pages - 300}\nnr_active_file 100\nnr_inactive_file 100\nnr_slab_reclaimable 100\nnr_shmem 9\n")
+    monkeypatch.setattr(batch, "_PROC", tmp_path)
+    monkeypatch.setattr(batch, "_physical_gb", lambda: whole)
+    monkeypatch.setattr(batch.os, "sysconf", lambda name: 4096, raising=False)
+    assert batch.available_gb() == pytest.approx(free, abs=0.01)
+    (tmp_path / "vmstat").unlink()  # a host that does not say: as before
+    assert batch.available_gb() == 17.0
