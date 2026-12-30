@@ -26,6 +26,14 @@ over a point of a street line where the ground just outside is
   :data:`STRIP_FT` from the line, on a tax lot of no value (a tract);
 * or any street, on anybody's ground, that is in the lot's **own address**.
 
+A named private street's own ground is a street only for the homes it was made
+for. The short court of the plat next door is theirs, in shares or through their
+association (FOLLOWUPS 619, 622; rulings.yaml
+``2026-12-30-drive-onto-another-plats-court``). ``courts`` names the lines that
+lie on one (:func:`flats.ingest.plat_road.courts`), and the whole of such a line
+is barred where the lot has a **public** street to use instead: 15015 SW Trenton
+Ct (1S105AB01900) was drawn out through its back fence onto Cyber Ct.
+
 Anything else is somebody else's ground: a neighbour's lot, a strip between the
 lot and its street, or a lane with no name, whose owners nobody has asked. A
 lane with no name is the ordinary driveway of the houses behind.
@@ -63,6 +71,8 @@ ALLEY_TYPES = frozenset({1600})
 #: s4's kinds of street line no drive may use anyway
 #: (:data:`flats.ingest.quadfit.LIMITED_STREET_KINDS`, less the connector).
 NO_WAY_IN = frozenset({"freeway", "limited", "rail"})
+#: s4's kinds of street line that a private road makes.
+PRIVATE_KINDS = frozenset({"drive", "drive_on_lot", "drive_off_lot"})
 #: How far apart a line is asked, and how far off its ends the first point is.
 STEP_FT, END_FT = 10.0, 5.0
 #: How far off the lot line the ground is looked at: past the crooks of two
@@ -87,11 +97,12 @@ KNOWN_SUFFIXES = frozenset(
     {"ALY", "AVE", "BLVD", "CIR", "CT", "DR", "HWY", "LN", "LOOP", "PKWY", "PL", "RD", "ST", "TER", "TRL", "WAY"}
 )
 #: Why a stretch is barred.
-LOT, STRIP, LANE = "lot", "strip", "lane"
+LOT, STRIP, LANE, COURT = "lot", "strip", "lane", "court"
 WORDS = {
     LOT: "another owner's lot",
     STRIP: "a strip of another owner's ground between the lot and the street",
     LANE: "a private lane with no name, on another owner's ground",
+    COURT: "a private road made for the homes of another plat",
 }
 
 
@@ -225,19 +236,21 @@ def _why(
 
 def barred(
     edges: Sequence[Sequence[Any]], kinds: Sequence[Any] | None, lot: Any, address: Any, g: Ground, share: bool = False,
+    courts: frozenset[int] = frozenset(),
 ) -> list[list[Any]]:
     """The stretches of one lot's street lines (s4 ``edges_json``, with
     ``street_kind_json``) a drive may not leave over, and why; none where the
     lot has no other street (module docstring). ``share``: whether the roll
-    gives the lot a share of a private tract."""
+    gives the lot a share of a private tract; ``courts``: which of ``edges`` lie on
+    another plat's private road, barred whole where a public street is left."""
     import shapely
 
     from flats.geom.private_street import outward
 
     kinds = kinds if isinstance(kinds, list) and len(kinds) == len(edges) else [None] * len(edges)
     out: list[list[Any]] = []
-    other = 0.0
-    for e, kind in zip(edges, kinds):
+    other = public = 0.0
+    for at, (e, kind) in enumerate(zip(edges, kinds)):
         if len(e) < 5 or e[4] != STREET_CLASS or kind in NO_WAY_IN:
             continue
         x1, y1, x2, y2 = (float(v) for v in e[:4])
@@ -254,7 +267,7 @@ def barred(
             t = (END_FT + (k + 0.5) * (length - 2 * END_FT) / n) / length
             x, y = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
             inside = shapely.Point(x - nx * SELF_FT, y - ny * SELF_FT)
-            why = _why(x, y, lot, inside, [shapely.Point(x + nx * d, y + ny * d) for d in PROBES_FT], address, g, share)
+            why = COURT if at in courts else _why(x, y, lot, inside, [shapely.Point(x + nx * d, y + ny * d) for d in PROBES_FT], address, g, share)
             if not why:
                 open_ft += (b - a) * length
                 run = None
@@ -264,9 +277,14 @@ def barred(
                 out.append(run)
             run[2:4] = [x1 + (x2 - x1) * b, y1 + (y2 - y1) * b]
         other = max(other, open_ft)
+        if kind not in PRIVATE_KINDS:
+            public = max(public, open_ft)
+    if courts and public < OTHER_FT:
+        # No public street of its own: the right to use the court is assumed.
+        return barred(edges, kinds, lot, address, g, share)
     if other < OTHER_FT:
         return []
     return [[round(r[0], 2), round(r[1], 2), round(r[2], 2), round(r[3], 2), r[4]] for r in out]
 
 
-__all__ = ["LANE", "LOT", "STRIP", "WORDS", "Ground", "addressed", "barred", "load"]
+__all__ = ["COURT", "LANE", "LOT", "STRIP", "WORDS", "Ground", "addressed", "barred", "load"]

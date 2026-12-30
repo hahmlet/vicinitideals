@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from flats.geom import owner_record
+from flats.geom import drive_ground, owner_record
 from flats.ingest.holds import held as hold_rows
 
 REASON, FLAG = "ROAD_ON_PUBLIC_LAND", "ACCESS-ROAD-PUBLIC-LAND"
@@ -48,7 +48,7 @@ STREETS, FABRIC = "s1_streets.parquet", "s1_lots.parquet"
 #: The street map's private roads and drives.
 PRIVATE_TYPES = (1700, 1800)
 #: s4's kinds of street line that such a road makes, and those no car may use.
-PRIVATE_KINDS = frozenset({"drive", "drive_on_lot", "drive_off_lot"})
+PRIVATE_KINDS = drive_ground.PRIVATE_KINDS
 NO_WAY_IN = frozenset({"freeway", "limited", "rail", "path"})
 #: The owners whose road carries no assumed right, and the words for each.
 OWNERS: Mapping[str, str] = {

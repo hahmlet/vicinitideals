@@ -414,7 +414,7 @@ types:
     approved_on: null
     raised_from: [DRIVE_BUSIER_STREET]
   ACCESS-DRIVE-OTHERS-GROUND:
-    description: "The drive of the plan as drawn leaves the lot onto another owner's lot, a strip between the lot and the street, or a private lane with no name, and the lot has another street (FOLLOWUPS 546)"
+    description: "The drive of the plan as drawn leaves the lot onto another owner's lot, a strip between the lot and the street, a private lane with no name, or a private road made for the homes of another plat, and the lot has another street (FOLLOWUPS 546, 622)"
     kind: categorical
     risk: likely
     severity: 6

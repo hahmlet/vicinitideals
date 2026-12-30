@@ -23,17 +23,21 @@ The lot is one of the road's own where any of these says so:
 
 Else it is held. The roll of Clackamas County names no plat we hold, so there only the
 address speaks. A lot with no public street keeps the assumed right.
+
+The screen asks the same first (:func:`courts`, FOLLOWUPS 622): such a line takes no
+drive, so the plan is drawn again with its drive on the lot's own street and screened
+whole. What reaches the assign step GREEN has its drive there, and this is the check of it.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from flats.geom.drive_ground import KNOWN_SUFFIXES, REACH_FT, addressed
+from flats.geom.drive_ground import KNOWN_SUFFIXES, PRIVATE_KINDS, PRIVATE_TYPES, REACH_FT, STREET_CLASS, Ground, addressed
 from flats.ingest import plats, tract_shares
 
 REASON, FLAG = "ROAD_OF_ANOTHER_PLAT", "ACCESS-ROAD-OTHER-PLAT"
@@ -99,7 +103,7 @@ def belongs(tlid: str, road: str, homes: Homes) -> bool:
 def why(row: Mapping[str, Any], tlid: str, drawing: Any, on: Any, homes: Homes) -> str | None:
     """The words a lot with these street lines (s4 ``edges_json``, ``street_kind_json``) is
     held with, or None where it passes. ``on`` is :class:`flats.ingest.public_road.Roads`."""
-    from flats.ingest.public_road import PRIVATE_KINDS, leaves_over, street_lines
+    from flats.ingest.public_road import leaves_over, street_lines
 
     lines, kinds = street_lines(row)
     if not any(k in PRIVATE_KINDS for k in kinds) or all(k in PRIVATE_KINDS for k in kinds):
@@ -120,4 +124,29 @@ def why(row: Mapping[str, Any], tlid: str, drawing: Any, on: Any, homes: Homes) 
     )
 
 
-__all__ = ["FLAG", "READ", "REASON", "Homes", "belongs", "load", "why"]
+def courts(edges: Sequence[Sequence[Any]], kinds: Sequence[Any] | None, tlid: str, ground: Ground, homes: Homes) -> frozenset[int]:
+    """Which of a lot's street lines (s4 ``edges_json``, ``street_kind_json``) lie on a
+    **named** private road the lot is no part of. A lane with no name is
+    :mod:`flats.geom.drive_ground`'s to read, off the ground beside it."""
+    import numpy as np
+    import shapely
+
+    if not isinstance(kinds, list) or len(kinds) != len(edges):
+        return frozenset()
+    out = set()
+    for n, (e, kind) in enumerate(zip(edges, kinds, strict=True)):
+        if len(e) < 5 or e[4] != STREET_CLASS or kind not in PRIVATE_KINDS:
+            continue
+        line = shapely.LineString([e[:2], e[2:4]])
+        near = ground.way_tree.query(line, predicate="dwithin", distance=REACH_FT)
+        near = near[np.isin(ground.types[near], list(PRIVATE_TYPES))]
+        if not len(near):
+            continue
+        k = min(near, key=lambda i: (ground.ways[i].distance(line), i))
+        name = str(ground.names[k])
+        if name and not belongs(tlid, f"{name} {ground.suffixes[k]}".strip(), homes):
+            out.add(n)
+    return frozenset(out)
+
+
+__all__ = ["FLAG", "READ", "REASON", "Homes", "belongs", "courts", "load", "why"]

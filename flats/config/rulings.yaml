@@ -14207,8 +14207,13 @@
     addressed on the private road they drive onto were read on the county's
     descriptions, the map and the winter 2024 photo: 19 are held, each beside
     another plat's court with a street of its own (15015 SW Trenton Ct, 2920 SE
-    138th Ave); 16 stay. FOLLOWUPS 619.
+    138th Ave); 16 stay. FOLLOWUPS 619. Since FOLLOWUPS 622 the scan asks first: no
+    drive may be drawn over such a line, so the plan is drawn again with its drive
+    on the lot's own street and screened whole, and the hold is left for the lots
+    where no such plan passes.
   source: coordinator call 2026-12-30 (lane public-road-owner-619, FOLLOWUPS 619)
   encoded_in:
     - flats/ingest/plat_road.py
+    - flats/geom/drive_ground.py
+    - flats/ingest/others_ground.py
     - flats/config/flags.yaml
