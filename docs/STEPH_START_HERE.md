@@ -4,17 +4,14 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Where things stand
 
-- **Live now (December 29):** 15,110 green lots, 29,829 yellow, 542,876 red.
-- **The 19 lots you were told to skip are now yellow on the site.** So are three more found since: 1S2E16CC -13300, 1S201BC08400 and 1S123DD10400.
-- **This release:** 49 lots turned green and 104 lost their green. About 80 of those are on a street or private lane too narrow, or a dead end too long, for a fire truck.
+- **Live now (December 30):** 14,918 green lots, 30,033 yellow, 542,864 red.
+- **This release:** 197 greens turned yellow and 5 lots turned green. 171 of the 197 are the Portland lots on streets nobody public maintains. 20 sit beside a shared private road where our wall may need more window, 5 belong to a college, and 1 has an unconfirmed driveway spacing.
+- **How sure are we?** In the last check of 100 live greens, 97 were right, 1 was wrong (15765 SE Ruby Dr) and 2 could not be settled. All 5 new greens were read and are right.
+- **Next release:** about 187 greens found doubtful since will turn yellow, about 20 of them at $100,000 a home or less. The main reasons are private roads beside the building, more unmaintained Portland streets, and neighbours' driveways on the lot. It also carries a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
+- **Release after that:** work meant to win greens back, mostly in Portland and Oregon City.
+- **New rules on January 1:** the state law change opens no new lots for us. The new Portland and Washington County area codes are read and nothing in them is stricter for four homes. The Clackamas side is being read.
 - **Price per home:** 174 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
-- **How sure are we?** Of 13 new greens read at the end, 12 were right and 1 was held yellow before going live. Of 32 redrawn plans looked at on photos, all were right.
-- **Faster:** loading a release took 13 minutes, down from 51. The slow filters on the Lots page now take about a second.
-- **Neighbours' driveways:** 51 greens, nearly all in Clackamas County, had never been checked for a neighbour's driveway crossing the lot. All 51 are now read on photos: none does.
-- **Still being checked (green on the site today):** about 29 lots measured on an aerial photo that sits a few feet out of place.
-- **Next release:** that check, and a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
-- **Suburb street-parking count:** finished. For information only; it changes no colours.
-- **Ignore the banner on the lot pages** that lists technical map names. Nothing in it affects a green lot. Plain wording is coming.
+- **Plain wording:** the banner and the notes on lot pages no longer show technical map names.
 
 ## Waiting on your answer
 
