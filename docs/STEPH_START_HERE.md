@@ -4,14 +4,15 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Where things stand
 
-- **Live now (December 30):** 14,918 green lots, 30,033 yellow, 542,864 red.
-- **This release:** 197 greens turned yellow and 5 lots turned green. 171 of the 197 are the Portland lots on streets nobody public maintains. 20 sit beside a shared private road where our wall may need more window, 5 belong to a college, and 1 has an unconfirmed driveway spacing.
-- **How sure are we?** In the last check of 100 live greens, 97 were right, 1 was wrong (15765 SE Ruby Dr) and 2 could not be settled. All 5 new greens were read and are right.
-- **Next release:** about 180 greens found doubtful since will turn yellow, about 20 of them at $100,000 a home or less. The main reasons are private roads beside the building, more unmaintained Portland streets, and neighbours' driveways on the lot. It also carries a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
-- **Release after that:** work meant to win greens back, mostly in Portland and Oregon City.
-- **New rules on January 1:** the state law change opens no new lots for us. The new Portland and Washington County area codes are read and nothing in them is stricter for four homes. Unincorporated Clackamas County now wants front doors to face the nearest street: up to 55 greens may turn yellow. Estacada stops allowing four homes in two zones on January 13: 8 of its 10 greens are lost.
-- **Price per home:** 176 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
-- **Plain wording:** the banner and the notes on lot pages no longer show technical map names.
+- **Live now (December 30, second release):** 14,568 green lots, 30,383 yellow, 542,864 red.
+- **Second release today:** 350 greens we had found doubtful turned yellow, and nothing else moved. The main reasons: a private road beside the building (116), car businesses and old gas stations (about 90), more unmaintained Portland streets (41), a neighbour's driveway on the lot (35), new January rules in Clackamas County and Estacada (29), a drive drawn onto someone else's road (19), and lots drawn too large (19).
+- **First release today:** 197 greens turned yellow, 171 of them Portland lots on streets nobody public maintains. 5 lots turned green.
+- **Best-priced lots:** all 175 greens at $100,000 a home or less on empty or teardown ground were read one by one. 136 are right, 30 are right but unlikely to be for sale.
+- **Prices:** recent sales now count, and parking lots show the county value when it is higher. 1,436 greens were at $100,000 a home or less before today's second release.
+- **Next release (December 31 or so):** a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
+- **Just after New Year:** the big one, meant to win back roughly 350 to 450 greens, about 70 of them at $100,000 a home or less. Every new green is read first.
+- **After that:** about 150 more greens expected, from a new parking layout for narrow Portland lots and from driveway facts we had not read. About 36 of them at $100,000 a home or less.
+- **New rules on January 1:** the state law change opens no new lots for us. City and county codes adopted this fall are read, except one from Oregon City (see below).
 
 ## Waiting on your answer
 
