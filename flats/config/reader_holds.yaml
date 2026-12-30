@@ -31,6 +31,7 @@ lots:
   "1N1E08BA  -09200": {item: 397, why: "housing authority land with apartments on it; Steph ruled housing-authority land yellow (2026-11-18), and whether apartments change that is not answered"}
   "1S2E12BA  -04300": {item: 397, why: "housing authority land with apartments on it; Steph ruled housing-authority land yellow (2026-11-18), and whether apartments change that is not answered"}
   "1S2E11AC  -01300": {item: 397, why: "housing authority land with apartments on it; Steph ruled housing-authority land yellow (2026-11-18), and whether apartments change that is not answered"}
+  "1S1E29BB  -12300": {item: 597, why: "trees hide the alley behind it on the aerial, and its parking is reached by nothing else: the alley must be seen open before the plan can stand"}
   # Schools on GREEN and YELLOW lots, read 2026-12-25 (FOLLOWUPS 536; the RED ones are roll_red.yaml private_school and preschool).
   "1N1E08DC  -01001": {item: 536, why: "Shining Star Waldorf School (to 8th grade, https://shiningstarwaldorf.com/) works here; another church owns the lot. Steph ruled a school's land RED, a church's school too; where a school only rents rooms in someone else's building, the lot is yellow"}
   "1N1E29DD  -03700": {item: 536, why: "CLASS Academy (to 8th grade, https://www.classacademy.com/) works here; a company owns the lot. Steph ruled a school's land RED, a church's school too; where a school only rents rooms in someone else's building, the lot is yellow"}
