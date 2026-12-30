@@ -1588,8 +1588,35 @@
     "assume every lot qualifies. The only lots that wouldn't would be
     islanded private streets which is silly. All private streets we care
     about are connected to maintained streets."
-  effect: Every Portland lot is treated as fronting a maintained street; the rule is not encoded.
+  effect: >-
+    Every Portland lot is treated as fronting a maintained street; the rule is
+    not encoded. Narrowed 2026-12-30 by 2026-12-30-portland-unmaintained-street-yellow:
+    a lot whose only street the city's map marks as private upkeep on public
+    land is YELLOW. This entry still governs every other Portland lot.
   source: Steph 2026-09-30, docs/HUMAN_TODO.md item 17
+
+- id: 2026-12-30-portland-unmaintained-street-yellow
+  kind: ruling
+  date: 2026-12-30
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland bars a fourplex on a lot whose only street no city, county or
+    state maintains. The city publishes a map of such streets, not known on
+    2026-09-30, and 171 GREEN lots front only on one. It renewed the ban for
+    2027 although a state law may overrule it. Do they stay GREEN or turn YELLOW?
+  ruling: '"Yellow"'
+  effect: >-
+    YELLOW, not RED: a fourplex zone lot (R20 to R2.5) whose only street the
+    city's map (PortlandMaps BDS_Layers 56) marks as private upkeep on public
+    land. Narrows 2026-09-30-portland-maintained-street for those lots. The 171
+    are held by name; nothing reads the map at the assign step yet. Not decided
+    here: 14 lots that touch only the end of a maintained street and 7 with no
+    record on the map (FOLLOWUPS 608).
+  source: Steph 2026-12-30, in chat with the coordinator, FOLLOWUPS 608
+  encoded_in:
+    - flats/config/reader_holds.yaml
 
 - id: 2026-10-04-portland-constrained-sites-red
   kind: ruling
