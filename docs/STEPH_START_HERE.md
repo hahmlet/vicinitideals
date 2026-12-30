@@ -9,7 +9,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 - **How sure are we?** In the last check of 100 live greens, 97 were right, 1 was wrong (15765 SE Ruby Dr) and 2 could not be settled. All 5 new greens were read and are right.
 - **Next release:** about 180 greens found doubtful since will turn yellow, about 20 of them at $100,000 a home or less. The main reasons are private roads beside the building, more unmaintained Portland streets, and neighbours' driveways on the lot. It also carries a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
 - **Release after that:** work meant to win greens back, mostly in Portland and Oregon City.
-- **New rules on January 1:** the state law change opens no new lots for us. The new Portland and Washington County area codes are read and nothing in them is stricter for four homes. The Clackamas side is being read.
+- **New rules on January 1:** the state law change opens no new lots for us. The new Portland and Washington County area codes are read and nothing in them is stricter for four homes. Unincorporated Clackamas County now wants front doors to face the nearest street: up to 55 greens may turn yellow. Estacada stops allowing four homes in two zones on January 13: 8 of its 10 greens are lost.
 - **Price per home:** 176 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
 - **Plain wording:** the banner and the notes on lot pages no longer show technical map names.
 
@@ -24,6 +24,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## For you to do, when you like
 
+- **One Oregon City document:** the council adopted new geologic hazard rules (file LEG 26-04) this fall. Its meeting packet site doesn't allow automated reading, so I need a person to download it. It should be in a City Commission packet from November or early December. Put the PDF in the Files for Agent folder. 191 greens are in Oregon City, and about 110 more are expected.
 - **Gresham permit list:** a request for every permit since 2005 (address, type, dates, units) is drafted for you to send through https://greshamoregon.justfoia.com/publicportal/home/newrequest. The first 30 minutes of the city's time are free, and the draft asks for a price first.
 - **State approval of the plans.** You want this with or without Oregon Homes, so the building can go anywhere in the state.
   - It would settle the building-code review of the home itself. It would not replace a city's zoning rules, except through Oregon Homes. Foundations on sloped ground, and each site, are still reviewed locally.
