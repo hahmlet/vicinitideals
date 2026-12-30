@@ -265,10 +265,6 @@ lots:
   "1S101DC04000": {item: 601, why: "the only road to this lot, SW 75th, is a private lane about 10 feet wide; a fire truck needs 20 feet, and the nearest road it can use is too far away for its hose"}
   "1S124AD04300": {item: 601, why: "a plan fits here only if the city does not require a 6-foot planted strip beside the parking, and the drive may be too close to the side line; both need checking"}
   "1S124AC02900": {item: 601, why: "the only building spot found sits over a public sewer line, so the sewer owner would have to agree or the line would have to move"}
-  # Tried with OpenStreetMap's roads laid 4 ft further north-west (398's correction), one turned RED and one YELLOW (FOLLOWUPS 596's
-  # trial of 12). No street here was redrawn: the first was a joint our reading missed (mended in rel40), the second has no room to spare.
-  "1S123DD10400": {item: 596, why: "where SW Garden Lane bends, our reading could not tell that it is a quiet street, and the plan does not fit a wider road; the reading is mended, and the lot waits for its new scan and a second look"}
-  "1S201BC08400": {item: 596, why: "the drawn plan has no room to spare, and it changes if the middle of SW 203rd Place lies a foot or two nearer than our map puts it; being checked"}
   # False-green round 10, Multnomah, 2026-12-30 (FOLLOWUPS 609; the coordinator's call).
   "1S1E27CA  -01200": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
   "1S1E27CA  -01300": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
@@ -298,3 +294,12 @@ lots:
   "1S110BA11200": {item: 610, why: "A private road serving other homes runs along the side of this lot. The county may count it as a street, and then the end wall facing it needs more windows than the plan has", cite: ["or/washington/_unincorporated/408/408-11.txt#L11", "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L194"]}
   "2S108BA04900": {item: 610, why: "A private road serving other homes runs along the side of this lot. The county may count it as a street, and then the end wall facing it needs more windows than the plan has", cite: ["or/washington/_unincorporated/408/408-11.txt#L11", "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L194"]}
   "1N128BD02000": {item: 610, why: "A private road serving other homes runs along the side of this lot. The county may count it as a street, and then the end wall facing it needs more windows than the plan has", cite: ["or/washington/_unincorporated/408/408-11.txt#L11", "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L194"]}
+  # Read among rel40's moves, 2026-12-30 (Moves-40). The first was GREEN: rel40 draws its drive elsewhere. The five were RED until rel40 and are YELLOW
+  # on a road nobody has seen, so no later scan may open them before 611 settles it. (Taken off the same day, screened again and cleared by the
+  # reader: 1S123DD10400 and 1S201BC08400, item 596.)
+  "1N128CD03000": {item: 586, why: "The drawn driveway comes out on the corner where two streets meet, and how far it must stay from that corner has not been checked"}
+  "1S2E23AA  -00100": {item: 611, why: "The plan uses SE 141st, a private road on the map that we could not see in the aerial photo"}
+  "1S2E23AA  -00200": {item: 611, why: "The plan uses SE 141st, a private road on the map that we could not see in the aerial photo"}
+  "1S2E23AA  -00300": {item: 611, why: "The plan uses SE 141st, a private road on the map that we could not see in the aerial photo"}
+  "1S2E14DD  -07500": {item: 611, why: "The plan uses SE 141st, a private road on the map that we could not see in the aerial photo"}
+  "1S2E14DD  -07600": {item: 611, why: "The plan uses SE 141st, a private road on the map that we could not see in the aerial photo"}
