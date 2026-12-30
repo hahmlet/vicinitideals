@@ -325,6 +325,37 @@ def test_a_green_the_newest_lot_map_cut_is_held_on_the_way_out(world, tmp_path):
     assert "NOT checked against a newer county lot map" in (world["out"] / "summary.md").read_text(encoding="utf-8")
 
 
+def test_a_green_that_needs_new_lots_is_asked_their_street_line(world):
+    """FOLLOWUPS 615: works only as townhouses, in a business zone. Along the street it stays
+    GREEN, end on to it it is held, and with no lot table to measure from it is held too."""
+    path = world["bridge"] / "lots.parquet"
+    edges = [[0, 0, 100, 0, "F"], [100, 0, 100, 120, "S"], [100, 120, 0, 120, "S"], [0, 120, 0, 0, "S"]]
+    pd.DataFrame([{"TLID": MEASURED, "edges_json": json.dumps(edges), "street_kind_json": None}]).to_parquet(
+        world["quadfit"] / "s4_lots.parquet"
+    )
+    forms = {"works_as": "townhomes", "kept": "townhomes", "apartment": {"colour": "yellow"}, "townhomes": {"colour": "green"}}
+    along, end_on = [[10, 10], [90, 10], [90, 35], [10, 35]], [[65, 10], [90, 10], [90, 90], [65, 90]]
+    for ring, quadfit, reason in (
+        (along, world["quadfit"], None), (end_on, world["quadfit"], "NEW_LOT_NO_STREET_LINE"), (along, None, "NEW_LOT_STREET_LINE_UNREAD"),
+    ):
+        rows = pd.read_parquet(path)
+        rows["zone"], rows["layer_id"] = "CM2", "or/multnomah/portland"
+        ours = rows["TLID"] == MEASURED
+        rows["forms"], rows["drawing"] = None, None
+        rows.loc[ours, "forms"] = json.dumps(forms)
+        rows.loc[ours, "drawing"] = json.dumps({"fits": True, "building": ring})
+        rows.to_parquet(path)
+        meta = assign(world["normalized"], world["bridge"], world["out"], quadfit_dir=quadfit)
+        out = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+        said = (world["out"] / "summary.md").read_text(encoding="utf-8")
+        if reason is None:
+            assert "green" in set(out["colour"]) and meta["assign"]["new_lot_lines"]["passed"] == [MEASURED]
+            assert "NEW_LOT" not in said
+        else:
+            assert "green" not in set(out["colour"]) and meta["assign"]["new_lot_lines"][reason] == [MEASURED]
+            assert reason in said
+
+
 def test_a_green_that_needs_ground_the_county_does_not_record_is_held(world, monkeypatch, tmp_path):
     """FOLLOWUPS 542: drawn 100 by 50 ft, recorded 75 by 50, and the plan in the doubtful 25 ft.
     On shop ground too (FOLLOWUPS 543) it says both: clearing one hold does not clear the lot."""

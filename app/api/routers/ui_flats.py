@@ -111,7 +111,7 @@ from flats.encode.load import load_trusted
 from flats.score import cites as reason_cites
 from flats.encode.triage import Card, feed, fields_in, unscreened
 from flats.encode.worklist import KINDS, QUEUES
-from flats.ingest.finished_forms import door_words
+from flats.ingest.finished_forms import door_words, line_words
 from flats.encode.worklist import Card as ReadingCard
 from flats.encode.worklist import card_key
 from flats.encode.worklist import context as reading_context
@@ -3145,6 +3145,8 @@ _REASON_WORDS = {
     "COUNTY_DRIVE_WIDTH": "the plan's driveway is the 12 ft the county asks of a house, and one county drawing shows 20 ft for a private drive serving four homes — state law holds four homes to the house's standard, so this changes no color",
     "READER_HOLD": "a person read this lot's plan before it went live and found something the screen had missed or could not settle — it is held yellow until that is fixed or answered, or for good where the owner has ruled it yellow",
     "PLAN_NEEDS_UNPROVEN_GROUND": "the map draws this lot more than a tenth larger than the area the county records for it, and the plan needs that extra ground, which nobody has shown is the lot's — it is held yellow until the deed or the plat settles where the lot ends",
+    "NEW_LOT_NO_STREET_LINE": "the plan works here only as four townhouses, each on its own new lot — the city asks each new lot to touch a street for 10 ft, and the way the building stands not all four would — so it is held yellow until a plan is drawn that gives every home its piece of street",
+    "NEW_LOT_STREET_LINE_UNREAD": "the plan works here only as four townhouses, each on its own new lot, and whether each new lot would touch the street as the city asks could not be measured — so it is held yellow",
     "COUNTY_ROLL_RED": "the county's records or the map rule it out — public land, a school, a mall or shopping center, a tract or common parcel, open space, or a parcel the county values at $0 — red and left out of the scan (churches and charities are still screened)",
     "STREET_LINE_LIMITED_WAY": "one side of the lot faces a freeway, a ramp or a railroad rather than a street it can use — checked both as a street side and as an ordinary side, and held yellow for a person to look at that side",
     "HOUSING_AUTHORITY_LAND": "a housing authority owns the lot — held yellow for a person to decide, not ruled out as other public land is",
@@ -3724,6 +3726,9 @@ def _form_fails(name: str, form: Mapping[str, Any]) -> str:
     if isinstance(form.get("door_homes"), int) and not isinstance(form.get("door_homes"), bool):
         # Each townhouse's own front door must face the street (FOLLOWUPS 519).
         return door_words(int(form["door_homes"]))
+    if form.get("lot_lines") is not None:
+        # Each new lot must touch the street (FOLLOWUPS 615).
+        return line_words(form["lot_lines"])
     colour = str(form.get("colour") or "unknown")
     binds, flags = _bind_rows(form), _flag_rows(form)
     if colour == "red" and binds:
@@ -3991,7 +3996,7 @@ def _flag_rows(
             what = f"A person read this lot's plan and held it: {flats_plain.held_because(f['source'])}"
             if cite:
                 cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
-        if code == _UNPROVEN_GROUND_FLAG and f.get("source"):
+        if code in (_UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG) and f.get("source"):
             said = str(f["source"])
             what = said[:1].upper() + said[1:]
         if code == _OUTLINE_CHANGED_FLAG and f.get("source"):
@@ -4912,6 +4917,7 @@ _WINDOWS_NEAR = "WINDOWS-NEAR"  # enough or not, by a margin inside the glass es
 #: Holds whose own note says what was found on this lot (FOLLOWUPS 571).
 _READER_HOLD_FLAG = "READER-HOLD"
 _UNPROVEN_GROUND_FLAG = "PLAN-ON-UNPROVEN-GROUND"
+_NEW_LOT_FLAG = "NEW-LOT-STREET-LINE"
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),

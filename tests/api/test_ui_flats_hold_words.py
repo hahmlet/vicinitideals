@@ -195,3 +195,22 @@ async def test_the_page_of_a_day_care_says_what_was_found(client: AsyncClient, s
     assert "measured: the school or day care named here" in page
     assert "-1 cars" not in page and "not_evaluated" not in page and "parking not worked out" in page
     assert "this reference has been updated since the lot was last screened" in page
+
+
+@pytest.mark.unit
+def test_a_plan_whose_new_lots_miss_the_street_says_so_in_words() -> None:
+    """Held where it works only as townhouses, and said of the townhouse form where the
+    apartment building works too (FOLLOWUPS 615)."""
+    from flats.ingest import finished_forms, unit_lots
+
+    source = (
+        "the plan works only as four townhouses, each on its own new lot; the code asks each new lot for 10 ft of "
+        "street line, and as drawn only 1 of the four homes would have it (PCC 33.613.100)"
+    )
+    [row] = ui._flag_rows({"flags": [{"code": unit_lots.FLAG, "key": "lot", "by": unit_lots.NO_LINE, "source": source}]})
+    shown = plain(row["what"])
+    assert shown.startswith("The plan works only as four townhouses") and not leftover_codes(shown) and not _OURS.findall(shown), shown
+    both = {"works_as": "both", "kept": "apartment", "apartment": {"colour": "green"}, "townhomes": {"colour": "green"}}
+    for homes, words in ((1, "only 1 of the 4 homes' new lots"), (0, "none of the 4 homes' new lots"), (None, "was not measured")):
+        said = ui._forms_words(finished_forms.with_lot_lines(both, homes))
+        assert words in str(said) and "lot_lines" not in str(said), said
