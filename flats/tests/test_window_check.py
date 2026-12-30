@@ -912,6 +912,53 @@ def test_a_place_with_a_window_share_and_no_answer_on_lanes_stops_the_run(change
         w.load_rules(tmp_path / "r.yaml")
 
 
+def _with_way(tlid, osm, rules=None, **row):
+    lot = {**_lot(SOUTH), "TLID": tlid, w.LANES: [_beside(lots=5, osm=osm)]}
+    got, _ = w.run(pd.DataFrame([{**_row(place=CLACK), "TLID": tlid, **row}]), {tlid: lot}, rules or HELD, DESIGNS, _flat(), _stands)
+    return got["colour"][0]
+
+
+def test_a_shops_own_drive_is_no_street_for_the_lot_it_was_read_beside_and_for_no_other(monkeypatch):
+    # 8220 SE Cornwell Ave, beside the drive of the shops at 8864 SE 82nd Ave (FOLLOWUPS 627).
+    assert _with_way("12E28BB12500", "1363166473") == "green"
+    assert _with_way("12E28BB12500", "1") == _with_way("12E28BB99999", "1363166473") == "yellow"
+    # A second look at the same lot, by itself, says the same.
+    rows = [_beside(lots=5, osm="1363166473"), _beside(lots=5, osm="1")]
+    monkeypatch.setattr(w.side_lanes, "load", lambda: {"12E28BB12500": rows, "B": rows})
+    assert w.streets_beside("12E28BB12500", CLACK[0], HELD) == rows[1:] and w.streets_beside("B", CLACK[0], HELD) == rows
+
+
+def test_every_way_let_off_is_still_beside_its_lot_and_its_place_says_so_in_its_own_words():
+    doc, held = yaml.safe_load(w.RULES.read_text(encoding="utf-8"))["no_street"], w.side_lanes.load()
+    for way, row in doc["ways"].items():
+        for tlid in row["lots"]:
+            beside = [x for x in held[tlid] if x["osm"] == way]
+            assert beside and any(HELD.lanes[row["in"]].counts(x) for x in beside), (way, tlid)
+    said = {r["id"] for r in yaml.safe_load((w.ROOT / "flats/config/rulings.yaml").read_text(encoding="utf-8"))}
+    for text in (t for kinds in doc["texts"].values() for t in kinds.values()):
+        if "ruling" in text:
+            assert text["ruling"] in said
+            continue
+        path, _, at = text["cite"].partition("#L")
+        first, _, last = at.partition("-L")
+        lines = (w.ROOT / path).read_text(encoding="utf-8", errors="replace").splitlines()
+        assert _words(text["quote"]) in _words(" ".join(lines[int(first) - 1:int(last or first)]))
+
+
+@pytest.mark.parametrize("change", [
+    lambda d: d["ways"]["461461615"].update(saw=" "),
+    lambda d: d["ways"]["461461615"].update({"is": "alley"}),
+    lambda d: d["ways"]["461461615"].update(lots=[]),
+    lambda d: d["texts"]["or/washington/beaverton"]["parking_aisle"].pop("cite"),
+])
+def test_a_way_let_off_without_its_reason_stops_the_run(change, tmp_path):
+    doc = yaml.safe_load(w.RULES.read_text(encoding="utf-8"))
+    change(doc["no_street"])
+    (tmp_path / "r.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
+    with pytest.raises(ValueError, match="no_street"):
+        w.load_rules(tmp_path / "r.yaml")
+
+
 # --- the words where an approved change fixes it ------------------------------------
 
 
