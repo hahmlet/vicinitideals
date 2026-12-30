@@ -19,6 +19,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 - **Gresham permits:** your test permit's 119 files hold no parking study. From the 29 housing design reviews since 2021, download only the files that could be a parking study, or everything (about 3 GB, one night)? Pick: only the likely ones.
 - **Selling the homes one by one in Portland:** from January 1, fourplexes on commercial and mixed-use land can no longer use the simple route to split into four for-sale lots. They can still be built, and sold as condos. 569 greens are on such land. Add a note and a filter for it? Pick: yes, no colour change.
 - **A driveway to one house beside our building:** does it count as a street, so that our wall facing it needs windows? 166 greens depend on it, such as 6511 SE Queen Rd and 7872 SE Southgate St, Milwaukie. Pick: no, they stay green.
+- **Trim material:** wood or fibre cement? Other kinds, such as PVC, foam or pressed wood, run into limits in some cities. Pick: wood, because the codes name it outright.
 
 ## For you to do, when you like
 
