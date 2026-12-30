@@ -183,3 +183,25 @@ def test_the_lots_that_were_held_by_name_are_reached_by_the_rule(tlid) -> None:
     held = (ROOT / "flats" / "config" / "reader_holds.yaml").read_text(encoding="utf-8")
     assert f'"{tlid}"' not in held
     assert side_roads.beside(tlid, PDX, "R5", "[]")
+
+
+def test_portlands_condominium_drive_is_a_driveway_for_the_windows_and_the_parking(monkeypatch) -> None:
+    rules = wc.load_rules()
+    lane = _lane(lots=6, condo="1S2E12BC  -70000")
+    monkeypatch.setattr(side_lanes, "load", lambda: {"T": [lane]})
+    assert not wc.streets_beside("T", PDX, rules) and not side_roads.beside("T", PDX, "R5", None)
+    # A name, or a line drawn as a road, is a street's all the same; and no other place has said this of a condominium.
+    for more in ({"name": "SE Elm Ln"}, {"class": "residential"}):
+        monkeypatch.setattr(side_lanes, "load", lambda more=more: {"T": [{**lane, **more}]})
+        assert wc.streets_beside("T", PDX, rules) and side_roads.beside("T", PDX, "R5", None)
+    assert [k for k, v in rules.lanes.items() if v.condo_drive] == [PDX]
+    assert all(v.counts(lane) for k, v in rules.lanes.items() if k != PDX and v.from_lots)
+
+
+@pytest.mark.parametrize("bad", [{"is": "street"}, {"quote": ""}, {"ruling": None}])
+def test_a_condominium_row_says_driveway_with_its_words_and_its_ruling(bad) -> None:
+    row = {"from_lots": 2, "ground": "tract", "cite": "a#L1", "quote": "b"}
+    good = {"is": "driveway", "cite": "a#L1", "quote": "b", "ruling": "r"}
+    assert wc._lane("x", {**row, "condominium": good}).condo_drive
+    with pytest.raises(ValueError, match="condominium"):
+        wc._lane("x", {**row, "condominium": {**good, **bad}})

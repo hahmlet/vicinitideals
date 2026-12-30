@@ -14009,10 +14009,39 @@
     the 19 lots they let off. Left a street for doubt: the drives of 1973 SE 122nd Ave, 2904
     SE Hawthorne Blvd, 5409 SW Scholls Ferry Rd, 11700 and 11800 SW Butner Rd, 5820 SW Menlo
     Dr, 9960 and 10020 SW Marjorie Ln and 14600 SW Farmington Rd, which more than one
-    property uses or may use. A condominium's drive also stays a street. FOLLOWUPS 627.
+    property uses or may use. A condominium's drive has its own ruling
+    (2026-12-30-portland-condominium-drive-is-a-driveway-coordinator-call). FOLLOWUPS 627.
   source: coordinator call 2026-12-30 (lane lane-parking-627, FOLLOWUPS 627)
   encoded_in:
     - flats/config/window_rules.yaml
+    - flats/ingest/window_check.py
+- id: 2026-12-30-portland-condominium-drive-is-a-driveway-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {county: multnomah, city: portland}
+  question: >-
+    A condominium's shared drive, on the condominium's common ground, runs along the side of
+    a lot. Is it a street, so that the wall facing it owes a street's windows and the parking
+    must stay behind the building along it?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No: it is a
+    driveway. A street is a right-of-way (33.910/33.910.030.txt#L998), one not given to the
+    public "will be in a tract" (#L838), and a tract is "created and designated as part of a
+    land division" (#L1035). A condominium is no land division, so its common ground is no
+    tract. The city's Permanent Rule on Private Rights-of-Way (2022-01-28,
+    portland.gov/ppd) says the same: such a right-of-way is "created through the land
+    division review process" and gives access "to new lots created with a partition or
+    subdivision". No sentence of either names a condominium.
+  effect: >-
+    Only where the county's records show the common ground (its lot number and its units'),
+    the whole drive stands on it from the street, and only that condominium's units use it.
+    A platted tract, a way with a name or drawn as a road, and a drive any other lot uses
+    stay streets, and so does one whose way to the street the map does not draw. Both the
+    window check and the parking rule read it. FOLLOWUPS 627.
+  source: coordinator call 2026-12-30 (lane lane-parking-627, FOLLOWUPS 627)
+  encoded_in:
+    - flats/config/window_rules.yaml
+    - flats/ingest/side_lanes.py
     - flats/ingest/window_check.py
 - id: 2026-12-30-private-lane-beside-a-lot-coordinator-call
   kind: ruling
