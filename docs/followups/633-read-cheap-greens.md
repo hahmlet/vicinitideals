@@ -12,3 +12,5 @@ Wave 1, 12-30: the cheapest 105, three readers (w1-A, -B, -C). Wrong ones are he
 
 **Part B, 12-30 (35 lots):** 32 right (6 with a false price), 3 unsure: two under wires (637, held), 5275 NE Mason has nine homes approved (a note, 635). Best buys: 4832 SE 60th (empty, $67,125), 10336 SE Raymond, 2614 SE 78th, 15228 NE Halsey, 7104 SE Fir, 14940 SE Mill, 2337 SE 139th, 13835 SE Bush, 4566 SE 104th, 1146 NE 160th; the SW Clarion St lot 1S212BD16100 ($59,208, empty) if the neighbour's pool over the line is settled.
 **Wave 2 (70 lots, w2-A and w2-C):** being read.
+
+**w2-C, 12-30 (35 lots):** 34 right, 1 wrong (2642 SE 103rd, item 638). Permits: 714 NE 157th (six cottages under review), 7909 SE Harney (part of a planned 92-home site). Price too low: 12652 NE Halsey sold 2026-08 for $412,000. Best buys: 5735 NE Alberta, 601 NE 118th, 4400 SE 99th, 603 SE 141st, 3430 SE 157th, 12435 SE Reedway, 12831 NE Wasco, 1821 SE 139th, 1040 Woodlawn (Oregon City), 406 SE 109th.
