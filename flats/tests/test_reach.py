@@ -244,12 +244,14 @@ def test_no_screen_code_reads_a_ledger_field() -> None:
                     continue  # a function of rules/end_door.py, not a place's ledger; the rest of screen.py stays watched
                 seen.setdefault(node.attr, set()).add(rel)
     assert seen.get("crossrefs", set()) == set()
-    assert seen.get("readings", set()) <= {"foundation/rows.py"}  # a soil measure's readings
+    assert seen.get("readings", set()) <= {
+        "foundation/rows.py", "ingest/second_building.py",
+    }  # a soil measure's readings; a lot's own lines read again by window_check.readings (FOLLOWUPS 610)
     assert seen.get("words", set()) <= {
         "foundation/cap.py", "foundation/report.py", "foundation/rows.py", "foundation/__main__.py",
         "geom/institutional.py", "geom/others_way.py", "geom/owner_record.py", "geom/pdx_overlays.py", "geom/pdx_transit.py", "geom/roll.py", "geom/utility_ground.py",
         "ingest/assign.py", "ingest/batch.py", "ingest/door_transit.py", "ingest/institutional.py", "ingest/quadfit.py", "ingest/retail_land.py",
-        "ingest/state_highway.py", "ingest/unscreened.py",
+        "ingest/state_highway.py", "ingest/unscreened.py", "rules/end_door.py",
     }  # each a finding's or a category's own words, none a place's ledger
 
 

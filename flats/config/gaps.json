@@ -1,5 +1,5 @@
 {
-  "digest": "4b9064d037530f368444312fcbe1c6e11de43208e4a249f5fa307b14b63633f0",
+  "digest": "4aa1dd44d92357e4b3c7c1703bb71197a5868d6cd74ee75f405b71376bdb63d3",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -200,7 +200,7 @@
       "gaps": []
     },
     "or/clackamas/happy-valley": {
-      "section_unread": 0,
+      "section_unread": 6,
       "misattributed": [
         {
           "zone": "MURA",
@@ -412,35 +412,11 @@
       "section_unread": 3,
       "misattributed": [
         {
-          "zone": "DMU",
-          "field": "lot_of_record_relief",
-          "claimed": "19.304 19.304.2 19.304.4",
-          "found": "19.501 19.501.1",
-          "quote": "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21",
-          "kind": "heading_other_file"
-        },
-        {
-          "zone": "GMU",
-          "field": "lot_of_record_relief",
-          "claimed": "19.303 19.303.2 19.303.3",
-          "found": "19.501 19.501.1",
-          "quote": "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21",
-          "kind": "heading_other_file"
-        },
-        {
           "zone": "GMU",
           "field": "setback_front_ft [abuts_residential_zone]",
           "claimed": "19.504.4",
           "found": "19.301.4",
           "quote": "or/clackamas/milwaukie/19.301/19.301.4.txt#L99",
-          "kind": "heading_other_file"
-        },
-        {
-          "zone": "NMU",
-          "field": "lot_of_record_relief",
-          "claimed": "19.303 19.303.2 19.303.3",
-          "found": "19.501 19.501.1",
-          "quote": "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21",
           "kind": "heading_other_file"
         },
         {
@@ -457,30 +433,6 @@
           "claimed": "19.504.4 19.504.4 19.303.5",
           "found": "19.301.4",
           "quote": "or/clackamas/milwaukie/19.301/19.301.4.txt#L99",
-          "kind": "heading_other_file"
-        },
-        {
-          "zone": "R-HD",
-          "field": "lot_of_record_relief",
-          "claimed": "19.302 19.302.4",
-          "found": "19.501 19.501.1",
-          "quote": "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21",
-          "kind": "heading_other_file"
-        },
-        {
-          "zone": "R-MD",
-          "field": "lot_of_record_relief",
-          "claimed": "19.301 19.301.4 19.301.2",
-          "found": "19.501 19.501.1",
-          "quote": "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21",
-          "kind": "heading_other_file"
-        },
-        {
-          "zone": "SMU",
-          "field": "lot_of_record_relief",
-          "claimed": "19.303 19.303.2 19.303.3",
-          "found": "19.501 19.501.1",
-          "quote": "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21",
           "kind": "heading_other_file"
         }
       ],

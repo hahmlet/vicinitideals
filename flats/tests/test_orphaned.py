@@ -84,6 +84,11 @@ KNOWN_ASKS_A_FIGURE = "or/washington/_unincorporated/cdc.410.grading-drainage.tx
 #: starts the next (the wrapped-column case below). Nothing was lost.
 KNOWN_WRAPPED_CELL = "or/multnomah/wood-village/tsp.2017.txt#L2167"
 
+#: Clackamas ZDO-294 (the 2027-01-01 text, stored 2026-12-30, FOLLOWUPS 612): Table
+#: 315-5's side setback cells wrap, "an additional five" on one row and "feet of yard
+#: depth shall" on the next. The table's columns side by side; nothing was lost.
+KNOWN_WRAPPED_COLUMN = "or/clackamas/_unincorporated/amended/zdo-294.txt#L2879"
+
 PINNED = [
     KNOWN_TABLE_LEAD_IN,
     KNOWN_ORPHAN,
@@ -91,6 +96,7 @@ PINNED = [
     KNOWN_MISPLACED,
     KNOWN_ASKS_A_FIGURE,
     KNOWN_WRAPPED_CELL,
+    KNOWN_WRAPPED_COLUMN,
 ]
 
 
