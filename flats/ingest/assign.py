@@ -74,6 +74,9 @@ for each lot it cannot colour, why:
 * a GREEN lot with a street of its own whose drive as drawn opens onto **another plat's
   private road** is held YELLOW (:mod:`flats.ingest.plat_road`, FOLLOWUPS 619,
   ``ROAD_OF_ANOTHER_PLAT``);
+* a GREEN lot with a **building over the line** to a lot of the same owner is held YELLOW
+  until a person has looked (:mod:`flats.ingest.building_across`, FOLLOWUPS 632,
+  ``BUILDING_ACROSS_UNREAD``); one home on two lots is a note;
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -940,6 +943,12 @@ def assign(
     both, cars_held = cars.held(both, lot_rows, cars.load(car_trade, car_rules), car_rules)
     say(f"car trades and fuel tanks: {len(cars_held):,} GREEN lots held YELLOW")
 
+    from flats.ingest import building_across
+
+    both, across_held, one_home_lots = building_across.run(both, building_across.load())
+    say(f"a building over the line: {len(across_held):,} GREEN lots held YELLOW until somebody has looked; "
+        f"{len(one_home_lots):,} say one home stands on two lots (a note)")
+
     from flats.ingest import blocked_alley
 
     both, alley_red = blocked_alley.red(both, blocked_alley.load())
@@ -1062,6 +1071,8 @@ def assign(
             "street_upkeep_lots": unkept,
             "public_road_held_lots": public_road_held,
             "plat_road_held_lots": plat_road_held,
+            "building_across_held_lots": across_held,
+            "one_home_two_lots": one_home_lots,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
             "new_lot_lines": new_lots,
@@ -1152,6 +1163,10 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - ROAD_ON_PUBLIC_LAND (held YELLOW, the way in is a public body's or an institution's own road): {len(a['public_road_held_lots']):,}")
     if a.get("plat_road_held_lots"):
         out.append(f"  - ROAD_OF_ANOTHER_PLAT (held YELLOW, the drive as drawn opens onto a private road made for other homes): {len(a['plat_road_held_lots']):,}")
+    if a.get("building_across_held_lots"):
+        out.append(f"  - BUILDING_ACROSS_UNREAD (held YELLOW, a building over the line to a lot of the same owner, nobody has looked): {len(a['building_across_held_lots']):,}")
+    if a.get("one_home_two_lots"):
+        out.append(f"  - ONE_HOME_TWO_LOTS (a note, one home stands on two lots): {len(a['one_home_two_lots']):,}")
     if a.get("car_trade_held_lots"):
         out.append(f"  - GROUND_CLEANUP (held YELLOW, a car trade or fuel tank on a county or state list, or seen): {len(a['car_trade_held_lots']):,}")
     if a.get("state_waiver"):

@@ -3144,6 +3144,8 @@ _REASON_WORDS = {
     "BUILDING_IN_USE": "an office, a church or another working building that is not a shop stands on this lot — buying it means buying them out, and an existing building changes no color",
     "ALLEY_BLOCKED": "the lot must take its cars in from the alley behind, and no car can get through that alley — trees, hedge, lawn or a shed stand in it — so it is red until the alley is opened",
     "ALLEY_SURFACE": "the lot must take its cars in from the alley behind, and on the aerial photos that alley is unpaved, or trees hide it — drive it before buying; this changes no color",
+    "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door, which seems to have the same owner — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
+    "ONE_HOME_TWO_LOTS": "one home stands on this lot and the lot next door, with one owner — you would buy both, so the price per home counts both; this changes no color",
     "COUNTY_DRIVE_WIDTH": "the plan's driveway is the 12 ft the county asks of a house, and one county drawing shows 20 ft for a private drive serving four homes — state law holds four homes to the house's standard, so this changes no color",
     "READER_HOLD": "a person read this lot's plan before it went live and found something the screen had missed or could not settle — it is held yellow until that is fixed or answered, or for good where the owner has ruled it yellow",
     "PLAN_NEEDS_UNPROVEN_GROUND": "the map draws this lot larger than the county's own records or tax map show it, and the plan needs that extra ground, which nobody has shown is the lot's — it is held yellow until the deed or the plat settles where the lot ends",
@@ -4006,7 +4008,9 @@ def _flag_rows(
             what = f"A person read this lot's plan and held it: {flats_plain.held_because(f['source'])}"
             if cite:
                 cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
-        if code in (_UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_PRIVATE_ROAD_FLAGS, *_STREET_UPKEEP_FLAGS) and f.get("source"):
+        if code in (
+            _UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_PRIVATE_ROAD_FLAGS, *_STREET_UPKEEP_FLAGS, *_ACROSS_FLAGS,
+        ) and f.get("source"):
             said = str(f["source"])
             what = said[:1].upper() + said[1:]
         if code == _OUTLINE_CHANGED_FLAG and f.get("source"):
@@ -4953,6 +4957,8 @@ _UNPROVEN_GROUND_FLAG = "PLAN-ON-UNPROVEN-GROUND"
 _NEW_LOT_FLAG = "NEW-LOT-STREET-LINE"
 #: FOLLOWUPS 619: each says in the lot's own words which road it is and whose.
 _PRIVATE_ROAD_FLAGS = ("ACCESS-ROAD-PUBLIC-LAND", "ACCESS-ROAD-OTHER-PLAT")
+#: FOLLOWUPS 632: each names the lot next door the building stands on too.
+_ACROSS_FLAGS = ("BUILDING-ACROSS-UNREAD", "ONE-HOME-TWO-LOTS")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
 #: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
 _STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")

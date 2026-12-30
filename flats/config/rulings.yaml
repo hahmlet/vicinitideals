@@ -14128,13 +14128,21 @@
     COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No: YELLOW. The
     lot cannot be cleared or sold alone. An existing building wholly on its own lot still
     leaves the lot GREEN (2026-10-14-existing-buildings-stay-green). A shed over the line is
-    no building across it: the lot stays GREEN.
+    no building across it: the lot stays GREEN. Nor does one home standing on two lots of
+    one owner hold the lot: both are bought together and clearing the home clears both, so
+    it keeps its colour with a note, and its price per home counts both lots.
   effect: >-
-    Held by name in reader_holds.yaml as people read them off the aerial; no rule finds
-    them yet. It holds wherever our own building is drawn on the lot. FOLLOWUPS 632.
+    Held by name in reader_holds.yaml as people read them off the aerial. It holds wherever
+    our own building is drawn on the lot. scripts/flats_building_across.py finds new pairs
+    (one owner, 2 ft or more into both lots, by the building map), and a GREEN lot in one is
+    held YELLOW until a person has read it. 15 lots carry the one-home note, among them the
+    side lot of 4775 SE Stark St, $68,250 a home alone and about $548,000 with the house's lot.
+    FOLLOWUPS 632.
   source: coordinator call 2026-12-30 (lane rel42, FOLLOWUPS 632)
   encoded_in:
     - flats/config/reader_holds.yaml
+    - flats/config/building_across.csv
+    - flats/ingest/building_across.py
 - id: 2026-12-30-portland-condominium-drive-is-a-driveway-coordinator-call
   kind: ruling
   date: 2026-12-30

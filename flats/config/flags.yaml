@@ -6287,6 +6287,38 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [ALLEY_SURFACE]
+  # FOLLOWUPS 632: both raised by flats.ingest.building_across at assign, on a GREEN lot.
+  BUILDING-ACROSS-UNREAD:
+    description: "The building map draws a building over the line between this lot and one next door that appears to have the same owner, and nobody has looked at the photo yet. Coordinator 2026-12-30 (rulings.yaml 2026-12-30-building-across-the-lot-line-yellow-coordinator-call): such a lot cannot be cleared or sold alone, so it is held until somebody has"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person looks at the lot on the aerial and sets its row in building_across.csv"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [BUILDING_ACROSS_UNREAD]
+  # A note, never a colour.
+  ONE-HOME-TWO-LOTS:
+    description: "One home stands on this lot and the lot next door, with one owner: both are bought together, and the price per home counts both"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Buy both lots, and clear the home from both"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [ONE_HOME_TWO_LOTS]
   # FOLLOWUPS 350: raised by flats.ingest.county_drive at assign, on a GREEN lot. A note, never a colour.
   COUNTY-DRIVE-WIDTH:
     description: "The plan's drive is the width the county asks of a house (12 ft); a county drawing shows 20 ft for a private drive serving four homes or more. State law holds four homes to the house's standard"
