@@ -69,6 +69,19 @@ def test_the_lane_and_the_court_speak_where_no_drive_is_drawn() -> None:
     assert pr.why(BOTH, LOT, _drawn(None, court=EAST_DRIVE), _on())
 
 
+def test_a_lane_drawn_short_of_the_street_is_followed_on_to_it() -> None:
+    """13032 SE Ramona St: the lane stops at the front yard, 10 ft off the street, and the
+    court is as near the school's drive. Read by touch alone, neither line was met and a lot
+    whose lane runs out to the school's drive passed."""
+    court = [[50, 50], [90, 50], [90, 80], [50, 80], [50, 50]]
+    north = _drawn(None, court=court, lane=[[60, 80], [80, 80], [80, 90], [60, 90], [60, 80]])
+    east = _drawn(None, court=[[40, 40], [80, 40], [80, 85], [40, 85], [40, 40]], lane=[[80, 45], [88, 45], [88, 65], [80, 65], [80, 45]])
+    assert pr.why(BOTH, LOT, north, _on("public_school")) is None
+    assert "driveway as drawn" in (pr.why(BOTH, LOT, east, _on("public_school")) or "")
+    # A court alone: the nearer line.
+    assert pr.why(BOTH, LOT, _drawn(None, court=[[40, 40], [92, 40], [92, 70], [40, 70], [40, 40]]), _on())
+
+
 def test_a_road_that_serves_private_lots_keeps_its_assumed_right() -> None:
     """Steph 2026-12-05, "Assume the right exists": the eight GREENs on association roads stay."""
     assert not {"association", "private"} & set(pr.OWNERS)

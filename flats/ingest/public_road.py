@@ -140,22 +140,31 @@ def on_public_land(line: Any, tlid: str, on: Roads) -> tuple[str, str] | None:
     return (on.names[i], best[1]) if best[0] >= min(ON_FT, beside.length / 2) and best[1] else None
 
 
-def _leaves_over(drawing: Any, lines: Sequence[Any]) -> int | None:
-    """Which of the street ``lines`` the drawn cars come in over: the drive's meeting with
-    one, else the lane's, else the court's. None where nothing drawn meets one."""
-    from shapely import make_valid
-    from shapely.geometry import Polygon
+def leaves_over(drawing: Any, lines: Sequence[Any]) -> int | None:
+    """Which of the street ``lines`` the drawn cars come in over. The drive's meeting with
+    one, else the lane's, else the court's. A lane is often drawn only as far as the front
+    yard, 10 to 20 ft short of the street: there, the line straight on from the court
+    through it, else the nearest. None where nothing is drawn for a car."""
+    from shapely.geometry import Point
+
+    from flats.ingest.street_paved import _onward, _shape
 
     plan = json.loads(drawing) if isinstance(drawing, str) and drawing else {}
-    for part in ("drive", "lane", "court"):
-        ring = plan.get(part)
-        if not ring or len(ring) < 4:
-            continue
-        room = make_valid(Polygon([p[:2] for p in ring])).buffer(TOUCH_FT)
+    parts = [g for k in ("drive", "lane", "court") if (g := _shape(plan.get(k))) is not None]
+    if not parts or not lines:
+        return None
+    for part in parts:
+        room = part.buffer(TOUCH_FT)
         met = [room.intersection(line).length for line in lines]
-        if met and max(met) >= ALONG_FT:
+        if max(met) >= ALONG_FT:
             return met.index(max(met))
-    return None
+    if len(parts) > 1 and (way := _onward(parts[-1], parts[0])) is not None:
+        start = Point(way.coords[0])
+        ahead = [(way.intersection(line).distance(start), n) for n, line in enumerate(lines) if way.intersects(line)]
+        if ahead:
+            return min(ahead)[1]
+    far = [line.distance(parts[0]) for line in lines]
+    return far.index(min(far))
 
 
 def why(row: Mapping[str, Any], tlid: str, drawing: Any, on: Roads) -> str | None:
@@ -180,7 +189,7 @@ def why(row: Mapping[str, Any], tlid: str, drawing: Any, on: Roads) -> str | Non
         name, kind = next(f for f in found if f)
         said = "The only street this lot has is"
     else:
-        at = _leaves_over(drawing, lines)
+        at = leaves_over(drawing, lines)
         if at is None or (hit := found[at]) is None:
             return None
         name, kind = hit
