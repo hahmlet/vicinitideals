@@ -3134,7 +3134,7 @@ _REASON_WORDS = {
     "OWNER_NOT_PRIVATE": "the region's tax records show a homeowners' association or a public body owns this lot — it may be common land, public land nobody sells, or a public building still in use, and nothing we read settles which, so it is held yellow for a person to look at",
     "INSTITUTION_OWNS_LOT": "the region's tax records show a school, college, hospital, utility or railroad owns this lot, and the county's roll does not show it is an ordinary house or bare lot the owner pays tax on — it may be part of a campus or a working site, so it is held yellow for a person to look at",
     "RETAIL_LAND": "this lot is, or may be, ground a working shop uses — a big store, a shop's car park, a business we could not name, or ground the map draws as shops and nobody has looked at yet — so it is held yellow; a shopping center is red",
-    "GROUND_CLEANUP": "a car business (or a dry cleaner) is or was on this lot — the ground may be contaminated and need cleaning up, so it is held yellow",
+    "GROUND_CLEANUP": "a car business, fuel station or dry cleaner is, was or may have been on this lot — the ground may be contaminated and need cleaning up, so it is held yellow",
     "SHOP_VALUE_IN_BUSINESS": "a shop or other business works on this lot, and its value is in the building and the business rather than the land, or the county has no figures to say — held yellow",
     "SHOP_BUYOUT": "a working shop stands on this lot, so buying it means buying the shop out — the county puts most of the value in the land, so this changes no color",
     "SHOP_BELOW_HOMES": "a shop works in the apartment building on this lot — the building is mainly homes, and an existing building changes no color",

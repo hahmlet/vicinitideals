@@ -461,6 +461,34 @@ def test_a_green_on_a_shops_ground_goes_out_yellow(world, tmp_path):
         assign(world["normalized"], world["bridge"], world["out"], retail_land=tmp_path / "none")
 
 
+def test_a_green_the_county_or_the_state_lists_for_cars_goes_out_yellow(world, tmp_path):
+    """FOLLOWUPS 621: a former car lot stood GREEN because only its shop had been looked at.
+    The address comes off the lot table; without the lists nothing goes out."""
+    shapely = pytest.importorskip("shapely")
+    from flats.ingest import car_trade, retail_land
+
+    lots = pd.read_parquet(world["normalized"] / "lots.parquet")
+    lots["wkb"] = [shapely.to_wkb(shapely.box(0, 0, 100, 100))] * len(lots)
+    ours = lots["tlid"].astype(str).str.rstrip() == MEASURED
+    lots["site_address"], lots["site_zip"] = None, "97202"
+    lots.loc[ours, "site_address"] = "100 SE HILL ST"
+    lots.to_parquet(world["normalized"] / "lots.parquet", index=False)
+    assert assign(world["normalized"], world["bridge"], world["out"])["assign"]["car_trade_held_lots"] == []
+
+    lists = tmp_path / "cars"
+    lists.mkdir()
+    pd.DataFrame([], columns=list(car_trade.CODE_COLUMNS)).to_parquet(lists / car_trade.CODES)
+    tank = {"facility": "7", "address": "100 SE HILL ST", "city": "PORTLAND", "zip": "97202", "tanks": 1, "home": False, "x": None, "y": None}
+    pd.DataFrame([tank]).to_parquet(lists / car_trade.TANKS)
+    meta = assign(world["normalized"], world["bridge"], world["out"], car_trade=lists)
+    rows = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+    assert meta["assign"]["car_trade_held_lots"] == [MEASURED]
+    assert "green" not in set(rows["colour"]) and any(retail_land.CLEANUP in r for r in rows["reasons"])
+    assert "a car trade or fuel tank" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+    with pytest.raises(SystemExit, match="no lot was checked for a car trade"):
+        assign(world["normalized"], world["bridge"], world["out"], car_trade=tmp_path / "none")
+
+
 def test_a_lot_on_a_blocked_alley_goes_out_red(world, monkeypatch):
     """FOLLOWUPS 545: Steph, 2026-12-27, "Red"."""
     from flats.ingest import blocked_alley
