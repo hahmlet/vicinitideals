@@ -81,6 +81,24 @@ def test_the_upkeep_list_alone_settles_nothing() -> None:
     assert _surfaces(far, listed=[off]).ahead(0, 0, front, [LineString([(-100, 15), (100, 15)])]) == ""
 
 
+def test_a_street_whose_pavement_stops_short_of_its_line_is_unsettled_there_alone() -> None:
+    """SE 84th Ave at SE Clay St: on record as paved, 32 ft, and bare ground at the end of the map's line."""
+    far = LineString([(900, 0), (900, 300)])
+    held = ss.Surfaces(np.asarray([far], dtype=object), np.asarray([ss.GRAVEL], dtype=object),
+                       part=np.asarray([LineString([(0, 260), (0, 300)])], dtype=object))
+    beside = ss.Beside.of(StreetEdges.build(widths=[(LANE, 32.0)]), held)
+    at = np.asarray([0.0, 150.0, 250.0, 260.0, 280.0, 300.0])
+    assert beside.at(LANE, at).tolist() == ["", "", "", ss.UNSURE, ss.UNSURE, ss.UNSURE]
+    assert set(beside.at(LineString([(-200, 280), (200, 280)]), at)) == {""}  # a cross street
+    # And as stored, along the street map's own line there.
+    line = LineString([(7669683.3, 679355.3), (7669681.4, 679277), (7669693.6, 679251.7)])
+    said = ss.Beside.of(StreetEdges.build(widths=[(line, 32.0)])).at(line, fire_roads._stations(line))
+    assert said.tolist() == [""] * (len(said) - 2) + [ss.UNSURE] * 2
+    with ss.PART_PATH.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == len(ss.load().part) and all(r["street"] and "aerial" in r["why"] for r in rows)
+
+
 def test_a_street_seen_paved_is_on_neither_record() -> None:
     said = ss.read()
     held = ss.load()

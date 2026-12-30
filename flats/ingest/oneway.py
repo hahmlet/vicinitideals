@@ -140,6 +140,10 @@ GROUPS: tuple[Group, ...] = (
             # Hands that to the hose's searches (hose_yard.Yard): which spots they refuse, so which spot a
             # plan is stood at. A plan RED there may be read again with the spots allowed (hose_passed_over).
             "ingest/quadfit.py:fire_checked",
+            # Reads the street to leave a line held at the front alone out of the caps' loose search (577), so
+            # that search answers "front" as it does "none". Its other searches read ``court_behind_lines``: a line
+            # held only takes layouts away.
+            "ingest/quadfit.py:_cap_streets",
         }),
         tightens=_court_tightens,
         why="holding the parking court behind the front building line only adds a hold and moves where a plan "

@@ -116,6 +116,41 @@ def test_a_neighbours_ground_between_the_court_and_the_street_proves_nothing(pla
     assert _drive(plan(lot=lot)) is None
 
 
+def _curved(deep: float, x: float = 0.0) -> shapely.Polygon:
+    """The lot with its side street edge, x = 0, bowed ``deep`` ft into it."""
+    arc = [(x + deep * (1 - ((y - 75.0) / 75.0) ** 2), y) for y in range(150, -1, -10)]
+    return shapely.Polygon([(100, 0), (100, 150), *arc])
+
+
+@pytest.mark.parametrize("deep", [0.8, 1.4])
+def test_a_drive_out_over_a_curved_street_edge_is_proven(plan, deep) -> None:
+    """FOLLOWUPS 584, 1N2E23DC  -11600 and 20 more: the street line is drawn
+    straight and the lot's own edge bows in short of it, so the last foot of
+    every drive read as off the lot."""
+    drive = _drive(plan(lot=_curved(deep)))
+    assert drive is not None and drive.bounds[0] == 0.0
+    # The ground it is given is the street's, between the two lines alone.
+    site = sd.Site(plan(lot=_curved(deep)))
+    given = site.ground.difference(_curved(deep))
+    assert given.area > 50.0 and given.bounds[0] >= -0.02 and given.bounds[2] <= deep + 0.02
+    assert sd.Site(plan()).ground.equals(LOT)
+
+
+def test_a_bow_gives_a_drive_none_of_a_neighbours_ground(plan) -> None:
+    """The bow is the crossed street line's alone: another line bowing in as
+    much is a neighbour's, and more than a traced line can stray is not a bow."""
+    assert _drive(plan(lot=_curved(2.5))) is None
+    # The rear line bows in 1.4 ft; nothing past it is the drive's.
+    rear = shapely.Polygon([(0, 0), (100, 0), (100, 150), (50, 148.6), (0, 150)])
+    assert sd.Site(plan(lot=rear)).ground.equals(rear)
+    # Nor past the front line, which the code does not let this drive cross.
+    front = shapely.Polygon([(0, 0), (50, 1.4), (100, 0), (100, 150), (0, 150)])
+    assert sd.Site(plan(lot=front)).ground.equals(front)
+    assert not sd.Site(plan(lot=front, access="any")).named <= {WEST}
+    # A neighbour's strip between the court and the street still stops it.
+    assert _drive(plan(lot=_curved(1.4).difference(shapely.box(3, 60, 5, 120)))) is None
+
+
 def test_overlay_ground_in_the_way_proves_nothing(plan) -> None:
     strip = shapely.box(3, 0, 7, 150)
     assert _drive(plan(carve=strip)) is None

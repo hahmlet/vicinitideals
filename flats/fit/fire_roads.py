@@ -95,7 +95,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import substring
 
 from flats.fit import narrow_paving
-from flats.geom import street_surface
+from flats.geom import private_lanes, street_surface
 from flats.geom.curbs import StreetEdges
 
 #: The register of fire-road lengths and the long-dead-end switch.
@@ -458,7 +458,8 @@ def _room_to_turn(
     fabric does not close the end (no lot of any kind ahead within
     :data:`CLOSED_AHEAD_FT`: the edge of the map, open land) or the end
     stands on a private lot (a private road on a tract): the fabric says
-    nothing, and the road keeps the reading it had.
+    nothing, and the road keeps the reading it had, unless an aerial was
+    looked at (:class:`flats.geom.private_lanes.Ends`, FOLLOWUPS 587).
     """
     coords = np.asarray(road.coords)[:, :2]
     end = coords[0]
@@ -562,11 +563,12 @@ def build(
     paved_ft: float = MIN_WIDTH_FT,
     thin: StreetEdges | None = None,
     rough: street_surface.Beside | None = None,
+    ends: private_lanes.Ends | None = None,
 ) -> list[Piece]:
     """:func:`build_all` for one dead-end length."""
     return build_all(
         lines, kinds, links, fabric, private, lengths=(dead_end_ft,), release=release, row_ft=row_ft,
-        edges=edges, paved_ft=paved_ft, thin=thin, rough=rough,
+        edges=edges, paved_ft=paved_ft, thin=thin, rough=rough, ends=ends,
     )[dead_end_ft]
 
 
@@ -584,6 +586,7 @@ def build_all(
     paved_ft: float = MIN_WIDTH_FT,
     thin: StreetEdges | None = None,
     rough: street_surface.Beside | None = None,
+    ends: private_lanes.Ends | None = None,
 ) -> dict[float, list[Piece]]:
     """The truck roads ``lines`` (their RLIS TYPE in ``kinds``) in pieces,
     each standing or walked, for each dead-end length in ``lengths`` (the
@@ -613,7 +616,12 @@ def build_all(
 
     ``rough`` (:class:`flats.geom.street_surface.Beside`) says which streets
     the city's record calls gravel or impassable: :data:`GRAVEL` and
-    :data:`GRAVEL_UNSURE`. None says none."""
+    :data:`GRAVEL_UNSURE`. None says none.
+
+    ``ends`` (:class:`flats.geom.private_lanes.Ends`) says what an aerial shows
+    at the dead ends on private lots, where the fabric says nothing
+    (:data:`SILENT`). None: they keep the reading they had."""
+    looked = ends
     lots = np.asarray([g for g, p in zip(fabric, private) if p], dtype=object)
     tree = shapely.STRtree(lots)
     every = shapely.STRtree(np.asarray(list(fabric), dtype=object))
@@ -793,6 +801,8 @@ def build_all(
                 )
             )
             room = NO_ROOM if leaf in cut_nodes else _room_to_turn(road, tree, lots, every)
+            if room == SILENT and looked is not None and looked.at(road.coords[0]) == private_lanes.NONE:
+                room = NO_ROOM
             if room not in (ROOM, SILENT):
                 found.append((chain, length, room))
         return found

@@ -152,12 +152,16 @@ class Behind:
     shares the grounds and what is drawn on them, which say all they rest on,
     and never the answers."""
 
-    __slots__ = ("_answers", "_drawn", "_grounds", "_hose", "_held", "_ones", "_outlines", "_parts", "_root", "asked")
+    __slots__ = ("_answers", "_drawn", "_grounds", "_hose", "_held", "_ones", "_outlines", "_parts", "_root", "asked", "looks")
 
     def __init__(self, root: Behind | None = None) -> None:
         self._root = root or self
         #: How many questions the lot's searches were asked so far.
         self.asked = 0
+        #: Whether a lower floor may open what a search that screens the lot
+        #: again found, by what it looked at: :mod:`flats.ingest.lane_in_line`'s.
+        #: The one thing here that answers do rest on.
+        self.looks: dict[Hashable, bool] = {} if root is None else root.looks
         self._answers: dict[str, OrderedDict[Hashable, Any]] = {}
         self._ones: list[Itself] = []
         self._parts: dict[Hashable, Behind] = {}

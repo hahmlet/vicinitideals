@@ -57,6 +57,14 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.pool import NullPool
 
+# Before the app reads its settings: no test may look up the compose network's
+# `redis` host. Outside Docker the name does not exist, and a slow DNS answer cost
+# ~10 s per write request (daily CI 2026-12-29: 2h27 instead of 38 min, one test
+# past its 120 s limit). A closed local port fails the same way, at once.
+_NO_REDIS = "redis://127.0.0.1:1/0"
+for _name in ("REDIS_URL", "CELERY_BROKER_URL", "CELERY_RESULT_BACKEND"):
+    os.environ[_name] = _NO_REDIS
+
 from flats.tests import corpus_memo
 
 # Before the app: its routers import the FLATS ledgers by name.
@@ -93,6 +101,13 @@ def _census_remembered():
     """The FLATS pages' tests read the shipped corpus; see flats/tests/corpus_memo.py."""
     with corpus_memo.census_remembered():
         yield
+
+
+@pytest.fixture(autouse=True)
+def _rate_limiter_has_no_redis(monkeypatch):
+    """The limiter's own "tried and failed" state: it allows every request, no dialling."""
+    monkeypatch.setattr("app.api.rate_limit._client", False)
+
 
 # ---------------------------------------------------------------------------
 # Test database URL — connects to dedicated test Postgres container on VM 114.

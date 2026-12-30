@@ -1736,6 +1736,8 @@ def _court_across(
         # Whole feet, up (:func:`flats.score.turns.insets`).
         beside = lane + (_number(rules, "driveway_walkway_ft") or 0.0) if lane else 0.0
         inset = float(math.ceil(lane_inset_ft(rules, beside, corner=corner) - 1e-6))
+        if getattr(rules, "turn_as_level", False):
+            inset = 0.0  # read as if level, for a plan never GREEN (FOLLOWUPS 575)
         shape = Shape(stalls, bare, deep, aisle, lane, gap if lane else 0.0, inset)
         if two:
             shape = _two_rows.TwoShape(far, near, bare, deep, aisle, lane, gap)
@@ -2049,6 +2051,10 @@ def side_courts(
         # FOLLOWUPS 225, as :func:`court_across` reads it.
         tried = set(map(tuple, design.stairs.fixes_tried))
         offered = tuple(f for f in offered if tuple(f) not in tried)
+    if design.stairs is not None and design.stairs.by_wall:
+        # Asked for its ground past the row: only a dead end leaves any
+        # (FOLLOWUPS 585).
+        offered = tuple(f for f in offered if f.dead_end_ft > 0)
     turns = None if isinstance(found, Unsearched) else bool(offered)
     lane = drive_width(rules, parking.lane_width_ft)
     ahead = back + (_yard(rules, "setback_front_ft") or 0.0)

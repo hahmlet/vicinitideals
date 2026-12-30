@@ -1199,3 +1199,12 @@ def test_a_new_worker_says_what_it_holds(monkeypatch):
     ray.get = lambda ref: (None, dict(STAMP), 9.0, "n1", 1.02)
     [ev] = backend.events(0.0)
     assert (ev.kind, ev.rss, ev.free_gb) == ("ready", 1.02, 9.0)
+
+
+def test_a_shared_slot_is_never_asked_for_the_second_building(capsys) -> None:
+    """A shared slot starts without the second building's own start: it would answer with the colour."""
+    from flats.ingest import quadfit
+
+    with pytest.raises(SystemExit):
+        quadfit.main(["--second-building", "--pool-share", "--tlid", "1S1E01AA00100"])
+    assert "cannot be asked together" in capsys.readouterr().err

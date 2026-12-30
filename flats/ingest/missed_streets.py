@@ -44,10 +44,19 @@ use is known, so it is no doubt and no alley, and no car comes in over it. Where
 the city's code calls a way for walkers a street (:data:`PATH_AS`), the lot is
 screened with the line a street line for its yards and without it, and is GREEN
 with a note where both are; elsewhere the line stays an ordinary one (Steph
-2026-12-28, :data:`PATH_RULING`). Ground that is
+2026-12-28, :data:`PATH_RULING`). ``strip`` is any such ground with another
+owner's thin parcel between it and the lot, a city's reserve strip across a
+street's end (1S2E15AB  -01600, FOLLOWUPS 591): the lot does not touch that
+street, so the map's own lines are the lot's and the line is read as a street's
+only as the second reading, as every strip is (:mod:`flats.ingest.strip_lines`,
+whose words and plan it takes). A lot beside such a strip and beside other missed
+ground as well is marked with the other's kind: it has three readings, and is
+screened in none. Ground that is
 a railroad's, a freeway's or a trail's, or a piece of somebody's parcel the lot
 file dropped, is no kind at all: the line stays the ordinary lot line s4 made
-it. Where the records settle none of these it is ``unbuilt``. A lot any kind
+it. Where the records settle none of these it is ``unbuilt``. An ``alley`` or an
+``either`` that exists only on the map, no car able to use it, is left out for the
+lots :mod:`flats.ingest.map_only_alley` lists (FOLLOWUPS 593). A lot any kind
 takes out of GREEN says so in its reasons.
 
     python -m flats.ingest.missed_streets --s4 s4_lots.parquet --found found.csv \\
@@ -64,6 +73,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from flats.ingest import map_only_alley
+
 CONFIG = Path(__file__).resolve().parents[1] / "config"
 PATH = CONFIG / "missed_streets.jsonl"
 SWITCH = CONFIG / "missed_streets.yaml"
@@ -74,6 +85,7 @@ JOG = "jog"
 ALLEY = "alley"
 EITHER = "either"
 FOOTPATH = "path"
+STRIP = "strip"
 #: :data:`SWITCH`'s answers for ``unbuilt`` ground: read both ways as a street
 #: is (Steph's rule), or no street at all (its lots are then screened on s4's lines alone).
 BOTH = "yellow"
@@ -95,10 +107,11 @@ DOUBTS = {
     FOOTPATH: "a public footpath runs along another of the lot's lines: nobody drives in off it, but the city's code calls "
     "a way for walkers a street, so the yards of a street are owed there",
     JOG: "the lot's own street runs along one more of its lines than its map lines show",
+    STRIP: "another owner's strip lies between the lot and a street, and whether the lot fronts that street is not settled",
 }
 #: Which kind a lot with several is filed under, first come first: the ones that
 #: hold a plan (:data:`HOLDS_ACCESS`) before any other.
-ORDER = (EITHER, ALLEY, STREET, UNBUILT, FOOTPATH, JOG)
+ORDER = (EITHER, ALLEY, STREET, UNBUILT, FOOTPATH, JOG, STRIP)
 #: The kinds that may be an alley, so no plan is GREEN beside one where the code
 #: sends a lot on an alley to it for all its access.
 HOLDS_ACCESS = frozenset({ALLEY, EITHER})
@@ -112,6 +125,7 @@ UNBUILT_RULING = "rulings.yaml 2026-12-24-unbuilt-street-strip-is-a-street"
 #: ... and one that any other kind took out of it.
 MISSED_FLAG = "ACCESS-STREET-MISSED"
 MISSED_REASON = "STREET_MISSED_COUNTED"
+STRIP_RULING = "rulings.yaml 2026-12-23-strip-between-lot-and-street"
 KINDS_RULING = "rulings.yaml 2026-12-25-what-is-no-unbuilt-street-coordinator-call"
 PATH_RULING = "rulings.yaml 2026-12-28-footpath-is-nothing"
 #: What a GREEN beside a footpath says (:func:`noted`): a note, no colour.
@@ -139,7 +153,7 @@ def flagged(s: Any, kind: str = UNBUILT) -> Any:
     else:
         code, reason, source = MISSED_FLAG, MISSED_REASON, (
             f"{DOUBTS[kind]}; GREEN on the map's lines alone -- "
-            f"{RULING if kind == STREET else PATH_RULING if kind == FOOTPATH else KINDS_RULING}"
+            f"{ {STREET: RULING, FOOTPATH: PATH_RULING, STRIP: STRIP_RULING}.get(kind, KINDS_RULING)}"
         )
     flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=source)
 
@@ -208,28 +222,36 @@ def _held(path: Path, unbuilt: str) -> Mapping[str, Mapping[str, Any]]:
                 continue
             if got["kind"] == FOOTPATH and paths_as().get(got.get("place", "")) == IGNORE:
                 continue
+            if map_only_alley.set_aside(got):
+                continue
             out[got["tlid"]] = {"was": None, "columns": None, **got}
     return out
 
 
 def load(path: Path = PATH, unbuilt: str | None = None) -> Mapping[str, Mapping[str, Any]]:
     """TLID (as s4 spells it) -> ``{kind, was, columns}``, the lots
-    :data:`SWITCH` leaves out left out."""
+    :data:`SWITCH` and :mod:`flats.ingest.map_only_alley` leave out left out."""
     return _held(path, unbuilt_as() if unbuilt is None else unbuilt)
 
 
 def build(old: Any, found: Mapping[str, str], new: Any) -> list[dict[str, Any]]:
     """The file's rows: every lot of ``found`` (TLID -> kind), with its reading
     where ``new`` (s4's subset file) holds one whose lines differ from
-    ``old``'s, else its mark."""
+    ``old``'s, else its mark. A lot of another kind with a :data:`STRIP` line as
+    well gets a mark alone: neither of two readings has the one line and not the
+    other."""
     from flats.ingest.strip_lines import COLUMNS, _records, lines_key
 
     was = {r["TLID"]: r for r in _records(old)}
     rows = []
     read = {r["TLID"]: r for r in _records(new)}
+    behind = {t for t, g in zip(new["TLID"], new["open_ground_json"]) if STRIP in (json.loads(g or "[]") or [])} \
+        if "open_ground_json" in new.columns else set()
     for tlid, kind in sorted(found.items()):
         row: dict[str, Any] = {"tlid": tlid, "kind": kind}
         got, before = read.get(tlid), was.get(tlid)
+        if kind != STRIP and tlid in behind:
+            got = None
         if got is not None and before is not None and got["edges_json"] != before["edges_json"] and got["tier"] != "D":
             row["was"] = lines_key(before["edges_json"])
             row["columns"] = {c: got[c] for c in COLUMNS if c in got and got[c] != before.get(c)}

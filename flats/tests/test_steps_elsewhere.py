@@ -409,3 +409,60 @@ def test_a_listing_whose_sampled_spots_all_fail_is_left_there(corpus, policies, 
     s = dataclasses.replace(s, design=s.design.reserving(StairRoom(flank_ft=4.0)))
     got, asked = search()
     assert got is s and len(asked) > se.SAMPLED
+
+
+# --- parking beside the building (FOLLOWUPS 585) ---------------------------------
+
+
+def _beside(s, fix=(2.0, 0.0, 0.0)):
+    return dataclasses.replace(s, fit=dataclasses.replace(s.fit, beside=True, court_fix=fix))
+
+
+def test_a_spot_whose_steps_clear_and_whose_drive_is_unproven_is_a_look(corpus, policies, monkeypatch) -> None:  # noqa: F811
+    """1S3E01DC  -00800: three feet over its steps clear, and no drive is
+    proven there or anywhere else, so no spot was listed and it read RED."""
+    s, good = _plan(corpus, policies, court=AHEAD), _plan(corpus, policies)
+    monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
+    first = repr(s.drawing["court"])
+
+    def doors(at):
+        return {"state": caps.RED if repr(at.drawing["court"]) == first else caps.FITS}
+
+    found = _search([good], [])
+    monkeypatch.setattr(wall_openings, "stood_elsewhere",
+                        lambda *a, way_in=None, **k: None if way_in is None else found(*a, **k))
+    lot = de.asked(s.lot, _by(steps=_steps(doors=doors)))
+    beside = _beside(s)
+    assert se.spot_checked(beside, lot, object(), object(), **HOW).drawing is good.drawing
+    # The same plan met again: there first, asked for the same way.
+    assert lot.drive_try.steps.found and se.spot_checked(beside, lot, object(), object(), **HOW).drawing is good.drawing
+    # Parking behind the building is moved by its proven drive alone, as before.
+    lot = de.asked(s.lot, _by(steps=_steps(doors=doors)))
+    assert se.spot_checked(s, lot, object(), object(), **HOW) is s
+
+
+def test_every_other_car_park_is_looked_for_where_no_spot_of_the_first_clears(corpus, policies, sound) -> None:  # noqa: F811
+    offered = ((1.0, 0.0, 0.0), (2.0, 0.0, 0.0), (0.0, 0.5, 0.0), (0.0, 0.0, 5.0))
+    first = _beside(_red(_plan(corpus, policies, lane_x=10, court=AHEAD), fc.CHECK))
+    good, asked = _plan(corpus, policies), []
+
+    def opened(first, clears):
+        asked.clear()
+
+        def run(here, design):
+            asked.append(() if design.stairs is None else design.stairs.fixes_tried)
+            return good if asked[-1] == clears else _red(good, fc.CHECK)
+
+        return se.opened(
+            first.lot, [first], by=_by(), steps=_steps, run=run, fronts=lambda x: (),
+            fronting=lambda w: contextlib.nullcontext(), courts=lambda s: offered,
+        )[0]
+
+    got = opened(first, offered[:3])
+    assert got.signed.colour is GREEN and got.foundation[se.KEY]["fixes_tried"] == [list(f) for f in offered[:3]]
+    assert asked[-2:] == [offered[:2], offered[:3]] and set(asked[:-2]) == {()}
+    assert opened(first, ()).foundation[se.KEY]["colour"] == "green" and asked == [()]
+    assert opened(first, None) is first and asked[-1] == offered[:3]
+    # The row behind the building is not asked.
+    behind = dataclasses.replace(first, fit=dataclasses.replace(first.fit, beside=False))
+    assert opened(behind, offered[:3]) is behind

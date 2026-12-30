@@ -64,6 +64,7 @@ from app.models.flats import (
     FlatsLotBest,
     FlatsLot,
     FlatsLotChurch,
+    FlatsLotFlag,
     FlatsLotMark,
     FlatsLotOccupancy,
     FlatsLotSoil,
@@ -71,6 +72,7 @@ from app.models.flats import (
     FlatsSoilMapUnit,
     FlatsLotPrice,
     FlatsLotResult,
+    FlatsLotHomes,
     FlatsLotVacant,
     FlatsLotWorksAs,
     FlatsReadingRuling,
@@ -83,6 +85,7 @@ from app.models.flats import (
 from app.models.org import MembershipStatus, User
 from app.services import flats_flags as flag_history
 from app.services import flats_foundation
+from app.services import flats_lot_flags
 from app.services.once import once
 from app.services import flats_hazards
 from app.services import flats_plain
@@ -135,6 +138,7 @@ from flats.rules.net_area import SHOWN as net_area_shown
 from flats.rules.ledger import CoverageRow, read_coverage
 from flats.ingest import vacant as vacant_check
 from flats.score import homes_per_lot
+from flats.score import second_building as second_rules
 from flats.score import price as price_calc
 from flats.rules.loader import MIN_RULING, law_on, load_rules
 from flats.rules.model import (
@@ -3063,6 +3067,7 @@ _REASON_WORDS = {
     "CLOSER_LOOK_FRONT_WALK": "closer look: the code wants a hard walk 3 to 6 feet wide from the front doors to the street, and it is not shown to fit: either there is no clear ground for it beside the front steps as drawn, nor at any other spot found for the building, so the steps would have to turn or the plan be drawn another way, or this zone asks for walks we do not measure yet",
     "FRONT_WALK_IN_DRIVE": "note: the walk Portland wants from the front doors to the street only has room over the driveway: crossing it takes a marked strip of different paving, and running along it takes the whole driveway paved in blocks or bricks, so count on that paving",
     "CLOSER_LOOK_FRONTAGE_LANE": "closer look: the drawn parking, with the strip of paving beside the building that cars turn on, takes more of the street front than the code lets parking take, so the plan would have to be drawn another way",
+    "CLOSER_LOOK_ALLEY_APRON": "closer look: the parking stands back from the alley its cars reverse into, and either the ground between them could not be paved across the whole row of stalls or paving it leaves less yard or open ground than the zone asks for",
     "CLOSER_LOOK_REAR_YARD_SHARE": "closer look: the parking and driveway as drawn cover more of the deep back yard Portland asks for here than the half the code lets cars use, even with only four stalls drawn, and no other spot for the building was found that keeps to it",
     "CLOSER_LOOK_DRIVE_NO_STREET": "closer look: as the plan is drawn, no driveway as wide as the lane can get from the street to the parking without crossing a neighbour's lot or the building, so the cars would have no way in; another placement of the building may leave room",
     "CLOSER_LOOK_DRIVE_UNDRAWN": "closer look: the plan as drawn shows no driveway from the street to the parking (the drawn one runs into a neighbour's line or past the lot's corner); a bent one might be found, but nobody has drawn it or checked it, and other spots for the building were tried first",
@@ -3141,7 +3146,7 @@ _REASON_WORDS = {
     "PLAN_NEEDS_UNPROVEN_GROUND": "the map draws this lot more than a tenth larger than the area the county records for it, and the plan needs that extra ground, which nobody has shown is the lot's — it is held yellow until the deed or the plat settles where the lot ends",
     "COUNTY_ROLL_RED": "the county's records or the map rule it out — public land, a school, a mall or shopping center, a tract or common parcel, open space, or a parcel the county values at $0 — red and left out of the scan (churches and charities are still screened)",
     "STREET_LINE_LIMITED_WAY": "one side of the lot faces a freeway, a ramp or a railroad rather than a street it can use — checked both as a street side and as an ordinary side, and held yellow for a person to look at that side",
-    "HOUSING_AUTHORITY_LAND": "a housing authority owns the lot, with no building and no tax on the county's roll — held yellow for a person to decide, not ruled out as other public land is",
+    "HOUSING_AUTHORITY_LAND": "a housing authority owns the lot — held yellow for a person to decide, not ruled out as other public land is",
     "MINOR_ACCESS_HOMES_UNCOUNTED": "the lot's only street may be one of Gresham's short dead-end streets, which no more than ten homes may use — held yellow until someone counts the homes already on it",
     "POD_CANNOT_FIT": "red by arithmetic: the lot is smaller than the building's footprint, or too narrow for a building 20 ft or wider — no zoning changes that",
     "COURT_WIDTH_UNMEASURED": "the fit was searched without the parking court's width",
@@ -3637,15 +3642,19 @@ def _lot_hold(
 
 def _hold_lots(snapshot_id: int) -> Any:
     """Lot ids on hold in a snapshot whose church land was read (the same rule
-    as :func:`flats.ingest.sleep.on_hold`)."""
+    as :func:`flats.ingest.sleep.on_hold`). The lot's size is read off
+    ``flats.lot_prices``, the loader's copy of it for every lot: the lot rows
+    themselves are 5 GB (FOLLOWUPS 594)."""
     return (
-        select(FlatsLot.id)
-        .join(FlatsLotOccupancy, FlatsLotOccupancy.lot_id == FlatsLot.id)
+        select(FlatsLotOccupancy.lot_id)
+        .join(FlatsLotPrice, FlatsLotPrice.lot_id == FlatsLotOccupancy.lot_id)
         .where(
-            FlatsLot.snapshot_id == snapshot_id,
-            FlatsLot.area_sqft >= scan_sleep.HOLD_SQFT,
+            FlatsLotOccupancy.snapshot_id == snapshot_id,
+            FlatsLotPrice.area_sqft >= scan_sleep.HOLD_SQFT,
             FlatsLotOccupancy.label == scan_sleep.HOLD_LABEL,
-            FlatsLot.id.not_in(select(FlatsLotChurch.lot_id).where(FlatsLotChurch.snapshot_id == snapshot_id)),
+            FlatsLotOccupancy.lot_id.not_in(
+                select(FlatsLotChurch.lot_id).where(FlatsLotChurch.snapshot_id == snapshot_id)
+            ),
         )
     )
 
@@ -3661,7 +3670,7 @@ async def _tag_rows(
         church_ids = set(
             (await session.execute(select(FlatsLotChurch.lot_id).where(FlatsLotChurch.lot_id.in_(ids)))).scalars()
         )
-        hold_ids = set((await session.execute(_hold_lots(snapshot_id).where(FlatsLot.id.in_(ids)))).scalars())
+        hold_ids = set((await session.execute(_hold_lots(snapshot_id).where(FlatsLotOccupancy.lot_id.in_(ids)))).scalars())
     for row in rows:
         row["church"] = row["id"] in church_ids
         row["on_hold"] = row["id"] in hold_ids
@@ -4220,6 +4229,43 @@ def _apply_tree_mark(card: dict[str, Any], mark: dict[str, Any] | None) -> None:
         card["badge"] = _BADGE["yellow"]
 
 
+def _flag_lots(run: FlatsRun, design: str | None, any_of: Sequence[Mapping[str, str]], *, unless: str | None = None) -> Any:
+    """The lots of a run with a result that carries one of ``any_of`` flags (a
+    ``code``, with a ``by`` where that matters too), on any design or the one
+    asked for. ``unless`` leaves out a result carrying one of them by that
+    reason. Off ``flats.lot_flags`` where the run was filled for these codes
+    (FOLLOWUPS 594), else out of the results' JSON: the same answer, slow on a
+    whole run."""
+    codes = {flag["code"] for flag in any_of}
+    if codes <= set(run.lot_flag_codes or ()):
+        flag = FlatsLotFlag
+        stmt = select(flag.lot_id).where(
+            flag.run_id == run.id,
+            or_(*(and_(flag.code == f["code"], *([flag.reason == f["by"]] if "by" in f else [])) for f in any_of)),
+        )
+        if unless is not None:
+            other = aliased(FlatsLotFlag)
+            stmt = stmt.where(
+                ~select(other.lot_id)
+                .where(
+                    other.run_id == run.id, other.lot_id == flag.lot_id, other.design_key == flag.design_key,
+                    other.code.in_(sorted(codes)), other.reason == unless,
+                )
+                .exists()
+            )
+        return stmt.where(flag.design_key == design) if design else stmt
+    result = FlatsLotResult
+    if codes == {flats_lot_flags.TIGHT}:
+        carries = result.checks["fit"]["tight"].astext == "true"
+    else:
+        carries = or_(*(result.checks["flags"].contains([dict(f)]) for f in any_of))
+    stmt = select(result.lot_id).where(result.run_id == run.id, carries)
+    if unless is not None:
+        for f in any_of:
+            stmt = stmt.where(~result.checks["flags"].contains([{**f, "by": unless}]))
+    return stmt.where(result.design_key == design) if design else stmt
+
+
 def _works_as(run_id: int, design: str | None, form: str, *, stored: bool = False) -> Any:
     """The lots of a run on which the pod works as ``form`` (one of
     ``_FORM_CHOICES``), across its designs or the one asked for: a form
@@ -4322,6 +4368,7 @@ async def _lot_counts(
         stmt = (
             stmt.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id)
             .outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id)
+            .outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == best.c.lot_id)
             .where(
                 flats_price.within(flats_price.per_home_column(homes, amount), homes, price["ceiling"], amount)
             )
@@ -4337,11 +4384,48 @@ async def _lot_counts(
     return {"verdict": verdicts, "if_signed": colours, "lots": sum(colours.values())}
 
 
+def _cars_seated(checks: Mapping[str, Any]) -> tuple[int | None, bool]:
+    """How many cars the stored plan seats, and whether they sit only inside
+    the 6-inch survey margin (then the count is the one charged).
+
+    The screen's own count (``stalls.seated``) asks the lot for a row in the
+    plainest court, not in the longer or wider one the plan was drawn with, so
+    it wrote 0 beside 1,818 GREEN plans that seat every car (FOLLOWUPS 583).
+    Where it falls short of the charge the stored plan is asked instead: a
+    building and court drawn standing whole on the lot (``drawing.fits``) were
+    searched at the charged count, so that is the count they hold, once the
+    court was driven and passed. A plan never driven gives no count (None). A
+    lot whose plan does not stand, or whose court fails, keeps the 0.
+    """
+    stalls, fit = checks.get("stalls") or {}, checks.get("fit") or {}
+    charged, seated = stalls.get("charged"), stalls.get("seated")
+    if not charged or seated is None or seated >= charged:
+        return seated, False
+    drawing = checks.get("drawing") or {}
+    if not drawing:  # a run from before the plan was stored
+        return (charged, True) if fit.get("tight") else (seated, False)
+    missed = {b.get("check") for b in checks.get("binds") or []} | set(checks.get("failing") or [])
+    if missed & {"fit_ft", "steep_ground", "court_turns", "parking_stalls", "parking_cap"}:
+        return seated, False
+    if not (drawing.get("fits") and drawing.get("building") and drawing.get("court")):
+        return seated, False
+    if "court_turns" in (checks.get("unchecked") or []):
+        return None, False
+    # A tight fit (6 inches or less either way, Steph 2026-09-25) whose plan,
+    # building AND court, is the one inside the margin: said in words, not as
+    # a count the survey has yet to settle (FOLLOWUPS 222 green check).
+    slack = fit.get("slack_ft")
+    if drawing.get("tight") or (fit.get("tight") and slack is not None and slack < 0):
+        return charged, True
+    return charged, False
+
+
 def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None, tlid: str = "") -> dict[str, Any]:
     """One design's answer on one lot, flattened for the template. The verdict
     is the first key and the signed colour the second, on purpose."""
     checks = row.checks or {}
     stalls = checks.get("stalls") or {}
+    seated, seated_tight = _cars_seated(checks)
     leaning = checks.get("leaning") or {}
     colour = _colour_of(checks)
     ruled = bool(checks.get("colour"))
@@ -4412,18 +4496,8 @@ def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None, tlid: str =
         # the fall across the ground it stands on; absent before it was read.
         "slope": _slope_words(checks.get("slope")) if screened else None,
         "stalls_charged": stalls.get("charged"),
-        "stalls_seated": stalls.get("seated"),
-        # A tight fit (6 inches or less either way, Steph 2026-09-25) whose
-        # charged plan -- building AND parking court -- is the one inside the
-        # margin: the exact count stops short of the floor, so it reads 0
-        # seated though the colour was charged for every car. Said in words
-        # rather than as "0 seated" (FOLLOWUPS 222 green check).
-        "stalls_tight": bool(
-            fit.get("tight")
-            and stalls.get("charged")
-            and stalls.get("seated") is not None
-            and stalls["seated"] < stalls["charged"]
-        ),
+        "stalls_seated": seated,
+        "stalls_tight": seated_tight,
         "band": stalls.get("band"),
         "ask": checks.get("ask"),
         "ask_words": str(checks.get("ask") or "").replace("_", " "),
@@ -4513,16 +4587,17 @@ _MOST_HOMES_WORDS = {
 
 
 def _theoretical_maximum(
-    lot: FlatsLot, facts: Mapping[str, Any], zone: tuple[str, str], cfg: price_calc.PriceSettings, amount: Decimal | None
+    lot: FlatsLot, facts: Mapping[str, Any], zone: tuple[str, str], cfg: price_calc.PriceSettings,
+    amount: Decimal | None, shown: int,
 ) -> dict[str, Any] | None:
     """The most homes the lot might hold and the price over them (Steph
-    2026-12-27, FOLLOWUPS 561); ``None`` where that is no more than the homes
-    shown to fit. Shown beside the price per home; no filter or sort reads it."""
+    2026-12-27, FOLLOWUPS 561); ``None`` where that is no more than the ``shown``
+    homes, those shown to fit. Shown beside the price per home; no filter or sort reads it."""
     most = homes_per_lot.most_homes(
         lot.area_sqft, cfg, limit=_lot_limits().get(zone), cap=_zone_caps().get(zone),
         net_area_sqft=facts.get("net_area_sqft"),
     )
-    if most is None:
+    if most is None or most.homes <= shown:
         return None
     return {
         "homes": most.homes,
@@ -4531,6 +4606,24 @@ def _theoretical_maximum(
         "basis": most.basis,
         "cite": most.cite,
     }
+
+
+def _second_building(row: FlatsLotHomes | None, proven: int | None) -> dict[str, Any]:
+    """What was looked for beyond the first building, in plain words. ``proven``
+    is None where nobody looked, or the answer no longer stands."""
+    if row is None or proven is None:
+        return {"homes": None, "words": "Only one building has been tried here, however big the lot is."}
+    if proven > price_calc.settings().homes_shown:
+        words = (
+            f"Two buildings of four were placed here together, sharing one car park, and passed every check: "
+            f"{proven} homes on this one lot."
+        )
+        if (row.measured or {}).get("fire_truck_on_drive"):
+            words += " A fire truck would have to pull into the lot's own drive to reach the second building."
+    else:
+        tried = "was tried here and not shown to fit" if row.why in second_rules.TRIED else "was not tried here"
+        words = f"A second building {tried}: {second_rules.reason_words(row.why)}."
+    return {"homes": proven, "words": words}
 
 
 def _price_params(on: str, ceiling: str) -> dict[str, Any]:
@@ -4577,9 +4670,11 @@ def _price_label(
     cfg: price_calc.PriceSettings,
     as_of: str,
     vacant: FlatsLotVacant | None = None,
+    second: FlatsLotHomes | None = None,
 ) -> dict[str, Any]:
     """The lot's price per home and how it was reached, for the page. A vacant
-    parking lot is priced off nearby land sales where there are enough."""
+    parking lot is priced off nearby land sales where there are enough.
+    ``second``: what was found when a second building was looked for."""
     facts = lot.facts or {}
     near = _nearby_sales(vacant)
     sources = price_calc.PRICE_SOURCES
@@ -4589,8 +4684,10 @@ def _price_label(
         sources = (price_calc.NEARBY_LAND_SALES, *sources)
     zone = (_pocket_of(facts) or lot.jurisdiction, lot.zone or "")
     placed = colour <= 1
+    proven = flats_price.proven_homes(second, lot.area_sqft, green=colour == 0)
     got = price_calc.price_per_home(
-        lot.area_sqft, facts, cfg, cap=_zone_caps().get(zone), placed=placed, county_as_of=as_of, sources=sources
+        lot.area_sqft, facts, cfg, cap=_zone_caps().get(zone), placed=placed, proven=proven, county_as_of=as_of,
+        sources=sources,
     )
     if got.per_home is not None:
         text = f"${got.per_home:,.0f}"
@@ -4604,9 +4701,10 @@ def _price_label(
         "per_home": float(got.per_home) if got.per_home is not None else None,
         "homes": got.homes,
         # Only beside a building that was placed: a lot where none works has no maximum to offer.
-        "maximum": _theoretical_maximum(lot, facts, zone, cfg, got.quote.amount if got.quote else None)
+        "maximum": _theoretical_maximum(lot, facts, zone, cfg, got.quote.amount if got.quote else None, got.homes)
         if placed
         else None,
+        "second_building": _second_building(second, proven),
         "amount": float(got.quote.amount) if got.quote else None,
         "source": got.quote.source if got.quote else "",
         "basis": got.quote.basis if got.quote else "",
@@ -4635,6 +4733,7 @@ def _lot_row(
     results: list[dict[str, Any]],
     price: Mapping[str, Any] | None = None,
     vacant: FlatsLotVacant | None = None,
+    second: FlatsLotHomes | None = None,
 ) -> dict[str, Any]:
     facts = lot.facts or {}
     words = _RULE_COLOUR_WORDS if any(r.get("ruled") for r in results) else _COLOUR_WORDS
@@ -4661,7 +4760,7 @@ def _lot_row(
         "results": results,
         "quadfit": facts.get("quadfit") or {},
         "href": _lot_href(lot.county, lot.tlid),
-        "price": _price_label(lot, colour, price["cfg"], price["as_of"], vacant) if price is not None else None,
+        "price": _price_label(lot, colour, price["cfg"], price["as_of"], vacant, second) if price is not None else None,
     }
 
 
@@ -4695,7 +4794,7 @@ async def _lot_rows(
     if cheapest_first or ceiling is not None:
         base = base.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id).outerjoin(
             FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id
-        )
+        ).outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == best.c.lot_id)
     display_colour = _display_colour(best)
     if colour in _COLOURS:
         base = base.where(display_colour == _COLOURS.index(colour))
@@ -4744,10 +4843,14 @@ async def _lot_rows(
         row.lot_id: row
         for row in (await session.execute(select(FlatsLotVacant).where(FlatsLotVacant.lot_id.in_(ids)))).scalars()
     } if ids else {}
+    second = {
+        row.lot_id: row
+        for row in (await session.execute(select(FlatsLotHomes).where(FlatsLotHomes.lot_id.in_(ids)))).scalars()
+    } if ids else {}
     open_marks = await _tree_mark_rows(session, ids, open_only=True)
     cards = []
     for lot, verdict, colour_rank in lots:
-        card = _lot_row(lot, verdict, colour_rank, by_lot.get(lot.id, []), price, vacant.get(lot.id))
+        card = _lot_row(lot, verdict, colour_rank, by_lot.get(lot.id, []), price, vacant.get(lot.id), second.get(lot.id))
         card["vacancy"] = _vacancy(vacant[lot.id]) if lot.id in vacant else None
         _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
         card["price"]["homes_words"] = _price_homes_words(card)
@@ -4755,10 +4858,18 @@ async def _lot_rows(
     return cards
 
 
-async def _zones_in(session: DBSession, jurisdiction: str, snapshot_id: int | None) -> list[str]:
-    """The zone codes the chosen run's copy of the county holds for a city."""
+async def _zones_in(
+    session: DBSession, jurisdiction: str, snapshot_id: int | None, *, run_id: int | None = None
+) -> list[str]:
+    """The zone codes the chosen run's copy of the county holds for a city.
+    ``run_id``: read off that run's stored best colours, whose index holds them
+    (Portland's cold: 24 ms, against 5 s over the wide lot rows)."""
     if not jurisdiction:
         return []
+    if run_id is not None:
+        best = FlatsLotBest
+        stmt = select(best.zone).where(best.run_id == run_id, best.jurisdiction == jurisdiction, best.zone.is_not(None))
+        return [z for z in (await session.execute(stmt.distinct().order_by(best.zone))).scalars() if z]
     stmt = (
         select(FlatsLot.zone)
         .where(FlatsLot.jurisdiction == jurisdiction, FlatsLot.zone.is_not(None))
@@ -5165,45 +5276,27 @@ async def flats_lots(
     has_best_rows = (
         await session.execute(select(FlatsLotBest.lot_id).where(FlatsLotBest.run_id == chosen.id).limit(1))
     ).first() is not None
-    use_stored_best = has_best_rows and picked is None
+    # A run of one design has one answer a lot: asking for that design by name is
+    # asking for the best one, and need not group the whole run again (17 to 20 s).
+    use_stored_best = has_best_rows and (picked is None or designs == [picked])
+    of_design = None if use_stored_best else picked
     condition_row = FlatsLotBest if use_stored_best else FlatsLot
     lot_id_col = condition_row.id if condition_row is FlatsLot else condition_row.lot_id
     conditions = _lot_conditions(jurisdiction, zone, q, lot=condition_row)
     if tight_only:
         # Lots with a fit inside 6 inches either way (Steph 2026-09-25): the
         # ones the acquisition review looks at twice.
-        flagged = select(FlatsLotResult.lot_id).where(
-            FlatsLotResult.run_id == chosen.id,
-            FlatsLotResult.checks["fit"]["tight"].astext == "true",
-        )
-        if picked:
-            flagged = flagged.where(FlatsLotResult.design_key == picked)
-        conditions.append(lot_id_col.in_(flagged))
+        conditions.append(lot_id_col.in_(_flag_lots(chosen, picked, [{"code": flats_lot_flags.TIGHT}])))
     if windows in _WINDOWS_CHOICES:
         by = _WINDOWS_CHOICES[windows][1]
-        flagged_by = [{"code": code, **({"by": by} if by else {})} for code in (*_WINDOWS_FLAGS, _WINDOWS_NEAR)]
-        if by is None:
-            flagged_by = flagged_by[: len(_WINDOWS_FLAGS)]
-        short = select(FlatsLotResult.lot_id).where(
-            FlatsLotResult.run_id == chosen.id,
-            or_(*(FlatsLotResult.checks["flags"].contains([flag]) for flag in flagged_by)),
-        )
         if by is None:
             # A lot whose windows could not be checked is not known to be short.
-            for flag in flagged_by:
-                unchecked = {**flag, "by": "WINDOWS_UNCHECKED"}
-                short = short.where(~FlatsLotResult.checks["flags"].contains([unchecked]))
-        if picked:
-            short = short.where(FlatsLotResult.design_key == picked)
+            short = _flag_lots(chosen, picked, [{"code": c} for c in _WINDOWS_FLAGS], unless="WINDOWS_UNCHECKED")
+        else:
+            short = _flag_lots(chosen, picked, [{"code": c, "by": by} for c in (*_WINDOWS_FLAGS, _WINDOWS_NEAR)])
         conditions.append(lot_id_col.in_(short))
     if waiver in _WAIVER_CHOICES:
-        waivable = select(FlatsLotResult.lot_id).where(
-            FlatsLotResult.run_id == chosen.id,
-            FlatsLotResult.checks["flags"].contains([_WAIVER_CHOICES[waiver][1]]),
-        )
-        if picked:
-            waivable = waivable.where(FlatsLotResult.design_key == picked)
-        conditions.append(lot_id_col.in_(waivable))
+        conditions.append(lot_id_col.in_(_flag_lots(chosen, picked, [_WAIVER_CHOICES[waiver][1]])))
     if form in _FORM_CHOICES:
         has_rows = (
             await session.execute(select(FlatsLotWorksAs.lot_id).where(FlatsLotWorksAs.run_id == chosen.id).limit(1))
@@ -5236,7 +5329,7 @@ async def flats_lots(
             counts = await _lot_counts(
                 session,
                 chosen.id,
-                picked,
+                of_design,
                 conditions,
                 price,
                 stored=use_stored_best,
@@ -5249,7 +5342,7 @@ async def flats_lots(
             ctx["lots"] = await _lot_rows(
                 session,
                 chosen.id,
-                picked,
+                of_design,
                 conditions,
                 colour,
                 page,
@@ -5269,7 +5362,9 @@ async def flats_lots(
             logger.exception("the Lots list could not be read (run %s)", chosen.id)
     try:
         async with session.begin_nested():
-            ctx["zones"] = await _zones_in(session, jurisdiction, chosen.snapshot_id)
+            ctx["zones"] = await _zones_in(
+                session, jurisdiction, chosen.snapshot_id, run_id=chosen.id if has_best_rows else None
+            )
     except DBAPIError:
         # The zone box falls back to free text; the list above still stands.
         logger.exception("the zone choices could not be read (run %s)", chosen.id)
@@ -5321,7 +5416,9 @@ def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any]
     # ``drive``: the drive off the side street, where one was proven
     # (:mod:`flats.ingest.side_drive`).
     for name in ("court", "lane", "drive", "room", "building"):
-        ring = drawing.get(name)
+        # A court whose stalls stand against the building draws the ground its
+        # cars use, and leaves the corner its steps stand on (FOLLOWUPS 585).
+        ring = (drawing.get("court_used") if name == "court" else None) or drawing.get(name)
         layers[name] = [ring] if ring and len(ring) >= 3 else []
     if not layers["building"]:
         return None
@@ -5341,6 +5438,8 @@ def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any]
         **({"parallel": True} if drawing.get("court_kind") == "parallel" else {}),
         # FOLLOWUPS 282: the stalls stand in two facing rows on one aisle.
         **({"two_rows": True} if drawing.get("court_kind") == "two_rows" else {}),
+        # FOLLOWUPS 585.
+        **({"by_wall": True} if drawing.get("court_used") else {}),
         "width": round(width_px),
         "height": round(height_px),
     }
@@ -5706,11 +5805,13 @@ async def _lot_view(
     verdicts = [_COLOURS.index(r["verdict"]) if r["verdict"] in _COLOURS else len(_COLOURS) for r in results]
     price = _price_params("", "")
     price["as_of"] = await _county_as_of(session, lot.snapshot_id)
+    open_marks = await _tree_mark_rows(session, [lot.id], open_only=True)
     card = _lot_row(
         lot, min(verdicts) if verdicts else 2, min(ranks) if ranks else 2, results, price,
         await session.get(FlatsLotVacant, lot.id),
+        # An open tree mark takes the lot out of GREEN, and a second building with it.
+        None if open_marks.get(lot.id) else await session.get(FlatsLotHomes, lot.id),
     )
-    open_marks = await _tree_mark_rows(session, [lot.id], open_only=True)
     _apply_tree_mark(card, next(iter(open_marks.get(lot.id, [])), None))
     card["price"]["homes_words"] = _price_homes_words(card)
     return lot, geojson, lat, lon, card

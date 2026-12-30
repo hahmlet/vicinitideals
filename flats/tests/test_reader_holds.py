@@ -91,6 +91,30 @@ def test_a_hold_that_cites_the_code_names_lines_we_hold() -> None:
         assert "#L" not in rows[tlid]["why"] and tlid.rstrip() in reader_holds.load()
 
 
+def test_the_code_a_hold_cites_is_stored_with_the_reason(tmp_path) -> None:
+    """The lane sentence stood on the page without the fire code's link (release 39).
+    That hold is gone (FOLLOWUPS 587), so it is written out here."""
+    import yaml
+
+    from flats.score import cites
+
+    lot = "1S2E15DD  -01700"
+    rows = yaml.safe_load(reader_holds.CONFIG.read_text(encoding="utf-8"))["lots"]
+    one = tmp_path / "holds.yaml"
+    one.write_text('lots: {"' + lot + '": {item: 587, why: "a private lane about 18 feet wide", cite: ["or/ofc.2025.applications-guide.txt#L171-L173"]}}', encoding="utf-8")
+    frame = _frame()
+    frame.loc[0, "TLID"] = lot
+    frame, held = reader_holds.held(frame, reader_holds.load(one))
+    assert held == [lot]
+    flag = json.loads(frame.loc[0, "flags"])[0]
+    assert flag["cite"] == cites.resolve(flag).key and flag["cite"] != cites.resolve({**flag, "source": ""}).key
+    assert cites.resolve(flag).code == ("or/ofc.2025.applications-guide.txt#L171-L173",)
+    words = reader_holds.load()
+    for tlid, said in rows.items():
+        code = cites.resolve({**flag, "source": words[tlid.rstrip()]}).code
+        assert set(said.get("cite") or ()) <= set(code), (tlid, code)
+
+
 def test_a_hold_lifted_on_a_lot_nobody_screens_again_stops_the_release(tmp_path: Path, capsys) -> None:
     """Without a new screen the lot would go out on its old GREEN (FOLLOWUPS 572)."""
     said = '{item: 572, why: "a narrow strip"}'
@@ -117,5 +141,7 @@ def test_the_six_lots_held_for_steps_on_a_private_road_are_the_screens_to_answer
         "1S2E15BB  -08100", "1S2E15BB  -09200", "1S2E15DD  -01700", "1S2E15DD  -02000", "1S2E15DD  -02100",
         "1S2E21CC  -03400",
     }
-    assert not six & set(reader_holds.load())
+    held = {tlid: why for tlid, why in reader_holds.load().items() if tlid in six}
+    # Three are held again since 2026-12-28 for other faults (587, 589), never for the steps.
+    assert not [tlid for tlid, why in held.items() if "FOLLOWUPS 578" in why or "step" in why]
     assert "others" in inspect.signature(foundation_cap.stair_room_of).parameters

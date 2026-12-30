@@ -72,7 +72,7 @@
       <div id="lot-price-maximum" class="muted" style="font-size:12px"{% if pr.maximum.cite %} title="{{ pr.maximum.cite|plain }}"{% endif %}>Theoretical maximum: {% if pr.maximum.per_home is not none %}${{ "{:,.0f}".format(pr.maximum.per_home) }}, {% endif %}{{ pr.maximum.words }}.{% if pr.maximum.basis == "floor" %} The zone sets no limit on homes. How much of the lot buildings may cover was left out.{% endif %}</div>
       {% endif %}
       <span class="muted" style="font-size:12px" id="lot-price-how">
-        {% if pr.homes %}Only one building has been tried here, however big the lot is.{% else %}The lot is too small, or its zone allows too few homes, for one building of four.{% endif %}
+        {% if pr.homes %}<span id="lot-second-building">{{ pr.second_building.words }}</span>{% else %}The lot is too small, or its zone allows too few homes, for one building of four.{% endif %}
         {% if pr.source %}Price ${{ "{:,.0f}".format(pr.amount) }} from <span id="lot-price-source">{{ pr.source }}</span> ({{ pr.basis }}), as of <span id="lot-price-asof">{{ pr.as_of or "unknown" }}</span>.
         {% if pr.sale_price or pr.sale_date %}Last sale {% if pr.sale_price %}${{ "{:,.0f}".format(pr.sale_price) }}{% endif %}{% if pr.sale_date %} on {{ pr.sale_date }}{% endif %} (shown, not used).{% endif %}
         {% elif pr.homes %}No county value on file for this lot.{% endif %}
@@ -285,6 +285,7 @@
           {% if p.fits %}<span class="plan-fits">The dashed green box is room the screen found for all of it{% if p.tight %}, give or take half a foot -- a tight fit a survey settles{% endif %}.</span>{% else %}<span class="plan-short">The dashed red box is the most room the lot has at this width; the parking runs past it.</span>{% endif %}
           {% if p.parallel %}<span class="plan-parallel">The four parking stalls stand in a row along the back of the court, parked like street parking.</span>{% endif %}
           {% if p.two_rows %}<span class="plan-two-rows">The parking stalls stand in two rows facing each other across one driving aisle behind the building; the drawing shows the stalls and aisle as one paved block.</span>{% endif %}
+          {% if p.by_wall %}<span class="plan-by-wall">The stalls stand against the building with the driving aisle outside them; the corner past the last stall is left clear for the back steps.</span>{% endif %}
           One way it could stand, not a site plan.
         </div>
       </div>

@@ -1291,9 +1291,10 @@ async def prune_runs(session: AsyncSession, *, keep: int = 3) -> list[dict[str, 
 
 
 #: The tables the Lots page reads one run at a time, filled from its results: a
-#: dropped run's rows there answer nothing. "Works as" (FOLLOWUPS 511) and the
-#: best colours (FOLLOWUPS 580: 26 runs held where 3 are kept).
-LOOKUP_TABLES = {"lot_works_as": "'Works as'", "lot_best": "best-colour"}
+#: dropped run's rows there answer nothing. "Works as" (FOLLOWUPS 511), the
+#: best colours (FOLLOWUPS 580: 26 runs held where 3 are kept) and the flags
+#: the filters ask about (FOLLOWUPS 594).
+LOOKUP_TABLES = {"lot_works_as": "'Works as'", "lot_best": "best-colour", "lot_flags": "filter-flag"}
 
 #: A run whose lookup rows may go: retired, and its results already
 #: dropped. A complete, candidate or running run never matches.

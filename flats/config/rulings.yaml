@@ -4164,10 +4164,13 @@
     land, RED under 2026-10-06 institutional land?
   ruling: '"housing-authority land is yellow"'
   effect: >-
-    Housing-authority land is YELLOW with a plain reason, not RED. Other
-    government-owned land stays RED. Nine Multnomah greens. Built on
-    flats/gap-fixes (FOLLOWUPS 205); not live until that branch is released.
+    Housing-authority land is YELLOW with a plain reason, not RED, built or
+    bare, taxed or not, in all three counties. Other government-owned land
+    stays RED. First built for bare, untaxed Multnomah lots alone (FOLLOWUPS
+    205); eight lots with buildings read GREEN until 2026-12-28, when the
+    rule was asked of every lot such an authority owns (FOLLOWUPS 588).
   source: Steph 2026-11-18 (chat)
+  encoded_in: [flats/geom/owner_record.py, flats/geom/roll.py, flats/config/roll_red.yaml, flats/config/owner_records.yaml]
 - id: 2026-11-18-county-street-maps-stand-in-canby
   kind: ruling
   date: 2026-11-18
@@ -11318,10 +11321,15 @@
     GREEN on each alone, RED needs RED on both, and any other lot is YELLOW. A
     lot with no other street, or with another second reading of its own (a
     private drive, a freeway), is held YELLOW at best, its street unconfirmed.
+    Since 2026-12-28 the same holds where the map gave the lot no street line
+    there at all and public ground or a street lies on the strip's far side
+    (missed_streets.jsonl, kind `strip`; FOLLOWUPS 591).
   source: coordinator call 2026-12-23 (lane strip-331, FOLLOWUPS 331)
   encoded_in:
     - Lot Analysis/quadfit/s4_edges.py
     - flats/ingest/strip_lines.py
+    - flats/ingest/missed_streets.py
+    - flats/config/missed_streets.jsonl
     - flats/ingest/quadfit.py
     - flats/config/strip_lines.jsonl
     - flats/config/street_strips.csv
@@ -12974,7 +12982,9 @@
     the same record keeps for gravel and impassable streets were read as
     pavement, which cleared unimproved streets for the truck. FOLLOWUPS 540. The
     upkeep list took the place of the regional type the same day (lane
-    gravel-540-b).
+    gravel-540-b). A stretch of a street the record calls paved, where a reader saw
+    the pavement stop short, is held the same way
+    (flats/config/streets_seen_part_paved.csv, FOLLOWUPS 591).
   source: coordinator call 2026-12-25 (lane gravel-540, FOLLOWUPS 540)
   encoded_in:
     - flats/geom/street_surface.py
@@ -12984,6 +12994,7 @@
     - flats/config/areas/or/multnomah/portland/street-surface.geojson
     - flats/config/areas/or/multnomah/portland/gravel-street-upkeep.geojson
     - flats/config/streets_seen_unpaved.csv
+    - flats/config/streets_seen_part_paved.csv
     - flats/config/street_surface_read.csv
 - id: 2026-12-24-building-clear-of-pipes-and-power-lines
   kind: ruling
@@ -13498,6 +13509,9 @@
     also goes on the lots whose alley trees hide. Listed by name in blocked_alleys.yaml, the
     ones two readers differ on, or neither could see, in reader_holds.yaml. Of the first 44
     lots 11 stay RED, 21 came off with the note and 12 are held. FOLLOWUPS 545.
+    One lot rests on the second reader alone, by the coordinator's call of 2026-12-28:
+    1N2E33DB  -04300 is open. The first reader could not settle its alley; the second followed
+    it from its south end on East Burnside, in photos of 2019 to 2024 (FOLLOWUPS 591).
   source: coordinator call 2026-12-27 (lane rel36-holds, FOLLOWUPS 545)
   encoded_in:
     - flats/config/blocked_alleys.yaml
@@ -13751,15 +13765,18 @@
     building) is under `approved` in window_rules.yaml: the factory has it in its main
     design (Factory-Sim 02f7d5ba). far_end_ab (two 60x60 and one 36x60 downstairs, one
     60x60 and one 36x60 upstairs, in the last home's end wall) is agreed on a true corner
-    only, by the place's own corner test, and is named only where nothing else tried
-    works; it is under `approved` too, and the factory has built it but on 2026-12-27 did
-    not have it in its main design yet. far_end_a (its
+    only, by the place's own corner test and where two of the lot's street lines really
+    meet (FOLLOWUPS 590: two streets a lot reaches at far ends are no corner; where the
+    place defines none, as in Washington County, the lines have to touch), and is named
+    only where nothing else tried works; it is under `approved` too, and the factory has
+    built it but on 2026-12-27 did not have it in its main design yet. far_end_a (its
     upstairs pair alone) was not asked and stays off.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 187)
   encoded_in:
     - flats/config/window_rules.yaml
     - flats/config/building_glass.yaml
     - flats/ingest/window_check.py
+    - flats/ingest/true_corner.py
 - id: 2026-12-27-silent-window-count-is-glass-washington-county
   kind: ruling
   date: 2026-12-27
@@ -13942,13 +13959,18 @@
   effect: >-
     Two numbers. BEST ESTIMATE, the main price:
     The price is divided by 4, the homes of the one building FLATS places, on every
-    lot whatever its size, until a second building is proven on a lot. A YELLOW lot's
+    lot whatever its size, unless a second building is proven on the lot: then by 8.
+    That is looked for on GREEN lots in Portland's apartment and commercial zones
+    only (Steph 2026-12-27, "yes"), two buildings of four with one shared car park,
+    each passing the whole screen under the rules for eight homes and both measured
+    together. Anything unread or unmeasured stays at 4, and so does a lot that is no
+    longer GREEN, carries an open tree mark, or changed size since. A YELLOW lot's
     price is worded "if 4 homes work here"; a RED or unknown lot's is for comparison
     only. The rest of the ruling it replaces stands: price per home is shown and
     filtered on the Lots page (starting at $100,000 a home) and never changes a
     lot's colour. The filter, the sort and the count use the best estimate only.
     THEORETICAL MAXIMUM, smaller and beside it, on a GREEN or YELLOW lot where it is
-    more than 4 homes: the most the lot could hold by its size (4,500 sq ft a building,
+    more than the best estimate's homes: the most the lot could hold by its size (4,500 sq ft a building,
     25% for roads from 3 buildings), held to what the zone allows on one lot, or to
     what it would allow if the land were divided. It is never checked, and says so; a
     zone whose limit was not read says that too.
@@ -13959,6 +13981,8 @@
     - flats/config/price.yaml
     - flats/score/price.py
     - app/services/flats_price.py
+    - flats/config/second_building.yaml
+    - flats/ingest/second_building.py
 
 - id: 2026-12-28-footpath-is-nothing
   kind: ruling
@@ -14009,4 +14033,95 @@
     - flats/geom/edges.py
     - flats/geom/street_class.py
     - flats/ingest/busier_street.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-28-clackamas-map-only-alley-use-the-street
+  kind: ruling
+  date: 2026-12-28
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    In unincorporated Clackamas, where the map shows an alley but on the ground
+    it is fenced lawn with sheds and a garage on it, may we treat the lot as
+    having no alley and use its street?
+  ruling: >-
+    Steph: "Yes". The coordinator's condition, not Steph's: only where two people
+    have read the photos and both say no car can use the alley.
+  effect: >-
+    A lot on the list is screened on the map's own lines, with no alley: its
+    cars come in from its street, and ZDO 845.02(C)(3)'s "access shall be taken
+    only from the alley" (or/clackamas/_unincorporated/845/845.02.txt#L35) is
+    not asked. It stands beside 2026-11-29-clackamas-unpaved-alley: an alley a
+    car can drive is still used, whatever its surface. It does not touch
+    Portland's blocked alley, which is RED (2026-12-27-blocked-alley-red). First
+    lots 12E29CA07700 and 12E29CA07800. FOLLOWUPS 593.
+  source: Steph 2026-12-28 (chat, via the coordinator); the two-reader condition is the coordinator's
+  encoded_in:
+    - flats/config/map_only_alleys.csv
+    - flats/ingest/map_only_alley.py
+    - flats/ingest/missed_streets.py
+    - flats/ingest/quadfit.py
+    - flats/config/jurisdictions/or/clackamas/_unincorporated.yaml
+- id: 2026-12-28-private-lane-fire
+  kind: ruling
+  date: 2026-12-28
+  scope: {}
+  question: >-
+    A private road on private lots, or a public street the lot map runs over
+    private lots, leaves no gap between lots and is in no city's width record,
+    so the fire check knew neither its width nor whether a truck can turn at
+    its end, and took both as good enough. What does a lot get that is reached
+    only along one?
+  ruling: >-
+    COORDINATOR CALL 2026-12-28 on how to apply three Steph rulings
+    (2026-11-10-narrow-street-fire-yellow, 2026-11-10-fire-long-dead-end-yellow,
+    2026-12-24-recorded-width-both-ways). A private lane is asked what a public
+    street is. Where its paving has been measured on an aerial and is under the
+    place's clear width (20 ft; 26 ft in Canby), or its end was looked at,
+    shows no turnaround and lies past the place's dead-end length (150 ft;
+    300 ft in Portland and Canby), the lot is YELLOW, never RED for this. The
+    truck may still stop at the last point it can reach, so a lot the hose
+    reaches from a street the truck can use keeps its colour. A lane nobody has
+    measured reads as it did.
+  effect: >-
+    flats/config/private_lanes.csv holds each stretch looked at: its paving, and
+    what its end shows. flats/fit/narrow_paving.py `thin` takes the widths
+    (FIRE-NARROW-STREET); flats/fit/fire_roads.py asks the ends only where the
+    lot lines say nothing (FIRE-DEAD-END). A public street whose mapped end runs
+    onto a private lot is asked the same at its end. A width is read to about a
+    foot: 18 to 19 ft counts as under 20. A side arm of 60 ft or a widening of
+    10 ft counts as room to turn, as it does off the lot lines. A sidewalk, and
+    anyone's own yard, driveway or parking, is never counted, in the width or as
+    room to turn (coordinator 2026-12-28, after a second reader). FOLLOWUPS 587.
+  source: coordinator call 2026-12-28 (lane private-lane-fire-587, FOLLOWUPS 587)
+  encoded_in:
+    - flats/geom/private_lanes.py
+    - flats/config/private_lanes.csv
+    - flats/fit/fire_roads.py
+    - flats/fit/narrow_paving.py
+    - flats/ingest/quadfit.py
+- id: 2026-12-28-two-streets-meet-fire-yellow
+  kind: ruling
+  date: 2026-12-28
+  scope: {}
+  question: >-
+    Two streets meet at a lot, each as near its street line as the other, and
+    the fire hose reaches the back of the homes from one of them and not from
+    the other. Is the lot RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-28, not a Steph ruling; Steph may overrule. RED
+    must mean no street a truck can use reaches. Where a truck can use both and
+    one reaches within 155 ft, the lot is YELLOW: which street the truck uses is
+    not settled. RED only where every street it can use falls short. A street
+    it cannot use (gravel, too narrow) is left out and the lot judged on the
+    rest. GREEN only where the hose reaches from both.
+  effect: >-
+    Flag LOT-READING-UNSETTLED. Asked after the whole screen, of a lot RED on
+    the hose alone, so no GREEN or YELLOW lot can move. Beside a gravel street
+    the curb drawn at the junction is not taken for the paved street's: on
+    1S2E12BD  -06801 the paving stops about 17 ft short of it. FOLLOWUPS 595.
+  source: coordinator call 2026-12-28 (lane hose-tie-595, FOLLOWUPS 595)
+  encoded_in:
+    - flats/fit/fire.py
+    - flats/ingest/tied_streets.py
     - flats/ingest/quadfit.py

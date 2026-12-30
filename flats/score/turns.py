@@ -408,7 +408,7 @@ def corpus_shapes() -> set[Shape]:
     from flats.rules.loader import load_rules
     from flats.rules.resolver import RuleSet
     from flats.score.paper import court_shape, lot_line_buffer_ft, narrow_lane_rungs, side_yard_gaps
-    from flats.score.side_lane import OVER_FT, LaneAt, readings
+    from flats.score.side_lane import OVER_FT, OVER_FT_LAST, LaneAt, readings
 
     layers = load_rules()
     rules = RuleSet(layers)
@@ -433,7 +433,7 @@ def corpus_shapes() -> set[Shape]:
                     if shape is None or not shape.inset_ft or isinstance(fixes(shape._replace(inset_ft=0.0)), Unsearched):
                         continue  # flush, or a court never asked with its lane flush either
                     out.add(shape)
-                    for past in OVER_FT:
+                    for past in (*OVER_FT, *OVER_FT_LAST):
                         if past < shape.inset_ft:
                             nearer = court_shape(design, dataclasses.replace(held, lane_past_court_ft=past))
                             if nearer is not None:

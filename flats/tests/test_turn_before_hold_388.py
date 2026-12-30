@@ -25,7 +25,7 @@ from shapely.geometry import MultiLineString, Polygon
 from flats.designs.model import Orientation, load_catalog
 from flats.encode.load import load_trusted
 from flats.fit.rectangle import only_orientation, orientation_held
-from flats.ingest import all_holds, court_spot, turned
+from flats.ingest import all_holds, court_spot, side_drive, turned
 from flats.ingest import quadfit as q
 from flats.ingest.quadfit import DRIVE_STRIP_TIGHT_FLAG, StripDrawn, strip_drive_checked
 from flats.score import flags as flag_plan
@@ -75,6 +75,9 @@ def _screen(tlid, rules):
     [("1S2E12CC  -00804", "ACCESS-DRIVE-UNDRAWN"), ("1S118AB02000", "SIGHT-DRIVEWAY")],
 )
 def test_a_lot_held_on_its_drive_end_on_is_green_broadside(rules, monkeypatch, tlid, hold) -> None:
+    # The first lot's street edge bows in, and its drive end-on is drawn since
+    # FOLLOWUPS 584: read without that, it is still this case.
+    monkeypatch.setattr(side_drive, "_bow_ground", lambda lot, line: None)
     s = _screen(tlid, rules)
     assert s.signed.colour is Colour.green and s.fit.orientation is WIDE and not s.signed.binds
     facts = s.foundation[all_holds.TURNED_KEY]
@@ -86,6 +89,13 @@ def test_a_lot_held_on_its_drive_end_on_is_green_broadside(rules, monkeypatch, t
     assert hold in {f.code for f in was.signed.flags}
     # Its court opens elsewhere: the plan taken is not the held one let through.
     assert Polygon(was.drawing["court"]).symmetric_difference(Polygon(s.drawing["court"])).area > 1000
+
+
+def test_a_drive_drawn_over_the_curved_street_edge_needs_no_turning(rules) -> None:
+    s = _screen("1S2E12CC  -00804", rules)
+    assert s.signed.colour is Colour.green and s.fit.orientation is DEEP and not s.signed.binds
+    assert all_holds.TURNED_KEY not in (s.foundation or {})
+    assert "ACCESS-DRIVE-UNDRAWN" not in {f.code for f in s.signed.flags}
 
 
 def test_a_corner_held_end_on_is_green_broadside_whichever_search_turns_it(rules) -> None:

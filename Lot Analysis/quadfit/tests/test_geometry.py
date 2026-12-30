@@ -2477,29 +2477,42 @@ def test_a_river_is_no_street():
     assert [(c, g) for *_, c, g in _east(r)] == [("S", None)]
 
 
+@pytest.mark.parametrize("wide", [0.5, 1, 3])
 @pytest.mark.parametrize("street", [True, False])
-def test_a_street_ending_behind_a_strip_is_seen_past_it(street):
-    """1S2E14CA -00200: 131st Ave ends on 40 ft of the rear line, 3 ft short.
-    A strip with no street seen past it is a neighbour like any other."""
-    strip = shapely.box(100, 200, 103, 240)
+def test_a_street_ending_behind_a_strip_is_a_strips_line_and_no_street(street, wide):
+    """1S2E15AB -01600 and 1S2E14CA -00200: a city's reserve strip lies across
+    the whole end of the street. The lot does not touch it (FOLLOWUPS 591)."""
+    strip = shapely.box(100, 200, 100 + wide, 240)
     lots = [strip, shapely.box(100, 0, 400, 200), shapely.box(100, 240, 400, 300),
             shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)]
-    rows = [shapely.box(103, 200, 400, 240), shapely.box(-300, -60, 400, 0)]
+    rows = [shapely.box(100 + wide, 200, 400, 240), shapely.box(-300, -60, 400, 0)]
     streets = [_SOUTH, *([LineString([(400, 220), (110, 220)])] if street else [])]
     r = _classify_ground(_DEEP, streets, lots, rows, unbuilt=True)
-    got = [(round(a), round(b)) for a, b, c, g in _east(r) if g == "street"]
-    assert got == ([(200, 240)] if street else [])
-    assert not any(g == "unbuilt" for *_, g in _east(r))
+    assert [(round(a), round(b), c) for a, b, c, g in _east(r) if g] == [(200, 240, "F")]
+    assert {g for *_, g in _east(r)} == {None, "strip"}
+    # The county-wide file, which has one reading a lot, keeps the lot's own line.
+    r = _classify_ground(_DEEP, streets, lots, rows)
+    assert {(c, g) for *_, c, g in _east(r)} == {("S", None)}
 
 
-def test_a_street_end_drawn_to_the_strip_itself_is_seen_too():
+def test_a_neighbour_under_part_of_a_street_line_is_no_strip():
+    """A strip across a small part of the run leaves the rest on the street."""
+    lots = [shapely.box(100, 0, 103, 30), shapely.box(100, 120, 400, 300), _WEST, _NORTH]
+    rows = [shapely.box(103, 0, 150, 30), shapely.box(100, 30, 150, 120), _ROW]
+    r = _classify_ground(_DEEP, [_SOUTH, LineString([(125, -30), (125, 100)])], lots, rows, unbuilt=True)
+    assert "street" in {g for *_, g in _east(r)} and "strip" not in {g for *_, g in _east(r)}
+
+
+def test_a_street_end_drawn_to_the_strip_itself_is_no_street_either():
     """1S2E14CA -00200 as drawn: the end lies within reach of the line, whose
     own street test then stops at the strip."""
     lots = [shapely.box(100, 200, 103, 240), shapely.box(100, 0, 400, 200), shapely.box(100, 240, 400, 300),
             shapely.box(-300, 0, 0, 300), shapely.box(-300, 300, 400, 500)]
     rows = [shapely.box(103, 200, 400, 240), shapely.box(-300, -60, 400, 0)]
-    r = _classify_ground(_DEEP, [_SOUTH, LineString([(400, 220), (103, 220)])], lots, rows)
-    assert [(round(a), round(b)) for a, b, c, g in _east(r) if c == "F"] == [(200, 240)]
+    streets = [_SOUTH, LineString([(400, 220), (103, 220)])]
+    assert not [c for *_, c, _ in _east(_classify_ground(_DEEP, streets, lots, rows)) if c == "F"]
+    r = _classify_ground(_DEEP, streets, lots, rows, unbuilt=True)
+    assert [(round(a), round(b), g) for a, b, c, g in _east(r) if c == "F"] == [(200, 240, "strip")]
 
 
 # ---------------------------------------------------------------------------
@@ -2595,13 +2608,13 @@ def test_a_public_footpaths_strip_is_a_street_line_of_its_own_kind(wide):
     assert ("F", "path") not in _ground_kinds(r)
 
 
-def test_a_footpath_behind_another_owners_strip_is_not_beside_the_lot():
+def test_a_footpath_behind_another_owners_strip_is_a_strips_line():
     """1S2E15AA -04400: a tax lot 3 ft wide stands between the lot and the path."""
     strip = shapely.box(-300, 300, 400, 303)
     lots = [shapely.box(100, 0, 400, 300), _WEST, strip, shapely.box(-300, 320, 400, 500)]
     rows = [_ROW, shapely.box(-300, 303, 400, 320)]
     r = _classify_ground(_DEEP, [_SOUTH], lots, rows, unbuilt=True, known=_known(path=frozenset({"X"})), tlid="X")
-    assert _ground_kinds(r) == set()
+    assert _ground_kinds(r) == {("F", "strip")}
 
 
 def test_a_railroads_or_a_trails_land_is_no_street_and_its_line_an_ordinary_one():

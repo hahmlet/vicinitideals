@@ -40,7 +40,9 @@ A GREEN lot shows the closed reading's plan, whose drive never crosses the strip
 
 The same two readings serve a lot whose map lines missed a street
 (:mod:`flats.ingest.missed_streets`, FOLLOWUPS 520): :func:`readings` holds both
-files' lots, and there the new reading has the street and s4's has not.
+files' lots, and there the new reading has the street and s4's has not. Where
+that street lies behind a strip (:data:`missed_streets.STRIP`, FOLLOWUPS 591) s4's
+own lines are the lot's, the strip closed, and the new reading is the open one.
 
 A strip the lot's own owner holds is not in anybody's way, so a lot with no
 other is left out. s4 itself cannot tell (it holds no owners) and cuts there.
@@ -134,6 +136,24 @@ def _mark(got: Mapping[str, Any], edges_json: Any) -> str | None:
     return got.get("mark")
 
 
+def _strip_opens(got: Mapping[str, Any]) -> bool:
+    """Whether ``got`` is the reading with the strip OPEN and s4's own the closed one."""
+    return got.get("kind") == missed_streets.STRIP
+
+
+def _laid(frame: Any, at: Mapping[int, Mapping[str, Any]]) -> Any:
+    """``frame`` (a copy already) with each row of ``at`` given its new columns."""
+    for column in COLUMNS:
+        if column not in frame.columns:
+            continue
+        values = frame[column].astype(object).to_list()
+        for i, new in at.items():
+            if column in new:
+                values[i] = new[column]
+        frame[column] = values
+    return frame
+
+
 def _objects(values: Mapping[int, str], frame: Any) -> Any:
     """A column of ``frame`` holding ``values`` by row and None elsewhere: a
     NaN there would read as a mark."""
@@ -144,12 +164,13 @@ def _objects(values: Mapping[int, str], frame: Any) -> Any:
 
 def apply(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) -> Any:
     """``frame`` (s4 rows, any subset of the columns that holds ``TLID`` and
-    ``edges_json``) with the affected lots' new readings laid over it."""
+    ``edges_json``) with the affected lots' new readings laid over it. A street
+    behind a strip is none of the lot's lines: those stay s4's (:func:`both`)."""
     readings = _all() if readings is None else readings
     if "edges_json" not in frame.columns or not readings:
         return frame
     named = [(i, readings[t], frame["edges_json"].iat[i]) for i, t in enumerate(frame["TLID"]) if t in readings]
-    hit = [i for i, got, edges in named if _used(got, edges)]
+    hit = [i for i, got, edges in named if _used(got, edges) and not _strip_opens(got)]
     marks = {i: mark for i, got, edges in named if (mark := _mark(got, edges))}
     if not hit and not marks:
         return frame
@@ -166,33 +187,28 @@ def apply(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) -
         for i in bare:
             mark[i] = True
         frame[UNSURE] = mark
-    for column in COLUMNS:
-        if column not in frame.columns:
-            continue
-        values = frame[column].astype(object).to_list()
-        for i, t in zip(hit, tlids):
-            new = readings[t]["columns"]
-            if new is not None and column in new:
-                values[i] = new[column]
-        frame[column] = values
-    return frame
+    return _laid(frame, {i: readings[t]["columns"] for i, t in zip(hit, tlids) if readings[t]["columns"] is not None})
 
 
 def both(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) -> tuple[Any, int]:
     """:func:`apply`'s frame, with each lot it read again a second time at the
-    end, as s4 wrote it, and how many those are. Every column still to be
-    measured off the lines is then measured on each reading's own."""
+    end, as s4 wrote it, and how many those are; a street behind a strip is on
+    that second row alone. Every column still to be measured off the lines is
+    then measured on each reading's own."""
     import pandas as pd
 
     readings = _all() if readings is None else readings
-    got = apply(frame, readings)
-    if got is frame:
+    if not len(frame) or "edges_json" not in frame.columns or not readings:
         return frame, 0
+    got = apply(frame, readings)
     again = [
         readings[t]["columns"] is not None and _used(readings[t], e) if t in readings else False
         for t, e in zip(frame["TLID"], frame["edges_json"])
     ]
-    opened = frame[again]
+    opened = frame[again].copy()
+    _laid(opened, {
+        i: readings[t]["columns"] for i, t in enumerate(opened["TLID"]) if _strip_opens(readings[t])
+    })
     return (pd.concat([got, opened], ignore_index=True), len(opened)) if len(opened) else (got, 0)
 
 

@@ -51,7 +51,7 @@ from __future__ import annotations
 import dataclasses
 import functools
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -81,6 +81,9 @@ REAL_YARD_FT = 1.0
 TOL_FT = 0.6
 #: How far past the lot polygon's edge the street line may be drawn, feet.
 LINE_FT = 1.0
+#: A street line whose own bow into the lot is no more than this is as straight
+#: as a drawn ring is, feet: :data:`TOL_FT` covers it.
+BOW_FT = 0.5
 #: Steps the drive is slid along the court's end in, feet.
 STEP_FT = 1.0
 #: Barred ground a drive may touch, square feet: the drawing's rounding.
@@ -186,6 +189,18 @@ def _width(s: Any) -> float:
 
 def _lines(lines: Sequence[Line]) -> Any:
     return MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in lines])
+
+
+def _bow_ground(lot: Any, line: Line) -> Any | None:
+    """What of the street lies between ``line`` and the lot's own line, where
+    that bows in more than :data:`BOW_FT`."""
+    from flats.geom.envelope import beyond_the_bow
+
+    pocket = beyond_the_bow(lot, line)
+    if pocket is None:
+        return None
+    deep = float(shapely.distance(shapely.points(shapely.get_coordinates(pocket)), LineString([line[:2], line[2:]])).max())
+    return pocket if deep > BOW_FT else None
 
 
 def street_yard_ft(s: Any, street: Sequence[Line], every: Sequence[Sequence[Line]]) -> float:
@@ -322,8 +337,16 @@ class Site:
 
     @functools.cached_property
     def ground(self) -> Any:
+        """The lot, and the street's ground between a street line the drive
+        may cross and the lot's own line where that bows in from it
+        (:func:`flats.geom.envelope.beyond_the_bow`; FOLLOWUPS 584). A drive
+        is drawn out to the straight line, and crosses that ground to get
+        there; past any other lot line nothing is added."""
         lot = self.s.lot.lot_geom
-        return lot if lot.is_valid else lot.buffer(0)
+        lot = lot if lot.is_valid else lot.buffer(0)
+        bows = [p for line in sorted(self.named) if (p := _bow_ground(lot, line)) is not None]
+        # Grown a hair, so the two are one ground with no seam between.
+        return shapely.union_all([lot, *(p.buffer(0.01, join_style="mitre") for p in bows)]) if bows else lot
 
     @functools.cached_property
     def land(self) -> Any:
@@ -564,6 +587,54 @@ def mouth_open(s: Any, drawn: dict[str, Any] | None, drive: Any = None) -> bool:
             ):
                 return True
     return False
+
+
+def used_court(s: Any, drawn: Mapping[str, Any] | None, drive: Any = None) -> list[list[float]] | None:
+    """The ground of the court ``drawn`` its cars use, where the plan stands
+    its stalls against the building (:func:`flats.ingest.court_mouth.by_wall`):
+    the aisle its whole length and the row beside it. The turning ledger's car
+    turns on that and no more (:meth:`flats.fit.turning.Court.ground`), so the
+    ground past the row on the building's side is free (FOLLOWUPS 585).
+
+    The row stands at the end away from ``drive`` (else the drawing's own), as
+    :func:`mouth_open` asks it; with none drawn, away from the nearest street,
+    and :func:`flats.ingest.quadfit.court_mouth_checked` holds that plan. None
+    where the plan asks for no such court, or the drawing does not hold it: the
+    whole court is then its cars'."""
+    ring, parked = (drawn or {}).get("building"), (drawn or {}).get("court")
+    if not (drawn and drawn.get("fits") and ring and parked) or min(len(ring), len(parked)) < 4 or drawn.get("lane"):
+        return None
+    if not court_mouth.by_wall(s) or (needs := court_mouth.needs(s, _aisle_reads(s)[0])) is None:
+        return None
+    turn, c, b = _frame(Polygon(parked), Polygon(ring))
+    x0, y0, x1, y1 = c.bounds
+    rows = needs.rows(x1 - x0, y1 - y0)
+    if len(rows) != 1:
+        return None
+    (row,) = rows
+    drive = drive or drawn.get(KEY)
+    way_in = Polygon(drive) if drive and len(drive) >= 4 else Site(s).every_line
+    if way_in.is_empty:
+        return None
+    way_in = affinity.rotate(way_in, turn, origin=(0.0, 0.0))
+    first, last = (way_in.distance(LineString([(x, y0), (x, y1)])) for x in (x0, x1))
+    if drive and min(first, last) > TOL_FT:
+        return None  # it meets the court along its side: which end is free is not said
+    up = y0 + y1 >= b.bounds[1] + b.bounds[3]
+    ends = needs.ends_ft / 2
+    along = row.start - ends, row.start + row.stalls * row.pitch + ends
+    deep = 0.0, row.lo
+
+    def at(length: tuple[float, float], depth: tuple[float, float]) -> Any:
+        xs = [x0 + v if first <= last else x1 - v for v in length]
+        ys = [y0 + v if up else y1 - v for v in depth]
+        return box(min(xs), min(ys), max(xs), max(ys))
+
+    used = shapely.union_all([at((0.0, x1 - x0), (row.lo, y1 - y0)), at(along, deep)])
+    used = affinity.rotate(used.intersection(c), -turn, origin=(0.0, 0.0))
+    if not isinstance(used, Polygon) or used.is_empty:
+        return None
+    return [[round(x, 2), round(y, 2)] for x, y in used.exterior.coords]
 
 
 def mouth_asked(s: Any) -> bool:
@@ -877,4 +948,4 @@ def settled(s: Any) -> Any:
     return q.court_end_held(held, "the court was stood clear of the building's checks and no drive is proven to it there")
 
 
-__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "mouth_asked", "mouth_drawn", "mouth_open", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "wide_drive", "with_way_in"]
+__all__ = ["KEY", "Site", "centreline", "lane_proved", "marked", "mouth_asked", "mouth_drawn", "mouth_open", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "used_court", "wide_drive", "with_way_in"]

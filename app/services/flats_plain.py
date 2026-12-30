@@ -6,8 +6,9 @@ to the team's working files -- ``FOLLOWUPS 533``, ``HUMAN_TODO 25D``,
 call)``, ``Steph 2026-11-20``, ``flats/config/slope.yaml``. They trace the
 work for us and mean nothing to the owner reading a lot. :func:`plain` takes
 them out of a text as it is rendered, with the brackets, dashes and commas
-they leave behind; the stored rows, the config and the JSON API keep the full
-text.
+they leave behind; the stored rows and the config keep the full text. The JSON
+API keeps it too, less what is only ours: :func:`without_files` takes server
+paths and file names out of every answer and leaves the ruling ids.
 
 City, county and state code citations (``PCC 33.110.230``, ``ORS
 197A.420(3)``) and code library references (``or/multnomah/portland/...txt#L12``)
@@ -27,8 +28,11 @@ import re
 from collections.abc import Callable
 from datetime import date
 from functools import lru_cache
+from typing import Any
+from urllib.parse import quote
 
-__all__ = ["held_because", "leftover_codes", "our_codes", "plain", "rolled_measure", "ruled_out", "ruling_label", "shown"]
+__all__ = ["held_because", "leftover_codes", "our_codes", "plain", "rolled_measure", "ruled_out", "ruling_label", "shown",
+           "without_files"]
 
 _DATE = r"\d{4}-\d{2}-\d{2}"
 #: A ruling id: a date then a hyphenated slug, not inside a longer token
@@ -295,7 +299,20 @@ _RELEASE_LABEL = re.compile(
     r"\brun (\d+) \((?=[^()]*\brel\d|[^()]*quadfit_)[^()]*\)"
     r"|\brel\d+\w* assign(?:, rel\d+\w* inputs|, quadfit_\w+)?(?:, [0-9a-f]{7,40}\b)?"
 )
+#: The foundation model's ground classes, in words; every one of them is in
+#: ``flats.foundation.inputs.GROUND_ORDER``, and the page sweep reads them all.
+_GROUND = {
+    "HAZ-SLIDE": "the landslide maps flag this ground",
+    "HAZ-LIQ": "the earthquake maps flag this ground (it can turn soft in a quake)",
+    "FLOOD": "this ground is in a mapped 100-year flood area",
+}
 _SHOWN: tuple[tuple[re.Pattern[str], str], ...] = (
+    *((re.compile(rf"\bground class {k}: needs its own look"), f"{words}: needs its own look") for k, words in _GROUND.items()),
+    (re.compile(r"\bsoft or swelling ground \(SOFT\)"), "soft ground"),
+    (re.compile(r"\bsoft or swelling ground \(SWELL\)"), "ground that swells when wet"),
+    (re.compile(r"\s*\(#L[\dL,-]*\d\)"), ""),
+    (re.compile(r"\bHAZ-SLIDE\b"), "mapped landslide ground"),
+    (re.compile(r"\bHAZ-LIQ\b"), "mapped liquefaction ground"),
     (re.compile(r"A drive or a parking court under the wires is POWER-LINE-APPROVAL's or POWER-LINE-OVER-PAVING's;"),
      "A drive or a parking court under the wires is a question of its own;"),
     (re.compile(r"\bCLEAR-OBJECTIVE\b"), "clear-objective"),
@@ -336,6 +353,69 @@ def our_codes() -> frozenset[str]:
     return frozenset(flags.registry().types)
 
 
+#: Where our own files are read by anyone: the public repository.
+_REPO = "https://github.com/hahmlet/vicinitideals/blob/main/"
+_EXT = r"(?:tiff?|parquet|csv|py|ya?ml|geojsonl?|jsonl?|gpkg|gdb|shp|pkl|zip|gz)"
+_URL = re.compile(r"(https?://[^\s\"'<>]+)")
+#: A path on a machine of ours: "/root/code/...", "C:\\Users\\...".
+_MACHINE = r"(?:(?<![\w/.:%-])/(?:root|app|home|srv|tmp|opt|mnt|var|data|usr|etc)/|(?<!\w)[A-Za-z]:[\\/](?!/))[^\s,;)\]\"'`<>]*"
+_NAME = rf"(?<![\w/.%-])(?:Lot Analysis/)?(?:[\w.-]+/)*[\w-][\w.-]*\.{_EXT}(?![\w-]|\.\w)"
+_FILE = re.compile(rf"`?(?:{_MACHINE}|{_NAME})`?")
+#: The layer a map's note ends on, where it is only a file on our server.
+_LAYER_FILE = re.compile(rf";?\s*\blayer {_MACHINE}")
+#: A bracket that holds nothing but file names.
+_FILES_ONLY = re.compile(rf"\s*\(\s*`?(?:{_MACHINE}|{_NAME})`?(?:(?:\s*[,;]\s*|\s+and\s+)`?(?:{_MACHINE}|{_NAME})`?)*\s*\)")
+_RULINGS_FILE = re.compile(rf"`?(?<![\w/.%-])(?:[\w.-]+/)*rulings\.yaml`?(?:\s+(?={_KEY}))?")
+_REPO_FILE = re.compile(rf"(?:Lot Analysis|flats|app|scripts|docs|tests|data|alembic)/[\w ./-]+\.{_EXT}")
+_HAS_FILE = re.compile(rf"\.{_EXT}\b|{_MACHINE}")
+
+
+def _file_words(m: re.Match[str]) -> str:
+    name = m.group(0).strip("`").rsplit(".", 1)[-1].lower()
+    if name == "py":
+        return "our code"
+    if name in ("yaml", "yml"):
+        return "our settings"
+    return "our map file" if name in ("tif", "tiff", "geojson", "gpkg", "gdb", "shp") else "our files"
+
+
+def _without(text: str) -> str:
+    out = _LAYER_FILE.sub("", text)
+    out = _FILES_ONLY.sub(lambda m: m.group(0) if "rulings.yaml" in m.group(0) else "", out)
+    out = _RULINGS_FILE.sub(lambda m: "ruling " if m.group(0)[-1:].isspace() else "our rulings register", out)
+    return _FILE.sub(_file_words, out)
+
+
+def _outside_links(text: str) -> str:
+    return "".join(part if i % 2 else _without(part) for i, part in enumerate(_URL.split(text)))
+
+
+def without_files(value: Any) -> Any:
+    """``value`` with no path on our server and no name of a data, settings or
+    code file of ours in any text it holds: what the lot report and the rulings
+    route answer with. A map's note keeps the map's name and date, a ruling
+    keeps its id, a code library reference (``or/...txt#L12``) stays as it is.
+    A value that is nothing but a file of our public repository becomes the
+    link to it."""
+    if isinstance(value, dict):
+        return {k: without_files(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [without_files(v) for v in value]
+    if not isinstance(value, str) or not _HAS_FILE.search(value):
+        return value
+    if _REPO_FILE.fullmatch(value) and not value.startswith("data/"):
+        return _REPO + quote(value)
+    return _outside_links(value)
+
+
+#: A public map's note, down to its name and date.
+_MAP_NOTE: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\s*\([^()]*\b(?:MapServer|FeatureServer) layer \d+[^()]*(?:\((?:[^()]|\([^()]*\))*\))?[^()]*\)"), ""),
+    (re.compile(r"(, as fetched \d{4}-\d\d-\d\d) \(acquire snapshot [\d-]+\)"), r"\1"),
+    (re.compile(r";\s*layer \S+\s*$"), ""),
+)
+
+
 def shown(text: str | None) -> str:
     """:func:`plain`, and every code name, file path and release tag left in
     the text said in words: what the FLATS templates' ``plain`` filter runs
@@ -345,7 +425,9 @@ def shown(text: str | None) -> str:
     if not text:
         return ""
     out = _RELEASE_LABEL.sub(lambda m: f"run {m.group(1)}" if m.group(1) else "the drawn building", str(text))
-    out = plain(out)
+    for pattern, words in _MAP_NOTE:
+        out = pattern.sub(words, out)
+    out = _outside_links(plain(_LAYER_FILE.sub("", out)))
     for pattern, words in _SHOWN:
         out = pattern.sub(words, out)
     out = _LIBRARY.sub(_library_words, out)

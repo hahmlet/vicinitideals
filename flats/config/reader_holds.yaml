@@ -112,6 +112,7 @@ lots:
   "1N2E32BC  -04600": {item: 545, why: "the grass strip behind this lot looks clear from the west street in the summer 2025 photo, where a fence panel stood in 2024, but trees close it further east; whether a car can get as far as this lot needs a second look"}
   "1N2E32BC  -05300": {item: 545, why: "the grass strip behind this lot looks clear from the west street in the summer 2025 photo, where a fence panel stood in 2024, but trees close it further east; whether a car can get as far as this lot needs a second look"}
   "1S2E18AD  -03800": {item: 545, why: "two readers see its alley open, but tall evergreens leave only about 5 to 6 ft clear in the summer 2025 photo, too narrow for a car; how wide the ground is under them is not shown"}
+  "1S2E16CC  -13300": {item: 545, why: "only about the first 17 ft of the alley beside this lot is open, and a fence crosses it after that; whether a car can turn in there has not been measured.", cite: ["or/multnomah/portland/33.266/33.266.120.txt#L33-L34"]}
   # Preschools and day cares that rent, car parks beside one, and ones not shown to be open, read
   # 2026-12-27 after Steph's "Preschool day care school" (roll_red.yaml preschool holds the RED ones;
   # rulings.yaml 2026-12-27-preschool-and-day-care-is-a-school). A school that only rents rooms in
@@ -255,3 +256,18 @@ lots:
   "1N2E36DA  -04500": {item: 576, why: "a driveway from the street crosses this lot into the back of the lot next door, and the building and parking are drawn on it; whether next door needs it is not settled"}
   "1S2E15DA  -00600": {item: 576, why: "the front driveway of the building next door runs on across this lot to the street, and the building and parking are drawn on it; the other building may be the same property; not settled"}
   "22E17DA01200": {item: 576, why: "the only driveway seen to the house on the southwest side crosses the rear of this lot, and the corner of the parking is drawn right at its edge; nobody has measured how wide a strip it takes"}
+  # The 16 lots held here for a wall short of window on a street line the lot map misses came off when the window check
+  # began to read the lines the screen reads (FOLLOWUPS 582): it holds them itself.
+  # Read among rel38's new GREENs, 2026-12-28.
+  "1S2E21CC  -03400": {item: 589, why: "the back ten feet or so of this lot is fenced off and holds two sheds that cross onto the rear neighbour's land, and the drawn parking stands on it; someone must find out who holds that ground"}
+  # Their private strip was measured on an aerial that sits about 3.6 ft west and 2.2 ft north of the lot lines (FOLLOWUPS 586).
+  "1S2E03DC  -09600": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
+  "1S2E01AD  -02400": {item: 586, why: "a private road or shared drive crosses this lot, and we need to measure again how close the building comes to it"}
+  # Read among rel39's moves, 2026-12-29. Two were RED for one building spot, and one GREEN, on answers nobody could stand behind: each keeps
+  # its earlier YELLOW answer (the release leaves the new one out) and stays held until its item settles it.
+  "1S101DC04000": {item: 601, why: "the only road to this lot, SW 75th, is a private lane about 10 feet wide; a fire truck needs 20 feet, and the nearest road it can use is too far away for its hose"}
+  "1S124AD04300": {item: 601, why: "a plan fits here only if the city does not require a 6-foot planted strip beside the parking, and the drive may be too close to the side line; both need checking"}
+  "1S124AC02900": {item: 601, why: "the only building spot found sits over a public sewer line, so the sewer owner would have to agree or the line would have to move"}
+  # Screened on the county's street map of 2026-12-29, one turned RED and one YELLOW (FOLLOWUPS 596's trial of 12).
+  "1S123DD10400": {item: 596, why: "the county's newer street map shows the street here differently, and the plan drawn on the older map may not fit; being re-checked"}
+  "1S201BC08400": {item: 596, why: "the county's newer street map shows the street here differently, and the plan drawn on the older map may not fit; being re-checked"}

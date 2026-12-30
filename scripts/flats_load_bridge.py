@@ -103,6 +103,7 @@ if str(REPO_ROOT) not in sys.path:
 from flats.designs.model import Design, load_catalog  # noqa: E402
 from flats.encode.port_quadfit import COUNTY, layer_id_for  # noqa: E402
 from flats.geom.alley import ALLEY_CLASS, _lines, cover_stretches, decode_cover  # noqa: E402
+from app.services import flats_lot_flags  # noqa: E402
 from flats.ingest import lot_best  # noqa: E402
 from flats.ingest import lot_prices  # noqa: E402
 from flats.ingest import finished_forms, lot_works_as  # noqa: E402
@@ -1005,7 +1006,21 @@ def _design_row(design: Design) -> tuple[Any, ...]:
 
 
 #: Planner statistics for the per-run tables the Lots page filters by.
-ANALYZE_LOOKUPS_SQL = "ANALYZE flats.lot_best, flats.lot_works_as"
+ANALYZE_LOOKUPS_SQL = "ANALYZE flats.lot_best, flats.lot_works_as, flats.lot_flags"
+
+
+#: The columns a bundle writes on a lot, each as text or bytes, so that a row is
+#: left alone only when it is the same to the last digit (5000 and 5000.0 are
+#: equal numbers and different rows).
+_LOT_AS_STORED = (
+    "{t}.jurisdiction, {t}.zone_raw, {t}.zone, {t}.site_address, {t}.area_sqft::text, "
+    "{t}.condo_verdict, {t}.facts::text, {t}.centroid::bytea, {t}.geom::bytea"
+)
+#: Ends the lots' ``ON CONFLICT DO UPDATE``: rewrite a row only if the bundle changes it.
+LOT_CHANGED_SQL = (
+    f" WHERE flats.lots.first_seen_run_id IS NULL OR ({_LOT_AS_STORED.format(t='flats.lots')}) "
+    f"IS DISTINCT FROM ({_LOT_AS_STORED.format(t='EXCLUDED')})"
+)
 
 
 class _RolledBack(Exception):
@@ -1019,7 +1034,6 @@ async def load(
     import asyncpg
 
     run = json.loads((bundle / RUN_FILE).read_text(encoding="utf-8"))
-    expected = run["counts"]
     catalog = load_catalog(strict=False)
     for key in run["design_keys"]:
         catalog.get(key)  # loud if a result names a design the catalog cannot produce
@@ -1029,260 +1043,7 @@ async def load(
     try:
         try:
             async with conn.transaction():
-                snapshot = await conn.fetchrow(
-                    "SELECT id, snapshot_date, status, counts::text AS counts, report::text AS report "
-                    "FROM flats.snapshots WHERE id = $1",
-                    snapshot_id,
-                )
-                if snapshot is None:
-                    raise SystemExit(f"no flats.snapshots row {snapshot_id}; register the snapshot first")
-                if snapshot["status"] in ("retired", "failed"):
-                    raise SystemExit(f"snapshot {snapshot_id} is {snapshot['status']}; a load goes into a candidate or the current copy")
-                report["snapshot_date"] = snapshot["snapshot_date"].isoformat()
-                # Designs: written once per id@version, never updated.
-                for key in run["design_keys"]:
-                    await conn.execute(
-                        """
-                        INSERT INTO flats.designs
-                            (key, design_id, version, label, typology, width_ft, depth_ft,
-                             units, stories, height_ft, status, spec)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb)
-                        ON CONFLICT (key) DO NOTHING
-                        """,
-                        *_design_row(catalog.get(key)),
-                    )
-
-                # The run: found by its source, so a re-load lands on the same row.
-                run_id = await conn.fetchval(
-                    "SELECT id FROM flats.runs WHERE params->>'source_id' = $1", run["source_id"]
-                )
-                if run_id is None:
-                    run_id = await conn.fetchval(
-                        """
-                        INSERT INTO flats.runs
-                            (started_at, finished_at, status, code_version, rules_version,
-                             design_keys, counties, params, notes, snapshot_id, screen_version)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11)
-                        RETURNING id
-                        """,
-                        datetime.fromisoformat(run["started_at"]),
-                        datetime.fromisoformat(run["finished_at"]),
-                        run["status"],
-                        run.get("code_version"),
-                        run.get("rules_version"),
-                        list(run["design_keys"]),
-                        list(run["counties"]),
-                        json.dumps(run["params"]),
-                        run.get("notes", ""),
-                        snapshot_id,
-                        run.get("screen_version"),
-                    )
-                    report["run_created"] = True
-                else:
-                    was = await conn.fetchrow("SELECT snapshot_id, status FROM flats.runs WHERE id = $1", run_id)
-                    if was["snapshot_id"] is not None and was["snapshot_id"] != snapshot_id:
-                        raise SystemExit(
-                            f"run {run_id} was loaded into snapshot {was['snapshot_id']}; a run reads one copy, not two"
-                        )
-                    if was["status"] != "candidate":
-                        # The run the Lots pages show is never overwritten in
-                        # place: that would change what the site says with no
-                        # gate and no way back. A re-screen is a new run.
-                        raise SystemExit(
-                            f"run {run_id} is {was['status']}; a re-screen of the copy in use is loaded as a NEW run "
-                            f"(export without --source-id), read with flats_promote.py drift, and promoted with "
-                            f"flats_promote.py promote --run"
-                        )
-                    # The row keeps its identity and takes the bundle's versions:
-                    # a re-load from a fresh assign directory was screened on
-                    # THIS checkout, and the drift report reads the versions.
-                    await conn.execute(
-                        """
-                        UPDATE flats.runs
-                           SET snapshot_id = $2,
-                               code_version = COALESCE($3, code_version),
-                               rules_version = COALESCE($4, rules_version),
-                               finished_at = $5,
-                               notes = COALESCE(notes, '') || $6,
-                               screen_version = COALESCE($7, screen_version)
-                         WHERE id = $1
-                        """,
-                        run_id,
-                        snapshot_id,
-                        run.get("code_version"),
-                        run.get("rules_version"),
-                        datetime.fromisoformat(run["finished_at"]),
-                        f"\nre-loaded from {run['params'].get('run_dir')} "
-                        f"(finished {run['finished_at']}, code {run.get('code_version')}, "
-                        f"rules {run.get('rules_version')}, screen {run.get('screen_version')})",
-                        run.get("screen_version"),
-                    )
-                    report["run_created"] = False
-                report["run_id"] = run_id
-
-                # Lots, through a temp table: text in, PostGIS builds the geometry.
-                await conn.execute(
-                    "CREATE TEMP TABLE tmp_lots ("
-                    + ", ".join(f"{c} text" for c in LOT_COLUMNS)
-                    + ") ON COMMIT DROP"
-                )
-                rows = _rows(bundle / LOTS_FILE)
-                header = next(rows)
-                if tuple(header) != LOT_COLUMNS:
-                    raise SystemExit(f"{LOTS_FILE} header {header} != {LOT_COLUMNS}")
-                n_lots = 0
-                for batch in _batches(rows, batch_size):
-                    await conn.copy_records_to_table("tmp_lots", records=batch, columns=list(LOT_COLUMNS))
-                    n_lots += len(batch)
-                if n_lots != expected["lots"]:
-                    raise SystemExit(f"{LOTS_FILE} has {n_lots} rows, run.json says {expected['lots']}")
-                before = await conn.fetchval("SELECT count(*) FROM flats.lots WHERE snapshot_id = $1", snapshot_id)
-                await conn.execute(
-                    """
-                    INSERT INTO flats.lots
-                        (snapshot_id, tlid, county, jurisdiction, zone_raw, zone, site_address, area_sqft,
-                         geom, centroid, condo_verdict, facts, first_seen_run_id, updated_run_id)
-                    SELECT $2, tlid, county, jurisdiction, NULLIF(zone_raw, ''), NULLIF(zone, ''),
-                           NULLIF(site_address, ''), NULLIF(area_sqft, '')::numeric,
-                           CASE WHEN wkb_hex IS NULL THEN NULL ELSE
-                             ST_Multi(ST_CollectionExtract(
-                               ST_SetSRID(ST_GeomFromWKB(decode(wkb_hex, 'hex')), 2913), 3)) END,
-                           CASE WHEN wkb_hex IS NULL THEN NULL ELSE
-                             ST_Transform(ST_Centroid(
-                               ST_SetSRID(ST_GeomFromWKB(decode(wkb_hex, 'hex')), 2913)), 4326) END,
-                           COALESCE(NULLIF(condo_verdict, ''), 'land'), facts::jsonb, $1, $1
-                    FROM tmp_lots
-                    ON CONFLICT (snapshot_id, county, tlid) DO UPDATE SET
-                        jurisdiction = EXCLUDED.jurisdiction,
-                        zone_raw = EXCLUDED.zone_raw,
-                        zone = EXCLUDED.zone,
-                        site_address = EXCLUDED.site_address,
-                        area_sqft = EXCLUDED.area_sqft,
-                        geom = EXCLUDED.geom,
-                        centroid = EXCLUDED.centroid,
-                        condo_verdict = EXCLUDED.condo_verdict,
-                        facts = EXCLUDED.facts,
-                        first_seen_run_id = COALESCE(flats.lots.first_seen_run_id, EXCLUDED.first_seen_run_id),
-                        updated_run_id = EXCLUDED.updated_run_id
-                    """,
-                    run_id,
-                    snapshot_id,
-                )
-                after = await conn.fetchval("SELECT count(*) FROM flats.lots WHERE snapshot_id = $1", snapshot_id)
-                report["lots_inserted"] = after - before
-                report["lots_updated"] = n_lots - (after - before)
-                # The Lots page's price filter reads these stored numbers, not the lot's JSON.
-                report["lot_prices_written"] = await lot_prices.refresh(
-                    conn, snapshot_id, lot_prices.current_caps(), run_id=run_id
-                )
-
-                # Results, the same way, joined to the lot ids just written.
-                await conn.execute(
-                    "CREATE TEMP TABLE tmp_results ("
-                    + ", ".join(f"{c} text" for c in RESULT_COLUMNS)
-                    + ") ON COMMIT DROP"
-                )
-                rows = _rows(bundle / RESULTS_FILE)
-                header = next(rows)
-                if tuple(header) != RESULT_COLUMNS:
-                    raise SystemExit(f"{RESULTS_FILE} header {header} != {RESULT_COLUMNS}")
-                n_results = 0
-                for batch in _batches(rows, batch_size):
-                    await conn.copy_records_to_table("tmp_results", records=batch, columns=list(RESULT_COLUMNS))
-                    n_results += len(batch)
-                if n_results != expected["results"]:
-                    raise SystemExit(f"{RESULTS_FILE} has {n_results} rows, run.json says {expected['results']}")
-                orphans = await conn.fetchval(
-                    """
-                    SELECT count(*) FROM tmp_results r
-                    LEFT JOIN flats.lots l
-                      ON l.snapshot_id = $1 AND l.county = r.county AND l.tlid = r.tlid
-                    WHERE l.id IS NULL
-                    """,
-                    snapshot_id,
-                )
-                if orphans:
-                    raise SystemExit(f"{orphans} result rows name a lot the bundle did not carry")
-                before = await conn.fetchval("SELECT count(*) FROM flats.lot_results WHERE run_id = $1", run_id)
-                await conn.execute(
-                    """
-                    INSERT INTO flats.lot_results
-                        (lot_id, design_key, run_id, tier, slack_ft, binding, checks)
-                    SELECT l.id, r.design_key, $1, r.tier, NULLIF(r.slack_ft, '')::numeric,
-                           ARRAY(SELECT jsonb_array_elements_text(r.binding::jsonb)),
-                           r.checks::jsonb
-                    FROM tmp_results r
-                    JOIN flats.lots l ON l.snapshot_id = $2 AND l.county = r.county AND l.tlid = r.tlid
-                    ON CONFLICT (lot_id, design_key, run_id) DO UPDATE SET
-                        tier = EXCLUDED.tier,
-                        slack_ft = EXCLUDED.slack_ft,
-                        binding = EXCLUDED.binding,
-                        checks = EXCLUDED.checks
-                    """,
-                    run_id,
-                    snapshot_id,
-                )
-                after = await conn.fetchval("SELECT count(*) FROM flats.lot_results WHERE run_id = $1", run_id)
-                report["results_inserted"] = after - before
-                report["results_updated"] = n_results - (after - before)
-                # The Lots page's per-lot best verdict/colour and list keys.
-                report["lot_best_written"] = await lot_best.refresh(conn, run_id)
-                # The Lots page's "Works as" filter reads this, not the results' JSON.
-                # (After the results, which it is worked out from; lot_prices runs earlier.)
-                report["lot_works_as_written"] = await lot_works_as.refresh(conn, run_id)
-
-                # Verify against what the export counted, before anything commits.
-                tiers = dict(
-                    await conn.fetch(
-                        "SELECT tier, count(*)::int FROM flats.lot_results WHERE run_id = $1 GROUP BY tier ORDER BY tier",
-                        run_id,
-                    )
-                )
-                signed = dict(
-                    await conn.fetch(
-                        "SELECT checks->>'if_signed', count(*)::int FROM flats.lot_results "
-                        "WHERE run_id = $1 GROUP BY 1 ORDER BY 1",
-                        run_id,
-                    )
-                )
-                coloured = dict(
-                    await conn.fetch(
-                        "SELECT COALESCE(checks->>'colour', 'none'), count(*)::int FROM flats.lot_results "
-                        "WHERE run_id = $1 GROUP BY 1 ORDER BY 1",
-                        run_id,
-                    )
-                )
-                bad_geom = await conn.fetchval(
-                    "SELECT count(*) FROM flats.lots WHERE updated_run_id = $1 AND geom IS NOT NULL "
-                    "AND (ST_SRID(geom) <> 2913 OR ST_IsEmpty(geom) OR ST_SRID(centroid) <> 4326)",
-                    run_id,
-                )
-                report["tiers"] = tiers
-                report["if_signed"] = signed
-                report["colour"] = coloured
-                problems = []
-                if after != expected["results"]:
-                    problems.append(f"results {after} != {expected['results']}")
-                if tiers != expected["tiers"]:
-                    problems.append(f"tiers {tiers} != {expected['tiers']}")
-                if signed != expected["if_signed"]:
-                    problems.append(f"if_signed {signed} != {expected['if_signed']}")
-                # A bundle exported before the colour rule counts no colour.
-                if "colour" in expected and coloured != expected["colour"]:
-                    problems.append(f"colour {coloured} != {expected['colour']}")
-                if bad_geom:
-                    problems.append(f"{bad_geom} lots with a geometry in the wrong SRID or empty")
-                if problems:
-                    raise SystemExit("VERIFY FAILED: " + "; ".join(problems))
-                report["verified"] = True
-
-                # The promotion gate, written on the snapshot in the same
-                # transaction: a candidate is never in the database without
-                # its checks beside it.
-                checks = await _snapshot_checks(conn, snapshot, snapshot_id, run, n_lots)
-                report["checks"] = checks
-                report["blocks"] = blocking(checks)
-                report["warnings"] = warnings(checks)
+                await _write(conn, bundle, run, catalog, report, snapshot_id=snapshot_id, batch_size=batch_size)
                 if dry_run:
                     raise _RolledBack()
                 # The Lots page's lookup tables get fresh statistics in this same
@@ -1296,6 +1057,290 @@ async def load(
     finally:
         await conn.close()
     return report
+
+
+async def _write(
+    conn: Any,
+    bundle: Path,
+    run: dict[str, Any],
+    catalog: Any,
+    report: dict[str, Any],
+    *,
+    snapshot_id: int,
+    batch_size: int,
+    changed_lots_only: bool = False,
+) -> None:
+    """Write one bundle inside the caller's transaction and verify it against
+    the export's own counts; fills ``report``. Commits nothing.
+
+    ``changed_lots_only`` leaves a lot row the bundle repeats byte for byte as
+    it is: 16 of 587,815 differed between runs 168 and 170. Such a row keeps
+    the ``updated_run_id`` of the run that last changed it. The prices are
+    worked out again for every lot of the copy either way: a rule moves them
+    where the lot did not change.
+    """
+    expected = run["counts"]
+    snapshot = await conn.fetchrow(
+        "SELECT id, snapshot_date, status, counts::text AS counts, report::text AS report "
+        "FROM flats.snapshots WHERE id = $1",
+        snapshot_id,
+    )
+    if snapshot is None:
+        raise SystemExit(f"no flats.snapshots row {snapshot_id}; register the snapshot first")
+    if snapshot["status"] in ("retired", "failed"):
+        raise SystemExit(f"snapshot {snapshot_id} is {snapshot['status']}; a load goes into a candidate or the current copy")
+    report["snapshot_date"] = snapshot["snapshot_date"].isoformat()
+    # Designs: written once per id@version, never updated.
+    for key in run["design_keys"]:
+        await conn.execute(
+            """
+            INSERT INTO flats.designs
+                (key, design_id, version, label, typology, width_ft, depth_ft,
+                 units, stories, height_ft, status, spec)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb)
+            ON CONFLICT (key) DO NOTHING
+            """,
+            *_design_row(catalog.get(key)),
+        )
+
+    # The run: found by its source, so a re-load lands on the same row.
+    run_id = await conn.fetchval(
+        "SELECT id FROM flats.runs WHERE params->>'source_id' = $1", run["source_id"]
+    )
+    if run_id is None:
+        run_id = await conn.fetchval(
+            """
+            INSERT INTO flats.runs
+                (started_at, finished_at, status, code_version, rules_version,
+                 design_keys, counties, params, notes, snapshot_id, screen_version)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11)
+            RETURNING id
+            """,
+            datetime.fromisoformat(run["started_at"]),
+            datetime.fromisoformat(run["finished_at"]),
+            run["status"],
+            run.get("code_version"),
+            run.get("rules_version"),
+            list(run["design_keys"]),
+            list(run["counties"]),
+            json.dumps(run["params"]),
+            run.get("notes", ""),
+            snapshot_id,
+            run.get("screen_version"),
+        )
+        report["run_created"] = True
+    else:
+        was = await conn.fetchrow("SELECT snapshot_id, status FROM flats.runs WHERE id = $1", run_id)
+        if was["snapshot_id"] is not None and was["snapshot_id"] != snapshot_id:
+            raise SystemExit(
+                f"run {run_id} was loaded into snapshot {was['snapshot_id']}; a run reads one copy, not two"
+            )
+        if was["status"] != "candidate":
+            # The run the Lots pages show is never overwritten in
+            # place: that would change what the site says with no
+            # gate and no way back. A re-screen is a new run.
+            raise SystemExit(
+                f"run {run_id} is {was['status']}; a re-screen of the copy in use is loaded as a NEW run "
+                f"(export without --source-id), read with flats_promote.py drift, and promoted with "
+                f"flats_promote.py promote --run"
+            )
+        # The row keeps its identity and takes the bundle's versions:
+        # a re-load from a fresh assign directory was screened on
+        # THIS checkout, and the drift report reads the versions.
+        await conn.execute(
+            """
+            UPDATE flats.runs
+               SET snapshot_id = $2,
+                   code_version = COALESCE($3, code_version),
+                   rules_version = COALESCE($4, rules_version),
+                   finished_at = $5,
+                   notes = COALESCE(notes, '') || $6,
+                   screen_version = COALESCE($7, screen_version)
+             WHERE id = $1
+            """,
+            run_id,
+            snapshot_id,
+            run.get("code_version"),
+            run.get("rules_version"),
+            datetime.fromisoformat(run["finished_at"]),
+            f"\nre-loaded from {run['params'].get('run_dir')} "
+            f"(finished {run['finished_at']}, code {run.get('code_version')}, "
+            f"rules {run.get('rules_version')}, screen {run.get('screen_version')})",
+            run.get("screen_version"),
+        )
+        report["run_created"] = False
+    report["run_id"] = run_id
+
+    # Lots, through a temp table: text in, PostGIS builds the geometry.
+    await conn.execute(
+        "CREATE TEMP TABLE tmp_lots ("
+        + ", ".join(f"{c} text" for c in LOT_COLUMNS)
+        + ") ON COMMIT DROP"
+    )
+    rows = _rows(bundle / LOTS_FILE)
+    header = next(rows)
+    if tuple(header) != LOT_COLUMNS:
+        raise SystemExit(f"{LOTS_FILE} header {header} != {LOT_COLUMNS}")
+    n_lots = 0
+    for batch in _batches(rows, batch_size):
+        await conn.copy_records_to_table("tmp_lots", records=batch, columns=list(LOT_COLUMNS))
+        n_lots += len(batch)
+    if n_lots != expected["lots"]:
+        raise SystemExit(f"{LOTS_FILE} has {n_lots} rows, run.json says {expected['lots']}")
+    before = await conn.fetchval("SELECT count(*) FROM flats.lots WHERE snapshot_id = $1", snapshot_id)
+    lots_status = await conn.execute(
+        """
+        INSERT INTO flats.lots
+            (snapshot_id, tlid, county, jurisdiction, zone_raw, zone, site_address, area_sqft,
+             geom, centroid, condo_verdict, facts, first_seen_run_id, updated_run_id)
+        SELECT $2, tlid, county, jurisdiction, NULLIF(zone_raw, ''), NULLIF(zone, ''),
+               NULLIF(site_address, ''), NULLIF(area_sqft, '')::numeric,
+               CASE WHEN wkb_hex IS NULL THEN NULL ELSE
+                 ST_Multi(ST_CollectionExtract(
+                   ST_SetSRID(ST_GeomFromWKB(decode(wkb_hex, 'hex')), 2913), 3)) END,
+               CASE WHEN wkb_hex IS NULL THEN NULL ELSE
+                 ST_Transform(ST_Centroid(
+                   ST_SetSRID(ST_GeomFromWKB(decode(wkb_hex, 'hex')), 2913)), 4326) END,
+               COALESCE(NULLIF(condo_verdict, ''), 'land'), facts::jsonb, $1, $1
+        FROM tmp_lots
+        ON CONFLICT (snapshot_id, county, tlid) DO UPDATE SET
+            jurisdiction = EXCLUDED.jurisdiction,
+            zone_raw = EXCLUDED.zone_raw,
+            zone = EXCLUDED.zone,
+            site_address = EXCLUDED.site_address,
+            area_sqft = EXCLUDED.area_sqft,
+            geom = EXCLUDED.geom,
+            centroid = EXCLUDED.centroid,
+            condo_verdict = EXCLUDED.condo_verdict,
+            facts = EXCLUDED.facts,
+            first_seen_run_id = COALESCE(flats.lots.first_seen_run_id, EXCLUDED.first_seen_run_id),
+            updated_run_id = EXCLUDED.updated_run_id
+        """
+        + (LOT_CHANGED_SQL if changed_lots_only else ""),
+        run_id,
+        snapshot_id,
+    )
+    after = await conn.fetchval("SELECT count(*) FROM flats.lots WHERE snapshot_id = $1", snapshot_id)
+    report["lots_inserted"] = after - before
+    report["lots_updated"] = n_lots - (after - before)
+    if changed_lots_only:
+        report["lots_updated"] = int(lots_status.rsplit(" ", 1)[-1]) - (after - before)
+        report["lots_unchanged"] = n_lots - int(lots_status.rsplit(" ", 1)[-1])
+    # The Lots page's price filter reads these stored numbers, not the lot's JSON.
+    report["lot_prices_written"] = await lot_prices.refresh(
+        conn, snapshot_id, lot_prices.current_caps(), run_id=None if changed_lots_only else run_id
+    )
+
+    # Results, the same way, joined to the lot ids just written.
+    await conn.execute(
+        "CREATE TEMP TABLE tmp_results ("
+        + ", ".join(f"{c} text" for c in RESULT_COLUMNS)
+        + ") ON COMMIT DROP"
+    )
+    rows = _rows(bundle / RESULTS_FILE)
+    header = next(rows)
+    if tuple(header) != RESULT_COLUMNS:
+        raise SystemExit(f"{RESULTS_FILE} header {header} != {RESULT_COLUMNS}")
+    n_results = 0
+    for batch in _batches(rows, batch_size):
+        await conn.copy_records_to_table("tmp_results", records=batch, columns=list(RESULT_COLUMNS))
+        n_results += len(batch)
+    if n_results != expected["results"]:
+        raise SystemExit(f"{RESULTS_FILE} has {n_results} rows, run.json says {expected['results']}")
+    orphans = await conn.fetchval(
+        """
+        SELECT count(*) FROM tmp_results r
+        LEFT JOIN flats.lots l
+          ON l.snapshot_id = $1 AND l.county = r.county AND l.tlid = r.tlid
+        WHERE l.id IS NULL
+        """,
+        snapshot_id,
+    )
+    if orphans:
+        raise SystemExit(f"{orphans} result rows name a lot the bundle did not carry")
+    before = await conn.fetchval("SELECT count(*) FROM flats.lot_results WHERE run_id = $1", run_id)
+    await conn.execute(
+        """
+        INSERT INTO flats.lot_results
+            (lot_id, design_key, run_id, tier, slack_ft, binding, checks)
+        SELECT l.id, r.design_key, $1, r.tier, NULLIF(r.slack_ft, '')::numeric,
+               ARRAY(SELECT jsonb_array_elements_text(r.binding::jsonb)),
+               r.checks::jsonb
+        FROM tmp_results r
+        JOIN flats.lots l ON l.snapshot_id = $2 AND l.county = r.county AND l.tlid = r.tlid
+        ON CONFLICT (lot_id, design_key, run_id) DO UPDATE SET
+            tier = EXCLUDED.tier,
+            slack_ft = EXCLUDED.slack_ft,
+            binding = EXCLUDED.binding,
+            checks = EXCLUDED.checks
+        """,
+        run_id,
+        snapshot_id,
+    )
+    after = await conn.fetchval("SELECT count(*) FROM flats.lot_results WHERE run_id = $1", run_id)
+    report["results_inserted"] = after - before
+    report["results_updated"] = n_results - (after - before)
+    # The Lots page's per-lot best verdict/colour and list keys.
+    report["lot_best_written"] = await lot_best.refresh(conn, run_id)
+    # The Lots page's "Works as" filter reads this, not the results' JSON.
+    # (After the results, which it is worked out from; lot_prices runs earlier.)
+    report["lot_works_as_written"] = await lot_works_as.refresh(conn, run_id)
+    # And its "State waiver", "Windows" and "Only tight fits" filters read this.
+    report["lot_flags_written"] = await flats_lot_flags.refresh(conn, run_id)
+
+    # Verify against what the export counted, before anything commits.
+    tiers = dict(
+        await conn.fetch(
+            "SELECT tier, count(*)::int FROM flats.lot_results WHERE run_id = $1 GROUP BY tier ORDER BY tier",
+            run_id,
+        )
+    )
+    signed = dict(
+        await conn.fetch(
+            "SELECT checks->>'if_signed', count(*)::int FROM flats.lot_results "
+            "WHERE run_id = $1 GROUP BY 1 ORDER BY 1",
+            run_id,
+        )
+    )
+    coloured = dict(
+        await conn.fetch(
+            "SELECT COALESCE(checks->>'colour', 'none'), count(*)::int FROM flats.lot_results "
+            "WHERE run_id = $1 GROUP BY 1 ORDER BY 1",
+            run_id,
+        )
+    )
+    bad_geom = await conn.fetchval(
+        "SELECT count(*) FROM flats.lots WHERE "
+        + ("snapshot_id = $1" if changed_lots_only else "updated_run_id = $1")
+        + " AND geom IS NOT NULL AND (ST_SRID(geom) <> 2913 OR ST_IsEmpty(geom) OR ST_SRID(centroid) <> 4326)",
+        snapshot_id if changed_lots_only else run_id,
+    )
+    report["tiers"] = tiers
+    report["if_signed"] = signed
+    report["colour"] = coloured
+    problems = []
+    if after != expected["results"]:
+        problems.append(f"results {after} != {expected['results']}")
+    if tiers != expected["tiers"]:
+        problems.append(f"tiers {tiers} != {expected['tiers']}")
+    if signed != expected["if_signed"]:
+        problems.append(f"if_signed {signed} != {expected['if_signed']}")
+    # A bundle exported before the colour rule counts no colour.
+    if "colour" in expected and coloured != expected["colour"]:
+        problems.append(f"colour {coloured} != {expected['colour']}")
+    if bad_geom:
+        problems.append(f"{bad_geom} lots with a geometry in the wrong SRID or empty")
+    if problems:
+        raise SystemExit("VERIFY FAILED: " + "; ".join(problems))
+    report["verified"] = True
+
+    # The promotion gate, written on the snapshot in the same
+    # transaction: a candidate is never in the database without
+    # its checks beside it.
+    checks = await _snapshot_checks(conn, snapshot, snapshot_id, run, n_lots)
+    report["checks"] = checks
+    report["blocks"] = blocking(checks)
+    report["warnings"] = warnings(checks)
 
 
 async def _snapshot_checks(conn: Any, snapshot: Any, snapshot_id: int, run: dict[str, Any], n_lots: int) -> dict[str, Any]:

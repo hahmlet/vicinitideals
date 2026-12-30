@@ -279,6 +279,9 @@ class FlatsRun(Base):
     #: Slack/tolerance settings and any other knobs, verbatim.
     params: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default="{}")
     notes: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    #: The codes this run's ``flats.lot_flags`` rows were filled for
+    #: (``app/services/flats_lot_flags.py``); NULL: not filled, read the JSON.
+    lot_flag_codes: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
 
 
 class FlatsDesign(Base):
@@ -571,6 +574,45 @@ class FlatsLotVacant(Base):
     checked_on: Mapped[date | None] = mapped_column(Date, nullable=True)
 
 
+class FlatsLotHomes(Base):
+    """How many homes have been shown to fit on one lot together, where a second
+    building of four was looked for (FOLLOWUPS 561,
+    :mod:`flats.ingest.second_building`): 8, or 4 and why.
+
+    It divides the price and never touches a colour. A lot with no row was not
+    looked at and stays at four, as does one that is no longer GREEN or whose
+    area is no longer ``area_sqft`` (:mod:`app.services.flats_price`). Filled by
+    ``scripts/flats_second_buildings.py load``.
+    """
+
+    __tablename__ = "lot_homes"
+    __table_args__ = (
+        Index("ix_flats_lot_homes_snapshot", "snapshot_id", "homes"),
+        {"schema": SCHEMA},
+    )
+
+    lot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.lots.id", ondelete="CASCADE"), primary_key=True
+    )
+    snapshot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.snapshots.id", ondelete="CASCADE"), nullable=False
+    )
+    homes: Mapped[int] = mapped_column(Integer, nullable=False)
+    #: A key of ``second_building.yaml``'s ``keeps_four``; NULL at eight homes.
+    why: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    how: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    #: ``{"first": drawing, "second": drawing}`` at eight homes.
+    plan: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    #: What was measured over the two together.
+    measured: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    #: The lot as it was when looked at.
+    zone: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    area_sqft: Mapped[float | None] = mapped_column(Numeric(14, 2), nullable=True)
+    code_sha: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    checked_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
 class FlatsLotChurch(Base):
     """Church land (FOLLOWUPS 293, :mod:`flats.ingest.church`): a place of
     worship stands on the lot, read off OpenStreetMap.
@@ -776,6 +818,31 @@ class FlatsLotWorksAs(Base):
     design_key: Mapped[str] = mapped_column(String(80), primary_key=True)
     apartment_green: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     townhomes_green: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
+
+class FlatsLotFlag(Base):
+    """For one run, one lot and design that carries a flag the Lots page filters
+    by, with the flag's ``by`` as ``reason`` ('' where it has none). The "State
+    waiver", "Windows" and "Only tight fits" filters read this instead of every
+    result's ``checks`` JSON (FOLLOWUPS 594).
+
+    Filled by ``app.services.flats_lot_flags`` (the loader, and the backfill
+    script for a run loaded earlier). Which codes a run was filled for is
+    ``FlatsRun.lot_flag_codes``: no row says nothing without it.
+    """
+
+    __tablename__ = "lot_flags"
+    __table_args__ = ({"schema": SCHEMA},)
+
+    run_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.runs.id", ondelete="CASCADE"), primary_key=True
+    )
+    code: Mapped[str] = mapped_column(String(60), primary_key=True)
+    reason: Mapped[str] = mapped_column(String(80), primary_key=True)
+    lot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.lots.id", ondelete="CASCADE"), primary_key=True
+    )
+    design_key: Mapped[str] = mapped_column(String(80), primary_key=True)
 
 
 class FlatsLotBest(Base):

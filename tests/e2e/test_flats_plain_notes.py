@@ -1,8 +1,8 @@
 """The lot page reads in plain English: no FOLLOWUPS items, rulings.yaml keys,
 coordinator stamps or config paths in a miss, an open question or a "Rests
 on:" line; a ruling is named by its day ("our ruling of 24 Dec 2026") with its
-id kept in ``data-ruling``. The JSON lot report keeps the full text, ruling
-key and all.
+id kept in ``data-ruling``. The JSON lot report keeps the full text, less
+our file names, ruling key and all.
 
 Read-only. Skips where no run is loaded or the lot no longer carries
 GROUND-CLOSE (a re-screen can clear it).

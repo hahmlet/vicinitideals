@@ -8,8 +8,10 @@ flexes with the market, so the page shows it and lets a person filter on it.
 
 "Price per home should show the largest unit count that fits [per lot] as
 green" (Steph 2026-12-27, FOLLOWUPS 561). FLATS places one building of
-``homes_shown`` homes and has never placed a second, so that is the count on
-every lot, however large: "our current best estimate". The filter, the sort and
+``homes_shown`` homes, so that is the count on every lot, however large, except a
+GREEN one on which two buildings were placed together and passed every check
+(``flats.lot_homes``): then it is both buildings' homes. "Our current best
+estimate". The filter, the sort and
 the count use this price alone. The most a lot's size could hold, "the
 theoretical maximum", is worked out in :mod:`flats.score.homes_per_lot` and shown
 beside it.
@@ -213,7 +215,7 @@ def zone_caps(ruleset: Any, layers: Mapping[str, Any]) -> dict[tuple[str, str], 
 
 @dataclass(frozen=True)
 class HomePrice:
-    #: Homes the price is divided by: one building's, or 0.
+    #: Homes the price is divided by: one building's, two buildings', or 0.
     homes: int
     #: ``None`` when there is no price or no home count.
     per_home: Decimal | None
@@ -227,11 +229,14 @@ def homes_on(
     cap: ZoneCap | None = None,
     net_area_sqft: Any = None,
     placed: bool = False,
+    proven: int | None = None,
 ) -> int:
     """Homes to price the lot over. ``placed``: the lot is green or yellow, so
-    the screen put the building on it and no size or zone limit is asked again."""
+    the screen put the building on it and no size or zone limit is asked again.
+    ``proven``: the homes shown to fit together, where a second building was
+    looked for on a lot that is GREEN today."""
     if placed:
-        return cfg.homes_shown
+        return max(cfg.homes_shown, proven or 0)
     area = as_decimal(area_sqft)
     if area is None or area < cfg.pod_sqft:
         return 0
@@ -249,10 +254,13 @@ def price_per_home(
     *,
     cap: ZoneCap | None = None,
     placed: bool = False,
+    proven: int | None = None,
     county_as_of: str = "",
     sources: Sequence[PriceSource] = PRICE_SOURCES,
 ) -> HomePrice:
-    homes = homes_on(area_sqft, cfg, cap=cap, net_area_sqft=(facts or {}).get("net_area_sqft"), placed=placed)
+    homes = homes_on(
+        area_sqft, cfg, cap=cap, net_area_sqft=(facts or {}).get("net_area_sqft"), placed=placed, proven=proven
+    )
     quote = quote_for(facts, county_as_of=county_as_of, sources=sources)
     per_home = quote.amount / homes if quote is not None and homes > 0 else None
     return HomePrice(homes, per_home, quote)

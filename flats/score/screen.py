@@ -512,6 +512,10 @@ CLOSER_LOOK_COURT_MOUTH = "CLOSER_LOOK_COURT_MOUTH"
 #: lets vehicles (Portland 33.120.220.B.2.a), cut to four stalls and at every
 #: other spot too (:mod:`flats.ingest.rear_half`, FOLLOWUPS 562). Never GREEN.
 CLOSER_LOOK_REAR_YARD_SHARE = "CLOSER_LOOK_REAR_YARD_SHARE"
+#: The stalls stand off the alley they back into, and the ground between cannot
+#: be paved the whole width of the row, or paved leaves less open ground than
+#: the zone asks (:mod:`flats.ingest.alley_apron`, FOLLOWUPS 579). Never GREEN.
+CLOSER_LOOK_ALLEY_APRON = "CLOSER_LOOK_ALLEY_APRON"
 #: The parking, with the lane its drive leaves over, takes more of a street
 #: frontage than the code lets it (:mod:`flats.ingest.unused_lane`, FOLLOWUPS
 #: 562). Never GREEN.
@@ -987,7 +991,7 @@ DRIVE_BUSIER_STREET = "DRIVE_BUSIER_STREET"
 #: the lot has another street. YELLOW, never RED
 #: (:mod:`flats.ingest.others_ground`, FOLLOWUPS 546).
 DRIVE_ON_OTHERS_GROUND = "DRIVE_ON_OTHERS_GROUND"
-#: A housing authority owns the lot bare and untaxed, by the county's owner
+#: A housing authority owns the lot, built or bare, by the county's owner
 #: of record (flats/config/roll_red.yaml, :func:`flats.geom.roll.owner_hold`).
 #: YELLOW with a flag: not RED as other public land is, and never GREEN on
 #: its own (Steph 2026-11-18, rulings.yaml
@@ -2185,7 +2189,7 @@ class LotFacts:
     #: layout that could keep it was tried (:func:`flats.ingest.quadfit.
     #: cap_layout_placed`): over the cap is a question, not a miss.
     cap_layout_untried: bool = False
-    #: The roll's account of a lot a housing authority owns bare and untaxed
+    #: The roll's account of a lot a housing authority owns, built or bare
     #: (:data:`HOUSING_AUTHORITY_LAND`); empty on every other lot.
     owner_hold: str = ""
     #: Gresham: the lot's only street may be a Minor Access Street, whose
@@ -8109,6 +8113,7 @@ __all__ = [
     "CLOSER_LOOK_COURT_END",
     "CLOSER_LOOK_COURT_MOUTH",
     "CLOSER_LOOK_REAR_YARD_SHARE",
+    "CLOSER_LOOK_ALLEY_APRON",
     "CLOSER_LOOK_WINDOWS_LINE",
     "CLOSER_LOOK_FRONT_WALK",
     "FRONT_WALK_IN_DRIVE",

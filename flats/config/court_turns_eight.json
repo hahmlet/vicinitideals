@@ -1,0 +1,232 @@
+{
+ "rule": "Steph 2026-10-02: THREE POINT is acceptable for now",
+ "what": "Courts of eight stalls for two buildings (FOLLOWUPS 561), read only by flats/ingest/second_building.py. Same car, search and levers as court_turns.json (flats/score/turns.py solve and carry; flats/score/two_rows.py solve), run 2026-12-28. A lever left out was not asked. null: no room given that way serves every stall.",
+ "turn_ft": 24.0,
+ "mouths_what": "The drives a court fed at its end may meet, as court_drive_mouth.json holds them (flats/score/drive_mouth.py every_stall: drive width, offset, flare, whether every stall is usable). One not asked is never a pass.",
+ "mouths": [
+  {"court": [8.0, 9.0, 18.0, 26.0, 0.0], "drives": [[10.0, 8.0, 0.0, false], [10.0, 8.0, 10.0, true], [10.0, 8.0, 18.0, true], [10.0, 10.0, 0.0, false], [10.0, 12.0, 0.0, false], [10.0, 12.0, 10.0, true], [10.0, 12.0, 18.0, true], [10.0, 14.0, 0.0, false], [10.0, 16.0, 0.0, false], [10.0, 16.0, 10.0, false], [10.0, 16.0, 18.0, false], [12.0, 7.0, 0.0, false], [12.0, 7.0, 8.0, true], [12.0, 7.0, 10.0, true], [12.0, 7.0, 18.0, true], [12.0, 8.5, 0.0, false], [12.0, 10.5, 0.0, true], [12.0, 10.5, 8.0, false], [12.0, 10.5, 10.0, false], [12.0, 10.5, 18.0, false], [12.0, 12.0, 0.0, false], [12.0, 14.0, 0.0, false], [12.0, 14.0, 8.0, true], [12.0, 14.0, 10.0, true], [12.0, 14.0, 18.0, true], [16.0, 5.0, 0.0, true], [16.0, 5.0, 10.0, true], [16.0, 7.5, 0.0, false], [16.0, 10.0, 0.0, false], [20.0, 0.0, 0.0, false], [20.0, 3.0, 0.0, true], [20.0, 3.0, 10.0, true], [20.0, 6.0, 0.0, true]]}
+ ],
+ "shapes": {
+  "8|9|18|20|10|5": {
+   "aisle_ft": 8.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  },
+  "8|9|18|20|12|5": {
+   "aisle_ft": 3.0,
+   "stall_ft": null,
+   "dead_end_ft": 13.0
+  },
+  "8|9|18|20|11|5": {
+   "aisle_ft": 8.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  },
+  "8|9|18|20|0|0": {
+   "aisle_ft": 6.0,
+   "stall_ft": null
+  },
+  "8|9|18|20|10|5.33": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|10|6.25": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|10|7.17": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|10|8.08": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|10|9": {
+   "from": "8|9|18|20|10|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|5.33": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|6.25": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|7.17": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|8.08": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|11|9": {
+   "from": "8|9|18|20|11|5",
+   "carried": [
+    [
+     8.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|5.33": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|6.25": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|7.17": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|8.08": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  },
+  "8|9|18|20|12|9": {
+   "from": "8|9|18|20|12|5",
+   "carried": [
+    [
+     3.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.0
+    ]
+   ]
+  }
+ },
+ "two_rows": {
+  "5+3|9|18|20|12|5": {
+   "aisle_ft": 8.0,
+   "stall_ft": null,
+   "dead_end_ft": 16.0
+  },
+  "5+3|9|18|20|10|5": {
+   "aisle_ft": 7.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  },
+  "5+3|9|18|20|11|5": {
+   "aisle_ft": 9.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  },
+  "4+4|9|18|20|12|5": {
+   "aisle_ft": 8.0,
+   "stall_ft": null,
+   "dead_end_ft": 21.0
+  },
+  "4+4|9|18|20|10|5": {
+   "aisle_ft": 9.0,
+   "stall_ft": null,
+   "dead_end_ft": null
+  }
+ }
+}

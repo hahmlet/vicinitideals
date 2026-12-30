@@ -57,6 +57,17 @@ def test_every_held_lot_says_why_in_words_and_names_nobody_of_ours() -> None:
 
 
 @pytest.mark.unit
+def test_the_code_a_hold_cites_is_linked_and_never_printed() -> None:
+    from flats.score import cites
+
+    source = "a person read this lot's plan: the only way in is a private lane about 18 feet wide (FOLLOWUPS 587; or/ofc.2025.applications-guide.txt#L171-L173)"
+    assert ".txt" in source and ".txt" not in _flag(source)["what"]
+    stored = {"code": "READER-HOLD", "key": "lot", "by": "READER_HOLD", "source": source}
+    (code,) = ui._cite_view(cites.resolve(stored).as_json())["code"]
+    assert code["link"] == "/flats/code/or/ofc.2025.applications-guide.txt#L171"
+
+
+@pytest.mark.unit
 @pytest.mark.parametrize("stored, said", [
     ("a person read this lot's plan: Wildwood Preschool works here in a building a church owns (settled, ruling 2026-12-27-preschool-and-day-care-is-a-school)",
      "Wildwood Preschool works here in a building a church owns"),

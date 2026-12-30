@@ -224,7 +224,10 @@ def test_an_hdr_lot_opens_inside_the_town_center_and_stays_red_outside(
 
     outside = _screen(rules, policies, _row("HDR", pt.x + 50_000, pt.y + 50_000))
     assert outside.signed.colour is Colour.red
-    assert "use" in {b.check for b in outside.signed.binds}
+    # Shown as the townhouses, the use the zone does grant (FOLLOWUPS 577).
+    assert outside.forms["works_as"] == "neither"
+    assert "use" in {b["check"] for b in outside.forms["apartment"]["binds"]}
+    assert "use" not in {b.check for b in outside.signed.binds}
 
 
 # --- the looser rules (districts chunk 5, 2026-10-29) -----------------------------

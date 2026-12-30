@@ -158,8 +158,8 @@ def checked(s: Any, lot: Any) -> Any:
 def _car_fits(s: Any, lot: Any, run: Any, square: bool, legs_only: bool = False) -> bool | None:
     from flats.fit import end_bend, kept_plan
     from flats.fit.drive_bend import car_fits, joins_court
+    from flats.ingest import court_mouth, side_drive
     from flats.ingest import quadfit as q
-    from flats.ingest import side_drive
     from flats.score.paper import court_across, side_court
 
     held = kept_plan.read(s.drawing)
@@ -170,6 +170,8 @@ def _car_fits(s: Any, lot: Any, run: Any, square: bool, legs_only: bool = False)
         ok = kept(lot, "end bend", key, lambda: end_bend.fits(run, held.court, held.building, lines, rows, stands, legs_only))
         if ok or held.lane is None:
             return ok
+    if court_mouth.by_wall(s):
+        return None  # below, the car is asked of the other arrangement
     at, fix = lot.facts, q._fix(s.fit)
     across = (
         side_court(s.design, s.rules, at.alley, corner=at.corner, frontage_ft=at.cap_frontage_ft, fix=fix)
