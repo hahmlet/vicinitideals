@@ -16,6 +16,11 @@ ground, the doors' steps, the climb. Where the court is wider than its row the
 row may stand anywhere along it: the least paving is drawn first, and another
 place where that one fails a check (:func:`places`). A GREEN left with no such
 paving it can keep is YELLOW (:func:`checked`).
+
+The paper charges the court where it meets the alley, so its open and planted
+ground (:data:`LEFTOVERS`) still counts this paving as lawn. What is drawn is
+taken off both figures, which the lot page shows (:func:`counted`,
+FOLLOWUPS 597; the row is first stood at the alley, :mod:`flats.ingest.alley_row`).
 """
 
 from __future__ import annotations
@@ -38,6 +43,8 @@ FLAG = "PARKING-ALLEY-APRON"
 #: Marks a drawn way in (:data:`flats.ingest.place_read.STRIP_ROUTE_KEY`) as
 #: this module's.
 APRON = "apron"
+#: And how much of it the plan's leftover checks already count, sq ft.
+COUNTED = "counted_sqft"
 #: Ground this thin between the stalls and the alley is the drawing's rounding.
 ON_LINE_FT = 1.0
 #: How far apart the lines of travel across the row are read, feet.
@@ -225,10 +232,10 @@ def ground_kept(s: Any, lot: Any) -> str:
     ring = [list(p) for p in apron.exterior.coords]
     if not q._drive_ground_kept(s, lot, {**s.drawing, side_drive.KEY: ring}):
         return "with it paved, the yards or the outdoor area the zone asks for are short"
-    extra = apron.area
+    extra = _uncounted(s, apron)
     for check in s.signed.checks:
         if check.check in LEFTOVERS:
-            need = extra / lot.facts.lot_sqft * 100.0 if LEFTOVERS[check.check] else extra
+            need = _taken(check.check, extra, lot)
             if check.observed is None or check.observed - need < check.threshold - 1e-6:
                 return "with it paved, the open or planted ground the zone asks for is short"
     building, court = (kept_plan.polygon(s.drawing[k]) for k in ("building", "court"))
@@ -254,22 +261,63 @@ def ground_kept(s: Any, lot: Any) -> str:
     return ""
 
 
+def _uncounted(s: Any, apron: Any) -> float:
+    """How much of ``apron`` the plan's leftover checks do not count yet."""
+    from flats.ingest import quadfit as q
+
+    return max(0.0, apron.area - float(s.drawing[q.STRIP_ROUTE_KEY].get(COUNTED) or 0.0))
+
+
+def _taken(check: str, sqft: float, lot: Any) -> float:
+    """What ``sqft`` more paving takes off ``check``, in its own units."""
+    return sqft / lot.facts.lot_sqft * 100.0 if LEFTOVERS[check] else sqft
+
+
+def counted(s: Any, lot: Any) -> Any:
+    """``s``, which keeps everything asked of its ground with its paving out to
+    the alley drawn (:func:`ground_kept`), with that paving taken off the open
+    and planted ground its checks give. Once, however often it is asked."""
+    from flats.ingest import quadfit as q
+
+    apron = held(s.drawing)
+    extra = 0.0 if apron is None else _uncounted(s, apron)
+    if apron is None or not extra:
+        return s
+
+    def less(x: Any) -> Any:
+        def one(c: Any) -> Any:
+            if c.check not in LEFTOVERS or c.observed is None:
+                return c
+            take = _taken(c.check, extra, lot)
+            return dataclasses.replace(c, observed=c.observed - take, slack=c.slack - take)
+
+        return dataclasses.replace(x, checks=tuple(one(c) for c in x.checks))
+
+    route = {**s.drawing[q.STRIP_ROUTE_KEY], COUNTED: apron.area}
+    return dataclasses.replace(
+        s, screening=less(s.screening), signed=less(s.signed), drawing={**s.drawing, q.STRIP_ROUTE_KEY: route}
+    )
+
+
 def checked(s: Any, lot: Any) -> Any:
     """``s``, a GREEN whose cars back into an alley, held YELLOW where the
     ground between its stalls and the alley cannot be paved, or paved leaves
-    less than the zone asks. Drawn here where no step before did."""
+    less than the zone asks, and counted on every plan that shows it
+    (:func:`counted`). Drawn here where no step before did."""
     from flats.ingest import quadfit as q
     from flats.ingest.plan_hold import held as hold
     from flats.score.screen import CLOSER_LOOK_ALLEY_APRON
 
     here = s.screened_on or lot
-    if not q._shown_green(s) or (found := places(s, here)) is None:
+    if not q._shown_green(s):
+        return s if s.signed.binds or held(s.drawing) is None or ground_kept(s, here) else counted(s, here)
+    if (found := places(s, here)) is None:
         return s
     at = (drawn(s, here, lambda way: not ground_kept(way, here)) or s) if found else s
     short = ground_kept(at, here)
     if not short:
-        return at
+        return counted(at, here)
     return hold(at, FLAG, CLOSER_LOOK_ALLEY_APRON, f"the stalls stand off the alley they back into: {short}")
 
 
-__all__ = ["APRON", "FLAG", "checked", "drawn", "ground_kept", "held", "places", "shown"]
+__all__ = ["APRON", "COUNTED", "FLAG", "checked", "counted", "drawn", "ground_kept", "held", "places", "shown"]

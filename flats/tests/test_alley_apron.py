@@ -14,7 +14,7 @@ from shapely.geometry import Polygon, box
 from flats.designs.model import load_catalog
 from flats.encode.load import load_trusted
 from flats.fit import kept_plan
-from flats.ingest import alley_apron
+from flats.ingest import alley_apron, alley_row
 from flats.ingest import quadfit as q
 from flats.score.flags import Colour
 from flats.tests.test_alley_endwise import _lot, _screen
@@ -35,7 +35,12 @@ def screened(corpus):
 
     def ask(width, depth, **over):
         lot = _answered(_lot(corpus, width, depth, **over), pdx_plan_district_unmeasured=False)
-        return _screen(corpus, design, lot)
+        # As drawn before the row is moved to the alley and the paving counted
+        # (597, test_alley_row.py): a row that cannot move is still paved so.
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(alley_row, "moved", lambda s, lot, terrain, **how: s)
+            mp.setattr(alley_apron, "counted", lambda s, lot: s)
+            return _screen(corpus, design, lot)
 
     return ask
 

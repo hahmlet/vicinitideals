@@ -279,6 +279,7 @@ from flats.ingest.flatter import (
 from flats.ingest import (
     all_holds,
     alley_apron,
+    alley_row,
     busier_street,
     clear_of_utility,
     cap_layouts,
@@ -12909,6 +12910,15 @@ def _finished(
         # A lane drawn beside the building that the drive does not use comes off
         # the plan, or is counted in the street frontage parking takes (562).
         final = [unused_lane.settled(s, lambda at: _mouth_open(at, lot)) for s in final]
+        # The stalls that back into an alley stood at its line, where they stood
+        # off it over ground all of which had to be paved (FOLLOWUPS 597).
+        final = [
+            alley_row.moved(
+                s, lot, terrain, reads=reads,
+                clear=lambda at, here: _spot_holds_clear(at, here, policy=policy, relief=relief),
+            )
+            for s in final
+        ]
         # The court cut to the stalls it is charged where it takes over half of a
         # deep rear setback, or the plan held (FOLLOWUPS 562).
         final = [rear_half.checked(s, lambda at: _mouth_open(at, lot)) for s in final]
