@@ -237,14 +237,21 @@ datasets:
     member: gis_osm_roads_free_1.shp
     geometry: polyline
     native_srid: 4326
-    fetch_srid: 2269
     bbox_4326: [-123.49, 44.88, -121.65, 45.86]
     filter: fclass in (motorway, motorway_link, trunk, trunk_link, primary, primary_link, secondary, secondary_link, tertiary, tertiary_link, unclassified, residential, living_street, service)
     serves: [or/multnomah, or/clackamas, or/washington]
     fields: [osm_id, code, fclass, name]
     notes: >-
-      Reprojected without a datum step (fetch_srid; 2026-12-23, FOLLOWUPS 398):
-      pyproj's WGS84-to-HARN step put the roads 4 ft south-east of Metro's.
+      Reprojected WITH pyproj's datum step, so no fetch_srid (FOLLOWUPS 602,
+      2026-12-30). FOLLOWUPS 398 had taken the step out, which moves the roads
+      3.6 ft west and 2.1 ft north; measured on quiet streets against the
+      middle between the tax lots each side, and Portland's own curbs, that is
+      no nearer. Feet the line lies east, north of the middle (medians):
+      with the step Multnomah +1.0, -1.3 (curbs +1.0, -1.8), Washington +1.7,
+      -0.7, Clackamas +1.7, -1.4; without it Multnomah -2.4, +0.7 (curbs -2.5,
+      +0.2), Washington -2.0, +1.2, Clackamas -2.0, +0.6. Metro's lines lie
+      within 0.7 everywhere. OpenStreetMap sits between the two readings, and
+      volunteers draw it by eye, so no shift is declared.
       The second source for "this street is quiet" (FOLLOWUPS 60; Steph
       2026-10-09: "yes, when both agree"). Washington County's TSP map draws
       its classified roads only, so a street it leaves out is local only

@@ -145,9 +145,12 @@ def test_the_layers_found_off_stay_declared() -> None:
     assert held["overlay_gresham_open_space"].shift_ft == (0.4, -1.7)
     for key in (
         "overlay_dsl_lwi_wetlands", "overlay_dsl_nwi_wetlands", "overlay_fema_flood",
-        "state_highways_odot", "signals_odot", "osm_roads",
+        "state_highways_odot", "signals_odot",
     ):
         assert held[key].fetch_srid == 2269, key
+    # OpenStreetMap's roads were declared too, and are no nearer the middle of
+    # the street without the step than with it (FOLLOWUPS 602).
+    assert held["osm_roads"].fetch_srid is None and held["osm_roads"].shift_ft is None
     fema = held["overlay_fema_flood"]
     assert {s: fema.shift_of({"DFIRM_ID": s}) for s in ("41051C", "41005C", "410183", "41067C")} == {
         "41051C": (0.3, -1.7), "41005C": (0.3, -1.7), "410183": (0.3, -1.7), "41067C": (0.0, 0.0),
