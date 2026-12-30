@@ -13119,11 +13119,16 @@
     coordinator's reading of "no": the building fits and the zoning allows it. Tire shops,
     parts stores and dry cleaners (solvent in the ground) are held too: Steph's reason,
     applied by the coordinator, not her words; she may overrule.
+    Since 2026-12-30 a GREEN that Multnomah County codes as a car trade, garage or fuel
+    station, or that the state lists for underground tanks, is held until a person has
+    looked at it (flats/config/car_trade.yaml, FOLLOWUPS 621).
     FOLLOWUPS 543.
   source: Steph 2026-12-27, a comment on the start-here page (FOLLOWUPS 543)
   encoded_in:
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
+    - flats/config/car_trade.yaml
+    - flats/ingest/car_trade.py
     - flats/ingest/assign.py
 - id: 2026-12-27-own-lot-inside-a-shopping-centre-red
   kind: ruling
@@ -13583,12 +13588,16 @@
     risk"). It was a coordinator's call for one day; Steph's answer makes it hers.
   effect: >-
     Three lots are YELLOW for good (GROUND_CLEANUP): 1N1E15BD  -10800, 1N2E19AA  -00400 and
-    1S2E02BC  -05300, named in flats/config/retail_land.yaml. No list of former gas
-    stations is read, so others are not found. FOLLOWUPS 543, 562.
+    1S2E02BC  -05300, named in flats/config/retail_land.yaml. Since 2026-12-30 a GREEN on the
+    state's list of underground tanks is held too until a person has looked at it on new
+    and old aerials (flats/config/car_trade.yaml); a station gone before that list began, in
+    the 1980s, is still not found. FOLLOWUPS 543, 562, 621.
   source: Steph 2026-12-27 (answer relayed by the coordinator; lane answers-1227b, FOLLOWUPS 562)
   encoded_in:
     - flats/config/retail_land.yaml
     - flats/ingest/retail_land.py
+    - flats/config/car_trade.yaml
+    - flats/ingest/car_trade.py
 - id: 2026-12-27-preschool-and-day-care-is-a-school
   kind: ruling
   date: 2026-12-27

@@ -1,0 +1,54 @@
+# Lots the county codes as a car trade or the state lists for underground tanks
+# (FOLLOWUPS 621; flats/ingest/car_trade.py). A GREEN on either list is held YELLOW
+# (GROUND_CLEANUP) until a person has looked at it.
+
+# Where the two lists are, with where each came from and its date (car_trade.json).
+layer: data/flats/car_trade/2026-12-30
+
+# The lots looked at. `cars: true` holds a GREEN whether or not a list names the lot;
+# `cars: false` lets it stand, for this question alone. `saw` starts with the county's address.
+# Look at old aerials too: a photo of today shows a new building and not what was there.
+# Read 2026-12-30 on PortlandMaps' aerials of 1975, 1990, 1996, 2006, 2012 and 2024 (some
+# lots have none before 1996), and on 1948 and 1960 for most of those with a tank.
+looked:
+  # A car trade or fuel station, or may have been.
+  - {county: multnomah, tlid: "1N1E15AD  -11300", cars: true, saw: "6719 NE MLK Blvd, rows of parked cars on the 1996 photo where the building is now; 3 tanks on the state list"}
+  - {county: multnomah, tlid: "1N1E15BD  -09100", cars: true, saw: "809 N Rosa Parks Way, 20 or more cars packed round the building on the 2012 photo, a bicycle shop now; the county calls it a shop or garage; 4 tanks on the state list"}
+  - {county: multnomah, tlid: "1N1E21BA  -01300", cars: true, saw: "2730 N Killingsworth St, laid out as a gas station on a corner on the 1975 photo, apartments now; 5 tanks on the state list"}
+  - {county: multnomah, tlid: "1N1E22BA  -04600", cars: true, saw: "5307 N Albina Ave, a workshop yard with trucks, trailers and a bus on the photos from 1990 to 2024; the county calls it a shop or garage"}
+  - {county: multnomah, tlid: "1N1E22DC  -00800", cars: true, saw: "3912 N Vancouver Ave, a bare yard with a row of trucks or containers on the 1996 photo, apartments now; 2 tanks on the state list"}
+  - {county: multnomah, tlid: "1N1E27DB  -05300", cars: true, saw: "2125 N Vancouver Ave, a yard full of scrap on the 1990 and 1996 photos and of vehicles in 2006 and 2012; the county calls it a shop or garage"}
+  - {county: multnomah, tlid: "1N2E19BD  -12400", cars: true, saw: "4720 NE Going St, workshops round a yard with trucks on every photo from 1996; the county calls it a shop or garage"}
+  - {county: multnomah, tlid: "1N2E21AD  -03400", cars: true, saw: "10010 NE Sandy Blvd, a building with vehicle bays beside a car lot; the county calls it a car service center"}
+  - {county: multnomah, tlid: "1N2E30DD  -17300", cars: true, saw: "6035 NE Halsey St, a small building with cars parked in rows on both sides of it on the 1960 and 1975 photos, food carts now; 1 tank on the state list"}
+  - {county: multnomah, tlid: "1N2E33CD  -16700", cars: true, saw: "8911 SE Stark St, cars and wrecks packed behind the building on the 1990 to 2012 photos; 2 tanks on the state list"}
+  - {county: multnomah, tlid: "1S1E12BB  -01300", cars: true, saw: "2880 SE Division St, rows of cars in front of a workshop on the 1990 to 2006 photos, apartments now; 1 tank on the state list"}
+  - {county: multnomah, tlid: "1S2E08DD  -00100", cars: true, saw: "3905 SE 82nd Ave, food carts now; the county still calls it a car dealership; 1 tank on the state list for a car dealer"}
+  - {county: multnomah, tlid: "1S2E16CC  -09700", cars: true, saw: "8308 SE Woodstock Blvd, a workshop with four trucks lined up on the 1990 photo; the county calls it a shop or garage"}
+  - {county: multnomah, tlid: "1S2E20BC  -02500", cars: true, saw: "7107 SE 65th Ave, a workshop with a few old vehicles and scrap in the yard on the 2006, 2012 and 2024 photos; the county calls it a shop or garage"}
+  # Once a car trade by the county's code or the state list; Steph is asked about these
+  # (reader_holds.yaml, item 621). If she lets them go, change both.
+  - {county: multnomah, tlid: "1N1E07BC  -02300", cars: true, saw: "7220 WI/ N Lombard St, a worn-out car park, once a tire and car service center; 1 tank on the state list"}
+  - {county: multnomah, tlid: "1N1E26CC  -03300", cars: true, saw: "1900 NE MLK Blvd, a marked car park on an old slab; the county calls it a car dealership"}
+  - {county: multnomah, tlid: "1N1E36CB  -12500", cars: true, saw: "2646 NE Glisan St, food carts; the county calls it a car dealership"}
+  - {county: multnomah, tlid: "1N1W12AA  -14700", cars: true, saw: "7740 WI/ N Lombard St, the car park of a store, once a car dealer; 1 tank on the state list"}
+  - {county: multnomah, tlid: "1N1W12AA  -15000", cars: true, saw: "7810 N Lombard St, a building that fills the lot, a flower shop is listed there; the county calls it a car dealership"}
+  - {county: multnomah, tlid: "1N2E33CD  -18800", cars: true, saw: "8777 SE Stark St, a building, no cars seen; the county calls it a car dealership"}
+  # On a list, and no car trade or fuel station on any photo.
+  - {county: clackamas, tlid: "22E28CB01000", cars: false, saw: "16575 Hunter Ave, a house and its garden on the 2006, 2012 and 2024 photos; 1 tank on the state list for a plumber"}
+  - {county: multnomah, tlid: "1N1E14CB  -10000", cars: false, saw: "6444 NE MLK Blvd, a warehouse that fills the lot on every photo from 1996; 1 tank on the state list"}
+  - {county: multnomah, tlid: "1N1E16AA  -20500", cars: false, saw: "1505 N Bryant St, a church hall and its car park, the same on every photo from 1996; 1 tank on the state list"}
+  - {county: multnomah, tlid: "1N1E22BD  -10000", cars: false, saw: "4636 N Albina Ave, the same shop building on every photo from 1960, a few vehicles behind it; 2 tanks on the state list for a plumber"}
+  - {county: multnomah, tlid: "1N1E27DC  -00300", cars: false, saw: "1905 N Williams Ave, a warehouse that fills the lot on every photo from 1960; 1 tank on the state list for a supply company"}
+  - {county: multnomah, tlid: "1N1E33AC  -02202", cars: false, saw: "1645 NW Hoyt St, a warehouse and its loading yard on every photo from 1960; 1 tank on the state list for a bookseller"}
+  - {county: multnomah, tlid: "1N1E33DB  -00200", cars: false, saw: "407 NW 16th Ave, the same building and its car park on every photo from 1960; 1 tank on the state list"}
+  - {county: multnomah, tlid: "1N2E19BB  -11500", cars: false, saw: "5114-5118 NE 42nd Ave, two long sheds and no yard for cars on every photo from 1996; the county calls it a shop or garage"}
+  - {county: multnomah, tlid: "1N2E32AD  -00403", cars: false, saw: "900 WI/ NE 81st Ave, houses on the 1960 photo and the marked car park of the building next door since 1975; 1 tank on the state list, at that building's address"}
+  - {county: multnomah, tlid: "1N2E32CA  -16700", cars: false, saw: "7006-7010 NE Glisan St, a building with a garden court and a few parking spaces on every photo from 1975; the county calls it a shop or garage"}
+  - {county: multnomah, tlid: "1N2E33CC  -15100", cars: false, saw: "8425 SE Stark St, a house on the 1960 photo and an electrician's building since 1975; 1 tank on the state list for that firm"}
+  - {county: multnomah, tlid: "1S1E01AA  -11800", cars: false, saw: "605 SE Cesar E Chavez Blvd, the same office building on every photo from 1960, no pumps and no car yard; 4 tanks on the state list for a social service agency"}
+  - {county: multnomah, tlid: "1S1E20AC  -09800", cars: false, saw: "7632-7634 SW 34th Ave, two long sheds let as small workshops, their users' cars between them, on every photo from 1996; 1 tank on the state list for an air conditioning firm"}
+  - {county: multnomah, tlid: "1S1E23AC  -05000", cars: false, saw: "7400 SE Milwaukie Ave, a builder's shop and two houses on every photo from 1948 to 2012, apartments now; 1 tank on the state list for that builder"}
+  - {county: multnomah, tlid: "1S2E02CC  -07200", cars: false, saw: "12625 SE Sherman St, a house with workshops, a few vans on every photo from 1996; 1 tank on the state list for a heating firm"}
+  - {county: multnomah, tlid: "1S2E07DC  -15100", cars: false, saw: "4035 SE 52nd Ave, the same office building on every photo from 1960; 1 tank on the state list"}
+  - {county: multnomah, tlid: "1S2E10BA  -03500", cars: false, saw: "10726 SE Division St, a house until 1996 and a landscaper's office since; the car yard is the next lot; the county calls it a shop or garage"}

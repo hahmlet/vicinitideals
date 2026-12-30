@@ -6180,7 +6180,7 @@ types:
     raised_from: [RETAIL_LAND]
   # FOLLOWUPS 543: the next three are raised by flats.ingest.retail_land at assign.
   GROUND-CLEANUP:
-    description: "A car business (or a dry cleaner) works on this lot or did: the ground may be contaminated and need cleaning up before homes are built. Steph 2026-12-27: car businesses do not go green"
+    description: "A car business, fuel station or dry cleaner works on this lot, did, or may have: the ground may be contaminated and need cleaning up before homes are built. Steph 2026-12-27: car businesses do not go green"
     kind: categorical
     risk: possible
     severity: 8

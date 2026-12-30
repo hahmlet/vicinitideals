@@ -53,6 +53,9 @@ for each lot it cannot colour, why:
   or the building is mainly homes; a **car park** an office, church or homes next
   door use, and an office or church on the lot, are notes (``CAR_PARK_IN_USE``,
   ``BUILDING_IN_USE``);
+* a GREEN the county codes as a **car trade**, or the state lists for **underground
+  tanks**, is held (``GROUND_CLEANUP``, :mod:`flats.ingest.car_trade`, FOLLOWUPS 621)
+  until a person has looked at it;
 * a lot whose only way in is a **mapped alley no car can get through** is RED
   (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``); one whose alley is only
   grass, or could not be seen, carries a note (``ALLEY_SURFACE``);
@@ -628,6 +631,7 @@ def assign(
     cemeteries: Path | None = None,
     retail_land: Path | None = None,
     shop_marks_dir: Path | None = None,
+    car_trade: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -649,7 +653,7 @@ def assign(
     ``cemeteries`` is :mod:`flats.ingest.cemetery`'s layer; the committed one
     ``flats/config/cemetery.yaml`` names is read when none is given.
     ``retail_land`` is :mod:`flats.ingest.retail_land`'s layer, on the same terms, and
-    ``shop_marks_dir`` its marks'.
+    ``shop_marks_dir`` its marks'. ``car_trade`` is :mod:`flats.ingest.car_trade`'s, too.
     """
     import pandas as pd
 
@@ -675,6 +679,8 @@ def assign(
     columns = ["county", "tlid", "juris_city", "jurisdiction", "zone", "zone_raw", "area_sqft", "gate", "rules_layer", "inside_ugb"]
     columns += [c for c in ROLL_COLUMNS if c not in columns]
     columns.append("STATECLASS")  # retail_land: a house, or an apartment building with a shop in it
+    # car_trade: the state's tank list goes by address.
+    columns += [c for c in ("site_address", "site_city", "site_zip") if c not in columns]
     import pyarrow.parquet as pq
 
     present = set(pq.read_schema(normalized / "lots.parquet").names)
@@ -927,6 +933,13 @@ def assign(
         + ("" if road_read else " -- NO STREET MAP OR TAX LOTS TO READ, so every lot on an assumed right is"))
     say(f"roads of another plat: {len(plat_road_held):,} GREEN lots held YELLOW, their drive as drawn opens onto a private road made for other homes")
 
+    # After every hold above: it asks only what is still GREEN.
+    from flats.ingest import car_trade as cars
+
+    car_rules = cars.load_rules()
+    both, cars_held = cars.held(both, lot_rows, cars.load(car_trade, car_rules), car_rules)
+    say(f"car trades and fuel tanks: {len(cars_held):,} GREEN lots held YELLOW")
+
     from flats.ingest import blocked_alley
 
     both, alley_red = blocked_alley.red(both, blocked_alley.load())
@@ -1044,6 +1057,7 @@ def assign(
             "alley_unread_lots": alley_unread,
             "county_drive_lots": drive_notes,
             "reader_held_lots": reader_held,
+            "car_trade_held_lots": cars_held,
             "recorded_area_held_lots": ground_held,
             "street_upkeep_lots": unkept,
             "public_road_held_lots": public_road_held,
@@ -1138,6 +1152,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - ROAD_ON_PUBLIC_LAND (held YELLOW, the way in is a public body's or an institution's own road): {len(a['public_road_held_lots']):,}")
     if a.get("plat_road_held_lots"):
         out.append(f"  - ROAD_OF_ANOTHER_PLAT (held YELLOW, the drive as drawn opens onto a private road made for other homes): {len(a['plat_road_held_lots']):,}")
+    if a.get("car_trade_held_lots"):
+        out.append(f"  - GROUND_CLEANUP (held YELLOW, a car trade or fuel tank on a county or state list, or seen): {len(a['car_trade_held_lots']):,}")
     if a.get("state_waiver"):
         out.append(
             "- RED only on a roof, porch or wall-offset rule the city must waive on request (a note, still RED): "
