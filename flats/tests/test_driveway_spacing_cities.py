@@ -154,9 +154,9 @@ def test_gresham_arterial_frontage_is_unread_whatever_its_length() -> None:
 
 def test_gresham_local_frontage_by_a_standard_arterial() -> None:
     g = _rules(GRESHAM)
-    # Pass: 100 ft + 30 ft half right-of-way + 35 ft return = 165 ft, then a
-    # 20 ft apron and a 5 ft inset: 190 ft.
-    assert ds.chain_answer(200.0, _at("standard_arterial"), "local", g) == ds.CLEAR
+    # Pass: 100 ft + 30 ft half right-of-way + 35 ft return = 165 ft to the
+    # drive's centre, and half the 12 ft drive: 171 ft.
+    assert ds.chain_answer(171.0, _at("standard_arterial"), "local", g) == ds.CLEAR
     # A centreline 100 ft out fits on 120 ft, the pass does not: unread.
     assert ds.chain_answer(120.0, _at("standard_arterial"), "local", g) == ds.UNREAD
     # 60 ft: short of 100 ft at every placement.
@@ -165,9 +165,10 @@ def test_gresham_local_frontage_by_a_standard_arterial() -> None:
 
 def test_gresham_local_frontage_by_a_local_street_takes_45_ft() -> None:
     g = _rules(GRESHAM)
-    # 45 + 30 + 35 = 110, apron and inset 135.
-    assert ds.chain_answer(140.0, _at("local"), "local", g) == ds.CLEAR
-    assert ds.chain_answer(120.0, _at("minor_arterial"), "collector", g) == ds.UNREAD
+    # 45 + 30 + 35 = 110 to the drive's centre, and half the 12 ft drive: 116
+    # (FOLLOWUPS 616; until then a 20 ft apron 5 ft in, 135).
+    assert ds.chain_answer(116.0, _at("local"), "local", g) == ds.CLEAR
+    assert ds.chain_answer(115.0, _at("minor_arterial"), "collector", g) == ds.UNREAD
     assert ds.chain_answer(40.0, _at("local"), "local", g) == ds.BLOCKED
     # An ODOT street across (unread) is the strictest, for a pass only.
     assert ds.chain_answer(140.0, _at(None), "local", g) == ds.UNREAD

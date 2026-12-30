@@ -329,3 +329,41 @@ def test_a_drive_drawn_again_replaces_the_one_routed_round_the_strip(plan, monke
     assert not q._mouth_open(s, s.lot)
     drawn = q.way_in_drawn(s, s.lot)
     assert q.STRIP_ROUTE_KEY not in drawn.drawing and q._mouth_open(drawn, s.lot)
+
+
+def test_a_court_open_on_the_street_takes_the_drive_the_clear_stretch_holds(plan, monkeypatch, ledger) -> None:  # noqa: F811
+    """FOLLOWUPS 624 (Cornelius, Hillsboro): with no drive drawn the court's
+    whole end reads as the mouth, and a clear stretch as wide as the code's
+    own drive never held it. Drawn there, in the last look alone."""
+    from flats.geom import driveway_spacing as ds
+    from flats.ingest import drive_elsewhere as de
+
+    _, key = _short(plan, monkeypatch)
+    s = plan(parking_max_per_unit=1.0, court=shapely.box(10, 60, 95, 110))
+    ledger((key, [(WIDENED, True)]))
+    monkeypatch.setattr(q, "_shown_green", lambda s: True)
+    monkeypatch.setattr(q, "drive_drawn", lambda s, lot: s)
+    s = dataclasses.replace(s, street_edges=None)
+    y0, y1 = _shape(_drawn(s)).bounds[1::2]
+
+    def on(lo, hi):
+        return dataclasses.replace(s.lot, driveway_spacing_at=((((0.0, hi, 0.0, lo),), ds.CLEAR, ()),))
+
+    by = de.DriveTry(missed=q.drive_spot_missed, ranks=q.street_line_ranks, nearby=True)
+    lot = on(y0 - 1, y1 + 1)
+    here = dataclasses.replace(s, lot=lot)
+    assert q.drive_spot_missed(here, lot)
+    # Every other screen draws what it drew.
+    for how in (None, dataclasses.replace(by, nearby=False)):
+        assert q.way_in_drawn(here, de.asked(lot, how), lambda at: at).drawing == s.drawing
+    got = q.way_in_drawn(here, de.asked(lot, by), lambda at: at)
+    assert _shape(got).bounds[1::2] == pytest.approx((y0, y1), abs=0.2)
+    assert not q.drive_spot_missed(got, lot)
+    # No place a car can use every stall from lies on the stretch: as it came.
+    far = on(112.0, 128.0)
+    here = dataclasses.replace(s, lot=far)
+    assert q.way_in_drawn(here, de.asked(far, by), lambda at: at).drawing == s.drawing
+    # And where a later check does not pass it.
+    monkeypatch.setattr(q, "_shown_green", lambda x: sd.KEY not in (x.drawing or {}))
+    here = dataclasses.replace(s, lot=lot)
+    assert q.way_in_drawn(here, de.asked(lot, by), lambda at: at).drawing == s.drawing

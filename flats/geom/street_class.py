@@ -464,14 +464,15 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # Neighborhood Collector, which the table prints in one row, ranked
     # equal (a tie: the side street serves, rulings.yaml
     # 2026-10-05-corner-access-quieter-front); District Collector; Major City
-    # Traffic. A Regional Trafficway (RT, RTMCT) is the TSP's highest class
-    # and is not in Table 1. N/A, UNK and a blank rank nothing: unread.
+    # Traffic. A Regional Trafficway (RT) is the TSP's highest class and is
+    # not in Table 1; one that is also a Major City Traffic Street (RTMCT)
+    # ranks between the two. N/A, UNK and a blank rank nothing: unread.
     # Only ranks: nothing here reads local_street.
     "street_class_portland": ClassSpec(
         field="Traffic",
         local=frozenset(),
         other=frozenset(),
-        rank={"LS": 0, "TA": 1, "NC": 1, "DC": 2, "MCT": 3, "RT": 4, "RTMCT": 4},
+        rank={"LS": 0, "TA": 1, "NC": 1, "DC": 2, "MCT": 3, "RTMCT": 4, "RT": 5},
         # The rail tunnel under N Dana Ave, the I-205 path beside SE 92nd Ave
         # (FOLLOWUPS 327).
         not_a_street=("StreetName", frozenset({"RR", "UPRR", "RAILROAD", "LRT", "PATH", "TRAIL", "TRL"})),

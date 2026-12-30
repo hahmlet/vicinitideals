@@ -158,8 +158,8 @@ def _drive_scene(drive_type: int, *, name: str = "", with_ends: bool = True, hal
 
     # A Local Service street along y = Y0 - 20; a drive meeting it from the
     # far side, its centreline square to the lot's corner (station 0). The
-    # frontage is 70 ft: 25 ft + 10 ft + a 20 ft apron + a 5 ft inset fits
-    # (60 ft); 25 ft + 40 ft + 25 ft does not (90 ft).
+    # frontage is 70 ft: 25 ft + 10 ft + the plan's 9 ft drive fits (44 ft);
+    # 25 ft + 40 ft + 9 ft does not (74 ft).
     front = LineString(((X0 - 600, Y0 - 20), (X0 + 700, Y0 - 20)))
     drive = LineString(((X0, Y0 - 20), (X0, Y0 - 220)))
     network = StreetNetwork.build([front, drive], ["SE MAIN ST", name])
@@ -203,7 +203,7 @@ def test_without_street_types_the_default_stands() -> None:
 def test_a_measured_width_wins_over_the_20_ft() -> None:
     from flats.geom.street_class import street_key
 
-    answer, why = _drive_scene(1700, name="NE PRIVATE LN", half_widths={street_key("NE PRIVATE LN"): 30.0})
+    answer, why = _drive_scene(1700, name="NE PRIVATE LN", half_widths={street_key("NE PRIVATE LN"): 40.0})
     assert answer == ds.UNREAD, why
 
 
