@@ -153,6 +153,21 @@ NEED_LOG_GB = 0.75
 #: (:func:`_shared_mb` taken off); a book without it has its peaks unread.
 PEAK_BASIS_COLUMN = "peak_basis"
 
+
+def old_peak_mb(seconds: float, peak_mb: float | None) -> float | None:
+    """A peak booked with what its worker held from the lots before it, held to
+    what a lot of its seconds can have reached (:data:`OLD_PEAK_GREW_GB`)."""
+    if peak_mb is None:
+        return None
+    grew = next((g for under, g in OLD_PEAK_GREW_GB if seconds < under), None)
+    return peak_mb if grew is None else min(peak_mb, (FRESH_GB + grew) * 1024)
+
+
+def lot_peak_mb(peak_mb: float, held_mb: float, fresh_mb: float) -> float:
+    """What a fresh worker would have reached in a lot: the worker's peak less
+    what it held at the lot's start beyond what it held when it was fresh."""
+    return peak_mb - max(0.0, held_mb - fresh_mb)
+
 #: A booked lot whose area moved by more than this share is a new lot.
 BOOK_AREA_TOLERANCE = 0.02
 
@@ -186,6 +201,12 @@ RESERVE_FLOOR_GB = 1.0
 #: ... and this much more for each heavy chunk in flight.
 RESERVE_PER_HEAVY_GB = 1.0
 
+#: Memory left free on the host a machine is only a part of, in GB, for the others
+#: on it (:func:`host_available_gb`). 137 is a container beside production's: at
+#: 20:39 UTC on 2026-12-28 it said 17 GB free while the host had none left, and the
+#: kernel killed one of its workers (FOLLOWUPS 574).
+HOST_SPARE_GB = 4.0
+
 #: A worker idle this long while every waiting chunk is held is retired, its
 #: memory handed back to the machine (FOLLOWUPS 244).
 RETIRE_AFTER_SECONDS = 60.0
@@ -197,12 +218,30 @@ BOOK_SAVE_SECONDS = 30.0
 #: How often a parent releasing its rows hands its freed heap back.
 PARENT_TRIM_SECONDS = 60.0
 
-#: A worker whose lot peaked above this hands its freed heap back after it,
-#: or the high-water of that lot would stay resident for the rest of the run.
-TRIM_MB = 1024.0
-#: A worker whose lot peaked above this collects what it left first: three lots
+#: A worker whose lot took this much more than it held before hands its freed
+#: heap back after it, or the high-water of that lot would stay resident for the
+#: rest of the run.
+TRIM_MB = 32.0
+#: A worker whose lot took this much more collects what it left first: three lots
 #: in a row were booked at 12 GB for the first of them (2026-12-26).
-COLLECT_MB = 2048.0
+COLLECT_MB = 256.0
+
+#: The book's word for peaks that are the lot's own (:func:`lot_peak_mb`): what a
+#: fresh worker would have reached in it. Until FOLLOWUPS 574 a peak was all the
+#: worker held, with what every lot before had left there: rel37's lots of under
+#: a second were booked at 3.3 GB each, for they ran late on workers of 2.6 GB.
+LOT_BASIS = "lot"
+
+#: What a lot can have reached, by its seconds, for a peak booked before
+#: :data:`LOT_BASIS`: (seconds under, GB over a fresh worker). A peak above it was
+#: the worker's, not the lot's. A slower lot's peak is taken as booked. With this a
+#: lot is booked at 1.2 GB under 3 s and at 1.7 GB over: 1,000 costly lots timed on
+#: 2026-12-29 reached 1.04 GB under 3 s, and 6 of the rest over 1.7, 2.24 at most,
+#: which the reserve covers. Over 1.74 GB, times :data:`STANDING_PEAK_MARGIN`, they
+#: would be heavy (:data:`SMALL_GB`) and two filled a laptop.
+OLD_PEAK_GREW_GB = ((3.0, 0.3), (300.0, 0.8))
+#: What a fresh worker holds on the pool, in GB, for that reading (0.84 measured).
+FRESH_GB = 0.9
 
 #: Chunks per worker the costs are cut to: the finer, the shorter the tail
 #: a run ends on (its last chunks are its cheapest lots).
@@ -289,22 +328,31 @@ class LotTimes:
     peak in that lot, MB; empty when it was not read), ``run`` (the run
     folder that timed it) and ``at`` (when that run folded it in, Unix
     seconds). A table written before peaks were kept reads as holding none.
+    ``peak_basis`` is :data:`LOT_BASIS` where the peak is the lot's own; any
+    other is read through :func:`old_peak_mb`.
     """
 
     path: Path
     #: TLID -> (acres, seconds, peak MB or None)
     entries: dict[str, tuple[float, float, float | None]] = field(default_factory=dict)
 
-    COLUMNS = ("TLID", "acres", "seconds", "peak_mb", "run", "at")
+    COLUMNS = ("TLID", "acres", "seconds", "peak_mb", "run", "at", PEAK_BASIS_COLUMN)
 
     @classmethod
     def open(cls, path: Path | str) -> LotTimes:
         times = cls(Path(path))
-        for tlid, (acres, seconds, peak, _, _) in times._read().items():
-            times.entries[tlid] = (acres, seconds, peak)
+        times.entries = times._taken(times._read())
         return times
 
-    def _read(self) -> dict[str, tuple[float, float, float | None, str, float]]:
+    @staticmethod
+    def _taken(held: Mapping[str, tuple[float, float, float | None, str, float, str | None]]) -> dict[
+            str, tuple[float, float, float | None]]:
+        return {
+            tlid: (acres, seconds, peak if basis == LOT_BASIS else old_peak_mb(seconds, peak))
+            for tlid, (acres, seconds, peak, _, _, basis) in held.items()
+        }
+
+    def _read(self) -> dict[str, tuple[float, float, float | None, str, float, str | None]]:
         if not self.path.exists():
             return {}
         import pandas as pd
@@ -313,10 +361,12 @@ class LotTimes:
         have = set(pq.read_schema(self.path).names)
         frame = pd.read_parquet(self.path, columns=[c for c in self.COLUMNS if c in have])
         peaks = frame["peak_mb"] if "peak_mb" in frame.columns else [None] * len(frame)
+        bases = frame[PEAK_BASIS_COLUMN] if PEAK_BASIS_COLUMN in frame.columns else [None] * len(frame)
         return {
-            str(t): (float(a), float(s), None if p is None or pd.isna(p) else float(p), str(r), float(at))
-            for t, a, s, p, r, at in zip(frame["TLID"], frame["acres"], frame["seconds"], peaks, frame["run"],
-                                         frame["at"])
+            str(t): (float(a), float(s), None if p is None or pd.isna(p) else float(p), str(r), float(at),
+                     LOT_BASIS if b == LOT_BASIS else None)
+            for t, a, s, p, r, at, b in zip(frame["TLID"], frame["acres"], frame["seconds"], peaks, frame["run"],
+                                            frame["at"], bases)
         }
 
     def _held(self, row: Mapping[str, Any]) -> tuple[float, float, float | None] | None:
@@ -346,10 +396,12 @@ class LotTimes:
             for tlid, (acres, seconds, peak) in timed.items():
                 if not (math.isfinite(seconds) and seconds >= 0):
                     continue
+                basis: str | None = LOT_BASIS
                 if peak is None or not math.isfinite(peak):
                     before = held.get(str(tlid))
-                    peak = before[2] if before is not None and _same_lot(before[0], acres) else None
-                held[str(tlid)] = (float(acres), float(seconds), peak, run, at)
+                    same = before is not None and _same_lot(before[0], acres)
+                    peak, basis = (before[2], before[5]) if same else (None, None)
+                held[str(tlid)] = (float(acres), float(seconds), peak, run, at, basis)
             import pandas as pd
 
             frame = pd.DataFrame.from_records(
@@ -360,7 +412,7 @@ class LotTimes:
             tmp = self.path.with_name(f".{self.path.name}.{uuid.uuid4().hex[:12]}.tmp")
             frame.to_parquet(tmp, index=False)
             os.replace(tmp, self.path)
-        self.entries = {tlid: (e[0], e[1], e[2]) for tlid, e in held.items()}
+        self.entries = self._taken(held)
         return len(held)
 
 
@@ -402,8 +454,12 @@ class LotBook:
             # worker shares (10 GB on a 160k-lot bound): its peaks are not
             # what a lot costs a worker of its own, so only its seconds are read.
             own = PEAK_BASIS_COLUMN in frame.columns
-            for tlid, acres, seconds, peak in zip(frame["TLID"], frame["acres"], frame["seconds"], frame["peak_mb"]):
+            bases = frame[PEAK_BASIS_COLUMN] if own else [None] * len(frame)
+            for tlid, acres, seconds, peak, basis in zip(
+                    frame["TLID"], frame["acres"], frame["seconds"], frame["peak_mb"], bases):
                 peak = None if not own or pd.isna(peak) else float(peak)
+                if basis != LOT_BASIS:
+                    peak = old_peak_mb(float(seconds), peak)
                 book.entries[str(tlid)] = (float(acres), float(seconds), peak)
         return book
 
@@ -465,7 +521,7 @@ class LotBook:
             [(tlid, *entry) for tlid, entry in self.entries.items()],
             columns=["TLID", "acres", "seconds", "peak_mb"],
         )
-        frame[PEAK_BASIS_COLUMN] = "own"
+        frame[PEAK_BASIS_COLUMN] = LOT_BASIS
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_name(f".{self.path.name}.{uuid.uuid4().hex[:12]}.tmp")
         frame.to_parquet(tmp, index=False)
@@ -847,15 +903,60 @@ class HoldLog:
 # --- memory ------------------------------------------------------------------------
 
 
-def available_gb() -> float | None:
-    """Memory free for new work right now (``MemAvailable``), in GB."""
+#: Where the kernel says what it has (a test's own folder).
+_PROC = Path("/proc")
+
+
+def _meminfo_gb() -> dict[str, float]:
+    """``MemTotal`` and ``MemAvailable``, in GB: a container's own, in one."""
+    out: dict[str, float] = {}
     try:
-        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
-            if line.startswith("MemAvailable:"):
-                return int(line.split()[1]) / 2**20
+        for line in (_PROC / "meminfo").read_text(encoding="utf-8").splitlines():
+            name, _, rest = line.partition(":")
+            if name in ("MemTotal", "MemAvailable"):
+                out[name] = int(rest.split()[0]) / 2**20
     except (OSError, ValueError, IndexError):
         pass
-    return None
+    return out
+
+
+def _physical_gb() -> float | None:
+    """The memory of the machine itself, in GB, asked of the kernel."""
+    try:
+        return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def host_available_gb(total_gb: float) -> float | None:
+    """What the host has free for new work, in GB, where this machine of
+    ``total_gb`` is a container on a bigger one; None where it is not, or where
+    that cannot be read. A container's ``MemAvailable`` is what its own limit
+    leaves it, whether the host has it to give or not.
+
+    ``/proc/vmstat`` counts the whole host in a container too. Its free pages,
+    file cache and reclaimable slab are what the kernel's own estimate is made
+    of; a file system's cache of its own (ZFS) is not in it, the cautious side."""
+    whole = _physical_gb()
+    if whole is None or whole <= total_gb * 1.05:
+        return None
+    try:
+        counts = dict(line.split() for line in (_PROC / "vmstat").read_text(encoding="utf-8").splitlines())
+        pages = sum(int(counts[k]) for k in ("nr_free_pages", "nr_active_file", "nr_inactive_file", "nr_slab_reclaimable"))
+        return pages * os.sysconf("SC_PAGE_SIZE") / 2**30
+    except (OSError, ValueError, KeyError, AttributeError):
+        return None
+
+
+def available_gb() -> float | None:
+    """Memory free for new work right now, in GB: ``MemAvailable``, and in a
+    container no more than its host has free beside :data:`HOST_SPARE_GB`."""
+    memory = _meminfo_gb()
+    own = memory.get("MemAvailable")
+    if own is None:
+        return None
+    host = host_available_gb(memory["MemTotal"]) if "MemTotal" in memory else None
+    return own if host is None else max(0.0, min(own, host - HOST_SPARE_GB))
 
 
 def _rss_mb(pid: int | str = "self") -> float | None:
@@ -950,6 +1051,18 @@ def _volunteer() -> None:
 # --- the worker ----------------------------------------------------------------------
 
 
+#: What this worker held at the start of its first lot, in MB (:func:`screen_one`).
+_FRESH_MB: float | None = None
+
+
+def settle() -> None:
+    """Called by a worker that has loaded its inputs: they stay out of the
+    collector's walks, which are then short enough to have after a lot."""
+    gc.collect()
+    gc.freeze()
+    _trim()
+
+
 def screen_one(
     index: int, row: Mapping[str, Any], shared_mb: float = 0.0, shared_drop_mb: float = 0.0
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -960,7 +1073,13 @@ def screen_one(
     (:func:`_shared_mb`, read when its chunk started): the lot's peak and
     what the worker holds after it are taken less it, as what the worker
     holds of its own. ``shared_drop_mb`` is how far that shared part has
-    fallen since the worker was ready (:data:`SHARED_DROP_MB`)."""
+    fallen since the worker was ready (:data:`SHARED_DROP_MB`).
+
+    The timing's ``peak_mb`` is the lot's own (:func:`lot_peak_mb`), beside
+    ``held_mb``, what the worker held as the lot began, and ``fresh_mb``, what
+    it held as its first did; ``rss_mb`` is what it holds once the lot's
+    leavings are handed back."""
+    global _FRESH_MB
     from flats.ingest import trace
     from flats.ingest.quadfit import _work_chunk
 
@@ -968,6 +1087,11 @@ def screen_one(
     # FOLLOWUPS 244 part b). The records are the same with it on or off.
     recorder = trace.recorder()
     reset = _reset_peak()
+    held = _rss_mb()
+    if held is not None:
+        held = max(0.0, held - shared_mb)
+        if _FRESH_MB is None:
+            _FRESH_MB = held
     started = time.time()
     if recorder is not None:
         recorder.begin()
@@ -977,16 +1101,19 @@ def screen_one(
     peak = _peak_mb() if reset else None
     if peak is not None:
         peak = max(0.0, peak - shared_mb)
-    rss = _rss_mb()
-    if rss is not None:
-        rss = max(0.0, rss - shared_mb)
     acres = _acres(row)
-    if (peak is not None and peak >= TRIM_MB) or (peak is None and acres >= 1.0):
-        if peak is not None and peak >= COLLECT_MB:
+    grew = peak - held if peak is not None and held is not None else None
+    if (grew is not None and grew >= TRIM_MB) or (grew is None and acres >= 1.0):
+        if grew is not None and grew >= COLLECT_MB:
             # A lot and its searches name each other, so they stand until they
             # are collected, and the next lots would be booked at their size.
             gc.collect()
         _trim()
+    rss = _rss_mb()
+    if rss is not None:
+        rss = max(0.0, rss - shared_mb)
+    if peak is not None and held is not None and _FRESH_MB is not None:
+        peak = lot_peak_mb(peak, held, _FRESH_MB)
     for record in records:
         record["_row"] = index
     timing = {
@@ -995,6 +1122,8 @@ def screen_one(
         "seconds": round(ended - started, 3),
         "rss_mb": rss,
         "peak_mb": peak,
+        "held_mb": held,
+        "fresh_mb": _FRESH_MB,
         "shared_mb": round(shared_mb, 1),
         "shared_drop_mb": round(shared_drop_mb, 1),
         "pid": os.getpid(),
@@ -1012,6 +1141,7 @@ def _serve(conn: Any, init: Callable[..., None], initargs: tuple[Any, ...]) -> N
     _volunteer()
     try:
         init(*initargs)
+        settle()
     except BaseException:
         conn.send(("error", None, None, traceback.format_exc()))
         return
@@ -1568,6 +1698,7 @@ def screen_rows(
                 batch.pool = pool(chunks, rows, keep, chunk_of, numbers, batch, book)
         elif processes <= 1:
             init(*initargs)
+            settle()
             while chunks:
                 chunk = chunks.pop(0)
                 keep(chunk.n, chunk.need, [(i, *screen_one(i, row)) for i, row in chunk.items])

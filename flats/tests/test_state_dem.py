@@ -7,6 +7,8 @@ model, which can only ever be a closer look. The State flew them in 2014.
 from __future__ import annotations
 
 import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -165,3 +167,27 @@ def test_a_piece_is_laid_on_the_grid_where_it_belongs_and_its_holes_stay(fetcher
     ok = np.isfinite(got)
     assert 1 <= (~ok).sum() <= 9
     assert np.abs(got - want)[ok].max() < 0.02  # metres; the half cell unmoved would be 0.07 off
+
+
+def test_a_worker_keeps_few_blocks_of_the_elevation_files(tmp_path, monkeypatch) -> None:
+    """GDAL's own rule is a twentieth of the machine's memory in every worker (FOLLOWUPS 574)."""
+    import os
+
+    from flats.geom import dem_window
+    from flats.ingest import quadfit
+
+    monkeypatch.setenv("GDAL_CACHEMAX", "0")  # so that it is put back as it was
+    monkeypatch.delenv("GDAL_CACHEMAX")
+    quadfit.terrain_at(tmp_path)
+    assert os.environ["GDAL_CACHEMAX"] == str(dem_window.BLOCKS_MB)
+    # What it does, asked of GDAL itself in a process that has read nothing yet.
+    said = ("from flats.geom.dem_window import keep_few_blocks; keep_few_blocks(); "
+            "from rasterio.env import get_gdal_config; print(get_gdal_config('GDAL_CACHEMAX'))")
+    env = {k: v for k, v in os.environ.items() if k != "GDAL_CACHEMAX"}
+    got = subprocess.run([sys.executable, "-c", said], capture_output=True, text=True, check=True, env=env,
+                         cwd=Path(__file__).resolve().parents[2])
+    assert int(got.stdout) == dem_window.BLOCKS_MB * 2**20
+    # A machine that says how much itself is left alone.
+    monkeypatch.setenv("GDAL_CACHEMAX", "128")
+    quadfit.terrain_at(tmp_path)
+    assert os.environ["GDAL_CACHEMAX"] == "128"

@@ -883,7 +883,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   FIRE-DEAD-END:
-    description: "Long dead-end street with nowhere seen for a fire truck to turn: the fire hose reaches only if the truck may drive the dead end past the length the fire code (or the city's amendment) allows without one; check with the fire marshal (Steph 2026-11-10)"
+    description: "Long dead-end street with nowhere seen for a fire truck to turn, or an end nobody has looked at: the fire hose reaches only if the truck may drive the dead end past the length the fire code (or the city's amendment) allows without one; check with the fire marshal (Steph 2026-11-10)"
     kind: categorical
     risk: possible
     severity: 5
@@ -898,7 +898,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   FIRE-NARROW-STREET:
-    description: "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road: its paving is recorded under 20 ft (26 ft in Canby, whose fire district asks 26), or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paved width is not measured; fire review often refuses such a street (Steph 2026-11-10; Canby, coordinator 2026-11-30; recorded paving, coordinator 2026-12-24)"
+    description: "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road: its paving is recorded under 20 ft (26 ft in Canby, whose fire district asks 26), or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paved width is not measured, or it is a lane the lot map draws no street strip for and nobody has measured its paving; fire review often refuses such a street (Steph 2026-11-10; Canby, coordinator 2026-11-30; recorded paving, coordinator 2026-12-24; unmeasured lane, coordinator 2026-12-30)"
     kind: categorical
     risk: likely
     severity: 5
@@ -1100,7 +1100,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-PDX-PLAN-PARKING:
-    description: "In the Gateway or East Corridor plan district, the drawn court, lane or drive stands between the building and a street, or within 250 ft of a MAX centreline (100 ft from a light rail alignment, read from its centreline past the widest a street may be), or nothing was drawn to show it clear: Gateway bars vehicle areas between a primary structure and any street and within 100 ft of a light rail alignment (PCC 33.526.340.C, or/multnomah/portland/33.526.txt#L714-L726); East Corridor bars parking between a primary structure and any street, and on a site fronting a light rail alignment parking within 100 ft of it and driveways from it (PCC 33.521.290.C, or/multnomah/portland/33.521.txt#L302-L308,L313-L338). Another placement, a narrower street or a building between may clear it. Since 2026-12-05 a drive, lane or court beside the building, nearer the street than the building's far face, is between too in Gateway (Steph, rulings.yaml 2026-12-05-gateway-side-drive-is-between; a Gateway lot with one street, no alley and no private road is RED, and only lots with another way in keep this hold) and the same in East Corridor for a court and a lane not straight as C.3.b grants (Steph 2026-12-06, 2026-12-06-east-corridor-hollywood-same-as-gateway: one frontage, no alley, no private road is RED there too)"
+    description: "In the Gateway or East Corridor plan district, the drawn court, lane or drive stands between the building and a street, or within 250 ft of a MAX centreline (100 ft from a light rail alignment, read from its centreline past the widest a street may be), or nothing was drawn to show it clear: Gateway bars vehicle areas between a primary structure and any street and within 100 ft of a light rail alignment (PCC 33.526.340.C, or/multnomah/portland/33.526.txt#L714-L726); East Corridor bars parking between a primary structure and any street, and on a site fronting a light rail alignment parking within 100 ft of it and driveways from it (PCC 33.521.290.C, or/multnomah/portland/33.521.txt#L302-L308,L313-L338). Another placement, a narrower street or a building between may clear it. Since 2026-12-05 a drive, lane or court beside the building, nearer the street than the building's far face, is between too in Gateway (Steph, rulings.yaml 2026-12-05-gateway-side-drive-is-between; a Gateway lot with one street, no alley and no private road is RED, and only lots with another way in keep this hold) and the same in East Corridor for a court and a lane not straight as C.3.b grants (Steph 2026-12-06, 2026-12-06-east-corridor-hollywood-same-as-gateway: one frontage, no alley, no private road is RED there too). On a lot whose only street is the light rail street, East Corridor parking squarely behind the building, or 100 ft back from the street, is clear of the light rail (C.2.a and Figure 521-2, or/multnomah/portland/33.521/33.521.290.txt#L19-L20; rulings.yaml 2026-12-30-east-corridor-parking-behind-building-coordinator-call)"
     kind: categorical
     risk: possible
     severity: 5
@@ -1489,6 +1489,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [END_DOOR]
+  WINDOW-GRIDS:
+    description: "This city's list of design features is met only with grids in every window that faces a street, sealed inside the glass, so the building ordered for this lot has them (flats/config/street_features.yaml). Every one of our buildings has 4 in trim on every window; grids are an option, taken only where a city requires them (Steph 2026-12-30, rulings.yaml 2026-12-30-trim-everywhere-grids-by-place). A note: the colour does not move"
+    kind: categorical
+    risk: possible
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot, design]
+    path: "Order the building with grids in its street-facing windows, about $350 to $550 for four windows (the factory, 2026-12-30; FOLLOWUPS 606)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [WINDOW_GRIDS]
   ENTRANCE-SIDE-DOOR:
     description: "Fits only with doors facing the side. The code makes the front doors face the street, the pod does not fit with its door face toward a street, and it fits turned sideways with its doors to a side yard (Steph 2026-11-10, rulings.yaml 2026-11-10-side-door-fit-yellow: YELLOW, never GREEN, not RED on this alone; the bounds are the street-facing fit and the fit it needed, feet). Also where the pod fits facing the street and only the steps at its doors fail there (rulings.yaml 2026-12-24-side-doors-where-only-the-steps-fail-coordinator-call; the bounds are then the steps check's own, inches or feet). Since Steph 2026-12-27 (2026-12-27-street-end-front-door) the building may carry a front door on its street end: this holds only where the place's text is not met by one such door on the building, or no plan with it was found that passes; the source says which"
     kind: parametric
@@ -2231,7 +2246,7 @@ types:
     approved_on: null
     raised_from: [GROUND_CLOSE_NOTED]
   WINDOWS-SHORT:
-    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only, the colour does not move: a building Steph has approved has enough window there, or nobody could judge it (FOLLOWUPS 187; rulings.yaml 2026-12-27-window-miss-turns-yellow)"
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only, the colour does not move: a building Steph has approved has enough window there, or nobody could judge it (FOLLOWUPS 187; rulings.yaml 2026-12-27-window-miss-turns-yellow). A private lane only OpenStreetMap shows counts as a street where the place's own words make it one (FOLLOWUPS 610)"
     kind: categorical
     risk: possible
     severity: 1
@@ -2246,7 +2261,7 @@ types:
     approved_on: null
     raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   WINDOWS-HELD:
-    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, and no building Steph has approved is shown to have enough there, so the lot is YELLOW, never RED for it (Steph, 2026-12-27, rulings.yaml 2026-12-27-window-miss-turns-yellow; FOLLOWUPS 187). A lot that works through the side-door building alone is held too where its windows could not be judged (coordinator call 2026-12-27)"
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, and no building Steph has approved is shown to have enough there, so the lot is YELLOW, never RED for it (Steph, 2026-12-27, rulings.yaml 2026-12-27-window-miss-turns-yellow; FOLLOWUPS 187). A lot that works through the side-door building alone is held too where its windows could not be judged (coordinator call 2026-12-27). A private lane only OpenStreetMap shows counts as a street where the place's own words make it one (FOLLOWUPS 610)"
     kind: categorical
     risk: possible
     severity: 4
@@ -2804,6 +2819,37 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [STREET_NOT_ON_PAVING_RECORD]
+  # FOLLOWUPS 608: both raised by flats.ingest.maintained_street at assign, on a lot that is not RED.
+  ACCESS-STREET-NOT-MAINTAINED:
+    description: "Portland's own map says no city, county or state keeps up the only street this lot fronts, and its code prohibits a fourplex on a lot without frontage on a maintained street. A state law may overrule the ban, so it is yellow and not red (Steph 2026-12-30, \"Yellow\")"
+    kind: categorical
+    risk: likely
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The city accepts the street for upkeep, or answers in writing that the state's middle housing law lets a fourplex stand on it"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_NOT_MAINTAINED]
+  ACCESS-STREET-UPKEEP-UNREAD:
+    description: "Portland allows a fourplex only on a lot with frontage on a street the city, a county or the state maintains, and the city's map of them does not answer for this lot: the street is not on it, belongs to a county or the parks bureau, or a kept stretch only touches the lot"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Find who has accepted the street for maintenance: the city's transportation bureau, or the county's road list"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_UPKEEP_UNREAD]
   ACCESS-GRAVEL-STREET:
     description: "The drive opens onto a street Portland's own surface record, or its list of gravel streets it regrades, calls gravel: passable, but a dirt or gravel surface. The record is from 2002 to 2018, so it may have been paved since. A note only, the colour is not moved: whether gravel will do under a drive is asked of Steph (rulings.yaml 2026-12-25-gravel-street-by-the-citys-record-coordinator-call, FOLLOWUPS 540). The fire hose is another check and is never measured from gravel"
     kind: categorical
@@ -5403,7 +5449,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-PDX-SITE-FRONTAGE-NEIGHBOUR-EXCEPTION:
-    description: "Whether every lot sharing a side lot line with this deep, narrow site is zoned other than multi-dwelling, meets its minimum density, or holds three homes -- the exception PCC 33.120.206.C.2.b makes to the 90 ft frontage rule on Map 120-2; nobody has counted the neighbours' homes"
+    description: "Whether every lot sharing a side lot line with this deep, narrow site is zoned other than multi-dwelling, meets its minimum density, or holds three homes -- the exception PCC 33.120.206.C.2.b makes to the 90 ft frontage rule on Map 120-2; the neighbours' homes are not all read here"
     kind: categorical
     risk: possible
     severity: 5
@@ -6068,6 +6114,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [INSTITUTION_OWNS_LOT]
+  # FOLLOWUPS 609: raised by flats.ingest.owner_holds at assign, on a lot that is not RED.
+  LOT-IN-INSTITUTION-SITE:
+    description: "A school, college, hospital or a church with a school owns the lot, and the city's case map draws it inside the owner's own land use site: four homes there need a conditional use review unless the lot can leave the site"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person reads the case the flag names: the conditions of approval, the site's parking count and its water, sewer and storm service say whether the lot can leave the site by right (PCC 33.815.040.B.1, 33.820.080.B; rulings.yaml 2026-12-30-school-lot-inside-its-own-site-coordinator-call)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [LOT_IN_INSTITUTION_SITE]
   # FOLLOWUPS 543: raised by flats.ingest.retail_land at assign, on a lot that is not RED.
   RETAIL-LAND:
     description: "OpenStreetMap draws half the lot or more as shop ground: a shop, a strip of shops or their car park works here, or nobody has looked"
@@ -6242,6 +6304,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PLAN_NEEDS_UNPROVEN_GROUND]
+  # FOLLOWUPS 615: raised by flats.ingest.unit_lots at assign, on a GREEN lot.
+  NEW-LOT-STREET-LINE:
+    description: "The plan works only as four townhouses, each home on its own new lot, and the code asks each new lot for a length of street line that the plan as drawn does not give all four, or that could not be measured; the flag's own words say which"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person draws four lots that each touch the street for the length asked, or a plan with the row along the street; the lengths and their code lines are in flats/config/unit_lots.yaml"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [NEW_LOT_NO_STREET_LINE, NEW_LOT_STREET_LINE_UNREAD]
   LOT-NOT-MEASURED:
     description: "The lot passed every gate but the measuring pipeline dropped it before a fit"
     kind: categorical

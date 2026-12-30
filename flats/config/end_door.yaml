@@ -16,9 +16,10 @@
 # The door, by the factory's answers of 2026-12-27 (a trial product): on the end
 # wall near the building's back corner (flats/config/foundation.yaml,
 # end_door_from_back_in), some glass in it, opening into the kitchen, which is
-# one room with the dining and living rooms. That wall has window and door trim
-# and board and batten siding, and none of the other features a design list may
-# ask for, so a text that wants a set number of them on the street end is held.
+# one room with the dining and living rooms. What else that wall shows a street --
+# trim, and grids where a city requires them -- and which lists of design features it
+# is enough for are flats/config/street_features.yaml's (FOLLOWUPS 606); a text that
+# wants more of them on the street end than it has is held.
 # How much glass a place asks of that wall is not read here: that is the window
 # check's own (FOLLOWUPS 187), run on every lot's drawn plan. The factory's wall
 # with its door on it holds 15.2 percent, the whole door counted (Factory-Sim
@@ -35,8 +36,13 @@
 #             (the longest street-facing wall of the dwelling unit: on the end
 #             home that is the end wall) or `building` (the structure's: on a
 #             corner lot that is the 80 ft side facing the other street).
+#   later:    an adopted change that measures it from the building's wall from a
+#             day of its own (`effective`), with its `within_ft` and its words.
 #   within_ft: with `building` alone, that distance: measured on the plan of a
 #             corner lot (flats/ingest/end_door.py, wall_of).
+#   features: the `section` of the place's list of design features, where it has one:
+#             read in street_features.yaml, for the same zones, and met by ours. What it
+#             asks of where the home stands is measured on the plan (near_front).
 places:
   - layer: or/multnomah/portland
     section: "PCC 33.110.230.C"
@@ -80,6 +86,14 @@ places:
     entrance: "or/clackamas/_unincorporated/zdo.845.txt#L25-L41"
     says: "At least one external door that enters into a common room of the triplex or quadplex shall comply"
     wall: home
+    # Ord. ZDO-294 (adopted 2026-12-03, Section 5) measures the 8 ft from the
+    # structure's longest street-facing wall, no longer the dwelling unit's
+    # (FOLLOWUPS 612). The street it asks for is door_nearest.yaml's.
+    later:
+      effective: 2027-01-01
+      within_ft: 8
+      quote: "or/clackamas/_unincorporated/amended/zdo-294.txt#L10749-L10751,L10760-L10761"
+      says: "The entrance shall be within eight feet of the longest street-facing wall of the structure"
   - layer: or/multnomah/troutdale
     section: "TDC 8.120.C.2"
     entrance: "or/multnomah/troutdale/8/8.120.txt#L42-L46"
@@ -91,6 +105,18 @@ places:
     entrance: "or/washington/forest-grove/17.8/17.8.710.txt#L131-L145"
     says: "At least one main entrance for each structure containing at least one dwelling unit must meet the following standards"
     wall: home
+  # A fourplex on one lot: as townhouses each home answers for itself (17.16.030.B, and
+  # flats/rules/end_door.py refuses them everywhere). 17.16.060.B sends it to 17.14.030,
+  # five listed features on the front facade, which ours has where the home stands within
+  # five feet of its front yard setback (FOLLOWUPS 606). 17.14.035, the other street side
+  # of a corner, is for houses and duplexes ("residences", 17.14.020, L4792-L4795).
+  - layer: or/clackamas/oregon-city
+    section: "OCMC 17.16.060.C"
+    entrance: "or/clackamas/oregon-city/17.zoning.txt#L5400-L5413"
+    says: "At least one main entrance for each triplex or"
+    zones: [R-10, R-8, R-6, R-5, R-3.5, R-2]
+    wall: home
+    features: "OCMC 17.14.040.A"
 
 # Read, and not met by one door on the street end: the reason, for the flag.
 # `document` is the start of the zone's own entrance_faces_street quote.
@@ -131,23 +157,23 @@ held:
     quote: "or/multnomah/wood-village/210/210.375.txt#L5-L10"
     says: "All street-facing units shall have the main entry facing the street"
     why: "Wood Village wants every home that faces the street to have its own door on its address street"
-  # The street end's own features: the factory's wall has trim and one siding.
+  # The street end's own features, counted in street_features.yaml.
   - document: "or/clackamas/oregon-city/17.zoning.txt"
     quote: "or/clackamas/oregon-city/17.zoning.txt#L4833-L4837"
     says: "five of the residential design elements in OCMC 17.14.040.A on the front facade of the structure."
-    why: "Oregon City wants five of its listed design features on the street end, and the factory's wall has only trim and board and batten siding"
+    why: "Oregon City wants five of its listed design features on the street end, and what its business and mixed-use zones ask besides has not been read for an end door"
   - document: "or/clackamas/milwaukie/19.505/19.505.1.txt"
     quote: "or/clackamas/milwaukie/19.505/19.505.1.txt#L263"
     says: "All buildings shall include at least 5 of the following features on any street-facing"
-    why: "Milwaukie wants five of its listed design features on the street end, and the factory's wall has only trim and board and batten siding"
+    why: "Milwaukie wants five of its listed design features on the street end, and the building has one of them, its window trim"
   - document: "or/multnomah/fairview/19.30/19.30.040.txt"
     quote: "or/multnomah/fairview/19.30/19.30.040.txt#L61"
     says: "Each street-facing facade must include at least two of the following"
-    why: "Fairview wants two of its listed design features on the street end, and the factory's wall is not shown to have them"
+    why: "Fairview wants two of its listed design features on the street end, and the building has one of them, its window trim"
   - document: "or/washington/sherwood/sdc.16.14.residential-design.txt"
     quote: "or/washington/sherwood/sdc.16.14.residential-design.txt#L170-L175"
     says: "quadplexes shall incorporate at least five (5) of the fol"
-    why: "Sherwood wants five of its listed design features on the street end, and the factory's wall has only trim and board and batten siding"
+    why: "Sherwood wants five of its listed design features on the street end, a porch, a recessed entry, an offset or a balcony among them, and the building has none of those"
   - document: "or/clackamas/wilsonville/4/4.113.txt"
     quote: "or/clackamas/wilsonville/4/4.113.txt#L268-L269"
     says: "shall incorporate the following design elements at a minimum interval of every 30 feet"

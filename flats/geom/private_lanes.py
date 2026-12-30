@@ -18,7 +18,7 @@ Such a lane is looked at once on an aerial, into a committed table
   place's clear width the stretch is held as recorded thin paving is
   (:func:`flats.fit.narrow_paving.thin`): FIRE-NARROW-STREET, YELLOW, never RED
   for this. ``0``: mapped, but no made way is there to see. Empty: not measured,
-  and it reads as it did (rulings.yaml 2026-12-28-private-lane-fire);
+  and the stretch is held as one nobody looked at is;
 * ``turn`` -- what the aerial shows at the path's last point: ``none`` (it just
   stops), ``room`` (a bulb, a hammerhead, or a way through), or empty, not
   looked at. Read only where the taxlots say nothing of the end.
@@ -27,6 +27,12 @@ Never counted, in a width or as room to turn: a sidewalk, and anyone's own yard,
 driveway or parking (rulings.yaml 2026-12-28-private-lane-fire). Some rows are
 the ends of public streets whose mapped line runs onto a private lot (SE
 Stephens, NE 155th); no row makes a street private.
+
+A stretch in no row and in no city's record is held too, YELLOW and never RED: what
+nobody measured may not carry a GREEN (:func:`measured`,
+:func:`flats.fit.fire_roads.lane_spans`; rulings.yaml
+2026-12-30-unmeasured-private-lane). It read as wide enough until 1S101DC04000 went
+GREEN on a lane 10 ft wide that no list held (FOLLOWUPS 601).
 
 A width is the paving seen, not a survey: read to about a foot. ``source`` names
 the picture and ``seen`` the day.
@@ -40,6 +46,7 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from shapely.geometry import LineString
 
@@ -99,6 +106,13 @@ def widths(lanes: Iterable[Lane] | None = None) -> list[tuple[LineString, float]
     return [(ln.line, max(ln.width_ft, curbs.MIN_WIDTH_FT)) for ln in (load() if lanes is None else lanes) if ln.width_ft is not None]
 
 
+def measured(edges: Any, lanes: Iterable[Lane] | None = None) -> curbs.StreetEdges:
+    """Every width known beside a street, indexed: those of ``edges`` (an acquire
+    snapshot's, or None) and the lanes' measured ones."""
+    held = [] if edges is None else list(zip(edges.width_geoms, edges.width_ft))
+    return curbs.StreetEdges.build(widths=[*held, *widths(lanes)])
+
+
 class Ends:
     """The dead ends looked at: what each shows (:data:`NONE`, :data:`ROOM`)."""
 
@@ -112,4 +126,4 @@ class Ends:
         return NONE if NONE in got else ROOM if got else None
 
 
-__all__ = ["END_FT", "Ends", "Lane", "NONE", "ROOM", "TABLE", "load", "widths"]
+__all__ = ["END_FT", "Ends", "Lane", "NONE", "ROOM", "TABLE", "load", "measured", "widths"]

@@ -64,8 +64,32 @@ appear: [factory-helpers.md](factory-helpers.md).
      made again (15 to 35 s) when every slot works and another chunk would fit.
      `meta.json` `batch.pool` has `slots_retired`, `slots_made_again` and
      `busy_slots_by_machine`.
-   - **Do not lend the 14 GB laptops more than 8 slots**: replays with 10 were no faster,
-     as each slot holds about 1 GB before its first lot.
+   - **Workers stay small** (FOLLOWUPS 574; rel37 kept 10.1 of 24 at work on lots booked
+     at 3.3 GB each, most of it what earlier lots had left in their workers). The elevation
+     reader keeps 64 MB of blocks a worker (`dem_window.BLOCKS_MB`; its own rule is a
+     twentieth of the machine). A lot is booked at what it takes over a fresh worker,
+     and what its worker held before is no room for it. A worker that holds 1.25 GB more
+     than when it was new, its chunk done, is started again (`pool.RESTART_GREW_GB`; at most
+     every 15 minutes). `meta.json` `batch.pool.workers_started_again` counts them;
+     `timings.parquet` has `held_mb` and `fresh_mb`. Peaks booked before this are read
+     through `batch.old_peak_mb` until each lot is screened again.
+   - **A container has no more free than its host** (`batch.HOST_SPARE_GB`). 137 stands on
+     the Proxmox host beside production; its own `MemAvailable` said 17 GB when the host ran
+     out on 2026-12-28. What it books on is now at most what the host has free less 4 GB.
+     This holds back new lots only: it cannot shrink one that is running, and other jobs on
+     137 do not ask it.
+   - **Do not lend the 14 GB laptops more than 8 slots** without `--pool-share`: replays
+     with 10 were no faster, as each slot holds about 1 GB before its first lot.
+   - **`--pool-share` (off unless given)**: each machine loads the inputs once, in a
+     process of its own (`flats/ingest/nest.py`), and forks a worker from it for each
+     slot, which then holds about 0.4 GB less (0.45 against 0.87 measured on 137). The
+     elevation files are opened by each worker after its fork, never shared; the shared
+     copy is stamped like a slot; a worker ends with its slot. The two talk through
+     `~/.flats-nest`, which only the run's user may enter, and with a key made for the
+     run; a folder that is open to others, or a link, is refused and the slot fails set-up. In replays a scan is 5 to
+     8% shorter on the same slots and about 10% with the laptops at 10; 12 gained no
+     more. How much a laptop slows past 8 slots is assumed there, not measured. Proven
+     on 137 only: prove each machine with `proof.py` before its first use (rule 7).
 6. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
    booked cost (and 2+ minutes) is started again on an idle machine; the first
    copy is kept, the second compared, and any difference fails the run.

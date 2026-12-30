@@ -87,7 +87,7 @@ def at_end(s: Any, roads: Any = None) -> bool:
     if not ends:
         return False
     here = dataclasses.replace(s, lot=_without(s.lot, ends))
-    lines, runs, _ = q._door_faces(here, here.lot)
+    lines, runs, _ = q._door_faces(here, here.lot, (here.drawing or {}).get("building"))
     faced = (lines or runs) and (
         not q.drawn_door_turned(here) or (s.lot.doors_far and q.drawn_doors_far(here))
     )

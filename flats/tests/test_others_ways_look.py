@@ -99,6 +99,38 @@ def test_a_sale_nobody_recorded_is_not_a_shared_one(tmp_path) -> None:
     assert _asked(maps, "A00100")
 
 
+#: One driveway up the line between FRONT and SIDE, which both have the street.
+SHARED = LineString([(61, 20), (61, 125)])
+
+
+def test_a_neighbour_with_a_street_that_shares_the_drive_is_listed(tmp_path) -> None:
+    """1N1E15AC  -05700 and -05600 (6923 and 6909 N Vancouver Ave): two GREENs whose
+    cars back out over one court, each with a front line of its own."""
+    maps = _maps(tmp_path, FRONT, SIDE, ways=(SHARED,))
+    got = _asked(maps, "A00100", "A00200")
+    assert set(got) == {("A00100", "A00200"), ("A00200", "A00100")}
+    contact, signal = got["A00100", "A00200"]
+    assert contact >= fow.OPEN_FT and signal == "a mapped driveway runs 100 ft along the line between them"
+    assert not _asked(maps, "A00100", answered=("A00100",))
+
+
+@pytest.mark.parametrize("way", [
+    LineString([(70, 20), (70, 125)]),  # next door's own, 10 ft off the line
+    LineString([(0, 80), (120, 80)]),  # across the line, 10 ft of it near
+    LineString([(61, 20), (61, 38)]),  # an apron the two share at the curb
+])
+def test_a_drive_that_does_not_run_along_the_line_is_not_a_sign(tmp_path, way) -> None:
+    assert not _asked(_maps(tmp_path, FRONT, SIDE, ways=(way,)), "A00100", "A00200")
+
+
+@pytest.mark.parametrize("same", [("1 OAK ST", "1 WI/ OAK ST"), ("1  OAK ST", "1 OAK ST")])
+def test_one_property_that_shares_its_own_drive_is_left_out(tmp_path, same) -> None:
+    two = [(t, g, {"SITEADDR": a}) for (t, g, _), a in zip((FRONT, SIDE), same)]
+    assert not _asked(_maps(tmp_path, *two, ways=(SHARED,)), "A00100", "A00200")
+    other = [two[0], (SIDE[0], SIDE[1], {"SITEADDR": "3 WI/ OAK ST"})]
+    assert _asked(_maps(tmp_path, *other, ways=(SHARED,)), "A00100")
+
+
 def test_a_condominium_unit_and_an_answered_lot_are_left_out(tmp_path) -> None:
     unit = ("A90001", BACK[1], {})
     assert not _asked(_maps(tmp_path, FRONT, SIDE, unit), "A00100")

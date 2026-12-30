@@ -1,0 +1,50 @@
+# The street line each NEW lot must have where a plan stands only as four townhouses,
+# each home on its own lot (flats/ingest/unit_lots.py, FOLLOWUPS 615).
+#
+# Asked at the assign step of a GREEN whose apartment form is not GREEN: the land
+# division is then the plan's only way through. A plan that also works as one apartment
+# building needs no new lot and keeps its colour; its page stops saying it works as
+# townhouses. A GREEN that fails, or cannot be measured, or stands in a zone named in
+# neither list, is held YELLOW (rulings.yaml
+# 2026-12-30-new-lots-front-lot-line-coordinator-call).
+#
+# A front lot line is "a lot line, or segment of a lot line, that abuts a street"
+# (33.910.definitions.txt#L771); a street is no alley, no railroad, no freeway or its
+# ramp (#L1391-L1394), and one for walkers is a street. `street_kinds`: what the lot
+# table calls such a line. A private drive is left out: nobody has shown it is a street
+# by this code. `~` is a line of a lot whose kinds were never recorded.
+jurisdiction: or/multnomah/portland
+street_kinds: [street, path, ~]
+
+asked:
+  - zones: [CR, CM1, CM2, CM3, CE, CX, CI1, CI2]
+    front_lot_line_ft: 10
+    section: PCC 33.613.100
+    cite: or/multnomah/portland/33.613.txt#L27
+    quote: "Each lot must have a front lot line that is at least 10 feet long."
+    applies: or/multnomah/portland/33.613.txt#L24-L25
+  - zones: [EX]
+    front_lot_line_ft: 10
+    section: PCC 33.614.100.C
+    cite: or/multnomah/portland/33.614.txt#L36
+    quote: "Each lot must have a front lot line that is at least 10 feet long."
+    applies: or/multnomah/portland/33.614.txt#L20
+  # Table 612-1, Attached Houses, IR column: no least area, width or depth, 10 ft of
+  # front lot line. "Multi-dwelling residential zones" have the route below; IR is a
+  # campus zone and is not one of them.
+  - zones: [IR]
+    front_lot_line_ft: 10
+    section: PCC 33.612.200, Table 612-1
+    cite: or/multnomah/portland/33.612.txt#L72
+    quote: "Minimum Front Lot Line 15 ft. 15 ft. 10 ft. 10 ft. 10 ft. NA 10 ft."
+    applies: or/multnomah/portland/33.612.txt#L20
+
+# The middle housing land division: chapters 33.605 to 33.635 do not apply to it, and its
+# lots need no street line of their own. The city's text of 2027-01-01 names its zones
+# and calls the naming a clarification, so it is read so from today. The multi-dwelling
+# zones' own figures in Table 612-1 (10 to 15 ft) are for the ordinary route.
+own_route:
+  zones: [R20, R10, R7, R5, R2.5, RM1, RM2, RM3, RM4, RX, RMP]
+  cite: or/multnomah/portland/amended/ord192241.txt#L3749-L3750
+  quote: "Middle housing land divisions are allowed only in the R20 through R2.5 and multi -dwelling residential zones,"
+  exempt: or/multnomah/portland/amended/ord192241.txt#L3795-L3797

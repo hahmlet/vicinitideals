@@ -1110,3 +1110,101 @@ def test_a_shipped_file_is_kept_once_however_many_workers_ask(tmp_path, monkeypa
     a.write_bytes(b"cut")
     assert pool._keep("roads.parquet", b"one").read_bytes() == b"one"
     assert sorted(p.name for p in tmp_path.rglob("*") if p.is_file()) == ["roads.parquet"] * 2
+
+
+# --- workers that stay small (FOLLOWUPS 574) ------------------------------------------------
+
+
+class HoardingPool(RoomyPool):
+    """Workers that hold 1 GB when new and keep ``keeps`` GB more of every
+    chunk they do; each lot takes its ``gb`` over whatever its worker holds."""
+
+    keeps = 0.3
+
+    def __init__(self, machines: dict, rows: list[dict]):
+        super().__init__(machines, rows)
+        self.kept_gb: dict[str, float] = {}
+
+    def holds(self, key: str) -> float:
+        lot = self.lot(key)
+        return self.base + self.kept_gb.get(key, 0.0) + (self.rows[lot]["gb"] - self.base if lot is not None else 0.0)
+
+    def used(self, node: str) -> float:
+        return sum(self.holds(key) for key, slot in self.slots.items() if slot.node == node)
+
+    def events(self, timeout: float) -> list[Event]:
+        out = super().events(timeout)
+        for ev in out:
+            key = ev.slot.key
+            if ev.kind == "done":
+                self.kept_gb[key] = self.kept_gb.get(key, 0.0) + self.keeps
+            if ev.kind in ("ready", "done", "memory"):
+                ev.rss = ev.own = self.holds(key)
+            if ev.slot.node in self.machines:
+                ev.free_gb = self.machines[ev.slot.node]["total"] - self.used(ev.slot.node)
+        return out
+
+
+def hoarding(tmp_path, monkeypatch, lots, *, slots: int, total: float, keeps: float, restart: bool):
+    monkeypatch.setattr(HoardingPool, "keeps", keeps)
+    if not restart:
+        monkeypatch.setattr(pool, "RESTART_GREW_GB", float("inf"))
+    rows = [{"TLID": f"L{k}", "area_sqft": 4356.0, "gb": gb, "secs": secs} for k, (gb, secs) in enumerate(lots)]
+    book = batch.LotBook(None, {r["TLID"]: (0.1, r["secs"], r["gb"] * 1024) for r in rows})
+    fake = HoardingPool({"m": {"slots": slots, "speed": 1.0, "total": total}}, rows)
+    kept: list[int] = []
+    said: list[str] = []
+
+    def chunk_of(n, indices, solo=False):
+        return batch.make_chunk(n, indices, rows, book, solo)
+
+    chunks = [chunk_of(n, c) for n, c in enumerate(batch.plan(rows, processes=slots, chunk_size=1, book=book, by_need=True))]
+    report = pool.run_pool(chunks, rows, fake, STAMP, lambda n, need, done: kept.extend(i for i, _, _ in done), chunk_of,
+                           iter(range(len(chunks), 10**6)), batch.Batch(lots=len(rows)), where=tmp_path,
+                           clock=fake.clock, poll=1.0, log=said.append)
+    assert sorted(kept) == list(range(len(rows)))  # every lot kept once, whoever was started again
+    return fake, report, said
+
+
+def test_a_worker_that_has_come_to_hold_too_much_is_started_again(tmp_path, monkeypatch):
+    lots = [(1.2, 400.0)] * 120
+    fake, report, said = hoarding(tmp_path, monkeypatch, lots, slots=6, total=13.0, keeps=0.3, restart=True)
+    assert report.restarted >= 4 and report.meta()["workers_started_again"] == report.restarted
+    assert any("started again" in line for line in said)
+    assert report.died == 0
+    (tmp_path / "b").mkdir()
+    _, without, _ = hoarding(tmp_path / "b", monkeypatch, lots, slots=6, total=13.0, keeps=0.3, restart=False)
+    assert report.busy["m"] > without.busy["m"] + 0.5
+
+
+def test_a_worker_is_not_started_again_with_nothing_left_to_do_or_just_after_it_was_new(tmp_path, monkeypatch):
+    _, report, _ = hoarding(tmp_path, monkeypatch, [(1.2, 1000.0)] * 2, slots=2, total=13.0, keeps=2.0, restart=True)
+    assert report.restarted == 0  # the last chunks
+    (tmp_path / "b").mkdir()
+    _, report, _ = hoarding(tmp_path / "b", monkeypatch, [(1.2, 20.0)] * 12, slots=2, total=30.0, keeps=1.0, restart=True)
+    assert report.restarted == 0  # under RESTART_AFTER_SECONDS
+
+
+def test_what_a_worker_holds_from_before_is_no_room_for_its_next_lot(tmp_path, monkeypatch):
+    """A lot booked at 3 GB takes 2 GB over a fresh worker, and over one that holds 2.5 GB as well."""
+    lots = [(1.5, 50.0)] * 8 + [(3.0, 50.0)] * 8
+    fake, _, _ = hoarding(tmp_path, monkeypatch, lots, slots=4, total=16.0, keeps=0.4, restart=False)
+    assert fake.most_used["m"] <= 16.0 - pool.MACHINE_RESERVE_GB
+
+
+def test_a_new_worker_says_what_it_holds(monkeypatch):
+    backend, slot, _, ray = _ray_backend(monkeypatch)
+    backend._pending = {"r": (slot.key, "hello")}
+    ray.wait = lambda refs, num_returns, timeout: (list(refs), [])
+    ray.get = lambda ref: (None, dict(STAMP), 9.0, "n1", 1.02)
+    [ev] = backend.events(0.0)
+    assert (ev.kind, ev.rss, ev.free_gb) == ("ready", 1.02, 9.0)
+
+
+def test_a_shared_slot_is_never_asked_for_the_second_building(capsys) -> None:
+    """A shared slot starts without the second building's own start: it would answer with the colour."""
+    from flats.ingest import quadfit
+
+    with pytest.raises(SystemExit):
+        quadfit.main(["--second-building", "--pool-share", "--tlid", "1S1E01AA00100"])
+    assert "cannot be asked together" in capsys.readouterr().err

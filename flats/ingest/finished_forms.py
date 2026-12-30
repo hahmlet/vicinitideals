@@ -37,6 +37,11 @@ DOOR_HOMES = "door_homes"
 #: not all face the street: how many do not. Moves no colour; kept so the lots
 #: can be counted for the colour question it leaves open (FOLLOWUPS 519).
 DOORS_SHORT = "doors_short"
+#: On the record of both forms: how many of the :data:`HOMES` homes would have the
+#: street line their zone asks of each new lot, where that is fewer than all, or
+#: :data:`NOT_MEASURED` (:mod:`flats.ingest.unit_lots`, FOLLOWUPS 615).
+LOT_LINES = "lot_lines"
+NOT_MEASURED = "not_measured"
 #: The homes in the pod's row of townhouses.
 HOMES = 4
 
@@ -82,7 +87,22 @@ def finished(
                 form = {"colour": "unknown", UNFINISHED: True}
         out[name] = form
     _doors_checked(out)
-    out["works_as"] = works_as(*((out.get(f) or {}).get("colour") == "green" for f in (APARTMENT, TOWNHOMES)))
+    _lines_checked(out)
+    out["works_as"] = _works(out)
+    return out
+
+
+def _works(forms: Mapping[str, Any]) -> str:
+    return works_as(*((forms.get(f) or {}).get("colour") == "green" for f in (APARTMENT, TOWNHOMES)))
+
+
+def with_lot_lines(forms: Mapping[str, Any], homes: int | None) -> dict[str, Any]:
+    """The finished ``forms`` of a row whose new lots were asked their street line at
+    the assign step: ``homes`` have it, None where it was not measured. Kept on the
+    record, so :func:`finished` says the same when the row is stored."""
+    out = {**forms, LOT_LINES: NOT_MEASURED if homes is None else homes}
+    _lines_checked(out)
+    out["works_as"] = _works(out)
     return out
 
 
@@ -94,6 +114,26 @@ def door_words(homes: int) -> str:
         f"{some} of the {HOMES} homes' front doors would face the street; "
         "this zone needs each townhouse's door to."
     )
+
+
+def line_words(homes: Any) -> str:
+    """The lot page's sentence for a row whose new lots would not all have the
+    street line the zone asks of each (:data:`LOT_LINES`)."""
+    if homes == NOT_MEASURED:
+        return "whether each home's new lot would have the street line the zone asks was not measured"
+    some = "none" if homes <= 0 else f"only {homes}"
+    return f"{some} of the {HOMES} homes' new lots would have the street line the zone asks of each"
+
+
+def _lines_checked(out: dict[str, Any]) -> None:
+    """``out`` with the townhouse form no longer working where its new lots would not
+    all have their street line (:data:`LOT_LINES`). A label: a row that works as
+    townhouses alone is held by :mod:`flats.ingest.unit_lots`, and is left here."""
+    homes = out.get(LOT_LINES)
+    if homes is None or (homes != NOT_MEASURED and homes >= HOMES):
+        return
+    if all((out.get(f) or {}).get("colour") == "green" for f in (APARTMENT, TOWNHOMES)):
+        out[TOWNHOMES] = {"colour": "yellow", "binds": [], "flags": [], LOT_LINES: homes, "reason": line_words(homes)}
 
 
 def _doors_checked(out: dict[str, Any]) -> None:
@@ -130,9 +170,13 @@ __all__ = [
     "DOOR_HOMES",
     "HOMES",
     "LAND_DIVISION",
+    "LOT_LINES",
+    "NOT_MEASURED",
     "TOWNHOMES",
     "UNFINISHED",
     "door_words",
     "finished",
+    "line_words",
+    "with_lot_lines",
     "works_as",
 ]

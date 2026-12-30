@@ -121,6 +121,8 @@ TAKEN = "OTHERS-WAY-TAKEN"
 MATCH_FT = 1.0
 #: How far past the line's ends the strip is drawn before the lot clips it.
 _RUN_FT = 2000.0
+#: How long a piece of lot line the strip has passed is kept, in feet.
+_SLIVER_FT = 0.05
 #: A lot line crossing a way at more than this many degrees is not beyond it:
 #: it is the line the way comes in or goes out by.
 _CROSSES_DEG = 60.0
@@ -410,6 +412,44 @@ def _spacing_carried(
     return tuple(out)
 
 
+def _passed(
+    edges: list[Any], run: list[int], left: Any, first: tuple[float, float, float], last: tuple[float, float, float],
+    along: tuple[float, float],
+) -> dict[tuple[float, float], tuple[float, float]]:
+    """Where the corners the strip runs past go: on a rounded corner, or beside
+    a jog, the new line meets the ring beyond the cut line's own neighbour, and
+    the pieces between are off the lot. Left where they were they cross the new
+    line, and the ring is no longer a lot's (FOLLOWUPS 611: 1N128CD03000, a
+    corner lot 165 ft across, could not be told from a flag lot). They keep
+    their place in the row, whose side tables count by it, as slivers
+    :data:`_SLIVER_FT` long at the end of the new line. Nothing where the walk
+    would go right round."""
+    from shapely.geometry import Point
+
+    n, out = len(edges), {}
+
+    def off(p: tuple[float, float]) -> bool:
+        return left.distance(Point(p)) > _SLIVER_FT
+
+    for ends, step, near, (_, x, y), way in (
+        (edges[run[-1]][2:4], 1, slice(2, 4), last, -1.0),
+        (edges[run[0]][:2], -1, slice(0, 2), first, 1.0),
+    ):
+        gone = [tuple(float(v) for v in ends)]
+        i = (run[-1] if step > 0 else run[0]) + step
+        while i % n not in run and off(far := tuple(float(v) for v in edges[i % n][near])):  # type: ignore[arg-type]
+            gone.append(far)
+            i += step
+        if len(gone) == 1:
+            continue
+        if i % n in run:
+            return {}
+        for k, corner in enumerate(gone):
+            back = way * _SLIVER_FT * (len(gone) - 1 - k)
+            out[corner] = (round(x + along[0] * back, 2), round(y + along[1] * back, 2))
+    return out
+
+
 def cut(row: dict[str, Any], way: Way, *, area_excludes: bool) -> bool:
     """Move the row's lot line ``way.line`` to the way's inner edge, in
     place: the lot polygon and quadfit's envelope lose the strip, the line
@@ -456,6 +496,7 @@ def cut(row: dict[str, Any], way: Way, *, area_excludes: bool) -> bool:
             s = (x - line[0]) * ux + (y - line[1]) * uy
             got = (line[0] + ux * s + nx * w, line[1] + uy * s + ny * w)
         to[(x, y)] = (round(got[0], 2), round(got[1], 2))
+    to.update(_passed(edges, run, left, first, last, (ux, uy)))
     for key, value in list(row.items()):
         if key.endswith("_json") and isinstance(value, str) and value[:1] in "[{":
             row[key] = json.dumps(_moved(json.loads(value), to))

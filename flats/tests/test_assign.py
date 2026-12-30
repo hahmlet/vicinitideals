@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from flats.ingest import maintained_street
 from flats.ingest.assign import (
     NOT_MEASURED,
     POCKET_DISAGREES,
@@ -38,6 +39,16 @@ NARROW = "1S2E05DA -02300"  # 3,000 sqft, but no 20 ft circle fits in its outlin
 ZONED_OUT = "1S2E05DA -02400"  # big enough, dropped for a reason arithmetic does not settle
 GHOST = "1N1E29DD -09999"  # measured by the bridge, absent from the lot table
 CONDO = "1N1E29DD -90001"  # measured by the bridge; the lot table dropped it as a condominium unit
+
+
+ASKED = maintained_street.asked
+
+
+@pytest.fixture(autouse=True)
+def _streets_kept_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The lots here have no lot lines, and a Portland GREEN with none is held
+    (flats.ingest.maintained_street): only that check's own test asks it."""
+    monkeypatch.setattr(maintained_street, "asked", lambda _frame: set())
 
 
 def _bridge_row(tlid: str, design: str, **over) -> dict:
@@ -191,6 +202,23 @@ def test_without_the_ledger_a_measured_lot_the_table_lacks_is_kept(world: dict[s
     assert CONDO in set(pd.read_parquet(world["out"] / "lots.parquet")["TLID"])
 
 
+def test_a_green_on_a_street_nobody_keeps_up_goes_out_yellow(world: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    """171 of them were GREEN until 2026-12-30 (FOLLOWUPS 608); with no lot lines to ask, none is GREEN."""
+    from flats.geom import street_upkeep
+    from flats.tests.test_maintained_street import BARE, KEPT, SOUTH, _map, _quadfit
+
+    monkeypatch.setattr(maintained_street, "asked", ASKED)
+    for street, colour, reason in ((KEPT, "green", None), (BARE, "yellow", "STREET_NOT_MAINTAINED"), (None, "yellow", "STREET_UPKEEP_UNREAD")):
+        monkeypatch.setattr(street_upkeep, "load", lambda street=street: _map(street or KEPT))
+        _quadfit(world["quadfit"], SOUTH if street else None, MEASURED)
+        meta = assign(world["normalized"], world["bridge"], world["out"], quadfit_dir=world["quadfit"])
+        frame = pd.read_parquet(world["out"] / "lots.parquet")
+        row = frame[(frame["TLID"] == MEASURED) & (frame["design"] == DESIGNS[0])].iloc[0]
+        assert row["colour"] == colour and (reason is None or reason in row["reasons"])
+        held = meta["assign"]["street_upkeep_lots"]
+        assert MEASURED in held[reason] if reason else not any(MEASURED in v for v in held.values())
+
+
 def test_without_quadfit_dir_every_unmeasured_lot_is_unclaimed(world: dict[str, Path]) -> None:
     meta = assign(world["normalized"], world["bridge"], world["out"])
     assert meta["quadfit_dir"] is None
@@ -323,6 +351,37 @@ def test_a_green_the_newest_lot_map_cut_is_held_on_the_way_out(world, tmp_path):
     assert "(2026-11-14): cut 1" in (world["out"] / "summary.md").read_text(encoding="utf-8")
     assign(world["normalized"], world["bridge"], world["out"])
     assert "NOT checked against a newer county lot map" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+
+
+def test_a_green_that_needs_new_lots_is_asked_their_street_line(world):
+    """FOLLOWUPS 615: works only as townhouses, in a business zone. Along the street it stays
+    GREEN, end on to it it is held, and with no lot table to measure from it is held too."""
+    path = world["bridge"] / "lots.parquet"
+    edges = [[0, 0, 100, 0, "F"], [100, 0, 100, 120, "S"], [100, 120, 0, 120, "S"], [0, 120, 0, 0, "S"]]
+    pd.DataFrame([{"TLID": MEASURED, "edges_json": json.dumps(edges), "street_kind_json": None}]).to_parquet(
+        world["quadfit"] / "s4_lots.parquet"
+    )
+    forms = {"works_as": "townhomes", "kept": "townhomes", "apartment": {"colour": "yellow"}, "townhomes": {"colour": "green"}}
+    along, end_on = [[10, 10], [90, 10], [90, 35], [10, 35]], [[65, 10], [90, 10], [90, 90], [65, 90]]
+    for ring, quadfit, reason in (
+        (along, world["quadfit"], None), (end_on, world["quadfit"], "NEW_LOT_NO_STREET_LINE"), (along, None, "NEW_LOT_STREET_LINE_UNREAD"),
+    ):
+        rows = pd.read_parquet(path)
+        rows["zone"], rows["layer_id"] = "CM2", "or/multnomah/portland"
+        ours = rows["TLID"] == MEASURED
+        rows["forms"], rows["drawing"] = None, None
+        rows.loc[ours, "forms"] = json.dumps(forms)
+        rows.loc[ours, "drawing"] = json.dumps({"fits": True, "building": ring})
+        rows.to_parquet(path)
+        meta = assign(world["normalized"], world["bridge"], world["out"], quadfit_dir=quadfit)
+        out = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+        said = (world["out"] / "summary.md").read_text(encoding="utf-8")
+        if reason is None:
+            assert "green" in set(out["colour"]) and meta["assign"]["new_lot_lines"]["passed"] == [MEASURED]
+            assert "NEW_LOT" not in said
+        else:
+            assert "green" not in set(out["colour"]) and meta["assign"]["new_lot_lines"][reason] == [MEASURED]
+            assert reason in said
 
 
 def test_a_green_that_needs_ground_the_county_does_not_record_is_held(world, monkeypatch, tmp_path):
