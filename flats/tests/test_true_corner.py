@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from flats.ingest.true_corner import LEG_FT, meets
+from flats.ingest.true_corner import APART_FT, LEG_FT, corner, meets, read_by_hand
 
 pytestmark = pytest.mark.unit
 
@@ -70,3 +70,38 @@ def test_each_street_needs_its_length_of_line_and_a_whole_block_has_corners():
 def test_a_street_that_bends_less_than_45_degrees_is_one_way(turn_ft, corner):
     # The second line climbs turn_ft over 98 ft: 45.3 degrees, and 42.6.
     assert _meets(_ring((0, 0, "F"), (100, 0, "F"), (198, turn_ft, "S"), (0, 200, "S"))) is corner
+
+
+# --- the screen's own fact (FOLLOWUPS 592) -------------------------------------------
+
+
+def _corner(ring, tlid=""):
+    return corner(ring, [e[4] == "F" for e in ring], tlid)
+
+
+@pytest.mark.parametrize("ring", [SQUARE, ROUNDED, CUT], ids=["square", "rounded", "cut off"])
+def test_a_lot_whose_streets_meet_keeps_its_corner_duties(ring):
+    assert _corner(ring) is True
+
+
+@pytest.mark.parametrize("ring", [STRIP, NEIGHBOUR, ENDS_AT_THE_SIDE, THROUGH], ids=["strip", "neighbour", "ends at the side", "through"])
+def test_somebody_elses_lot_on_the_corner_makes_it_no_corner_lot(ring):
+    assert _corner(ring) is False
+
+
+@pytest.mark.parametrize("ring", [SIGN_TRACT, JOG, BITE], ids=["sign tract", "jog", "bite"])
+def test_a_small_gap_or_a_line_that_only_turns_is_left_unanswered(ring):
+    """A cut corner lettered as somebody's line reads the same as a sign tract."""
+    assert _corner(ring) is None
+
+
+def test_the_ground_between_two_streets_is_a_house_lots_width():
+    def gap(ft):
+        return _ring((0, 0, "F"), (100, 0, "S"), (100, ft, "F"), (100, ft + 90, "S"), (0, ft + 90, "S"))
+
+    assert _corner(gap(APART_FT)) is False and _corner(gap(APART_FT - 1)) is None
+
+
+def test_a_corner_somebody_read_is_one_whatever_the_map_shows():
+    (lot,) = read_by_hand()
+    assert _corner(STRIP, lot) is True and _corner(STRIP, "1N1E22DC  -09400") is False

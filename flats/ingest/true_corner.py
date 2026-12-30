@@ -24,14 +24,28 @@ unbroken stretch of street line turns outward 45 degrees or more, with
 
 One gap is no gap: a tax-district line through one platted lot. Those are read
 by hand and named in ``window_rules.yaml`` (``corner_read``).
+
+:func:`corner` is the same question asked for the screen's own fact, where a wrong
+no takes a real corner's duties off it (FOLLOWUPS 592): it says no only of streets
+:data:`APART_FT` or more apart, and nothing of the lots in between.
 """
 
 from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
+import yaml
+
+#: Where the lots read by hand are named.
+READ = Path(__file__).resolve().parents[1] / "config" / "window_rules.yaml"
+#: The least ground between two street lines that is another property on the corner, ft, end to
+#: end: a house lot's width. Less can be a cut corner the map gives another letter, or a sign
+#: or sidewalk tract, and nobody has read which. Ours; no code prints it.
+APART_FT = 50.0
 #: The street line a lot needs along each of two streets that meet, ft: a shorter
 #: piece is a jog or a bulb. Ours; no code prints it. Of the 1,301 lots the far-end
 #: windows were offered to in rel38, none lies between 19 and 49 ft.
@@ -93,4 +107,32 @@ def meets(edges: Sequence[Sequence[Any]], street: Sequence[bool]) -> bool:
     return False
 
 
-__all__ = ["ALONG_DEG", "LEG_FT", "SPECK_FT", "TURN_DEG", "meets"]
+def gap_ft(edges: Sequence[Sequence[Any]], street: Sequence[bool]) -> float | None:
+    """The least ground between one stretch of the lot's street line and the next, end
+    to end; None where it is all one stretch."""
+    runs = _stretches(street)
+    if len(runs) < 2:
+        return None
+    return min(
+        math.hypot(edges[b[0]][0] - edges[a[-1]][2], edges[b[0]][1] - edges[a[-1]][3])
+        for a, b in zip(runs, [*runs[1:], runs[0]])
+    )
+
+
+@lru_cache(maxsize=1)
+def read_by_hand() -> frozenset[str]:
+    """The lots somebody read as a corner, by number."""
+    return frozenset(map(str, yaml.safe_load(READ.read_text(encoding="utf-8"))["corner_read"]))
+
+
+def corner(edges: Sequence[Sequence[Any]], street: Sequence[bool], tlid: object = "") -> bool | None:
+    """Whether a lot whose streets run two ways is a corner lot: True where they meet
+    (:func:`meets`) or somebody read that they do, False where another property's
+    :data:`APART_FT` or more lies between them, None where nothing says."""
+    if str(tlid or "").rstrip() in read_by_hand() or meets(edges, street):
+        return True
+    gap = gap_ft(edges, street)
+    return False if gap is not None and gap >= APART_FT else None
+
+
+__all__ = ["ALONG_DEG", "APART_FT", "LEG_FT", "SPECK_FT", "TURN_DEG", "corner", "gap_ft", "meets", "read_by_hand"]

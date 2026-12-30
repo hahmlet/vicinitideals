@@ -1120,16 +1120,28 @@ def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str,
     laid = laid.astype(object)
     laid = strip_lines.fold(laid.where(laid.notna(), None).to_dict("records"), opened)
     for key, new in zip(got, laid, strict=True):
-        other = new.get(strip_lines.OPEN)
-        if not other or all(new[c] == other[c] for c in ("edges_json", "street_kind_json")):
-            continue
-        got[key] = {c: new[c] for c in plain.columns}
-        if new.get(missed_streets.KIND) not in SURE:
-            got[key][AGAIN] = {c: other[c] for c in plain.columns}
+        if new.get(strip_lines.OPEN):
+            got[key] = read_lines(new, tuple(plain.columns)) or got[key]
     held = side_lanes.load()
     for key in got:
         if key in held:
             got[key][LANES] = held[key]
+    return got
+
+
+def read_lines(
+    row: Mapping[str, Any], columns: Sequence[str] = ("TLID", "edges_json", "street_kind_json"),
+) -> dict[str, Any] | None:
+    """A lot's street lines (:func:`street_table`) off its ``row`` with the lines quadfit
+    misses laid over it: None where both its readings are the same ones."""
+    from flats.ingest import strip_lines
+
+    other = row.get(strip_lines.OPEN)
+    if other and all(row.get(c) == other.get(c) for c in ("edges_json", "street_kind_json")):
+        return None
+    got = {c: row.get(c) for c in columns}
+    if other and row.get(missed_streets.KIND) not in SURE:
+        got[AGAIN] = {c: other.get(c) for c in columns}
     return got
 
 
@@ -1334,5 +1346,5 @@ def run(
 
 __all__ = [
     "Answer", "Glass", "Rules", "Stand", "bare_ground", "buildings", "check", "ground_at", "holds", "judged", "load_glass", "load_rules", "misses",
-    "run", "said", "stand", "street_table", "swap_at", "tries",
+    "read_lines", "run", "said", "stand", "street_table", "swap_at", "tries",
 ]

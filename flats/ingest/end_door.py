@@ -37,6 +37,7 @@ from flats.ingest import end_spot
 from flats.ingest.finished_forms import APARTMENT, TOWNHOMES
 from flats.rules import end_door, street_features
 from flats.score import flags as flag_plan
+from flats.score.paper import doors_to_the_side
 
 #: How far a drawn end wall's length may stand off the design's ``depth`` (ft).
 END_TOL_FT = 1.0
@@ -49,6 +50,9 @@ TRIED = "end_door_tried"
 #: building, is a street the wall faces: read wide, so that no long wall on a
 #: corner is missed.
 WALL_TURN_DEG = 45.0
+
+#: What facing the street missed by, for a plan that did not miss it.
+NOT_MISSED = (0.0, 0.0)
 
 Wall = tuple[tuple[float, float], tuple[float, float]]
 
@@ -308,6 +312,19 @@ def missed(side: Any | None) -> dict[str, Any]:
     return out
 
 
+def asked(lot: Any, design: Any, again: Callable[[Any, Any], Any]) -> Any:
+    """``design`` screened by ``again`` with a front door on the street end of a
+    lot whose doors could face the street without: that plan short of window has
+    more of it there (:mod:`flats.ingest.window_spot`, FOLLOWUPS 598). A GREEN
+    that does not stand that end to the street, its steps measured at the door,
+    is no such plan: None."""
+    with doors_to_the_side():
+        side = again(marked(lot, NOT_MISSED), design)
+    if side.signed.colour is flag_plan.Colour.green and not _proven(side):
+        return None
+    return shown(side)
+
+
 def checked(
     lot: Any,
     designs: Sequence[Any],
@@ -360,4 +377,4 @@ def checked(
     return out
 
 
-__all__ = ["KEY", "TRIED", "checked", "looks", "marked", "missed", "near_front", "shown", "stands", "wall_of"]
+__all__ = ["KEY", "TRIED", "asked", "checked", "looks", "marked", "missed", "near_front", "shown", "stands", "wall_of"]
