@@ -22,7 +22,8 @@ whoever holds the ground under it: the map says it is public. The lot is held wh
 A lot that only stands beside such a road and drives out to its own street passes
 (13032 SE Ramona St beside a school's drive; 18855 SW Madeline St beside a stadium's).
 An alley is not counted as another street: where it is all else a lot has, the lot is held.
-An owners' association's road is not asked: it is a road that serves private lots.
+An owners' association's road is not asked here: it serves private lots. Whether this lot is one
+of them is asked right after (:mod:`flats.ingest.plat_road`), where it has a street of its own.
 
 A RED row is left alone, and nothing here opens a lot. With no tables to read, every lot
 that rests on the assumed right is held.
@@ -31,7 +32,7 @@ that rests on the assumed right is held.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -167,22 +168,24 @@ def leaves_over(drawing: Any, lines: Sequence[Any]) -> int | None:
     return far.index(min(far))
 
 
-def why(row: Mapping[str, Any], tlid: str, drawing: Any, on: Roads) -> str | None:
-    """The words a lot with these street lines (s4 ``edges_json``, ``street_kind_json``) is
-    held with, or None where it passes."""
+def street_lines(row: Mapping[str, Any]) -> tuple[list[Any], list[Any]]:
+    """The street lines of a lot (s4 ``edges_json``) a car may use, and each one's kind;
+    none where no kinds were read: no line is known to be a private road."""
     import shapely
 
     edges = json.loads(row.get("edges_json") or "[]")
     kinds = json.loads(row.get("street_kind_json") or "null")
     if not isinstance(kinds, list) or len(kinds) != len(edges):
-        return None  # no kinds were read: no line is known to be a private road
-    lines, found = [], []
-    for e, kind in zip(edges, kinds, strict=True):
-        if len(e) < 5 or e[4] != "F" or kind in NO_WAY_IN:
-            continue
-        line = shapely.LineString([e[:2], e[2:4]])
-        lines.append(line)
-        found.append(on_public_land(line, tlid, on) if kind in PRIVATE_KINDS else None)
+        return [], []
+    ours = [(e, k) for e, k in zip(edges, kinds, strict=True) if len(e) >= 5 and e[4] == "F" and k not in NO_WAY_IN]
+    return [shapely.LineString([e[:2], e[2:4]]) for e, _k in ours], [k for _e, k in ours]
+
+
+def why(row: Mapping[str, Any], tlid: str, drawing: Any, on: Roads) -> str | None:
+    """The words a lot with these street lines (s4 ``edges_json``, ``street_kind_json``) is
+    held with, or None where it passes."""
+    lines, kinds = street_lines(row)
+    found = [on_public_land(line, tlid, on) if kind in PRIVATE_KINDS else None for line, kind in zip(lines, kinds, strict=True)]
     if not any(found):
         return None
     if all(found):
@@ -198,7 +201,9 @@ def why(row: Mapping[str, Any], tlid: str, drawing: Any, on: Roads) -> str | Non
     return f"{said} a private road{called} on land that belongs to {OWNERS[kind]}, not a public street, so a right to use it is not assumed. {ASK}"
 
 
-def plan(frame: Any, table: Mapping[str, Mapping[str, Any]], on: Roads) -> dict[str, str]:
+def plan(
+    frame: Any, table: Mapping[str, Mapping[str, Any]], on: Roads, asks: Callable[..., str | None] = why, *more: Any,
+) -> dict[str, str]:
     """TLID -> the words, for each lot of the assign ``frame`` that is held. ``table`` is
     :func:`flats.ingest.window_check.street_table`'s: a lot with two readings of its lines
     passes on both or not at all."""
@@ -212,7 +217,7 @@ def plan(frame: Any, table: Mapping[str, Mapping[str, Any]], on: Roads) -> dict[
         if colour == "red" or row is None or t in out:
             continue
         for read in (row, row.get(AGAIN)):
-            if read and (said := why(read, t, drawing, on)):
+            if read and (said := asks(read, t, drawing, on, *more)):
                 out[t] = said
                 break
     return out
@@ -224,17 +229,25 @@ def _assumed(frame: Any) -> set[str]:
     return {str(t).rstrip() for t in frame.loc[ours, "TLID"]}
 
 
-def run(frame: Any, quadfit_dir: Path | None) -> tuple[Any, list[str], bool]:
-    """The assign ``frame`` with every such lot held, those lots, and whether the tables
-    were there to ask. Where they were not, the lots on the assumed right are held."""
+def run(frame: Any, quadfit_dir: Path | None) -> tuple[Any, list[str], list[str], bool]:
+    """The assign ``frame`` with every such lot held, those lots, the lots held for a drive
+    onto another plat's road (:mod:`flats.ingest.plat_road`), and whether the tables were
+    there to ask. Where they were not, the lots on the assumed right are held."""
+    from flats.ingest import plat_road
     from flats.ingest.window_check import LOTS, street_table
 
     if not len(frame):
-        return frame, [], True
+        return frame, [], [], True
     on = load(quadfit_dir) if quadfit_dir is not None and (quadfit_dir / LOTS).is_file() else None
     if on is None or quadfit_dir is None:
         frame, lots = hold_rows(frame, dict.fromkeys(_assumed(frame), UNREAD), FLAG, REASON)
-        return frame, lots, False
-    asked: Iterable[str] = {str(t).rstrip() for t in frame.loc[frame["colour"] != "red", "TLID"]}
-    frame, lots = hold_rows(frame, plan(frame, street_table(quadfit_dir, asked), on), FLAG, REASON)
-    return frame, lots, True
+        return frame, lots, [], False
+    asked = {str(t).rstrip() for t in frame.loc[frame["colour"] != "red", "TLID"]}
+    table = street_table(quadfit_dir, asked)
+    public = plan(frame, table, on)
+    green = frame[frame["colour"] == "green"]
+    beside = {t for t in green["TLID"].astype(str).str.rstrip() if any(f'"{k}"' in str(table.get(t)) for k in PRIVATE_KINDS)}
+    plats = plan(green, table, on, plat_road.why, plat_road.load(quadfit_dir / FABRIC, beside)) if beside else {}
+    frame, lots = hold_rows(frame, public, FLAG, REASON)
+    frame, others = hold_rows(frame, {t: w for t, w in plats.items() if t not in public}, plat_road.FLAG, plat_road.REASON)
+    return frame, lots, others, True

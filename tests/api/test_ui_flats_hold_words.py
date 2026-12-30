@@ -128,6 +128,20 @@ def test_a_lot_whose_road_is_a_parks_says_so_in_its_own_words() -> None:
     assert "park" in words and not _OURS.findall(words)
 
 
+@pytest.mark.unit
+def test_a_drive_onto_the_court_next_door_says_so_in_its_own_words() -> None:
+    """15015 SW Trenton Ct (FOLLOWUPS 619): the page names the court and says the lot's own street may do."""
+    from flats.ingest import plat_road as pl
+
+    source = f"The driveway as drawn opens onto a private road (CYBER CT) that was made for the homes beside it. {pl.ASK}"
+    [row] = ui._flag_rows({"flags": [{"code": pl.FLAG, "key": "lot", "by": pl.REASON, "source": source}]})
+    shown = plain(row["what"])
+    assert "CYBER CT" in shown and "own street" in shown and row["counts"]
+    assert not leftover_codes(shown) and not _OURS.findall(shown), shown
+    words = ui._said_reason(pl.REASON, "yellow")
+    assert "private road" in words and not _OURS.findall(words)
+
+
 def _named() -> dict[str, list[str]]:
     """Each kind the records or the map rule out, with the notes its lots carry."""
     tiers = yaml.safe_load(roll.CONFIG.read_text(encoding="utf-8"))["tiers"]

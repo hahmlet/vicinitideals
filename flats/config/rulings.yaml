@@ -13385,6 +13385,8 @@
     driveway on that one; where no such plan passes it is YELLOW, never RED. A lot
     with no other way in keeps the one it has: the right is assumed (Steph,
     2026-12-05-private-road-right-assumed). An alley is not asked here.
+    Narrowed 2026-12-30 by 2026-12-30-drive-onto-another-plats-court: a named
+    private court made for another plat is no street for this lot.
   effect: >-
     Read off the photos of the 100 GREEN lots of run 158 whose driveway left onto
     another tax lot: 9 of 52 unread ones wrong or doubtful, 43 right. The barred
@@ -14181,4 +14183,32 @@
   source: coordinator call 2026-12-30 (lane public-road-owner-619, FOLLOWUPS 619)
   encoded_in:
     - flats/ingest/public_road.py
+    - flats/config/flags.yaml
+- id: 2026-12-30-drive-onto-another-plats-court
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lot has a public street of its own, but its driveway is drawn onto the
+    private court beside it, made for the homes of another plat and owned by them.
+    May the lot be GREEN on that plan?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No.
+    Steph's 2026-12-05 "Assume the right exists" was asked of a lot whose only way
+    in is a private road; it stands. This lot has another way in, and the court
+    belongs to other homes. YELLOW, never RED: the lot may well work with its
+    driveway on its own street.
+  effect: >-
+    Asked at the assign step of every GREEN lot (reason ROAD_OF_ANOTHER_PLAT). The
+    lot is one of the road's own, and passes, where its address is on that road,
+    where the roll gives it a share of a private tract (Portland), where a lot of
+    its plat has its address there (Washington County), or where a person read it
+    so (the READ list in the module, 2 lots). All 35 GREEN lots of run 174 not
+    addressed on the private road they drive onto were read on the county's
+    descriptions, the map and the winter 2024 photo: 19 are held, each beside
+    another plat's court with a street of its own (15015 SW Trenton Ct, 2920 SE
+    138th Ave); 16 stay. FOLLOWUPS 619.
+  source: coordinator call 2026-12-30 (lane public-road-owner-619, FOLLOWUPS 619)
+  encoded_in:
+    - flats/ingest/plat_road.py
     - flats/config/flags.yaml

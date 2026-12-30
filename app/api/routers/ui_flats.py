@@ -3156,6 +3156,7 @@ _REASON_WORDS = {
     "STREET_UNCONFIRMED": "one of the lot's streets may only be a private drive, or lies behind a strip of land someone else owns, and the lot's answer rests on it",
     "ROAD_RIGHT_ASSUMED": "note: the only street is a private road over a neighbour's land or across the lot; the right to use it is assumed (Steph 2026-12-05) for the title report to confirm, and its paving is not known",
     "ROAD_ON_PUBLIC_LAND": "the only street, or the one the driveway opens onto, is a private road on land that belongs to a public body, a school or a utility (a park's entrance road, for one), so a right to use it is not assumed: ask the owner, or find a recorded right, before buying",
+    "ROAD_OF_ANOTHER_PLAT": "the driveway as drawn opens onto a private road made for the homes beside it, and nothing read shows this lot is one of them; the lot has its own street and may still work with the driveway there",
     "DRIVEWAY_SPACING_BLOCKED": "every street the lot fronts is one where the city keeps a new driveway farther from corners or other driveways than the lot allows, so a new driveway needs the city's (or ODOT's) agreement; worth a call about access",
     "DRIVEWAY_SPACING_UNREAD": "the city keeps new driveways a set distance from corners by street type, and the street types or corners here could not be read to show the driveway clears",
     "STATE_HIGHWAY_DRIVEWAY": "the driveway as drawn opens onto a state highway, where the state keeps a new driveway a long way from the neighbours' driveways and no map shows where those are; worth a call to ODOT about access",
@@ -3992,7 +3993,7 @@ def _flag_rows(
             what = f"A person read this lot's plan and held it: {flats_plain.held_because(f['source'])}"
             if cite:
                 cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
-        if code in (_UNPROVEN_GROUND_FLAG, _PUBLIC_ROAD_FLAG) and f.get("source"):
+        if code in (_UNPROVEN_GROUND_FLAG, *_PRIVATE_ROAD_FLAGS) and f.get("source"):
             said = str(f["source"])
             what = said[:1].upper() + said[1:]
         if code == _OUTLINE_CHANGED_FLAG and f.get("source"):
@@ -4913,8 +4914,8 @@ _WINDOWS_NEAR = "WINDOWS-NEAR"  # enough or not, by a margin inside the glass es
 #: Holds whose own note says what was found on this lot (FOLLOWUPS 571).
 _READER_HOLD_FLAG = "READER-HOLD"
 _UNPROVEN_GROUND_FLAG = "PLAN-ON-UNPROVEN-GROUND"
-#: FOLLOWUPS 619: says in the lot's own words whose land its road is on.
-_PUBLIC_ROAD_FLAG = "ACCESS-ROAD-PUBLIC-LAND"
+#: FOLLOWUPS 619: each says in the lot's own words which road it is and whose.
+_PRIVATE_ROAD_FLAGS = ("ACCESS-ROAD-PUBLIC-LAND", "ACCESS-ROAD-OTHER-PLAT")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),

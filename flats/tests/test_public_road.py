@@ -112,14 +112,14 @@ def _tables(where: Path) -> Path:
     streets = [("162ND", "AVE", 1700, ROAD), ("POWELL", "BLVD", 1200, LineString([(-300, 300), (300, 300)]))]
     pd.DataFrame([{"name": n, "ftype": f, "type": t, "wkb": shapely.to_wkb(g)} for n, f, t, g in streets]).to_parquet(where / pr.STREETS)
     lots = [(LOT, box(0, 0, 100, 100)), (PARK, box(102, -300, 140, 400))]
-    pd.DataFrame([{"TLID": t, "wkb": shapely.to_wkb(g)} for t, g in lots]).to_parquet(where / pr.FABRIC)
+    pd.DataFrame([{"TLID": t, "SITEADDR": None, "wkb": shapely.to_wkb(g)} for t, g in lots]).to_parquet(where / pr.FABRIC)
     return where
 
 
 def test_run_reads_the_scans_own_tables_and_holds_the_lot(tmp_path: Path) -> None:
     """End to end, on the committed owner list: the city's parcel is on it."""
     assert load_rules().records[("multnomah", PARK)].kind == "public"
-    got, lots, read = pr.run(_frame({"drawing": _drawn(EAST_DRIVE)}), _tables(tmp_path))
+    got, lots, _others, read = pr.run(_frame({"drawing": _drawn(EAST_DRIVE)}), _tables(tmp_path))
     assert read and lots == [LOT] and list(got["colour"]) == ["yellow"] and pr.REASON in got.loc[0, "reasons"]
     [flag] = json.loads(got.loc[0, "flags"])
     assert flag["code"] == pr.FLAG and "public body" in flag["source"] and flag["cite"]
@@ -132,5 +132,5 @@ def test_with_nothing_to_read_every_lot_on_an_assumed_right_is_held(tmp_path: Pa
     frame = _frame({"flags": assumed}, {"TLID": "1S2E12DA  -01400"}, {"TLID": "1S2E12DA  -01500", "colour": "red", "flags": assumed})
     (tmp_path / LOTS).touch()  # the lot lines alone, with no street map or tax lots
     for where in (None, tmp_path):
-        got, lots, read = pr.run(frame, where)
+        got, lots, _others, read = pr.run(frame, where)
         assert not read and lots == [LOT] and list(got["colour"]) == ["yellow", "green", "red"]

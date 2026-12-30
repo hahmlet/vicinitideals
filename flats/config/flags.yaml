@@ -262,6 +262,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [ROAD_ON_PUBLIC_LAND]
+  # FOLLOWUPS 619: raised by flats.ingest.plat_road at assign, on a GREEN lot.
+  ACCESS-ROAD-OTHER-PLAT:
+    description: "The lot has a public street of its own, and its drive as drawn opens onto a private road made for the homes of another plat: the lot's address is not on that road, the roll gives it no share of a private tract, and no lot of its plat has its address there. The right to use it is unread, and the plan with the drive on the lot's own street was not drawn. Coordinator 2026-12-30 (rulings.yaml 2026-12-30-drive-onto-another-plats-court): yellow, never green"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "The plan is drawn with its driveway on the lot's own public street, or the title report shows a recorded right to use the private road"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [ROAD_OF_ANOTHER_PLAT]
   ACCESS-DRIVEWAY-SPACING:
     description: "Every street the lot fronts spaces a new driveway from intersections or other driveways farther than the lot allows, or the drawn drive opens on a state highway, where the state's driveway spacing cannot be shown met"
     kind: categorical
