@@ -513,3 +513,5 @@ lots:
   # A church school whose running this year is unconfirmed, and its car park (Cheap-C, coordinator 2026-12-30; rulings 2026-10-06-church-school-is-school and 2026-12-27-preschool-and-day-care-is-a-school).
   "1S1E01DA  -06200": {item: 634, why: "Central Church of Christ. The church's own website describes a Christian school here; whether it runs this year is not confirmed. A church's school is a school, and a school's land is ruled out, so this must be known first"}
   "1S1E01DA  -06100": {item: 634, why: "the car park of the Central Church of Christ next door, whose own website describes a Christian school there; whether it runs this year is not confirmed. A school's land is ruled out, so this must be known first"}
+  # Batch 6 part M, 2026-12-30; ruling 2026-12-30-building-across-the-lot-line-yellow-coordinator-call.
+  "1N2E35DA  -01900": {item: 632, why: "One apartment complex is laid out over this lot and the strip lot beside it. The front building stands about 11 to 12 feet over the line and two more about 5 to 7 feet, so this lot cannot be cleared or sold alone without cutting them"}
