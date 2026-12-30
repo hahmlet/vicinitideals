@@ -456,3 +456,34 @@ lots:
   "1S3E07BA  -13800": {item: 632, why: "The only way out for 2584 SE 167th Ave, and half the way out for 2560, runs across this lot under our plan"}
   "1N2E21CC  -07200": {item: 632, why: "The apartment complex's rear drive crosses the back of this lot for the lots on both sides, and our parking starts only about 2 to 3 feet from it. Nobody has measured the drive yet"}
   "1S1E21BD  -02400": {item: 632, why: "The drive and aisle on this lot are the way to the parking of 1420 SW Bertha Blvd, and our plan is only about 4 to 14 feet clear of them. Nobody has measured them yet"}
+  # A building across the lot line, churches, shops and care homes (Read-Crossing, 2026-12-30; ruling 2026-12-30-building-across-the-lot-line-yellow-coordinator-call).
+  "1S2E21CD  -04300": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N2E21AD  -13700": {item: 632, why: "A commercial building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N1E35DD  -02100": {item: 632, why: "One long commercial building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N1E26BC  -08900": {item: 632, why: "A commercial building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N1E10CD  -18600": {item: 632, why: "A commercial building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S1E23CD  -01500": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N2E22BB  -03000": {item: 632, why: "Two buildings stand across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting them"}
+  "1S124DC05402": {item: 632, why: "A long building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S1E26AB  -08600": {item: 632, why: "One building complex stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E06BC  -13100": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S1E19AC  -03100": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "12E32DC01600": {item: 632, why: "The main building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E07BC  -06300": {item: 632, why: "Two buildings of one campus stand across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting them"}
+  "1N1E16AC  -10500": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N1E16DD  -22300": {item: 632, why: "A church hall stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E09CB  -00103": {item: 632, why: "A care home stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N2E36CA  -00100": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E04AC  -08600": {item: 632, why: "The main building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E05AB  -07100": {item: 632, why: "One long building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S1E14DB  -17000": {item: 632, why: "One L-shaped building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E22AA  -00800": {item: 632, why: "A care home stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S118BD01500": {item: 632, why: "Two apartment buildings stand across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting them"}
+  "1N1E16AC  -10501": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E07BC  -06000": {item: 632, why: "Two buildings of one campus stand across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting them"}
+  "1N1E10DD  -09000": {item: 632, why: "One building complex stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E02BB  -01400": {item: 632, why: "The restaurant's entry wing and drive-through roof reach 4 to 16 feet over the line to the lot next door. Whether the wing is closed in cannot be told from above, so the lot is not shown to be one that can be cleared alone"}
+  "1S2E08BC  -18300": {item: 632, why: "A showroom under one address stands on this lot and the next, its two halves meeting at the line. It looks like one building, so this lot is not shown to be one that can be cleared or sold alone"}
+  "1N1E35DB  -03500": {item: 632, why: "The building next door stands about 5 feet over the line, wall to wall with the one on this lot, and the two are used together, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N1E15CC  -09400": {item: 632, why: "The house reaches about 4 to 5 feet over the line to the lot to the south-west, which is not shown to have the same owner, so this lot is not shown to be one that can be cleared alone"}
+  "1N2E36CA  -00300": {item: 632, why: "A reader is still checking this lot against the buildings on the lots beside it"}
