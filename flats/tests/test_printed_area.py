@@ -45,3 +45,4 @@ def test_each_county_names_its_maps_its_own_way() -> None:
     assert pa.map_url(pa.page_of("22E18CD04700")) == "https://maps.clackamas.us/taxmap/03_2s2e18cd.pdf"
     assert pa.map_url(pa.page_of("41E04D 00809")) == "https://maps.clackamas.us/taxmap/03_4s1e04d.pdf"
     assert pa.map_url(pa.page_of("1S110AA00200")).endswith("/3401.00S01.00W10AA--0000/map")
+    assert pa.map_url(pa.page_of("1N1E24CB  -18100")).endswith("/2601.00N01.00E24CB--0000/map")

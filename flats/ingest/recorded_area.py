@@ -31,6 +31,16 @@ county's tax map, which prints the length of each side
 (``flats/config/printed_area.csv``, read by ``scripts/flats_printed_area.py`` and
 by eye, 2026-12-30). A printed length is not rounded as a recorded acre is, so
 the outline is asked about sooner (:data:`PRINTED_OVER`).
+
+The same file holds the GREENs of run 174 drawn over a record by less than
+:data:`OVER` and by more than the plan could give up (FOLLOWUPS 623), nearly all
+Multnomah County's. There the record is mostly the loose figure: a printed width
+times depth with the fractions dropped, an acre to two places, or a street strip
+left in or out. So each was read on the tax map as above. A side printed shorter
+than it is drawn is a few feet on a known line, off an end nobody can name:
+building and parking may move, and must fit whichever end is lost
+(:attr:`Reading.may_move`). Where nothing is printed on the side in doubt
+(``no_print``) the record is the only figure, and is asked the same way.
 """
 
 from __future__ import annotations
@@ -69,7 +79,7 @@ DRAWN_FT = 0.6
 WAY_IN_FT = 30.0
 
 SIDES = {"N": 0, "NE": 45, "E": 90, "SE": 135, "S": 180, "SW": 225, "W": 270, "NW": 315}
-CAUSES = ("record_short", "rounded", "street", "combined", "part_left_out", "map_error", "shared", "not_settled")
+CAUSES = ("record_short", "rounded", "street", "combined", "part_left_out", "map_error", "shared", "not_settled", "no_print")
 
 #: Lot standards a smaller lot may miss, by how the measured number moves.
 AREAS = ("min_lot_area_sqft", "open_space_sqft", "home_lot_area_sqft")
@@ -86,6 +96,8 @@ class Reading:
     cause: str
     saw: str
     lost: tuple[tuple[str, float], ...] = field(default=())
+    #: Building and parking may move away from the side lost; else the plan must stand as drawn.
+    may_move: bool = False
 
 
 def load(path: Path = CONFIG) -> dict[str, Reading]:
@@ -100,9 +112,12 @@ def load(path: Path = CONFIG) -> dict[str, Reading]:
             raise ValueError(f"{path.name}: {tlid!r} needs a cause ({', '.join(CAUSES)}) and what was seen")
         if any(side not in SIDES or not ft > 0 for side, ft in lost):
             raise ValueError(f"{path.name}: {tlid!r} loses a side ({', '.join(SIDES)}) by some feet")
-        if cause in ("map_error", "shared", "not_settled") and not lost:
+        if cause in ("map_error", "shared", "not_settled", "no_print") and not lost:
             raise ValueError(f"{path.name}: {tlid!r} is {cause} and names no side lost")
-        out[str(tlid).rstrip()] = Reading(cause, saw, lost)
+        move = said.get("may_move", False)
+        if move not in (True, False) or (move and not lost):
+            raise ValueError(f"{path.name}: {tlid!r} says may_move (true or false) of the sides it loses")
+        out[str(tlid).rstrip()] = Reading(cause, saw, lost, move)
     return out
 
 
@@ -113,8 +128,8 @@ def records(path: Path = RECORDS) -> dict[str, float]:
 
 
 def printed_areas(path: Path = PRINTED) -> dict[str, float]:
-    """TLID -> the area the tax map's printed sides make, sq ft, for the lots
-    the county records no area for."""
+    """TLID -> the area the tax map's printed sides make, sq ft, for the lots the
+    county records no area for, or one the outline is only a little over."""
     with path.open(encoding="utf-8", newline="") as f:
         return {r["tlid"].rstrip(): float(r["printed_sqft"]) for r in csv.DictReader(f)}
 
@@ -243,6 +258,7 @@ def needs(
     ``by_map``: ``recorded`` is what the tax map's printed sides make."""
     if reading is not None and not reading.lost:
         return None
+    by_map = by_map and (reading is None or reading.cause != "no_print")
     source = "the sides printed on the county tax map make" if by_map else "the county records"
     over = f"the map draws this lot at {lot.area:,.0f} sq ft and {source} {recorded:,.0f}"
     tail = "nobody has read which is right" if reading is None else reading.saw
@@ -255,7 +271,7 @@ def needs(
         sides = [(*_named(lot, side), ft) for side, ft in reading.lost]
     for n, _far, ft in sides:
         sooner = f"If the lot ends {round(ft, 1):g} ft sooner on its {_word(n)} side"
-        if reading is None:
+        if reading is None or reading.may_move:
             if not _has_room(lot, drawn, n, ft):
                 return f"{over}: {tail}. {sooner}, the building and parking may not fit"
         elif what := _off_the_plan(lot, drawn, n, ft):

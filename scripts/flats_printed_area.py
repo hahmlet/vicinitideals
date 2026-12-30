@@ -13,7 +13,7 @@ holds, a TLID a line, then join its rows to ``flats/config/printed_area.csv``::
 
 It confirms, it does not find fault: 1,152 outlines stretched by a tenth were put
 to it on 2026-12-30 and 12 passed. Public pages only: Metro's tax lot layer,
-Clackamas County's tax map folder, ORMAP for Washington County. A scanned page
+Clackamas County's tax map folder, ORMAP for Washington and Multnomah counties. A scanned page
 has no text and gives nothing.
 """
 
@@ -38,6 +38,7 @@ import numpy as np
 METRO = "https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services/Taxlots_(Public)/FeatureServer/3"
 CLACKAMAS = "https://maps.clackamas.us/taxmap/03_{0}s{1}.pdf"
 ORMAP = "https://ormap.net/Services/OrMap/api/assessormaps/3401.00{0}0{1}.00W{2}{3}--0000/map"
+MULTNOMAH = "https://ormap.net/Services/OrMap/api/assessormaps/260{0}.00{1}0{2}.00{3}{4}{5}--0000/map"
 AGENT = {"User-Agent": "taxlot-list-client"}
 PAGE = 2000
 NEAR = 9.0  # how far from its line a printed length may stand, points on the page
@@ -50,11 +51,14 @@ def _open(url: str, data: bytes | None = None) -> bytes:
 
 
 def page_of(tlid: str) -> str:
-    """The tax map a lot is on: ``2S108BB08000`` is on 2S108BB."""
-    return tlid[:7].strip()
+    """The tax map a lot is on: ``2S108BB08000`` is on 2S108BB, and Multnomah
+    County's ``1N1E24CB  -18100`` on 1N1E24CB."""
+    return tlid.partition("-")[0].strip() if "-" in tlid else tlid[:7].strip()
 
 
 def map_url(page: str) -> str:
+    if page[3] in "EW":  # Multnomah writes 1N 1E 24CB
+        return MULTNOMAH.format(page[0], page[1], page[2], page[3], page[4:6], (page[6:] + "00")[:2])
     if page[2] == "E":  # Clackamas writes 2 2E 18CD; Washington 2S 1 08BB
         return CLACKAMAS.format(page[0], page[1:].lower())
     return ORMAP.format(page[1], page[2], page[3:5], (page[5:] + "00")[:2])
