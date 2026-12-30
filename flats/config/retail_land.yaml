@@ -80,7 +80,7 @@ kinds:
   car_park: {answer: car_park_note, words: "used by the building next door as its car park"}
   office: {answer: building_note, words: "a working office, church or clinic, not a shop"}
   # rulings.yaml 2026-12-27-former-gas-station-yellow.
-  old_fuel: {answer: cleanup, words: "a food shop on what was a gas station"}
+  old_fuel: {answer: cleanup, words: "what was once a gas station"}
   cars_unclear: {answer: cleanup, words: "vehicles kept on the lot, which may be a car business"}
   yard: {answer: hold, words: "a storage yard inside the outline of a shopping center"}
   not_a_shop: {answer: clear, words: "what stands here is not a shop"}
@@ -341,3 +341,61 @@ looked:
   - {county: multnomah, tlid: "1N2E28CC  -12200", kind: cars_unclear, saw: "1836 WI/ NE 82ND AVE, about 60 cars in display rows on both 2024 photos; sold 12/2025, so the use may have changed"}
   - {county: multnomah, tlid: "1S2E08AD  -00100", kind: cars_unclear, saw: "2927 WI/ SE 82ND AVE, rows of cars along 82nd on both 2024 photos"}
   - {county: clackamas, tlid: "12E28BA02500", kind: cars_unclear, saw: "8707 SE 92ND AVE, a workshop with about 40 cars parked around it on both 2024 photos; sold 11/2025, so the use may have changed"}
+  - {county: multnomah, tlid: "1N1E14BC  -01800", kind: car_business, saw: "6936 NE MLK Blvd, about 30 cars packed on the lot, a parts and repair yard on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E15BA  -14300", kind: car_business, saw: "816 N Lombard St, a garage with about 15 cars on both 2024 photos; the state tank list has a former Shell station here, 4 tanks"}
+  - {county: multnomah, tlid: "1N1E15DD  -13400", kind: car_business, saw: "5733 NE MLK Blvd, a car wash on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E16BB  -05500", kind: car_business, saw: "3436 N Lombard St, an oil-change shop on both 2024 photos; 1 fuel or oil tank on the state list"}
+  - {county: multnomah, tlid: "1N1E22AD  -15700", kind: car_business, saw: "4611 NE MLK Blvd, a garage with trucks and a workshop on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E22AD  -16100", kind: car_business, saw: "4545 NE MLK Blvd, a garage with about 14 cars on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E35AD  -06200", kind: car_business, saw: "2221 NE Hoyt St, a car service building that fills the lot on both 2024 photos; 2 tanks on the state list for a brake shop"}
+  - {county: multnomah, tlid: "1N1E36CC  -20700", kind: car_business, saw: "2546 E Burnside St, a garage on both 2024 photos; 4 tanks on the state list"}
+  - {county: multnomah, tlid: "1N2E20DA  -00100", kind: car_business, saw: "4443 NE 82nd Ave, a tire yard under an old gas station canopy on both 2024 photos; 9 tanks on the state list for a former Texaco"}
+  - {county: multnomah, tlid: "1N2E21AC  -00200", kind: car_business, saw: "4815 NE 97th Ave, about 25 cars round a shed on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E22BB  -03100", kind: car_business, saw: "5007 NE 105th Ave, a shop with about 9 vehicles on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E28CB  -19200", kind: car_business, saw: "2400 NE 82nd Ave, a closed car dealership, building still there, no cars on both 2024 photos; 2 tanks on the state list"}
+  - {county: multnomah, tlid: "1N2E28CC  -12300", kind: car_business, saw: "1836 NE 82nd Ave, a car dealer on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E32AC  -13500", kind: car_business, saw: "7427-7435 NE Glisan St, about 12 cars round a repair shop on both 2024 photos; 2 tanks on the state list for a car shop"}
+  - {county: multnomah, tlid: "1N2E32BD  -16200", kind: car_business, saw: "6901 NE Glisan St, about 25 cars on an old Union Oil station on both 2024 photos; 5 tanks on the state list"}
+  - {county: multnomah, tlid: "1N2E32DB  -02700", kind: car_business, saw: "7510 NE Glisan St, about 20 cars round a shop on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E33DC  -04800", kind: car_business, saw: "9321 SE Stark St, about 35 cars on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E34AA  -00900", kind: car_business, saw: "1416-1418 NE 119th Ave, about 35 cars round a garage on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E34AA  -09600", kind: car_business, saw: "11750 NE Halsey St, a car service centre on both 2024 photos; the state tank list has a fuel station here, 3 tanks"}
+  - {county: multnomah, tlid: "1N2E34BB  -01800", kind: car_business, saw: "10353 NE Clackamas St, two sheds and about 12 vehicles on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E06BA  -02600", kind: car_business, saw: "4934 SE Stark St, about 15 cars round a shop on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E06BA  -13300", kind: car_business, saw: "4810 SE Belmont St, about 30 cars round a garage on both 2024 photos; 5 tanks on the state list"}
+  - {county: multnomah, tlid: "1S2E08AA  -16400", kind: car_business, saw: "2927 SE 82nd Ave, about 35 cars in display rows on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E08AD  -11900", kind: car_business, saw: "3141 WI/ SE 82nd Ave, a car wash with about 12 cars on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E17AC  -06000", kind: car_business, saw: "7344 SE Foster Rd, a car dealer, 15 to 20 cars on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E20DB  -02600", kind: car_business, saw: "7210 SE Flavel St, an old gas station with about 15 cars on both 2024 photos; 5 tanks on the state list for a former Texaco"}
+  - {county: multnomah, tlid: "1N1E11CC  -00800", kind: car_business, saw: "7606 NE MLK Blvd, a wrecking yard with 100 or more cars on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E14BB  -15100", kind: car_business, saw: "7062 NE MLK Blvd, 16 to 20 vehicles under strings of pennants on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E22AD  -02800", kind: car_business, saw: "11814 NE Sandy Blvd, about 40 cars in rows on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E01DD  -08900", kind: car_business, saw: "15847 SE Division St, about 30 cars on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E03AA  -00200", kind: car_business, saw: "525 SE 122nd Ave, about 20 cars in a fenced yard on both 2024 photos, about 10 in summer 2025"}
+  - {county: multnomah, tlid: "1S2E03CD  -03000", kind: car_business, saw: "11059 SE Division St, about 45 cars on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E04BB  -12600", kind: car_business, saw: "8418 SE Stark St, a closed garage, no cars on both 2024 photos; 2 tanks on the state list for a car service shop"}
+  - {county: multnomah, tlid: "1S2E20AA  -03600", kind: car_business, saw: "6735 SE 82nd Ave, about 60 vans and trucks packed on the lot on both 2024 photos; 6 tanks on the state list"}
+  - {county: clackamas, tlid: "21E11AB01200", kind: car_business, saw: "14511 SE River Rd, about 40 cars round a workshop on both 2024 photos"}
+  - {county: clackamas, tlid: "34E20AD00100", kind: car_business, saw: "1010 NW Wade St, a garage with about 15 vehicles on both 2024 photos; the state tank list has a former Ford dealership here, 3 tanks"}
+  - {county: clackamas, tlid: "34E20AC01400", kind: car_business, saw: "605 NW Wade St, a working fuel station on both 2024 photos; 3 active tanks on the state list"}
+  - {county: multnomah, tlid: "1S2E05AA  -02700", kind: car_business, saw: "635 SE 82nd Ave, 25 to 30 cars in display rows on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E32AA  -10700", kind: car_business, saw: "1015-1033 NE 82nd Ave, about 25 cars on both 2024 photos; the state tank list has a fuel station here, 6 tanks"}
+  - {county: multnomah, tlid: "1N1E14CC  -05500", kind: cars_unclear, saw: "5800 WI/ NE MLK Blvd, trailers, sheds and a few vehicles on both 2024 photos; the county calls it a car dealership"}
+  - {county: multnomah, tlid: "1N1E15AA  -04200", kind: cars_unclear, saw: "7205 NE MLK Blvd, tow and crane trucks, wrecks and trailers on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E22AD  -09300", kind: cars_unclear, saw: "4612 N Williams Ave, 5 to 8 cars on gravel by a shop on both 2024 photos; the county calls it a shop/garage"}
+  - {county: multnomah, tlid: "1N1E24BB  -21600", kind: cars_unclear, saw: "2615 NE Alberta St, an old shed and 4 to 5 vehicles on all photos; the county calls it a shop/garage"}
+  - {county: multnomah, tlid: "1N2E33CC  -19700", kind: cars_unclear, saw: "8633 SE Stark St, 4 to 6 vehicles by a shop on both 2024 photos; the county calls it a shop/garage"}
+  - {county: multnomah, tlid: "1N1E26BC  -04200", kind: cars_unclear, saw: "2904 NE MLK Blvd, about 18 cars on gravel beside a car shop on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E14CC  -18100", kind: cars_unclear, saw: "445 WI/ NE Killingsworth St, up to about 20 cars in unmarked rows on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E27AA  -14300", kind: cars_unclear, saw: "3117 N/ NE MLK Blvd, 8 to 13 cars and pickups in a fenced yard on both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E22CB  -04200", kind: cars_unclear, saw: "10310 NE Skidmore St, 20 to 25 vehicles round a house and long sheds on three photos"}
+  - {county: multnomah, tlid: "1S2E04BA  -15900", kind: cars_unclear, saw: "8718 SE Stark St, about 11 vehicles round a small shop on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E15BD  -10700", kind: cars_unclear, saw: "5135 SE 108th Ave, trucks, trailers and scrap on both 2024 photos"}
+  - {county: clackamas, tlid: "21E12BB04900", kind: cars_unclear, saw: "14702 SE Rupert Dr, a workshop with trucks, about 8 vehicles on both 2024 photos; the county class is industrial"}
+  - {county: clackamas, tlid: "34E20AD00302", kind: cars_unclear, saw: "110 NW 10th Ave, a shop with trucks and machines, may be a contractor on both 2024 photos"}
+  - {county: multnomah, tlid: "1N1E15AB  -00600", kind: old_fuel, saw: "7434 N Vancouver Ave, a drive-up food place on both 2024 photos; the state tank list has a former fuel station here, 4 tanks"}
+  - {county: multnomah, tlid: "1N1E08DD  -09400", kind: old_fuel, saw: "3515 N Lombard St, a clinic on both 2024 photos; the state tank list has a former Chevron here, 7 tanks"}
+  - {county: multnomah, tlid: "1S1E13BB  -00600", kind: old_fuel, saw: "4512 SE 28th Ave, a workshop on both 2024 photos; the state tank list has a former Arco station here, 3 tanks"}
+  - {county: multnomah, tlid: "1N1E27AB  -02100", kind: old_fuel, saw: "3441 N Vancouver Ave, sheds, trailers and trucks on both 2024 photos; the county calls it a gas station"}
+  - {county: multnomah, tlid: "1N1E25DD  -09900", kind: shop_car_park, saw: "1814 WI/ NE 41st Ave, the car park of the shop next door"}
+  - {county: multnomah, tlid: "1N1E33AC  -05500", kind: shop_car_park, saw: "824 WI/ NW 18th Ave, the car park of the shop next door"}

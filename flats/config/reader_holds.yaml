@@ -730,3 +730,15 @@ lots:
   "22E16BC01000": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
   "22E19BC03101": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
   "22E19BD03500": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street."}
+  # Once a car lot, or fuel tanks on the state list (FOLLOWUPS 621, 2026-12-30). Steph is asked whether the ground question holds them.
+  "1N1E26CC  -03300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1E36CB  -12500": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1W12AA  -15000": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N2E33CD  -18800": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1W12AA  -14700": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1E07BC  -02300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1S2E14AD  -02200": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
+  "1S2E14AD  -02300": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
+  "1N1E22DA  -13900": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
+  "1S2E17BA  -12700": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
+  "1S2E08DD  -00100": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
