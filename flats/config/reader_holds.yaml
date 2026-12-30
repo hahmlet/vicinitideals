@@ -269,3 +269,9 @@ lots:
   # trial of 12). No street here was redrawn: the first was a joint our reading missed (mended in rel40), the second has no room to spare.
   "1S123DD10400": {item: 596, why: "where SW Garden Lane bends, our reading could not tell that it is a quiet street, and the plan does not fit a wider road; the reading is mended, and the lot waits for its new scan and a second look"}
   "1S201BC08400": {item: 596, why: "the drawn plan has no room to spare, and it changes if the middle of SW 203rd Place lies a foot or two nearer than our map puts it; being checked"}
+  # False-green round 10, Multnomah, 2026-12-30 (FOLLOWUPS 609; the coordinator's call).
+  "1S1E27CA  -01200": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
+  "1S1E27CA  -01300": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
+  "1S1E27CA  -01400": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
+  "1S1E27CD  -01700": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
+  "1S1E27CD  -00100": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
