@@ -642,11 +642,18 @@ def other_face(s: Any, terrain: Any) -> dict[str, Any] | None:
 
 
 def _windows(asked: Mapping[str, Any], row: Mapping[str, Any], terrain: Any) -> Windows:
+    from flats.ingest import side_lanes
     from flats.ingest import window_check as wc
 
     rules, designs, ground, swap = _window_rules(terrain)
     end = None
-    for lines in _line_readings(row):
+    lots = _line_readings(row)
+    lanes = wc.streets_beside(str(asked.get("TLID") or ""), asked.get("layer_id"), rules)
+    try:
+        every = [x for lot in lots for x, _ in wc.readings(lot, lanes)]
+    except side_lanes.Moved:
+        every = lots  # the assign step counts such a lot and says so
+    for lines in every:
         got = wc.check(asked, lines, rules, designs, ground, swap)
         if got.state in ("passes", "no_rule"):
             continue

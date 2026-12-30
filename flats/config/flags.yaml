@@ -2246,7 +2246,7 @@ types:
     approved_on: null
     raised_from: [GROUND_CLOSE_NOTED]
   WINDOWS-SHORT:
-    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only, the colour does not move: a building Steph has approved has enough window there, or nobody could judge it (FOLLOWUPS 187; rulings.yaml 2026-12-27-window-miss-turns-yellow)"
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only, the colour does not move: a building Steph has approved has enough window there, or nobody could judge it (FOLLOWUPS 187; rulings.yaml 2026-12-27-window-miss-turns-yellow). A private lane only OpenStreetMap shows counts as a street where the place's own words make it one (FOLLOWUPS 610)"
     kind: categorical
     risk: possible
     severity: 1
@@ -2261,7 +2261,7 @@ types:
     approved_on: null
     raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   WINDOWS-HELD:
-    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, and no building Steph has approved is shown to have enough there, so the lot is YELLOW, never RED for it (Steph, 2026-12-27, rulings.yaml 2026-12-27-window-miss-turns-yellow; FOLLOWUPS 187). A lot that works through the side-door building alone is held too where its windows could not be judged (coordinator call 2026-12-27)"
+    description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, and no building Steph has approved is shown to have enough there, so the lot is YELLOW, never RED for it (Steph, 2026-12-27, rulings.yaml 2026-12-27-window-miss-turns-yellow; FOLLOWUPS 187). A lot that works through the side-door building alone is held too where its windows could not be judged (coordinator call 2026-12-27). A private lane only OpenStreetMap shows counts as a street where the place's own words make it one (FOLLOWUPS 610)"
     kind: categorical
     risk: possible
     severity: 4

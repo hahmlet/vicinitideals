@@ -13966,3 +13966,32 @@
     - flats/config/unit_lots.yaml
     - flats/ingest/unit_lots.py
     - flats/ingest/finished_forms.py
+- id: 2026-12-30-private-lane-beside-a-lot-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A private lane or shared drive that Metro's street file does not hold runs along a
+    side of a lot. Does the wall facing it owe the windows a street's does?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. Where the
+    place's own text makes such a way a street, the lot is checked with the lane a street
+    and without it, and the worse answer kept. A drive to ONE house is not a street, unless
+    a place's text plainly says so; the lots that would turn YELLOW if it were are listed for Steph.
+  effect: >-
+    Which lane is a street, by place, is `lanes` in window_rules.yaml, each cited: from two
+    lots in unincorporated Clackamas, Washington and Multnomah Counties, Beaverton,
+    Milwaukie, Troutdale and Wilsonville; from three in Forest Grove; from two and only on
+    ground of its own in Portland and Hillsboro; never in Gresham and Sherwood, whose
+    words say public. A lane with a name, or drawn as a road, counts anywhere but those two. Clackamas County's "road" is a way to "one or more lots", so a way
+    to one home over somebody else's land counts there; a home's drive on its own land is its
+    "driveway" and does not. The window check alone reads these lanes.
+    Five Portland lots whose parking stands nearer such a lane than the building does are held by name (reader_holds.yaml). FOLLOWUPS 610.
+  source: coordinator call 2026-12-30 (lane window-lanes-610, FOLLOWUPS 610)
+  encoded_in:
+    - flats/config/window_rules.yaml
+    - flats/config/side_lanes.jsonl
+    - flats/ingest/side_lanes.py
+    - flats/ingest/window_check.py
+    - flats/config/reader_holds.yaml
+    - flats/ingest/second_building.py
