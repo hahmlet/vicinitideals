@@ -24,6 +24,7 @@ from flats.geom import drive_ground as dg  # noqa: E402
 from flats.geom import driveway_spacing as ds  # noqa: E402
 from flats.ingest import all_holds, court_spot, drive_elsewhere, quadfit, side_drive  # noqa: E402
 from flats.ingest import others_ground as og  # noqa: E402
+from flats.ingest import plat_road as pl  # noqa: E402
 from flats.ingest import state_highway as sh  # noqa: E402
 from flats.score.screen import DRIVE_ON_OTHERS_GROUND, STATE_HIGHWAY_DRIVEWAY, Triage  # noqa: E402
 from flats.tests.test_drive_spot import FRONT, SIDE, _plan  # noqa: E402
@@ -184,6 +185,7 @@ def test_the_ground_is_read_off_the_scans_own_files(tmp_path) -> None:
 def test_the_scan_marks_every_row(monkeypatch) -> None:
     ground = _ground([(BEHIND, False)], (MAIN, ("", "", 1800, 129.5)), {"L1": "1 MAIN ST"})
     monkeypatch.setattr(dg, "load", lambda *_: ground)
+    monkeypatch.setattr(pl, "load", lambda *_: pl.Homes())
     row = {"TLID": "L1 ", "lot_wkb": LOT.wkb, "edges_json": json.dumps([SOUTH, NORTH]), "street_kind_json": None}
     rows = [dict(row), {**row, sh.ROW_KEY: ((FRONT, "hwy"),)}, {**row, "edges_json": json.dumps([SOUTH])}, {**row, "lot_wkb": None}]
     counts = og.mark(rows, None, None)
@@ -192,6 +194,46 @@ def test_the_scan_marks_every_row(monkeypatch) -> None:
     assert rows[1][sh.ROW_KEY][0] == (FRONT, "hwy") and len(rows[1][sh.ROW_KEY]) == 2
     assert sh.ROW_KEY not in rows[2] and sh.ROW_KEY not in rows[3]
     assert "others_ground.mark(rows, fabric, roads, log)" in inspect.getsource(quadfit)
+
+
+CYBER = ("CYBER", "CT", 1700, 113.9)
+
+
+def _court(tlid="L1", homes=None, kinds=("street", "drive"), edges=(SOUTH, NORTH), way=CYBER) -> list[list]:
+    """The lines barred on a lot with Cyber Ct's own tract to the north."""
+    g = _ground([(BEHIND, True)], (MAIN, way))
+    found = pl.courts(edges, list(kinds), tlid, g, homes or pl.Homes())
+    return dg.barred(edges, list(kinds), LOT, "15015 SW MAIN ST", g, False, found)
+
+
+def test_the_court_of_the_plat_next_door_takes_no_drive() -> None:
+    """15015 SW Trenton Ct (FOLLOWUPS 622): Cyber Ct's own tract, a public street in front."""
+    assert _court() == [[100, 100, 0, 100, "court"]]
+    # Part of a line is no way out either: the court is barred whole.
+    assert _court(edges=(SOUTH, [100, 100, 60, 100, "F"], [60, 100, 0, 100, "F"]), kinds=("street", "drive", "drive")) == [
+        [100, 100, 60, 100, "court"], [60, 100, 0, 100, "court"]]
+
+
+def test_a_court_of_the_lots_own_and_the_only_way_in_still_take_one() -> None:
+    assert _court(homes=pl.Homes({"L1": "15020 SW CYBER CT"})) == []
+    assert _court(homes=pl.Homes(plat={"L1": "P"}, on_plat={"P": {"15030 SW CYBER CT"}})) == []
+    assert _court(homes=pl.Homes(shares=frozenset({"L1"}))) == []
+    # Steph 2026-12-05, "Assume the right exists": no public street, or only 15 ft of one.
+    assert _court(edges=(NORTH,), kinds=("drive",)) == []
+    assert _court(kinds=("drive", "drive")) == []
+    assert _court(edges=([0, 0, 15, 0, "F"], NORTH)) == []
+    # A public street is nobody's court; a lane with no name is read off its ground.
+    assert _court(kinds=("street", "street")) == []
+    assert [b[4] for b in _court(way=("", "", 1800, 113.9))] == ["lane"]
+
+
+def test_the_scan_marks_the_court(monkeypatch) -> None:
+    monkeypatch.setattr(dg, "load", lambda *_: _ground([(BEHIND, True)], (MAIN, CYBER)))
+    monkeypatch.setattr(pl, "load", lambda fabric, asked: pl.Homes({t.rstrip(): "15020 SW CYBER CT" for t in asked if t.startswith("L2")}))
+    row = {"lot_wkb": LOT.wkb, "edges_json": json.dumps([SOUTH, NORTH]), "street_kind_json": json.dumps(["street", "drive"])}
+    rows = [{"TLID": "L1 ", **row}, {"TLID": "L2 ", **row}]
+    assert og.mark(rows, None, None) == {"court": 1, "lots": 1}
+    assert rows[0][sh.ROW_KEY] == (((100.0, 100.0, 0.0, 100.0), og.MARK + dg.WORDS["court"]),) and sh.ROW_KEY not in rows[1]
 
 
 OURS = ((FRONT, og.MARK + dg.WORDS["lane"]),)

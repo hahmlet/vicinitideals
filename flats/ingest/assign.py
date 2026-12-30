@@ -64,6 +64,13 @@ for each lot it cannot colour, why:
   Portland business zone is asked the street line each new lot must have, off its drawn
   plan (:mod:`flats.ingest.unit_lots`, FOLLOWUPS 615): held YELLOW where one of the four
   has none (``NEW_LOT_NO_STREET_LINE``) or nothing measured it;
+* a lot whose only street, or whose drive as drawn, is a **private road on a public
+  body's, a school's or a utility's own land** (a park's entrance road) is held YELLOW
+  (:mod:`flats.ingest.public_road`, FOLLOWUPS 619, ``ROAD_ON_PUBLIC_LAND``): the right
+  to use it is not assumed there;
+* a GREEN lot with a street of its own whose drive as drawn opens onto **another plat's
+  private road** is held YELLOW (:mod:`flats.ingest.plat_road`, FOLLOWUPS 619,
+  ``ROAD_OF_ANOTHER_PLAT``);
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -913,6 +920,13 @@ def assign(
     say("street upkeep: " + ", ".join(f"{k} {len(v):,}" for k, v in unkept.items()) + " Portland lots held YELLOW"
         + ("" if lined else " -- NO QUADFIT LOT TABLE, so every GREEN there is"))
 
+    from flats.ingest import public_road
+
+    both, public_road_held, plat_road_held, road_read = public_road.run(both, quadfit_dir)
+    say(f"roads on public land: {len(public_road_held):,} lots held YELLOW, their way in is a public body's or an institution's own road"
+        + ("" if road_read else " -- NO STREET MAP OR TAX LOTS TO READ, so every lot on an assumed right is"))
+    say(f"roads of another plat: {len(plat_road_held):,} GREEN lots held YELLOW, their drive as drawn opens onto a private road made for other homes")
+
     from flats.ingest import blocked_alley
 
     both, alley_red = blocked_alley.red(both, blocked_alley.load())
@@ -1032,6 +1046,8 @@ def assign(
             "reader_held_lots": reader_held,
             "recorded_area_held_lots": ground_held,
             "street_upkeep_lots": unkept,
+            "public_road_held_lots": public_road_held,
+            "plat_road_held_lots": plat_road_held,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
             "new_lot_lines": new_lots,
@@ -1118,6 +1134,10 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
     for reason, lots in (a.get("street_upkeep_lots") or {}).items():
         out.append(f"  - {reason} (held YELLOW, Portland allows a fourplex only on a maintained street): {len(lots):,}")
+    if a.get("public_road_held_lots"):
+        out.append(f"  - ROAD_ON_PUBLIC_LAND (held YELLOW, the way in is a public body's or an institution's own road): {len(a['public_road_held_lots']):,}")
+    if a.get("plat_road_held_lots"):
+        out.append(f"  - ROAD_OF_ANOTHER_PLAT (held YELLOW, the drive as drawn opens onto a private road made for other homes): {len(a['plat_road_held_lots']):,}")
     if a.get("state_waiver"):
         out.append(
             "- RED only on a roof, porch or wall-offset rule the city must waive on request (a note, still RED): "

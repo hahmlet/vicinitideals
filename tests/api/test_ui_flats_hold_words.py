@@ -136,6 +136,38 @@ def test_a_lot_on_a_street_nobody_keeps_up_says_so_in_its_own_words() -> None:
         assert "fourplex" in words and not _OURS.findall(words)
 
 
+@pytest.mark.unit
+def test_a_lot_whose_road_is_a_parks_says_so_in_its_own_words() -> None:
+    """16134 SE Powell Blvd, rear (FOLLOWUPS 619): the page names the road and whose land it is on."""
+    from flats.ingest import public_road as pr
+
+    for source in (
+        f"The only street this lot has is a private road (162ND AVE) on land that belongs to {pr.OWNERS['public']}, "
+        f"not a public street, so a right to use it is not assumed. {pr.ASK}",
+        pr.UNREAD,
+    ):
+        [row] = ui._flag_rows({"flags": [{"code": pr.FLAG, "key": "lot", "by": pr.REASON, "source": source}]})
+        shown = plain(row["what"])
+        assert "private road" in shown and "before buying" in shown and row["counts"]
+        assert not leftover_codes(shown) and not _OURS.findall(shown), shown
+    words = ui._said_reason(pr.REASON, "yellow")
+    assert "park" in words and not _OURS.findall(words)
+
+
+@pytest.mark.unit
+def test_a_drive_onto_the_court_next_door_says_so_in_its_own_words() -> None:
+    """15015 SW Trenton Ct (FOLLOWUPS 619): the page names the court and says the lot's own street may do."""
+    from flats.ingest import plat_road as pl
+
+    source = f"The driveway as drawn opens onto a private road (CYBER CT) that was made for the homes beside it. {pl.ASK}"
+    [row] = ui._flag_rows({"flags": [{"code": pl.FLAG, "key": "lot", "by": pl.REASON, "source": source}]})
+    shown = plain(row["what"])
+    assert "CYBER CT" in shown and "own street" in shown and row["counts"]
+    assert not leftover_codes(shown) and not _OURS.findall(shown), shown
+    words = ui._said_reason(pl.REASON, "yellow")
+    assert "private road" in words and not _OURS.findall(words)
+
+
 def _named() -> dict[str, list[str]]:
     """Each kind the records or the map rule out, with the notes its lots carry."""
     tiers = yaml.safe_load(roll.CONFIG.read_text(encoding="utf-8"))["tiers"]

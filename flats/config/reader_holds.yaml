@@ -342,26 +342,8 @@ lots:
   "1S206D001400": {item: 618, why: "The driveway of the house next door crosses this lot, and a strip of someone else's land lies between the lot and the street."}
   "1S304AB02600": {item: 618, why: "A gravel lane the neighbours use crosses this lot."}
   "1N1E03AD  -06700": {item: 618, why: "The drive has to climb the river levee, and nobody has checked that it may."}
-  # Drives that open onto a road of someone else (FOLLOWUPS 619, 2026-12-30). The rule ROAD_OF_ANOTHER_PLAT holds 19 of them when it ships; the rows go then.
+  # A drive that opens onto a road of someone else (FOLLOWUPS 619): this lot has no public street line, so the rule ROAD_OF_ANOTHER_PLAT does not reach it.
   "2S130AC00500": {item: 619, why: "The drive opens onto a condominium's own road, and this lot is not part of that condominium."}
-  "1S105AB01900": {item: 619, why: "The drive is drawn onto Cyber Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S2E11AA  -06200": {item: 619, why: "The drive is drawn onto SE Woodward Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S2E02DD  -00100": {item: 619, why: "The drive is drawn onto SE Lincoln St, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S124DC05502": {item: 619, why: "The drive is drawn onto SW Ruger Ln, a private road of the plat next door, and this lot is not part of that plat."}
-  "1N128CD02900": {item: 619, why: "The drive is drawn onto NW 139th Pl, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S125BC01400": {item: 619, why: "The drive is drawn onto SW Kalay Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S2E01AA  -03400": {item: 619, why: "The drive is drawn onto SE 160th Ave, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S2E14AC  -06100": {item: 619, why: "The drive is drawn onto SE 134th Ave, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S118AB03702": {item: 619, why: "The drive is drawn onto SW Savannah Pl, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S2E02AC  -07600": {item: 619, why: "The drive is drawn onto SE Main Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "21E12CD04000": {item: 619, why: "The drive is drawn onto SE Carson Corner Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S2E10AC  -07100": {item: 619, why: "The drive is drawn onto SE Kelly Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S3E07BA  -00900": {item: 619, why: "The drive is drawn onto SE Juliano Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S2E14CD  -00700": {item: 619, why: "The drive is drawn onto SE Yukon Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S2E10AC  -04900": {item: 619, why: "The drive is drawn onto SE Andhop Ct, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S224BB06400": {item: 619, why: "The drive is drawn onto SW Prospect St, a private road of the plat next door, and this lot is not part of that plat."}
-  "1N1E03DA  -00400": {item: 619, why: "The drive is drawn onto NE Ashante Dr, a private road of the plat next door, and this lot is not part of that plat."}
-  "1S213AB01201": {item: 619, why: "The drive is drawn onto SW Scottie Pl, a private road of the plat next door, and this lot is not part of that plat."}
   # Once a car lot, or fuel tanks on the state list (FOLLOWUPS 621, 2026-12-30). The first eleven wait for Steph's answer. The other twelve were seen
   # as car trades on old photos or lists; flats/config/car_trade.yaml carries them from rel43 on.
   "1N1E26CC  -03300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
@@ -387,8 +369,6 @@ lots:
   "1S1E12BB  -01300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: rows of cars in front of a workshop on the 1990 to 2006 photos, apartments now; 1 tank on the state list."}
   "1S2E16CC  -09700": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with four trucks lined up on the 1990 photo; the county calls it a shop or garage."}
   "1S2E20BC  -02500": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: a workshop with a few old vehicles and scrap in the yard on the 2006, 2012 and 2024 photos; the county calls it a shop or garage."}
-  # Held under 610 until now for its windows; its drive is one of the 19 of 619 above.
-  "1S117AD02700": {item: 619, why: "The drive is drawn onto SW Oscar Ln, a private road of the plat next door, and this lot is not part of that plat."}
   # Read among rel42's new GREENs, 2026-12-30 (batch 1, Read-42C).
   "22E18AA00800": {item: 628, why: "The drive is drawn about 10 feet from a private lane that meets McNary Road on the other side. The county asks 25 feet between driveways and lanes, counting both sides of the road. A spot further south may do", cite: ["or/clackamas/_unincorporated/roadway.220.txt#L25-L30", "or/clackamas/_unincorporated/roadway.220.txt#L39"]}
   # One complex over three tax lots (batch 2, Read-42E, 2026-12-30).

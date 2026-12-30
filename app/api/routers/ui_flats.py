@@ -3159,12 +3159,14 @@ _REASON_WORDS = {
     "THROUGH_ACCESS_BACK_STREET": "closer look: the lot has a street at each end, and the city sends the driveway to the quieter one, which is the street behind the building (or a street has no class on file); parking entered from the back street was not drawn",
     "STREET_UNCONFIRMED": "one of the lot's streets may only be a private drive, or lies behind a strip of land someone else owns, and the lot's answer rests on it",
     "ROAD_RIGHT_ASSUMED": "note: the only street is a private road over a neighbour's land or across the lot; the right to use it is assumed (Steph 2026-12-05) for the title report to confirm, and its paving is not known",
+    "ROAD_ON_PUBLIC_LAND": "the only street, or the one the driveway opens onto, is a private road on land that belongs to a public body, a school or a utility (a park's entrance road, for one), so a right to use it is not assumed: ask the owner, or find a recorded right, before buying",
+    "ROAD_OF_ANOTHER_PLAT": "the driveway as drawn opens onto a private road made for the homes beside it, and nothing read shows this lot is one of them; the lot has its own street and may still work with the driveway there",
     "DRIVEWAY_SPACING_BLOCKED": "every street the lot fronts is one where the city keeps a new driveway farther from corners or other driveways than the lot allows, so a new driveway needs the city's (or ODOT's) agreement; worth a call about access",
     "DRIVEWAY_SPACING_UNREAD": "the city keeps new driveways a set distance from corners by street type, and the street types or corners here could not be read to show the driveway clears",
     "STATE_HIGHWAY_DRIVEWAY": "the driveway as drawn opens onto a state highway, where the state keeps a new driveway a long way from the neighbours' driveways and no map shows where those are; worth a call to ODOT about access",
     "LOT_SHORT_BY_AN_INCH": "have it surveyed: on the county map the lot is an inch or less short of the minimum width, depth or street frontage, or short of the minimum area by no more than an inch along its longest side, which is closer than the map can tell",
     "DRIVE_BUSIER_STREET": "closer look: the city sends the driveway to the lot's alley or its quietest street, and the plan as drawn puts it on a busier one; another layout may work",
-    "DRIVE_ON_OTHERS_GROUND": "closer look: the driveway as drawn leaves the lot over a neighbour's land, a strip between the lot and the street, or a private lane nobody has shown the lot may use; the lot has another street, and another layout may work",
+    "DRIVE_ON_OTHERS_GROUND": "closer look: the driveway as drawn leaves the lot over a neighbour's land, a strip between the lot and the street, or a private road nobody has shown the lot may use; the lot has another street, and another layout may work",
     "PARKING_SETBACK_DOUBT": "fits the neighbour district's quadplex setback but the parking court may also owe the larger single-house setback, a question still open",
     "REAR_COURT_SHORT": "the parking court as drawn stands closer to the line opposite the front than the rear yard the city keeps parking out of",
     "COURT_FRONT_YARD": "the parking court as drawn stands in a front yard (between the building and the street, or nearer a street than the code lets parking stand), and no other spot tried keeps it out",
@@ -4004,7 +4006,7 @@ def _flag_rows(
             what = f"A person read this lot's plan and held it: {flats_plain.held_because(f['source'])}"
             if cite:
                 cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
-        if code in (_UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_STREET_UPKEEP_FLAGS) and f.get("source"):
+        if code in (_UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_PRIVATE_ROAD_FLAGS, *_STREET_UPKEEP_FLAGS) and f.get("source"):
             said = str(f["source"])
             what = said[:1].upper() + said[1:]
         if code == _OUTLINE_CHANGED_FLAG and f.get("source"):
@@ -4949,6 +4951,8 @@ _WINDOWS_NEAR = "WINDOWS-NEAR"  # enough or not, by a margin inside the glass es
 _READER_HOLD_FLAG = "READER-HOLD"
 _UNPROVEN_GROUND_FLAG = "PLAN-ON-UNPROVEN-GROUND"
 _NEW_LOT_FLAG = "NEW-LOT-STREET-LINE"
+#: FOLLOWUPS 619: each says in the lot's own words which road it is and whose.
+_PRIVATE_ROAD_FLAGS = ("ACCESS-ROAD-PUBLIC-LAND", "ACCESS-ROAD-OTHER-PLAT")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
 #: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
 _STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
