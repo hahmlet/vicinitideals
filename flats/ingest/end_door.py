@@ -30,6 +30,7 @@ from typing import Any
 from flats.foundation import doors
 from flats.foundation import settings as foundation_settings
 from flats.ingest import end_spot
+from flats.ingest.finished_forms import APARTMENT, TOWNHOMES
 from flats.rules import end_door
 from flats.score import flags as flag_plan
 
@@ -170,13 +171,18 @@ def marked(lot: Any, missed: tuple[float, float]) -> Any:
 
 def _asks(s: Any) -> bool:
     """Whether ``s`` is a finished answer held for its street-facing door in a
-    place whose text takes one on the street end."""
+    place whose text takes one on the street end. No place takes one for
+    townhouses, so where the answer shown is theirs it is asked of the one
+    apartment building the lot was screened as too: that one may have failed
+    only with its doors to the side (FOLLOWUPS 605)."""
     facts = getattr(s.lot, "facts", None)
+    forms = getattr(s, "forms", None) or {}
+    building = forms.get("kept") == TOWNHOMES and bool(forms.get(APARTMENT))
     return (
         s.signed.colour is not flag_plan.Colour.green
         and getattr(facts, "entrance_side_fit", None) is not None
         and not facts.end_door
-        and end_door.read(s.rules, s.design).passes
+        and end_door.read(s.rules, s.design, building=building).passes
     )
 
 

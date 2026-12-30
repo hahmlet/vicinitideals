@@ -121,14 +121,17 @@ def _quote(rules: Any) -> str:
     return str(getattr(getattr(value, "prov", None), "quote", None) or "")
 
 
-def read(rules: Any, design: Any) -> Answer:
+def read(rules: Any, design: Any, *, building: bool = False) -> Answer:
     """Whether one front door on the street end meets the entrance rule of
     ``rules`` for ``design``. Only a zone that makes the main entrance face a
-    street is asked; a place the table does not hold never passes."""
+    street is asked; a place the table does not hold never passes. With
+    ``building``, asked of the one apartment building where ``rules`` and
+    ``design`` are the townhouses' of a lot that could be either."""
     from flats.designs.model import Plat
     from flats.score.paper import townhouse_only
 
-    if design.plat is Plat.unit_lots or "unit_lots" in tuple(rules.conditions or ()) or townhouse_only(rules):
+    divided = design.plat is Plat.unit_lots or "unit_lots" in tuple(rules.conditions or ())
+    if townhouse_only(rules) or (divided and not building):
         return Answer(why=TOWNHOUSES)
     faces, quote, table = rules.get("entrance_faces_street"), _quote(rules), load()
     for one in table.held:

@@ -102,6 +102,13 @@ def test_townhouses_never_pass(corpus) -> None:
     assert got == table.Answer(why=table.TOWNHOUSES)
 
 
+def test_the_one_building_is_asked_where_the_answer_shown_is_the_townhouses(corpus) -> None:
+    r5 = corpus.resolve("or/multnomah/portland", "R5", ("unit_lots",))
+    assert table.read(r5, townhouse(POD), building=True).passes
+    held = corpus.resolve("or/washington/hillsboro", "R-7", ("unit_lots",))
+    assert not table.read(held, townhouse(POD), building=True).passes
+
+
 def test_a_place_not_read_never_passes(corpus) -> None:
     rules = dataclasses.replace(corpus.resolve("or/multnomah/portland", "R5"), jurisdiction="or/nowhere/else")
     assert table.read(rules, POD).why == table.load().unread
@@ -378,6 +385,21 @@ def test_a_held_lot_takes_the_green_drawn_with_its_end_to_the_street(end_on) -> 
     assert _checked(end_on, held, _as(end_on, Colour.yellow))[0] is not held
     away = dataclasses.replace(_as(end_on, Colour.yellow), drawing={**end_on.drawing, "building": _ring(0.0)})
     assert _checked(end_on, held, away)[0].signed is held.signed
+
+
+def test_a_lot_shown_as_townhouses_is_asked_as_its_one_building(corpus, end_on) -> None:
+    """1S2E01CB  -00700: held as townhouses, its one building failing with its
+    doors to the side alone, it was never tried with the end door."""
+    town = dataclasses.replace(
+        _as(end_on, Colour.yellow, end_door=False), design=townhouse(POD),
+        rules=corpus.resolve("or/multnomah/portland", "R5", ("unit_lots",)),
+    )
+    both = {"kept": "townhomes", "townhomes": {"colour": "yellow"}, "apartment": {"colour": "red"}}
+    out, asked = _checked(end_on, dataclasses.replace(town, forms=both), _as(end_on, Colour.green))
+    assert out.signed.colour is Colour.green and len(asked) == 1
+    # Screened as townhouses alone, there is no such building to ask.
+    out, asked = _checked(end_on, dataclasses.replace(town, forms=None), _as(end_on, Colour.green))
+    assert out.signed.colour is Colour.yellow and not asked
 
 
 def test_a_place_whose_text_is_not_met_is_never_asked(corpus, end_on) -> None:
