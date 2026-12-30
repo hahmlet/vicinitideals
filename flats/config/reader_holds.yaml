@@ -486,4 +486,20 @@ lots:
   "1S2E08BC  -18300": {item: 632, why: "A showroom under one address stands on this lot and the next, its two halves meeting at the line. It looks like one building, so this lot is not shown to be one that can be cleared or sold alone"}
   "1N1E35DB  -03500": {item: 632, why: "The building next door stands about 5 feet over the line, wall to wall with the one on this lot, and the two are used together, so this lot cannot be cleared or sold alone without cutting it"}
   "1N1E15CC  -09400": {item: 632, why: "The house reaches about 4 to 5 feet over the line to the lot to the south-west, which is not shown to have the same owner, so this lot is not shown to be one that can be cleared alone"}
-  "1N2E36CA  -00300": {item: 632, why: "A reader is still checking this lot against the buildings on the lots beside it"}
+  "1N2E36CA  -00300": {item: 609, why: "This lot is the car park of a church site the city approved in 2002 (LU 02-103332), and nobody has read what that approval asks the site to keep", cite: ["or/multnomah/portland/33.815.txt#L171-L193"]}
+  # The last of Read-Crossing's list (2026-12-30, same ruling).
+  "1N2E32AD  -10500": {item: 632, why: "One building stands across the line between this lot and the lot next door, about half of it on each, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N2E32AC  -01500": {item: 632, why: "One building stands across the line between this lot and the lot next door, about half of it on each, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N1E15AD  -11500": {item: 632, why: "A shop building reaches about 3 to 11 feet over the line and is joined to the long building next door, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E03DD  -07700": {item: 632, why: "The office building next door reaches about 12 feet onto this lot, which is its car park, so this lot cannot be cleared or sold alone without cutting it"}
+  "1S2E14DC  -00800": {item: 632, why: "The house on the lot behind reaches about 13 feet onto this lot, so this lot cannot be cleared or sold alone without cutting it. That lot touches no street and may reach 136th Avenue only across this one"}
+  "1S2E21CD  -03700": {item: 632, why: "One church stands across this lot and the two beside it, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N1W12AA  -12700": {item: 632, why: "One building stands across the line between this lot and the lot next door, more than 20 feet of it on each side, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N1W12AA  -12600": {item: 632, why: "One building stands across the line between this lot and the lot next door, more than 20 feet of it on each side, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N2E27BC  -05700": {item: 632, why: "One building stands across the line between this lot and the lot next door, more than 20 feet of it on each side, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N2E27BC  -05600": {item: 632, why: "One building stands across the line between this lot and the lot next door, more than 20 feet of it on each side, so this lot cannot be cleared or sold alone without cutting it"}
+  "1N2E22BD  -06200": {item: 632, why: "Two long buildings around one paved court stand across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting them"}
+  "1N2E22BD  -06300": {item: 632, why: "Two long buildings around one paved court stand across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting them"}
+  "32E06DD00200": {item: 632, why: "A long building reaches about 18 feet onto this lot from the lot next door. It may be only a barn, and nobody has seen it from the street, so the lot is not shown to be one that can be cleared alone"}
+  "1S1E12DB  -02900": {item: 632, why: "A garage stands across the line to the church's lot next door. It may serve the church, so the lot is not shown to be one that can be cleared alone"}
+  "1S2E17DB  -08300": {item: 632, why: "One aerial photo shows the house reaching 5 to 6 feet over the line to the vacant lot next door and another shows 1 foot, so the lot is not shown to be one that can be cleared alone"}
