@@ -21546,7 +21546,10 @@ def _paved_facts(
     read on its row alone: its drive is no wider than the one the check
     counts already. Of the ways to stand the row the least paving serves,
     anywhere across a court fed over a side yard, whose drawn width is only
-    the room it may stand in."""
+    the room it may stand in. A drive drawn straight off the court's end
+    (:data:`OFF_COURT`) is the drive read; else a court that opens on the
+    street past a lane that does not is run out its whole width, the room its
+    drive has."""
     import shapely
 
     assert s.facts is not None
@@ -21555,6 +21558,9 @@ def _paved_facts(
         rows = tuple(kept_plan.row_spots(plan, rows, _drawn_row_ft(s)))
     edges = s.lot.edges
     run = plan.drive
+    if run is None and ((s.drawing or {}).get(STRIP_ROUTE_KEY) or {}).get(OFF_COURT):
+        # The one drive proven off the court's end, as it is shown.
+        run = _ring_poly(_route_held(s.drawing or {}))
     if run is None and plan.lane is not None:
         run = shapely.union_all(list(_front_drives(s, lot, s.drawing or {})) or [plan.lane])
 
@@ -21631,11 +21637,37 @@ def paving_placed(
         s, lot, fitter, terrain, lambda at, drawn: _paving_clear(at, lot, drawn), rules=rules, policy=policy,
         relief=relief, step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
     )
-    if moved is None:
-        return cap_layout_placed(
-            s, lot, fitter, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
-        )
-    return dataclasses.replace(moved, slid=True)
+    if moved is not None:
+        return dataclasses.replace(moved, slid=True)
+    other = cap_layout_placed(
+        s, lot, fitter, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+    )
+    if other.signed.triage is Triage.green and _paving_clear(other, lot, other.drawing) is True:
+        return other
+    return _one_drive_paved(s, lot) or other
+
+
+def _one_drive_paved(s: Screened, lot: QuadfitLot) -> Screened | None:
+    """``s``, over its cap on a street yard's paving at the most, with the one
+    drive it needs drawn where that keeps the cap (FOLLOWUPS 605); None where
+    there is none. A building stood end-on has its lane behind it, which
+    reaches no street, and its court open on the street beside it. No drive was
+    drawn there until the plan was GREEN (:func:`way_in_drawn`), so the paving
+    was read across the whole court, 36 ft of a 60 ft lot, where a car comes in
+    over 12. The drive is proven as that step proves it, one a car can use every
+    stall from, keeping the yards and the planted strip
+    (:func:`_drive_ground_kept`), and is the drive the row shows. Asked last:
+    a plan that keeps its cap in another spot stands there as it did."""
+    from flats.fit.front_drive import straight
+
+    plan = s.drawing or {}
+    if (
+        not plan.get("fits") or not plan.get("lane") or plan.get(side_drive.KEY) or _route_held(plan)
+        or _ways_out(straight, plan, lot, s.fit.angle_deg, lane_alone=True, **_drive_lines(s, lot))
+    ):
+        return None
+    at = _off_court_drawn(s, lambda way: _drive_ground_kept(s, lot, way))
+    return at if at is not None and _paving_clear(at, lot, at.drawing) is True else None
 
 
 def rear_half_placed(
