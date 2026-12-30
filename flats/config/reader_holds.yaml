@@ -265,12 +265,6 @@ lots:
   "1S101DC04000": {item: 601, why: "the only road to this lot, SW 75th, is a private lane about 10 feet wide; a fire truck needs 20 feet, and the nearest road it can use is too far away for its hose"}
   "1S124AD04300": {item: 601, why: "a plan fits here only if the city does not require a 6-foot planted strip beside the parking, and the drive may be too close to the side line; both need checking"}
   "1S124AC02900": {item: 601, why: "the only building spot found sits over a public sewer line, so the sewer owner would have to agree or the line would have to move"}
-  # False-green round 10, Multnomah, 2026-12-30 (FOLLOWUPS 609; the coordinator's call).
-  "1S1E27CA  -01200": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
-  "1S1E27CA  -01300": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
-  "1S1E27CA  -01400": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
-  "1S1E27CD  -01700": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
-  "1S1E27CD  -00100": {item: 609, why: "Lewis and Clark College owns this lot and the city's case map draws it inside the college's site, where new buildings may need a review; whether the lot can be built on separately has not been read"}
   # False-green round 10, Washington and Clackamas, 2026-12-30 (FOLLOWUPS 610; the coordinator's call). The first was read wrong; the second is
   # not answered; the other ten lie beside a lane serving three or more homes and were not looked at one by one.
   "21E11DA03600": {item: 610, why: "A private road serving other homes runs along the side of this lot. The county may count it as a street, and then the end wall facing it needs more windows than the plan has", cite: ["or/clackamas/_unincorporated/zdo.202.definitions.txt#L469", "or/clackamas/_unincorporated/zdo.202.definitions.txt#L583", "or/clackamas/_unincorporated/zdo.845.txt#L23"]}

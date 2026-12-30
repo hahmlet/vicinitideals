@@ -4,7 +4,7 @@ Our lot table's roll is a copy, and a map outline of a school or a park never
 asks who owns the land. The region's layer carries the assessor's owner of
 record. ``flats/config/owner_records.csv`` holds what it says of the lots
 where that matters -- the owner's KIND, never a name -- and this module asks
-it three questions (``flats/config/owner_records.yaml`` holds the rules):
+it four questions (``flats/config/owner_records.yaml`` holds the rules):
 
 * :func:`lift`: does the record take a RED away that the roll or an outline
   put on the lot? The lot then goes to the scan, and where the two still
@@ -15,7 +15,11 @@ it three questions (``flats/config/owner_records.yaml`` holds the rules):
   It is held YELLOW, built on or not; a public body's building in use is RED
   by name before that (``roll_red.yaml`` ``public_use``). Let off: an
   institution's ordinary lot it pays tax on (:func:`ordinary`). A housing
-  authority's lot is held too, built or bare (Steph 2026-11-18).
+  authority's lot is held too, built or bare (Steph 2026-11-18);
+* :func:`case_site`: does the lot lie inside its school's or hospital's own
+  land use site, by the city's case map (``case_site_lots.csv``, FOLLOWUPS
+  609)? It is held YELLOW, an ordinary taxed lot too: the site may not take
+  four homes without a review.
 
 A lot the list lacks is answered as before. The rules are coordinator calls,
 rulings.yaml 2026-12-23-owner-of-record-before-red and
@@ -49,6 +53,9 @@ INSTITUTIONS = ("public_school", "public_utility", "school", "hospital", "utilit
 #: church, a charity, a club), changes no answer and is not listed.
 LISTED = (PRIVATE, HOUSING, ASSOCIATION, PUBLIC, *INSTITUTIONS)
 FIELDS = ("county", "tlid", "kind", "value", "address", "area_sqft", "class")
+#: The case-site list's columns, and the kinds of site it may hold.
+CASE_FIELDS = ("county", "tlid", "site", "case", "lots", "share")
+CASE_KINDS = ("school", "hospital", "church_school", "church")
 
 #: What :func:`lift` answers: scan the lot, or scan it and hold it YELLOW.
 SCREEN = "screen"
@@ -61,6 +68,8 @@ OWNER_NOT_PRIVATE = "OWNER_NOT_PRIVATE"
 NOT_PRIVATE_FLAG = "LOT-OWNER-NOT-PRIVATE"
 INSTITUTION_OWNS_LOT = "INSTITUTION_OWNS_LOT"
 INSTITUTION_FLAG = "LOT-OWNER-INSTITUTION"
+LOT_IN_INSTITUTION_SITE = "LOT_IN_INSTITUTION_SITE"
+SITE_FLAG = "LOT-IN-INSTITUTION-SITE"
 HOUSING_AUTHORITY_LAND = "HOUSING_AUTHORITY_LAND"
 HOUSING_FLAG = "OWNER-HOUSING-AUTHORITY"
 
@@ -91,6 +100,20 @@ class Institution:
 
 
 @dataclass(frozen=True)
+class CaseSites:
+    """The lots inside their owner's own land use site: the zones where such
+    a site needs a conditional use, the names that are a church's, per kind of
+    site held the owner's plain words, and ``(county, parcel number)`` ->
+    ``(kind, the case's label)``."""
+
+    zones: re.Pattern[str]
+    church: re.Pattern[str]
+    held: Mapping[str, str]
+    retrieved: str
+    lots: Mapping[Key, tuple[str, str]] = field(default_factory=dict, compare=False)
+
+
+@dataclass(frozen=True)
 class Rules:
     kinds: tuple[tuple[str, tuple[re.Pattern[str], ...], tuple[re.Pattern[str], ...]], ...]
     retired: re.Pattern[str]
@@ -107,6 +130,7 @@ class Rules:
     untaxed_shown: frozenset[str]
     campus_zones: Mapping[str, frozenset[str]]
     retrieved: str
+    case_sites: CaseSites
     records: Mapping[Key, Record] = field(default_factory=dict, compare=False)
 
 
@@ -121,6 +145,22 @@ def read_list(path: Path) -> Mapping[Key, Record]:
             )
             for r in csv.DictReader(fh)
         }
+
+
+@functools.lru_cache(maxsize=4)
+def read_sites(path: Path) -> Mapping[Key, tuple[str, str]]:
+    """``(county, parcel number)`` -> ``(kind of site, case label)``."""
+    with path.open(encoding="utf-8", newline="") as fh:
+        return {(r["county"], r["tlid"].rstrip()): (r["site"], r["case"]) for r in csv.DictReader(fh)}
+
+
+def _case_sites(body: Mapping[str, Any], folder: Path) -> CaseSites:
+    if unknown := set(body["held"]) - set(CASE_KINDS):
+        raise ValueError(f"case_sites: {sorted(unknown)} is no kind of site")
+    return CaseSites(
+        zones=re.compile(body["zones"]), church=re.compile(body["church_names"]), held=dict(body["held"]),
+        retrieved=str(body["retrieved"]), lots=read_sites(folder / body["list"]),
+    )
 
 
 @functools.lru_cache(maxsize=4)
@@ -146,6 +186,7 @@ def load_rules(path: Path = CONFIG) -> Rules:
         untaxed_shown=frozenset(holds["untaxed_shown"]),
         campus_zones=roll.load_rules().tier("public_owner").campus_zones,
         retrieved=str(doc["retrieved"]),
+        case_sites=_case_sites(holds["case_sites"], path.parent),
         records=read_list(path.parent / doc["list"]),
     )
 
@@ -270,3 +311,17 @@ def not_private(row: Mapping[str, Any], rules: Rules) -> tuple[str, str] | None:
     if not roll.vacant_class(code) and (rules.built.match(code) or roll.improved(row)):
         return record.kind, f"{said}: a public body owns the lot, a building stands on it, and nothing read shows whether that building is in use"
     return record.kind, f"{said}: a public body owns the lot, and the roll shows no building on it"
+
+
+def case_site(row: Mapping[str, Any], rules: Rules) -> str | None:
+    """Why the lot is held where it lies inside its owner's own land use site
+    in a zone where that owner needs a conditional use, or None."""
+    sites = rules.case_sites
+    found = sites.lots.get((str(row.get("county") or ""), str(row.get("tlid") or "").rstrip()))
+    if not rules.hold or found is None or found[0] not in sites.held or not sites.zones.match(str(row.get("zone") or "").strip()):
+        return None
+    kind, case = found
+    return (
+        f"{sites.held[kind]} owns the lot, and the city's case map, {sites.retrieved}, draws it inside the owner's own site ({case}): "
+        "four homes there need a review, unless the lot can be taken out of the site, and nobody has read whether it can"
+    )
