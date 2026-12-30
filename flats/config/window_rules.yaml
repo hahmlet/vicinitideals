@@ -68,8 +68,8 @@ not_a_street: [freeway, connector, limited, rail]
 # windows. Beside a lane the place's own text makes a street, a GREEN has to pass with
 # the lane a street and without it, and the worse answer is kept.
 #   from_lots: how many lots the lane has to serve. A drive to ONE house is no street
-#     here (coordinator, 2026-12-30; rulings.yaml
-#     2026-12-30-private-lane-beside-a-lot-coordinator-call); put 1 to count it. A lane with a
+#     here (Steph, 2026-12-30-drive-to-one-home-is-no-street; see
+#     2026-12-30-private-lane-beside-a-lot-coordinator-call for the rest). A lane with a
 #     name, or drawn as a road, counts whatever is counted along it. `never`: the
 #     place's window rule reaches no private lane.
 #   one_lot: other_land. The place's words reach a way to a single lot where it runs over

@@ -13970,6 +13970,24 @@
     - flats/config/unit_lots.yaml
     - flats/ingest/unit_lots.py
     - flats/ingest/finished_forms.py
+- id: 2026-12-30-drive-to-one-home-is-no-street
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A private drive that serves one home runs along the side of a lot. Is it a street, so
+    that the wall facing it owes the windows a street's does?
+  ruling: >-
+    "Private drive serving one home isn't a street."
+  effect: >-
+    The window check counts a private lane from two lots up (`from_lots: 2` in
+    window_rules.yaml), as it did before the ruling. The 166 listed GREENs with such a drive
+    beside them stay GREEN. One exception, a COORDINATOR CALL and not Steph's: in
+    unincorporated Clackamas County, whose road definition says "one or more lots", a way to one
+    home over somebody else's land still counts (`one_lot: other_land`); its 5 lots stay YELLOW.
+  source: Steph, chat 2026-12-30 (FOLLOWUPS 610)
+  encoded_in:
+    - flats/config/window_rules.yaml
 - id: 2026-12-30-private-lane-beside-a-lot-coordinator-call
   kind: ruling
   date: 2026-12-30
@@ -13980,8 +13998,8 @@
   ruling: >-
     COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. Where the
     place's own text makes such a way a street, the lot is checked with the lane a street
-    and without it, and the worse answer kept. A drive to ONE house is not a street, unless
-    a place's text plainly says so; the lots that would turn YELLOW if it were are listed for Steph.
+    and without it, and the worse answer kept. A drive to ONE house is not a street (Steph,
+    2026-12-30-drive-to-one-home-is-no-street), unless a place's text plainly says so.
   effect: >-
     Which lane is a street, by place, is `lanes` in window_rules.yaml, each cited: from two
     lots in unincorporated Clackamas, Washington and Multnomah Counties, Beaverton,
