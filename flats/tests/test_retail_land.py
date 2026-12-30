@@ -99,7 +99,7 @@ def test_the_answers_steph_gave_and_what_stays_held():
     rules = shops.load_rules()
     by = {a: {k for k, v in rules.kinds.items() if v.answer == a} for a in (shops.CLEAR, shops.VALUE, shops.DIRTY, shops.HOLD)}
     assert by[shops.CLEAR] == {"vacant", "not_a_shop"} and by[shops.VALUE] == {"strip", "one_shop"}
-    assert by[shops.DIRTY] == {"car_business", "old_fuel", "cars_unclear"}
+    assert by[shops.DIRTY] == {"car_business", "old_fuel", "cars_unclear", "gun_range"}
     assert by[shops.HOLD] == {"unread", "centre", "shared", "big_store", "unclear", "yard", "shop_car_park", "car_park_unknown"}
     assert {k for k, v in rules.kinds.items() if v.answer in (shops.PARK_NOTE, shops.BUILDING_NOTE)} == {"car_park", "office"}
     assert (rules.value.min_land_share, rules.value.max_building_sqft) == (0.5, 10_000)
