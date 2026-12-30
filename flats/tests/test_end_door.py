@@ -22,7 +22,7 @@ from shapely.geometry import box
 from flats.foundation import doors, measure, model
 from flats.foundation import settings as foundation_settings
 from flats.foundation.frame import frame
-from flats.ingest import end_door
+from flats.ingest import end_door, end_spot
 from flats.ingest import foundation_cap as fc
 from flats.ingest.quadfit import townhouse
 from flats.ingest.wall_openings import gap_ft
@@ -100,6 +100,13 @@ def test_where_one_door_is_enough(corpus, layer, zone, passes) -> None:
 def test_townhouses_never_pass(corpus) -> None:
     got = table.read(corpus.resolve("or/multnomah/portland", "R5"), townhouse(POD))
     assert got == table.Answer(why=table.TOWNHOUSES)
+
+
+def test_the_one_building_is_asked_where_the_answer_shown_is_the_townhouses(corpus) -> None:
+    r5 = corpus.resolve("or/multnomah/portland", "R5", ("unit_lots",))
+    assert table.read(r5, townhouse(POD), building=True).passes
+    held = corpus.resolve("or/washington/hillsboro", "R-7", ("unit_lots",))
+    assert not table.read(held, townhouse(POD), building=True).passes
 
 
 def test_a_place_not_read_never_passes(corpus) -> None:
@@ -371,13 +378,28 @@ def test_a_held_lot_takes_the_green_drawn_with_its_end_to_the_street(end_on) -> 
     assert asked[0].end_door and asked[0].entrance_side_fit == held.lot.facts.entrance_side_fit
     # Not where its steps were not measured at that door.
     loose = dataclasses.replace(_as(end_on, Colour.green), foundation=None)
-    assert _checked(end_on, held, loose)[0] is held
+    assert _checked(end_on, held, loose)[0].signed is held.signed
     # Nor a RED: the lot keeps what it had.
-    assert _checked(end_on, held, _as(end_on, Colour.red))[0] is held
+    assert _checked(end_on, held, _as(end_on, Colour.red))[0].signed is held.signed
     # A YELLOW says what else holds the lot, only where its end faces the street.
     assert _checked(end_on, held, _as(end_on, Colour.yellow))[0] is not held
     away = dataclasses.replace(_as(end_on, Colour.yellow), drawing={**end_on.drawing, "building": _ring(0.0)})
-    assert _checked(end_on, held, away)[0] is held
+    assert _checked(end_on, held, away)[0].signed is held.signed
+
+
+def test_a_lot_shown_as_townhouses_is_asked_as_its_one_building(corpus, end_on) -> None:
+    """1S2E01CB  -00700: held as townhouses, its one building failing with its
+    doors to the side alone, it was never tried with the end door."""
+    town = dataclasses.replace(
+        _as(end_on, Colour.yellow, end_door=False), design=townhouse(POD),
+        rules=corpus.resolve("or/multnomah/portland", "R5", ("unit_lots",)),
+    )
+    both = {"kept": "townhomes", "townhomes": {"colour": "yellow"}, "apartment": {"colour": "red"}}
+    out, asked = _checked(end_on, dataclasses.replace(town, forms=both), _as(end_on, Colour.green))
+    assert out.signed.colour is Colour.green and len(asked) == 1
+    # Screened as townhouses alone, there is no such building to ask.
+    out, asked = _checked(end_on, dataclasses.replace(town, forms=None), _as(end_on, Colour.green))
+    assert out.signed.colour is Colour.yellow and not asked
 
 
 def test_a_place_whose_text_is_not_met_is_never_asked(corpus, end_on) -> None:
@@ -399,3 +421,198 @@ def test_a_held_place_stays_yellow_and_says_why(corpus, end_on) -> None:
                      policy=slack.load_policy(), relief=relief.load_policy(), config=end_on.config)
         (flag,) = [f for f in got.flags if f.code == "ENTRANCE-SIDE-DOOR"]
         assert got.colour is not Colour.green and want in flag.source
+
+
+# --- why the end door made no GREEN, on the row (FOLLOWUPS 605) -----------------
+
+
+@pytest.fixture(scope="module")
+def bare(end_on):
+    """``end_on`` with none of what its own screen wrote of the end door."""
+    kept = {k: v for k, v in end_on.foundation.items() if k not in (end_door.TRIED, end_spot.KEY)}
+    return dataclasses.replace(end_on, foundation=kept)
+
+
+def test_the_screen_itself_writes_why(end_on) -> None:
+    assert end_on.foundation[end_door.TRIED]["holds"] == ["FACT-CONSTRAINED-SITES-OVERLAY"]
+
+
+def test_the_row_says_why_the_end_door_was_not_green(bare) -> None:
+    held = _as(bare, Colour.yellow, end_door=False)
+    # The plan is the lot's answer: what holds it, its one building's binds too.
+    out, _ = _checked(bare, held, dataclasses.replace(
+        _as(bare, Colour.yellow),
+        forms={"apartment": {"colour": "yellow", "binds": [{"check": "yard", "observed": 11.5, "threshold": 12.0}]}},
+    ))
+    why = out.foundation[end_door.TRIED]
+    assert why["fits"] and why["faces"] and why["steps"] and why["colour"] == "yellow" and not why["binds"]
+    assert "FACT-CONSTRAINED-SITES-OVERLAY" in why["holds"] and "END-DOOR" not in why["holds"]
+    assert why["apartment"]["binds"] == [{"check": "yard", "observed": 11.5, "threshold": 12.0}]
+    # The lot keeps its own answer: the record alone is added, and it stores.
+    red = dataclasses.replace(_as(bare, Colour.red), drawing={**bare.drawing, "court": [
+        [x - 500, y] for x, y in bare.drawing["court"]]})
+    for side in (red, None, dataclasses.replace(red, drawing={"fits": False})):
+        out, _ = _checked(bare, held, side)
+        assert out.signed is held.signed and out.drawing is held.drawing
+        assert {k: v for k, v in out.foundation.items() if k != end_door.TRIED} == (held.foundation or {})
+        assert out.foundation[end_door.TRIED]["fits"] is (side is red)
+        assert json.loads(json.dumps(out.foundation[end_door.TRIED])) == out.foundation[end_door.TRIED]
+
+
+def test_a_green_with_the_end_door_leaves_no_such_record(bare) -> None:
+    out, _ = _checked(bare, _as(bare, Colour.yellow, end_door=False), _as(bare, Colour.green))
+    assert end_door.TRIED not in (out.foundation or {})
+
+
+# --- stood where the outdoor square is left (FOLLOWUPS 605) ---------------------
+
+
+def _short(s, *checks: str):
+    """``s`` YELLOW, its one apartment building missing ``checks``."""
+    return dataclasses.replace(_as(s, Colour.yellow), forms={
+        "apartment": {"colour": "red", "binds": [{"check": c} for c in checks]},
+    })
+
+
+def test_only_the_outdoor_square_alone_is_looked_past(bare) -> None:
+    assert end_spot.held_on(_short(bare, end_spot.SQUARE)) == end_spot.SQUARE
+    for other in (_short(bare), _short(bare, end_spot.SQUARE, "setback_rear"), _short(bare, "steps")):
+        assert end_spot.held_on(other) is None
+    green = dataclasses.replace(_as(bare, Colour.green), forms=_short(bare, end_spot.SQUARE).forms)
+    assert end_spot.held_on(green) is None
+
+
+def test_the_places_looked_at_keep_the_yards_and_the_square(bare) -> None:
+    from flats.ingest.quadfit import yard_left
+
+    side = _short(bare, end_spot.SQUARE)
+    yards = bare.envelope.geom.buffer(end_spot.TOL_FT + 1e-6)
+    got = list(end_spot.spots(side, lambda s: yard_left(s, end_spot.SQUARE)))
+    assert got and len(got) <= end_spot.TRIES
+    assert [off for *_, off in got] == sorted(off for *_, off in got)
+    for i, (dx, dy, _) in enumerate(got):
+        there = end_spot.moved(bare.drawing, dx, dy)
+        assert yards.covers(shapely.Polygon(there["building"]))
+        assert yard_left(dataclasses.replace(bare, drawing=there), end_spot.SQUARE)
+        assert all(math.dist((dx, dy), o[:2]) >= end_spot.APART_FT for o in got[:i])
+    # Nowhere it is not left, and no other check's measure.
+    assert not list(end_spot.spots(side, lambda s: False))
+    assert yard_left(bare, "setback_rear") is False
+
+
+def _stood(s, side, screen):
+    held = _as(s, Colour.yellow, end_door=False)
+    lot = dataclasses.replace(s.lot, facts=dataclasses.replace(s.lot.facts, end_door=False, entrance_side_fit=None))
+    asked = []
+
+    def again(here, design):
+        asked.append(design)
+        return side if len(asked) == 1 else screen(len(asked) - 1)
+
+    return end_door.checked(lot, [s.design], [held], again=again, leaves=lambda s, what: True)[0], asked
+
+
+def test_a_lot_held_on_its_square_alone_is_stood_where_it_is_left(bare) -> None:
+    side, green = _short(bare, end_spot.SQUARE), _as(bare, Colour.green)
+    out, asked = _stood(bare, side, lambda n: green if n == 2 else side)
+    assert out.signed.colour is Colour.green and len(asked) == 3
+    assert out.foundation[end_spot.KEY]["tried"] == 2 and out.foundation[end_spot.KEY]["moved_ft"] >= end_spot.APART_FT
+    # The building is asked for on that spot, and screened the whole way there.
+    first, second = (d.stairs.spot for d in asked[1:])
+    assert first is not None and second is not None and first != second
+    # A GREEN whose steps were not measured at the end door is not taken, nor
+    # any other answer: the lot keeps the one it had, and says where it looked.
+    loose = dataclasses.replace(green, foundation=None)
+    for no in (loose, None, side, _as(bare, Colour.red)):
+        out, asked = _stood(bare, side, lambda n, no=no: no)
+        assert out.signed is side.signed and 1 < len(asked) <= 1 + end_spot.TRIES
+        assert out.foundation[end_spot.KEY] == {"for": end_spot.SQUARE, "tried": len(asked) - 1}
+
+
+def test_a_lot_held_on_more_is_not_stood_elsewhere(bare) -> None:
+    out, asked = _stood(bare, _short(bare, end_spot.SQUARE, "steps"), lambda n: _as(bare, Colour.green))
+    assert len(asked) == 1 and out.signed.colour is not Colour.green
+
+
+# --- its court further back from a light rail street (FOLLOWUPS 605) ------------
+
+
+def _banded(s):
+    """``s`` held by the light rail street's parking alone, with ground behind."""
+    from flats.score import flags
+
+    flag = flags.Flag(end_spot.BAND, flags.LOT, "x", source="its court is 91 ft from the street")
+    side = _as(s, Colour.yellow)
+    side = dataclasses.replace(side, signed=SimpleNamespace(colour=Colour.yellow, binds=(), flags=(flag,)), forms={})
+    deep = shapely.union_all([s.lot.lot_geom, shapely.affinity.translate(s.lot.lot_geom, 0.0, 60.0)]).convex_hull
+    behind = dataclasses.replace(s.fit, beside=False)
+    x0, _, x1, y1 = shapely.Polygon(s.drawing["building"]).bounds
+    court = [list(p) for p in box(x0 - 12.0, y1, x1, y1 + 43.0).exterior.coords]
+    side = dataclasses.replace(side, drawing={**s.drawing, "court": court})
+    return dataclasses.replace(side, fit=behind, lot=dataclasses.replace(s.lot, lot_geom=deep))
+
+
+def test_a_court_too_near_the_rail_is_asked_for_further_back(bare) -> None:
+    side = _banded(bare)
+    assert end_spot.held_on(side) == end_spot.BAND
+    base = side.design.parking.building_gap_ft
+    back_line = max(y for _, y in side.drawing["building"])
+    seen = []
+
+    def leaves(s) -> bool:
+        seen.append(max(y for _, y in s.drawing["court"]))
+        return s.design.stairs.court_ft >= base + 4
+
+    got = list(end_spot.backed(side, side.design, leaves))
+    # The least that clears, and one more: whole feet, the building unmoved.
+    assert [d.stairs.court_ft for d, _ in got] == [base + 4, base + 5] and [b for _, b in got] == [4.0, 5.0]
+    for asked, _ in got:
+        assert shapely.Polygon(asked.stairs.spot).equals(shapely.Polygon(side.drawing["building"]))
+        assert asked.parking.building_gap_ft == asked.stairs.court_ft
+    assert seen == sorted(seen) and min(seen) > back_line
+    # Not where the court would leave the lot, nor past the most it may move.
+    assert not list(end_spot.backed(dataclasses.replace(side, lot=bare.lot), side.design, lambda s: True))
+    # Nor a court beside the building, which has no ground behind it to deepen.
+    assert not list(end_spot.backed(dataclasses.replace(side, fit=bare.fit), side.design, lambda s: True))
+    seen.clear()
+    assert not list(end_spot.backed(side, side.design, lambda s: bool(seen.append(0))))
+    assert len(seen) == end_spot.BACK_FT
+
+
+def test_the_depths_asked_for_are_ones_a_car_was_driven_at() -> None:
+    from flats.score import turns
+
+    for court in ("4|9|18|20|12", "4|8.5|18|20|12"):
+        for deep in range(6, 21):
+            assert turns.fixes(turns.parse(f"{court}|{deep}"))
+
+
+def test_the_square_is_measured_where_the_plan_is_asked_to_stand(corpus, tmp_path, monkeypatch) -> None:
+    # Held on the square of the plan's first place, an apartment building was
+    # never measured where it was stood (1S2E16AA  -16500: 11 ft read, 12 left).
+    from flats.ingest import known_plan, quadfit, stair_slide
+
+    ask, seen = quadfit.outdoor_square, []
+
+    def spied(*told):
+        seen.append(told)
+        return ask(*told)
+
+    monkeypatch.setattr(quadfit, "outdoor_square", spied)
+    s = _screen(corpus, tmp_path, 54.0, 142.0)
+    here, design, *rest = next(t for t in seen if t[0].facts.end_door and not (t[1].stairs and t[1].stairs.spot))
+    first = ask(here, design, *rest)
+    over = end_spot.moved(s.drawing, 8.0, 0.0)
+    asked = known_plan._asked(design, {"building": over["building"], "room": {}}, 0.0)
+    there = ask(here, asked, *rest)
+    # The lot is 54 ft across and the plan against its west line: moved east
+    # it leaves less, and that is what is read.
+    assert first > there
+    got, fit, fitter, env = rest
+    drawn = quadfit._court_drawn(
+        here, asked, got, fit, fitter, env, quadfit._street_lines(here), stair_slide.stand_at(asked.stairs.spot)
+    )
+    assert shapely.Polygon(over["building"]).buffer(0.5).covers(drawn.building)
+    # No other lot is measured so.
+    plain = dataclasses.replace(here, facts=dataclasses.replace(here.facts, end_door=False))
+    assert ask(plain, asked, *rest) == first

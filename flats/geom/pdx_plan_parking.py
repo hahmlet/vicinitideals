@@ -56,6 +56,24 @@ areas are the drawn court, its lane and the drive out to the street.
   The drive within the band covers C.3.a: a drive that comes in from a light
   rail alignment lies on it.
 
+**East Corridor's parking behind the building (FOLLOWUPS 605; rulings.yaml**
+``2026-12-30-east-corridor-parking-behind-building-coordinator-call``**).**
+C.2.a (``33.521/33.521.290.txt#L20``) lets surface parking "separated from a
+light rail alignment by buildings containing a primary use" stand inside the
+100 ft. Figure 521-2 of the same section draws how far that goes: the ground
+squarely behind the building, and not the strip beside that ground, where it
+says "not allowed" until 100 ft from the street. An alignment is the "public
+right-of-way ... that has a light rail line in it" (33.910.030 "Light Rail
+Alignment", ``33.910/33.910.030.txt#L459``), so where the lot's one street is
+the only way to the rail the 100 ft starts at the lot's own street line
+(:func:`rail_clear`), with :data:`RAIL_SPARE_FT` more for a line that is
+traced. Its driveway is no part of a parking area (``33.910/33.910.030.txt#
+L661-L662``), is allowed off the alignment where that is the only frontage
+(C.3.a(2), ``33.521/33.521.290.txt#L27``) and runs straight to the parking
+(C.3.b, :func:`straight_enough`). A second street, an alley, a private road,
+rail anywhere but across that street, or a bent drive: held as before. Gateway
+prints no such exception.
+
 **Beside the building is between too (Steph 2026-12-05, rulings.yaml
 ``2026-12-05-gateway-side-drive-is-between``).** "A drive or lane from a
 street, running past the side of the building to parking behind it, IS
@@ -155,6 +173,13 @@ BAND_FT = BAN_FT + CORRIDOR_REACH_FT
 #: no light rail alignment.
 FRONTS_FT = CORRIDOR_REACH_FT
 
+#: How far past the 100 ft East Corridor's parking stands clear of the street
+#: line (:func:`rail_clear`): that line is traced, not surveyed.
+RAIL_SPARE_FT = 1.0
+#: The most of a court that may read inside the 100 ft and past the ground
+#: behind the building (sq ft): drawn rings are rounded to a tenth of a foot.
+RAIL_SLIVER_SQFT = 2.0
+
 #: A vehicle area nearer a street than the building's far face by less than
 #: this is not read beside-between (rulings.yaml
 #: ``2026-11-28-corner-court-sliver-3ft``; the sliver a street a degree or
@@ -182,6 +207,8 @@ EC_CALL = "2026-12-05-east-corridor-side-court-between-coordinator-call"
 SAME_AS_GATEWAY = "2026-12-06-east-corridor-hollywood-same-as-gateway"
 #: The coordinator call for East Corridor's one frontage.
 EC_WHOLE = "2026-12-23-east-corridor-whole-frontage-coordinator-call"
+#: The coordinator call for its parking inside the 100 ft, behind the building.
+EC_BEHIND = "2026-12-30-east-corridor-parking-behind-building-coordinator-call"
 
 
 @lru_cache(maxsize=None)
@@ -383,6 +410,37 @@ def straight_enough(
     return False
 
 
+def rail_clear(
+    building: Any, court: Any, lines: Sequence[tuple[float, float, float, float]], rail: Any
+) -> bool:
+    """Whether East Corridor's C.2 lets ``court`` stand where it does (module
+    docstring): every part of it is squarely behind ``building`` from the one
+    frontage ``lines`` are, or :data:`BAN_FT` and :data:`RAIL_SPARE_FT` from
+    that frontage. False where the lines are not one frontage, or where any
+    rail near enough to ask about is not across it."""
+    import shapely
+    from shapely import affinity
+    from shapely.geometry import box
+
+    whole = whole_frontage(lines)
+    if whole is None or building is None or building.is_empty or court is None or court.is_empty:
+        return False
+    b, c, near, *streets = _framed(
+        whole, building, court, rail.intersection(court.buffer(BAND_FT)), *(_line(ln) for ln in lines)
+    )
+    reach = BAN_FT + RAIL_SPARE_FT
+    if not near.is_empty and near.bounds[3] > min(st.bounds[1] for st in streets):
+        return False
+    x0, _, x1, y1 = c.bounds
+    inside = c.intersection(
+        shapely.union_all([box(x0 - 1.0, -reach, x1 + 1.0, reach), *(st.buffer(reach) for st in streets)])
+    )
+    far = affinity.translate(b, 0.0, max(y1, b.bounds[3]) + 1.0)
+    # A building's drawn outline is a rectangle: what is straight back of it is
+    # the hull of itself and itself moved back.
+    return inside.difference(shapely.union_all([b, far]).convex_hull).area <= RAIL_SLIVER_SQFT
+
+
 def connection(parts: Iterable[tuple[str, Any]]) -> Any | None:
     """The drawn run from the street to the court: every vehicle area that
     is not the court (the lane and the drive out to the street), joined, as
@@ -448,12 +506,18 @@ def misses(
     parts: Iterable[tuple[str, Any]],
     street_lines: Sequence[tuple[float, float, float, float]],
     rail: Any | None = None,
+    *,
+    only_street: bool = False,
+    parked: Any | None = None,
 ) -> list[str]:
     """What keeps the drawn vehicle areas ``parts`` (named shapely polygons:
     court, lane, drive) from being read clear of ``district``'s location
     rules, around ``building`` on ``lot_geom``; empty where they are clear.
     ``rail`` is the MAX centrelines (:func:`max_lines` when None; an empty
-    shape asks nothing of them)."""
+    shape asks nothing of them). ``only_street``: the lot has no alley and no
+    private road, so that street lines of one frontage are its only one
+    (:func:`rail_clear`). ``parked``: the part of the court that is paved,
+    where the caller knows it; the court whole where it is None."""
     from flats.fit.draw import court_between
 
     rail = max_lines() if rail is None else rail
@@ -464,6 +528,8 @@ def misses(
     court = next((p for n, p in parts if n == "court" and p is not None and not p.is_empty), None)
     straight = district == EAST_CORRIDOR and straight_enough(connection(parts), court, street_lines)
     beside = _beside_lines(district, street_lines)
+    if asks_rail and district == EAST_CORRIDOR and only_street and straight:
+        asks_rail = not rail_clear(building, court if parked is None else parked, street_lines, rail)
     out: list[str] = []
     for name, part in parts:
         if part is None or part.is_empty:
@@ -500,6 +566,7 @@ __all__ = [
     "BAN_FT",
     "DISTRICTS",
     "EAST_CORRIDOR",
+    "EC_BEHIND",
     "EC_CALL",
     "EC_WHOLE",
     "FACT",
@@ -510,6 +577,7 @@ __all__ = [
     "ONE_FRONTAGE_TURN_DEG",
     "SAME_AS_GATEWAY",
     "QUOTES",
+    "RAIL_SPARE_FT",
     "READ",
     "SERVES",
     "SIDE_SLIVER_FT",
@@ -526,6 +594,7 @@ __all__ = [
     "one_frontage",
     "outlines",
     "parted",
+    "rail_clear",
     "straight_enough",
     "whole_frontage",
 ]

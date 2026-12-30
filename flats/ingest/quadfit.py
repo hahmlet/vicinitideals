@@ -264,6 +264,7 @@ from flats.geom import sewer
 from flats.geom import utility_ground
 from flats.ingest import door_transit
 from flats.ingest import foundation_cap
+from flats.ingest import frontage_neighbours
 from flats.foundation import settings as foundation_settings
 from flats.foundation import lowered as lowered_floor
 from flats.foundation.doors import entrance_required
@@ -298,6 +299,7 @@ from flats.ingest import (
     edge_clear,
     either_street,
     end_door,
+    end_spot,
     far_doors,
     front_max_place,
     front_walk,
@@ -4087,6 +4089,10 @@ def lot_from_row(
         layer_id: str | None = layer_id_for(juris)
     except KeyError:
         layer_id = None
+    if frontage_neighbours.refused(layer_id, row.get("TLID")):
+        # A side neighbour the roll shows short of Portland's minimum homes
+        # takes the 90 ft frontage exception away (FOLLOWUPS 605).
+        observed[frontage_neighbours.FACT] = False
     corridor_off = _corridor_off(layer_id, row, observed, lot_geom, edges, layers)
     # The state's 100 ft from a stream is asked of the homes, not the lot: the
     # plan drawn settles it at the end (FOLLOWUPS 349).
@@ -9353,6 +9359,23 @@ def _r_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...] |
     return tuple(got)
 
 
+def _parked_behind(s: Screened) -> Any | None:
+    """The ground ``s``'s court paves where it stands behind its building: the
+    court drawn, less the strip its design keeps clear of the wall
+    (:func:`flats.fit.kept_plan.parking_rows`' ``gap_ft``). None for a court
+    anywhere else: all of that is read as drawn."""
+    if s.fit.beside or s.fit.column or not s.design.parking.parks:
+        return None
+    plan = kept_plan.read(s.drawing)
+    if plan is None or plan.court_up.bounds[1] < plan.building_up.bounds[3] - kept_plan.BEHIND_TOL_FT:
+        return None
+    gap = s.design.parking.building_gap_ft
+    if (stated := s.rules.get("parking_building_buffer_ft")) is not None:
+        gap = max(gap, float(stated))
+    rows = kept_plan.parking_rows(plan, paved_ft=math.inf, gap_ft=gap, whole_band=True)
+    return rows[0].intersection(plan.court) if rows else None
+
+
 def plan_parking_checked(s: Screened, lot: QuadfitLot, drives: Sequence[Any] | None = None) -> Screened:
     """``s`` held out of GREEN where the plan it ends on keeps a vehicle area
     where the Gateway or East Corridor plan district bars it, or nothing was
@@ -9423,7 +9446,10 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot, drives: Sequence[Any] | N
                 district, building, parts, tuple(lines), alley=alley, private_road=bool(lot.access)
             )
             lines.extend(a for a in lot.access if a not in lines)
-            on = pdx_plan_parking.misses(district, lot.lot_geom, building, parts, tuple(lines))
+            on = pdx_plan_parking.misses(
+                district, lot.lot_geom, building, parts, tuple(lines), only_street=not alley and not lot.access,
+                parked=_parked_behind(s),
+            )
         else:
             other: list[tuple[float, float, float, float]] = []
             for edges in (s.lot.edges, getattr(s, "street_edges", None)):
@@ -12712,7 +12738,7 @@ def _screen_lot_at(
         with doors_to_the_side():
             return closed(here, design)
 
-    return end_door.checked(lot, designs, got, again=end_on)
+    return end_door.checked(lot, designs, got, again=end_on, leaves=yard_left)
 
 
 def _finished(
@@ -20888,7 +20914,12 @@ def outdoor_square(
         return _largest_left(here, got, side, street, front_ft, fit, [(drawn.building, drawn.court)])
     if side_drive and fit.column:
         return None
-    drawn = _court_drawn(here, design, got, fit, fitter, env, street)
+    # An end-on plan asked for on one spot (:mod:`flats.ingest.end_spot`) is
+    # measured there: its first place is what left no square (FOLLOWUPS 605).
+    # A plan GREEN on it is measured again as it is kept (`kept_checked`).
+    room = design.stairs
+    stand = stair_slide.stand_at(room.spot) if facts.end_door and room is not None and room.spot else None
+    drawn = _court_drawn(here, design, got, fit, fitter, env, street, stand)
     if drawn is None:
         return None
     # A plan the fit passed only on the tolerance draws a room a cell or so
@@ -20965,12 +20996,14 @@ def _court_drawn(
     fitter: Fitter,
     env: Envelope,
     street: tuple[tuple[float, float, float, float], ...],
+    stand: StairLot | None = None,
 ) -> Any:
     """The plan drawn with its pavement (:attr:`flats.fit.draw.Drawing.paved`
     and ``rows``): building at the street end, lane beside it, the court's
     stalls and aisle behind the standoff, for :func:`outdoor_square` and
     :func:`parking_frontage`. A court reached across a side yard (a side
-    street or a side alley, no lane) is a side drive. None where the
+    street or a side alley, no lane) is a side drive. On the spot ``stand``
+    keeps where one is named and the plan stands there. None where the
     drawing finds no room."""
     facts = here.facts
     alley, corner = facts.alley, facts.corner
@@ -21015,6 +21048,7 @@ def _court_drawn(
         stretch=(
             alley_stretch(here, design, got, env, fit) if fit.court_across_ft is not None else None
         ),
+        **({} if stand is None else {"stair_lot": stand}),
         **_column_draw(design, got, alley, fit, here),
     )
 
@@ -21512,6 +21546,30 @@ def _kept_ground(s: Screened, lot: QuadfitLot) -> LotFacts:
     return facts
 
 
+def yard_left(s: Screened, what: str) -> bool:
+    """Whether ``s``'s own drawing leaves what the check ``what`` asks of the
+    yards, by the screen's own measure, for :mod:`flats.ingest.end_spot`: the
+    outdoor square the zone states (a court beside the building is all paved),
+    or no parking where a Portland plan district bars it."""
+    from flats.ingest.turned import outdoor_square as square_with
+
+    if what == end_spot.BAND:
+        bare = dataclasses.replace(s.signed, flags=tuple(f for f in s.signed.flags if f.code != PLAN_PARKING))
+        got = plan_parking_checked(dataclasses.replace(s, screening=bare, signed=bare), s.lot)
+        return all(f.code != PLAN_PARKING for f in got.signed.flags) and not got.signed.binds
+    side = s.rules.get("open_space_min_dimension_ft")
+    if what != end_spot.SQUARE or side is None or s.facts is None:
+        return False
+    # Measured here, never what an earlier drawing left on the facts.
+    s = dataclasses.replace(s, facts=dataclasses.replace(s.facts, outdoor_square_drawn_ft=None))
+    if s.fit.beside:
+        got = square_with(s, None)
+        left = None if got is None else got[0]
+    else:
+        left = getattr(_kept_ground(s, s.lot), "outdoor_square_drawn_ft", None)
+    return left is not None and left >= float(side)
+
+
 def _drawn_row_ft(s: Screened) -> float:
     """The width across the court ``s``'s row of stalls paves."""
     across = court_across(s.design, s.rules, s.lot.facts.alley, corner=s.lot.facts.corner, fix=_fix(s.fit))
@@ -21545,7 +21603,10 @@ def _paved_facts(
     read on its row alone: its drive is no wider than the one the check
     counts already. Of the ways to stand the row the least paving serves,
     anywhere across a court fed over a side yard, whose drawn width is only
-    the room it may stand in."""
+    the room it may stand in. A drive drawn straight off the court's end
+    (:data:`OFF_COURT`) is the drive read; else a court that opens on the
+    street past a lane that does not is run out its whole width, the room its
+    drive has."""
     import shapely
 
     assert s.facts is not None
@@ -21554,6 +21615,9 @@ def _paved_facts(
         rows = tuple(kept_plan.row_spots(plan, rows, _drawn_row_ft(s)))
     edges = s.lot.edges
     run = plan.drive
+    if run is None and ((s.drawing or {}).get(STRIP_ROUTE_KEY) or {}).get(OFF_COURT):
+        # The one drive proven off the court's end, as it is shown.
+        run = _ring_poly(_route_held(s.drawing or {}))
     if run is None and plan.lane is not None:
         run = shapely.union_all(list(_front_drives(s, lot, s.drawing or {})) or [plan.lane])
 
@@ -21630,11 +21694,37 @@ def paving_placed(
         s, lot, fitter, terrain, lambda at, drawn: _paving_clear(at, lot, drawn), rules=rules, policy=policy,
         relief=relief, step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
     )
-    if moved is None:
-        return cap_layout_placed(
-            s, lot, fitter, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
-        )
-    return dataclasses.replace(moved, slid=True)
+    if moved is not None:
+        return dataclasses.replace(moved, slid=True)
+    other = cap_layout_placed(
+        s, lot, fitter, terrain, rules=rules, policy=policy, relief=relief, step_deg=step_deg, roads=roads,
+    )
+    if other.signed.triage is Triage.green and _paving_clear(other, lot, other.drawing) is True:
+        return other
+    return _one_drive_paved(s, lot) or other
+
+
+def _one_drive_paved(s: Screened, lot: QuadfitLot) -> Screened | None:
+    """``s``, over its cap on a street yard's paving at the most, with the one
+    drive it needs drawn where that keeps the cap (FOLLOWUPS 605); None where
+    there is none. A building stood end-on has its lane behind it, which
+    reaches no street, and its court open on the street beside it. No drive was
+    drawn there until the plan was GREEN (:func:`way_in_drawn`), so the paving
+    was read across the whole court, 36 ft of a 60 ft lot, where a car comes in
+    over 12. The drive is proven as that step proves it, one a car can use every
+    stall from, keeping the yards and the planted strip
+    (:func:`_drive_ground_kept`), and is the drive the row shows. Asked last:
+    a plan that keeps its cap in another spot stands there as it did."""
+    from flats.fit.front_drive import straight
+
+    plan = s.drawing or {}
+    if (
+        not plan.get("fits") or not plan.get("lane") or plan.get(side_drive.KEY) or _route_held(plan)
+        or _ways_out(straight, plan, lot, s.fit.angle_deg, lane_alone=True, **_drive_lines(s, lot))
+    ):
+        return None
+    at = _off_court_drawn(s, lambda way: _drive_ground_kept(s, lot, way))
+    return at if at is not None and _paving_clear(at, lot, at.drawing) is True else None
 
 
 def rear_half_placed(

@@ -2309,14 +2309,15 @@ _C: tuple[ConditionDef, ...] = (
         "Every lot that shares a side lot line with the site is zoned other "
         "than multi-dwelling, or is multi-dwelling and meets its zone's "
         "minimum density or holds at least three homes -- the exception PCC "
-        "33.120.206.C.2.b makes to the 90 ft frontage rule. Nothing here "
-        "counts the homes on the neighbouring lots, so a deep, narrow lot "
-        "inside Map 120-2 is held for review rather than refused. Assumed "
-        "unknown: it decides the colour.",
+        "33.120.206.C.2.b makes to the 90 ft frontage rule. Answered no "
+        "where one side neighbour on the county roll plainly meets none of "
+        "the three; never answered yes, so any other deep, narrow lot inside "
+        "Map 120-2 is held for review. Assumed unknown: it decides the "
+        "colour.",
         evidence=(
-            "nothing yet: the neighbouring lots' homes and density are not "
-            "read (the per-line neighbour zoning could answer the first test "
-            "alone)"
+            "flats/config/pdx_frontage_neighbours.csv: the side neighbour "
+            "that is vacant multi-dwelling land, or one house where the zone "
+            "asks for three homes or more (flats.ingest.frontage_neighbours)"
         ),
         assume=None,
     ),
