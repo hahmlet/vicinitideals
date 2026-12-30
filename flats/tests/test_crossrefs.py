@@ -844,6 +844,13 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # (districts chunk 5, 2026-10-29); cited for its Section 1 and the
         # Appendix A title, not a codified chapter.
         "or/clackamas/gladstone/amended/ord1539.txt",
+        # The 2027 codes on the Clackamas side (FOLLOWUPS 612, 2026-12-30): each an
+        # adopting ordinance's exhibit, its struck text left out.
+        "or/clackamas/_unincorporated/amended/zdo-294.txt",
+        "or/clackamas/estacada/amended/ord2026-012.txt",
+        "or/clackamas/happy-valley/amended/ord607.txt",
+        "or/clackamas/milwaukie/amended/ord2267.txt",
+        "or/clackamas/milwaukie/amended/ord2269.txt",
         "or/washington/beaverton/wc.beaverton-upaa.txt",
         # ORS 197A.400 and 197A.140-146 left this set 2026-12-05 (rel17 coverage pack):
         # library-242a cut them into or/197A/ section files, each claiming its number.

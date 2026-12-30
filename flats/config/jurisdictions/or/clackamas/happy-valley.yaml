@@ -3975,6 +3975,52 @@ zones:
         - per_dwelling: 1500
           when: [unit_lots]
           quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L149"
+    # ORDINANCE 607 (LU-0013-2026; approved 2026-12-01, no emergency clause, so in
+    # force on the thirtieth day, 2026-12-31; FOLLOWUPS 612, read 2026-12-30). The
+    # codified MUR-S column prints "Variable" for width, depth, frontage and
+    # coverage; the ordinance prints the R-5 figures there. Stricter, so all four
+    # are held now, a day early at most. Its one looser cell -- the quadplex
+    # minimum lot, 7,000 down to 5,000 in both columns -- is NOT taken: the city
+    # posts the December 1 redline and not the signed ordinance, and a looser
+    # figure waits for the signed text.
+    min_lot_width_ft:
+      value: 40
+      cite: HV Ord. 607 (LU-0013-2026) Exhibit 1, Table 16.22.040-2, MUR-S column, Lot width (minimum)
+      url: https://www.happyvalleyor.gov/wp-content/uploads/2026/11/EX-1.-Redlines-of-Amendments-to-the-Land-Development-Code.pdf
+      retrieved: '2026-12-30'
+      quote: "or/clackamas/happy-valley/amended/ord607.txt#L619-L620,L634-L635"
+      variants:
+        # Note 2: "Townhouses are exempt from the lot width requirements."
+        - exempt: true
+          when: [unit_lots]
+          cite: HV Ord. 607 Exhibit 1, Table 16.22.040-2, note 2
+          quote: "or/clackamas/happy-valley/amended/ord607.txt#L685-L686"
+    min_lot_depth_ft:
+      value: 60
+      cite: HV Ord. 607 (LU-0013-2026) Exhibit 1, Table 16.22.040-2, MUR-S column, Lot depth (minimum)
+      url: https://www.happyvalleyor.gov/wp-content/uploads/2026/11/EX-1.-Redlines-of-Amendments-to-the-Land-Development-Code.pdf
+      retrieved: '2026-12-30'
+      quote: "or/clackamas/happy-valley/amended/ord607.txt#L619-L620,L636-L637"
+    min_frontage_ft:
+      value: 40
+      cite: HV Ord. 607 (LU-0013-2026) Exhibit 1, Table 16.22.040-2, MUR-S column, Street frontage (minimum), all other lots
+      url: https://www.happyvalleyor.gov/wp-content/uploads/2026/11/EX-1.-Redlines-of-Amendments-to-the-Land-Development-Code.pdf
+      retrieved: '2026-12-30'
+      quote: "or/clackamas/happy-valley/amended/ord607.txt#L619-L620,L639,L642-L643"
+      variants:
+        # "Lots fronting on cul-de-sac 35 feet" (L640-L641) is not taken here:
+        # quadfit's mirror has no such row for this zone, and every MUR-S lot
+        # that could open has 90 ft of street or more (2026-12-30). 40 is asked.
+        - value: 20
+          when: [unit_lots]
+          cite: HV Ord. 607 Exhibit 1, Table 16.22.040-2, street frontage, townhouse
+          quote: "or/clackamas/happy-valley/amended/ord607.txt#L644"
+    max_coverage_pct:
+      value: 60
+      cite: HV Ord. 607 (LU-0013-2026) Exhibit 1, Table 16.22.040-2, MUR-S column, Lot coverage (maximum), duplex, triplex, quadplex, townhouse, multifamily
+      url: https://www.happyvalleyor.gov/wp-content/uploads/2026/11/EX-1.-Redlines-of-Amendments-to-the-Land-Development-Code.pdf
+      retrieved: '2026-12-30'
+      quote: "or/clackamas/happy-valley/amended/ord607.txt#L619-L620,L645-L646,L649-L651"
     lot_of_record_relief:
       # 16.72.040: a single vacant lot of record at the code's adoption may miss
       # area, width or depth (not frontage). The date is parcel history we do not
@@ -4067,7 +4113,7 @@ zones:
       retrieved: '2026-08-20'
       quote: "or/clackamas/happy-valley/16.42/16.42.030.txt#L75,L79-L80"
     notes: 'quadfit confidence: needs_verification | Layer value ''MURS'' = code ''MUR-S''. Setbacks from
-      Model Home form (verified); max_coverage not shown in form (verify Table 16.22.040-2). Front 20
+      Model Home form (verified). Width, depth, frontage and coverage from Ord. 607 (2026-12-30). Front 20
       street/10 alley. In HV middle-housing zone list.'
   SFA:
     section:

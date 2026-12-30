@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -34,10 +35,21 @@ PATH = Path(__file__).parents[1] / "config" / "end_door.yaml"
 RULING = "2026-12-27-street-end-front-door"
 
 HOME, BUILDING = "home", "building"
-_PLACE_KEYS = {"layer", "section", "entrance", "says", "zones", "wall", "within_ft", "features"}
+_PLACE_KEYS = {"layer", "section", "entrance", "says", "zones", "wall", "within_ft", "features", "later"}
 
 TOWNHOUSES = "as townhouses each home needs its own front door to the street, and one end door serves one home"
 NAMED = "the place names which street the front door must face, and which one that is has not been read"
+
+
+@dataclass(frozen=True, slots=True)
+class Later:
+    """What an adopted change makes of a place's rule from a day on: the
+    door measured from the building's longest street wall, ``within_ft``."""
+
+    effective: date
+    within_ft: float
+    quote: str
+    says: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +69,12 @@ class Place:
     #: The list of design features the place wants on that wall too, met by ours
     #: (``flats/config/street_features.yaml``).
     features: street_features.List | None = None
+    #: A stricter reading an adopted change brings in on a day of its own.
+    later: Later | None = None
+
+    def within(self, on: date) -> float | None:
+        """:attr:`within_ft` as the law of the day ``on`` has it."""
+        return self.later.within_ft if self.later is not None and on >= self.later.effective else self.within_ft
 
     @property
     def document(self) -> str:
@@ -114,6 +132,7 @@ def _place(raw: Mapping[str, Any]) -> Place:
         zones=frozenset(str(z) for z in raw.get("zones") or ()), wall=str(raw["wall"]),
         within_ft=None if raw.get("within_ft") is None else float(raw["within_ft"]),
         features=features,
+        later=None if raw.get("later") is None else Later(**raw["later"]),
     )
 
 
@@ -168,4 +187,4 @@ def words(place: Place) -> str:
     return f"{said}; {own.section} wants {own.wants} design features there, and it has {street_features.words(own)}"
 
 
-__all__ = ["Answer", "Held", "PATH", "Place", "RULING", "Table", "load", "read", "words"]
+__all__ = ["Answer", "Held", "Later", "PATH", "Place", "RULING", "Table", "load", "read", "words"]

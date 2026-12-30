@@ -79,7 +79,8 @@ def wall_of(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[Wall, tup
 
     Nor where the door stands too far from the building's longest street wall,
     in a place that measures it from there (Portland's apartment and commercial
-    zones, 8 ft: :attr:`flats.rules.end_door.Place.within_ft`). Off a corner
+    zones, 8 ft: :attr:`flats.rules.end_door.Place.within_ft`; Clackamas County
+    from 2027-01-01, :attr:`~flats.rules.end_door.Place.later`). Off a corner
     that wall is the street end itself. On one, an 80 ft side faces the other
     street. Where it is the building's back, the end door is by its corner and
     near enough. Where it is the front, the end door is not, and the other
@@ -105,13 +106,13 @@ def wall_of(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[Wall, tup
     own = None if place is None or place.features is None else place.features.near_front_ft
     if own is not None and not near_front(s, ring, own):
         return None
-    lines, runs, _ = q._door_faces(s, s.lot)
+    lines, runs, _ = q._door_faces(s, s.lot, ring)
     faced = q.walls_facing(ring, ends, lines, limit, runs, court=plan.get("court"))
     if not faced:
         return None
     streets = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lines]
     streets += [LineString(r) for r in runs if len(r) >= 2]
-    within = getattr(place, "within_ft", None)
+    within = None if place is None else place.within(q._law_day())
     for near in sorted(faced, key=lambda w: min(LineString(w).distance(line) for line in streets)):
         far = next(w for w in ends if w != near)
         (ax, ay), (bx, by) = near
@@ -119,11 +120,18 @@ def wall_of(s: Any, drawing: Mapping[str, Any] | None = None) -> tuple[Wall, tup
         ox, oy = (ax + bx - cx - dx) / 2.0, (ay + by - cy - dy) / 2.0
         size = math.hypot(ox, oy)
         out = (ox / size, oy / size)
-        if within is None or not s.lot.facts.corner:
+        if within is None:
             return near, out
         # The front is on the right as seen from the street: a quarter turn.
         ahead = (-out[1], out[0])
         back, front = _long_walls(near, far, ahead)
+        if not s.lot.facts.corner and not (
+            # A lot the screen calls no corner may still have a road along an
+            # 80 ft side, where the change names every street-facing wall.
+            place.later is not None
+            and (_on_a_street(s.lot, back, (-ahead[0], -ahead[1])) or _on_a_street(s.lot, front, ahead))
+        ):
+            return near, out
         if _on_a_street(s.lot, back, (-ahead[0], -ahead[1])):
             stands_near = foundation_settings.end_door().end_door_edge_ft <= within
         else:
