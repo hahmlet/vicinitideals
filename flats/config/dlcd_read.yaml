@@ -608,11 +608,10 @@
   kind: proposed
   jurisdiction: or/multnomah/portland
   received: '2026-04-21'
-  read_on: '2026-10-15'
-  read_by: dlcd-reader (Opus) 2026-10-15
-  verdict: watch
-  note: 'Portland Central City Code Amendment Project: Central City parking, design overlay, design review,
-    plan district (33.510). Re-check at adoption for Central City lots.'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Proposal stage only; the adoption is read as adopted:Portland:006-26 (verdict there: no_effect).'
   followup: null
 - id: adopted:Hillsboro:004-26
   kind: adopted
@@ -719,11 +718,10 @@
   kind: proposed
   jurisdiction: or/multnomah/portland
   received: '2026-05-18'
-  read_on: '2026-10-15'
-  read_by: dlcd-reader (Opus) 2026-10-15
-  verdict: watch
-  note: 'Portland State Land Use Compliance Project: 2025-26 state bills into Title 33 and review procedures
-    (likely HB 2138 / SB 974 / HB 4037 items). Re-check review types and middle-housing rules at adoption.'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Proposal stage only; the adoption is read as adopted:Portland:003-26 (verdict there: no_effect).'
   followup: null
 - id: proposed:Wilsonville:004-26
   kind: proposed
@@ -1619,4 +1617,558 @@
   read_by: dlcd-reader (Opus) 2026-10-15
   verdict: no_effect
   note: 'Proposal stage only; the adoption is read as adopted:Estacada:002-22 (verdict there: no_effect).'
+  followup: null
+- id: proposed:Washington County:003-26
+  kind: proposed
+  jurisdiction: or/washington/_unincorporated
+  received: '2026-10-15'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Proposal stage only; the adoption is read as adopted:Washington County:003-26 (verdict there:
+    no_effect).'
+  followup: null
+- id: proposed:Washington County:004-26
+  kind: proposed
+  jurisdiction: or/washington/_unincorporated
+  received: '2026-10-15'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Proposal stage only; the adoption is read as adopted:Washington County:004-26 (verdict there:
+    no_effect).'
+  followup: null
+- id: proposed:Sherwood:002-26
+  kind: proposed
+  jurisdiction: or/washington/sherwood
+  received: '2026-10-16'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Sherwood annexation of 10,559 sq ft on two tax lots near Brookman Road, hearings 2026-12-08 and
+    2027-01-19; site-specific.'
+  followup: null
+- id: adopted:Beaverton:001-26
+  kind: adopted
+  jurisdiction: or/washington/beaverton
+  received: '2026-10-22'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Beaverton boundary change between two existing planned developments (Scholls Heights and
+    Scholls Valley Heights), two added lots; site-specific.'
+  followup: null
+- id: adopted:Portland:003-26
+  kind: adopted
+  jurisdiction: or/multnomah/portland
+  received: '2026-10-26'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Portland Ord. 192241 (State Land Use Compliance Project), adopted 2026-10-21, in force
+    2027-01-01. Final text read against portland.yaml in full (FOLLOWUPS 612;
+    or/multnomah/portland/amended/ord192241.txt; the published file still matches the stored copy).
+    Nothing is stricter for a fourplex. Table 110-4 keeps its FAR, height and setbacks and Table
+    110-5 its coverage; parking, windows, entrances and trees are not amended. Looser: the Table
+    110-7 lot minimums and the visitable-unit rule go (#L1575). The z overlay still bars the
+    fourplex, now as 33.418.040.A not .B (#L3162), so that cite moves on 2027-01-01. Cascade Station
+    drops its own housing ban (#L3539) but its EG2 base zone still prohibits Household Living.
+    Middle housing land divisions become residential-zone only (#L3748-L3749), so a fourplex in a
+    commercial zone can no longer be split into four lots for sale; no colour rests on that.'
+  followup: null
+- id: adopted:Hillsboro:013-26
+  kind: adopted
+  jurisdiction: or/washington/hillsboro
+  received: '2026-10-27'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Hillsboro CDCA-004-26: data centers and energy storage in industrial zones; read from the
+    notice. No housing rule.'
+  followup: null
+- id: proposed:Hillsboro:017-26
+  kind: proposed
+  jurisdiction: or/washington/hillsboro
+  received: '2026-10-27'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Proposal stage only; the adoption is read as adopted:Hillsboro:017-26 (verdict there:
+    no_effect).'
+  followup: null
+- id: proposed:Lake Oswego:010-26
+  kind: proposed
+  jurisdiction: or/clackamas/lake-oswego
+  received: '2026-10-27'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Lake Oswego single-parcel annexation (switched off).'
+  followup: null
+- id: adopted:Milwaukie:002-26
+  kind: adopted
+  jurisdiction: or/clackamas/milwaukie
+  received: '2026-11-02'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Milwaukie ZA-2026-004 housekeeping amendments: being read under 612 (Codes-South, branch
+    flats/codes-2027-south).'
+  followup: null
+- id: adopted:Milwaukie:003-26
+  kind: adopted
+  jurisdiction: or/clackamas/milwaukie
+  received: '2026-11-02'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Milwaukie CP-2026-001 / ZC-2026-001: one map change from R-MD to small-scale mixed use, no rule
+    text; the county zone refresh carries it. The site is being read under 612 (Codes-South, branch
+    flats/codes-2027-south).'
+  followup: null
+- id: proposed:Troutdale:003-26
+  kind: proposed
+  jurisdiction: or/multnomah/troutdale
+  received: '2026-11-03'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Troutdale LU-0017-2026: development code brought into line with HB 2001 (middle housing) and
+    the transit parking map updated. First hearing 2026-12-09; no council date is given. Not
+    adopted. Re-check the middle housing and parking standards at adoption.'
+  followup: null
+- id: proposed:West Linn:001-26
+  kind: proposed
+  jurisdiction: or/clackamas/west-linn
+  received: '2026-11-03'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'West Linn annexation of one 11.7-acre parcel to R-10, hearings 2026-12-08 and 2027-01-12;
+    site-specific.'
+  followup: null
+- id: adopted:Happy Valley:004-26
+  kind: adopted
+  jurisdiction: or/clackamas/happy-valley
+  received: '2026-11-09'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Happy Valley LU-0013-2025, Main Street District overlay and rezoning to MCC: being read under
+    612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: proposed:West Linn:002-26
+  kind: proposed
+  jurisdiction: or/clackamas/west-linn
+  received: '2026-11-10'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'West Linn VISION43 (PLN-26-01 / CDC-26-01): new zoning code and rezoning along Highway 43,
+    hearings 2026-12-16 and 2027-03-09. Not adopted; being read under 612 (Codes-South, branch
+    flats/codes-2027-south).'
+  followup: null
+- id: proposed:Tigard:003-26
+  kind: proposed
+  jurisdiction: or/washington/tigard
+  received: '2026-11-16'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Tigard sanitary sewer system plan update, hearings 2027-01-04 and 2027-02-09; no lot standard.'
+  followup: null
+- id: adopted:Gladstone:003-26
+  kind: adopted
+  jurisdiction: or/clackamas/gladstone
+  received: '2026-11-17'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Gladstone TXT-26-03: food cart standards; no housing rule in the notice. Also being read under
+    612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Portland:005-25
+  kind: adopted
+  jurisdiction: or/multnomah/portland
+  received: '2026-11-18'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Portland Critical Energy Infrastructure Hub project: bulk fossil fuel terminals only; read from
+    the notice. No housing rule.'
+  followup: null
+- id: adopted:Milwaukie:004-26
+  kind: adopted
+  jurisdiction: or/clackamas/milwaukie
+  received: '2026-11-19'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Milwaukie ZA-2026-001, revisions to several code sections with minor policy changes: being read
+    under 612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Portland:006-26
+  kind: adopted
+  jurisdiction: or/multnomah/portland
+  received: '2026-11-19'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Portland Ord. 192252 (Central City Code Amendments Project), adopted 2026-11-12, in force
+    2027-03-01 (#L4-L7 of or/multnomah/portland/amended/ord192252.txt, FOLLOWUPS 612). Changes the
+    Central City plan district, river overlay, food carts and eight Central City map areas. Citywide
+    parking text changes only for food carts and one Central City exception. Every Central City lot
+    is held YELLOW or RED in portland.yaml (plan_district_unmeasured, design review), so no GREEN
+    rests on the old text.'
+  followup: null
+- id: adopted:Oregon City:001-26
+  kind: adopted
+  jurisdiction: or/clackamas/oregon-city
+  received: '2026-11-20'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Oregon City LEG 26-01, historic review of additions in the McLoughlin district: being read
+    under 612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Oregon City:002-26
+  kind: adopted
+  jurisdiction: or/clackamas/oregon-city
+  received: '2026-11-20'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Oregon City LEG 26-02, the state cultural areas rule (OAR 660-023-0210, tribal notice): being
+    read under 612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Wilsonville:007-26
+  kind: adopted
+  jurisdiction: or/clackamas/wilsonville
+  received: '2026-11-20'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Wilsonville code enforcement process and penalties; no lot standard.'
+  followup: null
+- id: adopted:Lake Oswego:006-26
+  kind: adopted
+  jurisdiction: or/clackamas/lake-oswego
+  received: '2026-11-23'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Lake Oswego LU 26-0019 maintenance and policy amendments (Lake Oswego switched off in FLATS,
+    every lot RED).'
+  followup: null
+- id: proposed:Hillsboro:018-26
+  kind: proposed
+  jurisdiction: or/washington/hillsboro
+  received: '2026-11-23'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Hillsboro annexation, hearing 2027-01-05; site-specific. The county zone refresh carries it if
+    adopted.'
+  followup: null
+- id: adopted:Gresham:004-26
+  kind: adopted
+  jurisdiction: or/multnomah/gresham
+  received: '2026-11-24'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Gresham economic development findings, goals and policies in the comprehensive plan; no code
+    text.'
+  followup: null
+- id: adopted:Happy Valley:007-26
+  kind: adopted
+  jurisdiction: or/clackamas/happy-valley
+  received: '2026-11-24'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Happy Valley LU-0028-2025: one 32-lot planned development; site-specific.'
+  followup: null
+- id: adopted:Hillsboro:016-26
+  kind: adopted
+  jurisdiction: or/washington/hillsboro
+  received: '2026-11-30'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Hillsboro HCP-004-26: 10th Avenue equitable development strategy added to the comprehensive
+    plan; policy only.'
+  followup: null
+- id: proposed:Lake Oswego:011-26
+  kind: proposed
+  jurisdiction: or/clackamas/lake-oswego
+  received: '2026-12-01'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Lake Oswego single-parcel annexation (switched off).'
+  followup: null
+- id: proposed:Lake Oswego:012-26
+  kind: proposed
+  jurisdiction: or/clackamas/lake-oswego
+  received: '2026-12-01'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Lake Oswego single-parcel annexation (switched off).'
+  followup: null
+- id: adopted:Happy Valley:005-26
+  kind: adopted
+  jurisdiction: or/clackamas/happy-valley
+  received: '2026-12-02'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Happy Valley LU-0013-2026, citywide Title 16 rewrite for state law and clear standards: being
+    read under 612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Oregon City:003-26
+  kind: adopted
+  jurisdiction: or/clackamas/oregon-city
+  received: '2026-12-03'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Oregon City LEG 26-04, geologic hazard overlay (OCMC 17.44): being read under 612 (Codes-South,
+    branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Hillsboro:017-26
+  kind: adopted
+  jurisdiction: or/washington/hillsboro
+  received: '2026-12-04'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Hillsboro Ord. 6524 (CDCA26-0005, Goal 5 cultural areas), adopted 2026-12-15, in force
+    2027-01-01 (or/washington/hillsboro/amended/ord6524.txt, FOLLOWUPS 612). Not the natural
+    resource overlay: it adds notice to tribes on Type II and III applications that disturb ground
+    (12.70.115, #L409) and says tribal comments create no new approval criteria. A lot inside a
+    recorded archaeological site needs a state permit, which OAR 660-023-0210 applies in every city
+    from 2027-01-01. A cultural landscape overlay was taken out and is to return as a later
+    amendment. No lot standard changes.'
+  followup: null
+- id: adopted:Clackamas County:005-26
+  kind: adopted
+  jurisdiction: or/clackamas/_unincorporated
+  received: '2026-12-07'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Clackamas County ZDO-294, state mandates across 21 ZDO sections and one new one: being read
+    under 612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Happy Valley:006-26
+  kind: adopted
+  jurisdiction: or/clackamas/happy-valley
+  received: '2026-12-08'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Happy Valley LU-0015-2026: comprehensive plan reorganised; no code text in the notice. Also
+    being read under 612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Sandy:005-26
+  kind: adopted
+  jurisdiction: or/clackamas/sandy
+  received: '2026-12-08'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Sandy 26-042 DCA, HB 2138 amendments to Chapters 17.10, 17.38, 17.40, 17.64, 17.84 and 17.98:
+    being read under 612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: proposed:Milwaukie:005-26
+  kind: proposed
+  jurisdiction: or/clackamas/milwaukie
+  received: '2026-12-08'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Milwaukie ZA-2026-003, SB 974, HB 2138, HB 2005, SB 1561 and HB 4037; first hearing 2027-01-12.
+    Not adopted; being read under 612 (Codes-South, branch flats/codes-2027-south).'
+  followup: null
+- id: adopted:Clackamas County:004-26
+  kind: adopted
+  jurisdiction: or/clackamas/_unincorporated
+  received: '2026-12-09'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Clackamas County Z0155-26: historic landmark overlay on one site (Carus School);
+    site-specific.'
+  followup: null
+- id: proposed:Hillsboro:019-26
+  kind: proposed
+  jurisdiction: or/washington/hillsboro
+  received: '2026-12-09'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Hillsboro ZC26-0013 would put the natural resource overlay on one 0.94-acre lot, hearing
+    2027-01-13; site-specific. The overlay layer refresh carries it if adopted.'
+  followup: null
+- id: adopted:Wilsonville:006-26
+  kind: adopted
+  jurisdiction: or/clackamas/wilsonville
+  received: '2026-12-14'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Wilsonville Basalt Creek Master Plan: employment and industrial land; no housing rule.'
+  followup: null
+- id: proposed:Estacada:004-26
+  kind: proposed
+  jurisdiction: or/clackamas/estacada
+  received: '2026-12-14'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Estacada marijuana production ban, hearings 2027-01-20 and 2027-02-08; no housing rule.'
+  followup: null
+- id: proposed:Tualatin:003-26
+  kind: proposed
+  jurisdiction: or/clackamas/tualatin
+  received: '2026-12-14'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Tualatin PTA26-0003 (Ord. 146): clear and objective housing standards (ORS 197A.400),
+    procedures and approval criteria. Hearing 2027-01-25, the only one listed, so it could be
+    adopted that night. Not adopted. Re-read the housing standards at adoption.'
+  followup: null
+- id: adopted:Estacada:003-26
+  kind: adopted
+  jurisdiction: or/clackamas/estacada
+  received: '2026-12-15'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Estacada Ord. 2026-012, development code update phase 2: being read under 612 (Codes-South,
+    branch flats/codes-2027-south).'
+  followup: null
+- id: proposed:Beaverton:003-26
+  kind: proposed
+  jurisdiction: or/washington/beaverton
+  received: '2026-12-15'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: watch
+  note: 'Beaverton LU42026-00707 / TA42026-00706: amends every chapter of the Development Code (state
+    rules, clarity, minor policy changes). Hearings 2027-02-03 and 2027-03-16. Not adopted. Re-read
+    Chapters 20 and 60 line by line at adoption.'
+  followup: null
+- id: proposed:Clackamas County:006-26
+  kind: proposed
+  jurisdiction: or/clackamas/_unincorporated
+  received: '2026-12-16'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Clackamas County Z0327-26 / Z0328-26: one property from R10 to HDR, hearings 2027-01-25 and
+    2027-03-02; site-specific.'
+  followup: null
+- id: adopted:Canby:003-26
+  kind: adopted
+  jurisdiction: or/clackamas/canby
+  received: '2026-12-18'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Canby urban growth boundary expansion (UGB 26-01). No rule text; land joins the screen only
+    when annexed and zoned, through the county refresh.'
+  followup: null
+- id: adopted:Hillsboro:014-26
+  kind: adopted
+  jurisdiction: or/washington/hillsboro
+  received: '2026-12-18'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Hillsboro Ord. 6525 (ZC26-0010), adopted 2026-12-15, in force 30 days later: one 0.94-acre lot,
+    1N2-33AC tax lot 500, given R-10 zoning. No rule changes; the next county zone refresh carries
+    it.'
+  followup: null
+- id: adopted:Hillsboro:015-26
+  kind: adopted
+  jurisdiction: or/washington/hillsboro
+  received: '2026-12-18'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Hillsboro Ord. 6526 (ZC26-0011), adopted 2026-12-15, in force 30 days later: one 0.57-acre lot,
+    1S2-10DC tax lot 400, moves from county FD-20 to MR-1. No rule changes; the next county zone
+    refresh carries it.'
+  followup: null
+- id: adopted:Washington County:003-26
+  kind: adopted
+  jurisdiction: or/washington/_unincorporated
+  received: '2026-12-18'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Washington County Ord. 919 (rural significant natural resources), adopted 2026-12-15, in force
+    2027-01-14 (or/washington/_unincorporated/amended/ord919.txt, FOLLOWUPS 612). The new riparian
+    and habitat rules are for land outside the urban growth boundary, already RED. Inside it Section
+    422 is reworded and renumbered (definitions 422-3 to 422-2, habitat classes 422-2 to 422-3), so
+    422 cites need a refresh when the county codifies it.'
+  followup: null
+- id: adopted:Washington County:004-26
+  kind: adopted
+  jurisdiction: or/washington/_unincorporated
+  received: '2026-12-18'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Washington County Ord. 920 (housing facilitation), adopted 2026-12-15, in force 2027-01-14. All
+    117 pages of Exhibit 1 read against the stored rules (FOLLOWUPS 612;
+    or/washington/_unincorporated/amended/ord920.txt). Nothing is stricter for a fourplex: still at
+    most four units per lot (#L1424,L1634,L1859,L2069,L2275,L2462), and no lot size, setback,
+    height, coverage, landscape, parking, driveway, window or entry figure changes. Looser, not
+    encoded: two bonus units with 10 ft more height or 20 percent smaller setbacks for affordable,
+    accessible or adaptable homes (430-84.3 A), existing homes kept without counting to the cap,
+    Type II variances. The four-home row stays under the design standards (430-84.3 B).'
+  followup: null
+- id: proposed:Estacada:005-26
+  kind: proposed
+  jurisdiction: or/clackamas/estacada
+  received: '2026-12-21'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Estacada annexation of one 5.36-acre lot, hearings 2027-02-17 and 2027-02-22; site-specific.'
+  followup: null
+- id: proposed:Tigard:004-26
+  kind: proposed
+  jurisdiction: or/washington/tigard
+  received: '2026-12-22'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Tigard: 0.01 acre of protected wetland removed on one lot, hearings 2027-02-01 and 2027-03-16;
+    site-specific.'
+  followup: null
+- id: proposed:Sandy:006-26
+  kind: proposed
+  jurisdiction: or/clackamas/sandy
+  received: '2026-12-23'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Sandy 26-051 DCA: longer life for land use approvals caught by the building moratorium, hearing
+    2027-02-01; procedure only.'
+  followup: null
+- id: proposed:Sherwood:003-26
+  kind: proposed
+  jurisdiction: or/washington/sherwood
+  received: '2026-12-28'
+  read_on: '2026-12-30'
+  read_by: Codes-West (Opus) 2026-12-30
+  verdict: no_effect
+  note: 'Sherwood food cart pod on one Old Town church property, hearings 2027-02-09 and 2027-03-16;
+    site-specific.'
   followup: null
