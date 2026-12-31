@@ -13,3 +13,9 @@ Steph 2026-12-30: mass download attachments from permits like https://greshamor-
 **Still with Steph:** send the records request for the permit list since 2005: draft in `../vicinitideals-worktrees/gresham-permits/records-request-draft.md`; offered: a line asking for parking studies from apartment cases before 2021.
 
 **12-30, later:** 424 of 1,110 files down (12 cases whole), then the site refused one file (401, a neighbourhood meeting note in DR-25-00223). Taken as restricted and skipped; resumed slower by lane Gresham-Files, which stops for good at a second refusal. The full set is nearer 4 to 5 GB. **The other 115 design reviews:** 1,741 files, very roughly 7 GB and 7 to 8 hours, 38 of the cases void, mostly shops, warehouses and schools; ten files named as parking or traffic studies, two already held. Offer once this set is done.
+
+**Done 12-30 for the 29 housing design reviews.** 1,228 files (5.2 GB) downloaded, 51 purged under Steph's rule (fee slips, receipts, mailing lists, copies), 1,177 kept and indexed, on this PC only and out of git: ../vicinitideals-worktrees/gresham-permits/ (index.csv, purge-list.csv, parking-studies.md). One file is not public and one arrived broken. DR-22-00771 has no files.
+
+Counted parked cars, three projects: Arts Plaza (six apartment buildings at night, 393 cars for 402 homes, 0.98 a home, five of the six in Portland; July 2021, Covid objection), 165th & Burnside (104 cars in 318 street spaces at 2 AM, 2022-02-03), West Powell (2 cars in 120 street spaces on a weekday night). 3rd Street Apartments only uses a national average. Useful to 549.
+
+**Offered to Steph 12-30:** the other 115 design reviews (1,741 files, about 7 GB, 7 to 8 hours, 38 of them void). Pick: no, since the housing ones held only three counts.
