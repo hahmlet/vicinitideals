@@ -19,3 +19,5 @@ Complaint words to add (w5-A): "PAINT BOOTH", "PAINTING CARS", "AUTO PAINT"; som
 **Standing check, at each county refresh:** city permit records by text and category (repair, body, paint, parts, wrecking, scrap, towing, dealer registrations) and the state business register for car words, matched by tax lot, address and point. YELLOW until looked at if the case names a real business with oil, parts or tow trucks, there are two or more cases or an open one, or a retail dealer approval on commercial ground. One closed case or a name alone: look at the photo; clean stays GREEN with a soil note. Read every green touching a hit.
 
 **Check before buying, GREEN:** old industrial spray booths at 2729 SE Division, 2219 N Vancouver, 2220 NW Quimby (solvents).
+
+**Still loose (12-30):** some rows marked "old case or office only, no yard seen" may name real scrapping (11739 SE Main did, 2000 and 2001), so re-sort them once Steph answers 621. Contractor yards need their own words: "PAVING", "BACKHOE", "STEAM ROLLER", "SCRAPPING".
