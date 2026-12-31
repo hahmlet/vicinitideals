@@ -14249,6 +14249,25 @@
   source: coordinator call 2026-12-30 (lane rel42, read by Cheap-A, FOLLOWUPS 633)
   encoded_in:
     - flats/config/retail_land.yaml
+- id: 2026-12-30-old-car-ground-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lot has old city complaints of car repair, dismantling or sales, and no working
+    car yard is seen on it now. Do we count the lot as buildable?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule (FOLLOWUPS 621
+    asks her). Not until she answers: YELLOW, as a car business is
+    (2026-12-27-car-business-stays-yellow, "environmental remediation risk"). It may be
+    former car ground, and the soil is not checked.
+  effect: >-
+    GROUND_CLEANUP on lots a person has looked at, by name in retail_land.yaml, kind
+    old_cars: 136 lots, mostly in Portland. If Steph rules old car ground GREEN, the kind's
+    answer changes and they all come off together.
+  source: coordinator call 2026-12-30 (lane rel42, read by Cheap-C, FOLLOWUPS 638)
+  encoded_in:
+    - flats/config/retail_land.yaml
 - id: 2026-12-30-portland-90-ft-frontage-yellow-coordinator-call
   kind: ruling
   date: 2026-12-30
