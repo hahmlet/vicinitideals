@@ -5,3 +5,13 @@ Found 2026-12-30 by Cheap-B (633, w4-B) at 5110 SE 128th Ave (1S2E14BD  -01800):
 **To list suspects:** GREENs whose drive runs along a side line, with the neighbour's house within about 5 ft of that line, less than about 9 ft on its other side, and a garage or parking behind. Then read each in the photos.
 
 **Read so far, 12-30** (../vicinitideals-worktrees/gap-drives-642.csv): holds asked for rel42 at 5110 SE 128th, 13027 SE Mill, 2815 SE 165th, 4040 NE Cesar E Chavez, 1725 NE 61st, 4129 SE 80th (less certain), 6132 NE 34th (less certain), 3816 NE 33rd, 4952 NE 41st, and from the cheap reading 2309 SE 101st and 13705 SE Knight. The second pair parks behind the house with no garage on the map, so the list must not need a garage.
+
+**Widened test, 12-30:** every neighbour, both side gaps under 11 ft, no garage needed. All cheap pairs read (3 wrong: 12505 SE Mill, 13705 SE Knight, 2309 SE 101st; 2 less certain: 10512 SE Pardee, 3050 SE 119th). Dearer pairs: a random 40 had none wrong, so the rest are not read; 5319 SW Scholls Ferry Rd found among 57 at exactly 11.0 ft. All asked for rel42. The script is saved to run on new greens before each release.
+
+**Counts, 12-31 UTC:** 6,604 pairs on 5,476 lots; 1,476 read: 13 wrong, 5 unsure. The unread 5,128 are all over $100k a home or unpriced; none wrong in a random 40, but at the rate seen elsewhere 25 to 50 may be left, so the likeliest (beside apartments, then both gaps under 9 ft with something behind) are being read into gap-drives-642-b.csv. The script cannot see neighbours with no house of 450 sq ft on the map, gaps of 11 ft or more, or shared lines under 40 ft.
+
+**Lasting fix:** a measured row in flats/config/others_ways.csv for each wrong lot, then re-screen; the plan may fit clear of the neighbour's way. Measure the strips first, the csv's widths are read by eye.
+
+**Side findings:** 6337 N Houghton (1N1E07AC  -04600), a new building across the line, hold asked under 632; 6702 N Syracuse (1N1E07CA  -04800), the neighbour's building stands 1.5 to 5 ft over the line, GREEN, needs a note.
+
+**Second reading, 12-31 UTC** (gap-drives-642-b.csv, 608 pairs, likeliest first): 10 wrong, 1 unsure, all held in rel43: 3758 SE 122nd, 8347-8357 SE Brooklyn, 5242 NE Prescott #A, 19305 SW Anderson, 2512 SE 52nd, 5364 SE Malden, 15110 NW West Union, 76 NE Alberta, 12518 SE Steele, 102 NE 75th; 9209 SE Stark not settled. None at $100k a home or less. 1.4 to 2.0 percent wrong in each group, so reading goes on: 470 pairs with a 9 to 11 ft gap and a building behind, then more of the paved ones, then samples and the 2,380 neighbour lots with no house on the map.

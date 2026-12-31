@@ -409,7 +409,7 @@ def test_its_screen_ends_as_every_lots_does() -> None:
             and isinstance(n.func, ast.Attribute | ast.Name)
         }
 
-    chunk = ast.parse(inspect.getsource(quadfit._work_chunk)).body[0]
+    chunk = ast.parse(inspect.getsource(quadfit._row_answers)).body[0]
     parts = {n.name: ast.unparse(n) for n in ast.walk(chunk) if isinstance(n, ast.FunctionDef)}
     asked = called(parts["last"]) - {"get"}
     assert asked >= {"_missed_held", "home_doors_checked"}

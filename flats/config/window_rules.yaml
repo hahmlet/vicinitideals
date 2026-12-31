@@ -51,16 +51,22 @@ corner_read:
 # "Street-facing facade"); Milwaukie, Hillsboro and Gresham print 45 for doors.
 # Places that print none are read the same way.
 facing_deg: 45
-# Street line that must face the wall, in all (ft): a shorter piece is a corner
-# cut or a survey jog, not a street the wall faces. Ours, no code prints it.
-facing_min_ft: 5
+# Street line that must face the wall, in all (ft): less is the tax map's own error. No code
+# prints a least length (Portland: "a lot line, or segment of a lot line, that abuts a
+# street", multnomah/portland/33.910/33.910.030.txt#L554), so the ground beside a short piece is
+# asked instead: one that lies on the lot next door is no street line, and any other is
+# (flats/ingest/short_lines.py, flats/config/short_lines.jsonl; FOLLOWUPS 650).
+facing_min_ft: 1
 # A wall whose rule counts GLASS and that has within this share of what it owes, over
 # or under, rests on the factory's estimate of the glass: the lot says so and can be
 # found by it (WINDOWS-NEAR). No colour comes from it.
 glass_estimate_within: 0.05
 # Lines in a street's bearing that no wall is measured to (the street_kind of the
 # lot table). A private drive, and a drive nobody has settled, count as a street:
-# the cautious answer.
+# the cautious answer. The ones flats/ingest/drive_off.py read off are let go by the words of
+# `lanes` below, as a lane of OpenStreetMap is (FOLLOWUPS 649): in Portland a drive on
+# numbered lots or a condominium's common ground (`ground`, `condominium`), and anywhere a
+# drive that can only be one home's (`from_lots`).
 not_a_street: [freeway, connector, limited, rail]
 
 # PRIVATE LANES ONLY OPENSTREETMAP SHOWS (FOLLOWUPS 610; flats/config/side_lanes.jsonl).
@@ -75,7 +81,8 @@ not_a_street: [freeway, connector, limited, rail]
 #   one_lot: other_land. The place's words reach a way to a single lot where it runs over
 #     somebody else's land, whatever from_lots says.
 #   ground: any | tract. `tract`: only one on ground of its own, or on no tax lot, not one
-#     across another lot's land by easement.
+#     across another lot's land by easement. In Portland the county's legal description at the
+#     way says which (flats/config/drive_off.jsonl); a way it does not settle counts.
 #   parking: the place's rule on where parking may stand reaches such a lane too: it is kept
 #     behind the building along it as along a street (flats/ingest/side_roads.py, FOLLOWUPS
 #     627). Named only where the rule's words say plainly "the street", with the zones it

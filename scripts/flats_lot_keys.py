@@ -16,10 +16,10 @@ and ``redrawn`` where the number stands and the ground changed by a foot or more
 It reads only, and changes no list.
 
 ``--s4 <s4_lots.parquet>``, once that file is rebuilt on the new copy, also names
-the second readings (``strip_lines.jsonl``, ``missed_streets.jsonl``) made from lot
-lines it no longer holds (state ``unused``). A strip's reading is then dropped with
-nothing said and the lot is screened one way only, which can be a false GREEN: make
-both files again before the scan.
+the second readings (``strip_lines.jsonl``, ``missed_streets.jsonl``,
+``lane_streets.jsonl``) made from lot lines it no longer holds (state ``unused``). A strip's reading is then dropped with
+nothing said and the lot is screened one way only, which can be a false GREEN; a lot beside
+a private lane is held YELLOW. Make the files again before the scan.
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def unused(edges: Mapping[str, object], root: Path = ROOT) -> list[dict[str, str
     from flats.ingest.strip_lines import lines_key
 
     out = []
-    for name in ("strip_lines.jsonl", "missed_streets.jsonl"):
+    for name in ("strip_lines.jsonl", "missed_streets.jsonl", "lane_streets.jsonl"):
         path = root / "flats" / "config" / name
         for line in path.read_text(encoding="utf-8").splitlines():
             got = json.loads(line) if line.strip() else {}

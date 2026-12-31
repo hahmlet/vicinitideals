@@ -155,7 +155,23 @@ def flagged(s: Any, kind: str = UNBUILT) -> Any:
             f"{DOUBTS[kind]}; GREEN on the map's lines alone -- "
             f"{ {STREET: RULING, FOOTPATH: PATH_RULING, STRIP: STRIP_RULING}.get(kind, KINDS_RULING)}"
         )
-    flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=source)
+    return _said(s, flag_plan.Flag(code, flag_plan.LOT, reason, source=source))
+
+
+def said(s: Any, doubt: str, ruling: str) -> Any:
+    """``s``, a YELLOW answer of a lot GREEN on the map's lines alone, saying what line they
+    miss: :func:`flagged` for a ``doubt`` that is none of :data:`DOUBTS`."""
+    from flats.score import flags as flag_plan
+
+    if s.signed.colour is not flag_plan.Colour.yellow:
+        return s
+    return _said(s, flag_plan.Flag(
+        MISSED_FLAG, flag_plan.LOT, MISSED_REASON, source=f"{doubt}; GREEN on the map's lines alone -- {ruling}"
+    ))
+
+
+def _said(s: Any, flag: Any) -> Any:
+    reason = flag.by
 
     def add(x: Any) -> Any:
         return dataclasses.replace(

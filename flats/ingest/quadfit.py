@@ -313,6 +313,7 @@ from flats.ingest import (
     known_plan,
     lane_in_line,
     lane_mouths,
+    lane_streets,
     last_looks,
     load_rows,
     low_wall,
@@ -2480,7 +2481,7 @@ def _only_drives(row: Mapping[str, Any]) -> bool:
     drive. False where it recorded no kinds."""
     raw = json.loads(row.get("edges_json") or "[]")
     kinds = _street_kinds(row) or []
-    street = [k for e, k in zip(raw, kinds) if e[4] == STREET_CLASS]
+    street = [k for e, k in zip(raw, kinds) if e[4] == STREET_CLASS and k != lane_streets.KIND]
     return len(kinds) == len(raw) and bool(street) and all(k in DRIVE_STREET_KINDS for k in street)
 
 
@@ -2600,7 +2601,7 @@ def lot_edges(
                 across_clear=bool(clear_line) and letter == STREET_CLASS,
                 street_rank=(
                     None if letter != STREET_CLASS
-                    else FOOT_RANK if kind == PATH_KIND
+                    else FOOT_RANK if kind in WALK_KINDS
                     else None if rank is None else int(rank)
                 ),
                 through_rank=(
@@ -2612,7 +2613,7 @@ def lot_edges(
                     if letter == STREET_CLASS
                     else None
                 ),
-                road_private=False if road is None else not bool(road[5]),
+                road_private=kind == lane_streets.KIND or (road is not None and not bool(road[5])),
                 road_names=None if road is None or road[6] is None else tuple(str(n) for n in road[6]),
                 street_name=names.get(dedication.key(x1, y1, x2, y2)) if letter == STREET_CLASS else None,
                 street_transit=(
@@ -2626,7 +2627,7 @@ def lot_edges(
                 public_road=letter == STREET_CLASS and kind == "street",
                 door_street=not (
                     letter == STREET_CLASS
-                    and kind in DRIVE_STREET_KINDS
+                    and (kind in DRIVE_STREET_KINDS or kind == lane_streets.KIND)
                     and (kind in DOUBTFUL_STREET_KINDS or not drives_face)
                 ),
             )
@@ -2638,7 +2639,7 @@ def lot_edges(
     # a lot without those lines as well and keeps the worse, so the doubt
     # still holds it out of GREEN (every such lot was yellow in run 134).
     if not any(
-        letter == STREET_CLASS and kind not in DRIVE_STREET_KINDS
+        letter == STREET_CLASS and kind not in DRIVE_STREET_KINDS and kind != lane_streets.KIND
         for (*_xy, letter), kind in zip(raw, kinds, strict=True)
     ):
         edges = [
@@ -3441,20 +3442,22 @@ DRIVE_STREET_KINDS: frozenset[str] = DOUBTFUL_STREET_KINDS | {"drive"}
 #: makes one (``ground_read.csv`` ``path``): a street for the yards where the
 #: code says so, and no way in for a car (:attr:`flats.geom.edges.Edge.foot`).
 PATH_KIND = missed_streets.FOOTPATH
+#: ... with a private lane's (:mod:`flats.ingest.lane_streets`): no right to drive in off it is known.
+WALK_KINDS = frozenset({PATH_KIND, lane_streets.KIND})
 
 
 def _car_lines(row: Mapping[str, Any]) -> Any:
-    """The row's ``edges_json`` with a footpath's lines read as ordinary lot
+    """The row's ``edges_json`` with a footpath's or a private lane's lines read as ordinary lot
     lines: what a driveway standard is asked of (rulings.yaml
     ``2026-12-28-footpath-is-nothing``)."""
     kinds = _street_kinds(row) or []
     raw = row.get("edges_json")
-    if PATH_KIND not in kinds:
+    if not WALK_KINDS & {k for k in kinds if isinstance(k, str)}:
         return raw
     edges = json.loads(raw or "[]")
     if len(edges) != len(kinds):
         return raw
-    return json.dumps([[*e[:4], "S", *e[5:]] if k == PATH_KIND else e for e, k in zip(edges, kinds)])
+    return json.dumps([[*e[:4], "S", *e[5:]] if k in WALK_KINDS else e for e, k in zip(edges, kinds)])
 
 
 def _street_kinds(row: Mapping[str, Any]) -> list[Any] | None:
@@ -6025,6 +6028,9 @@ def iter_rows(
         frame = frame.sample(n=sample, random_state=seed)
     if limit is not None:
         frame = frame.head(limit)
+    # A lot beside a private lane its place's code calls a street, a second time
+    # with the lane's lines a street's (FOLLOWUPS 644).
+    frame, laned = lane_streets.both(frame)
     # A street line behind another owner's strip is read both ways: not a street
     # line, and as s4 has it, the second row last (FOLLOWUPS 331).
     frame, opened = strip_lines.both(frame)
@@ -6050,7 +6056,7 @@ def iter_rows(
     # Every null -- NaN, NaT, pandas' NA -- leaves as None, so the readers
     # above see one shape of "no answer" whatever dtype the column arrived in.
     frame = frame.astype(object).where(frame.notna(), None)
-    yield from strip_lines.fold(frame.to_dict("records"), opened)
+    yield from lane_streets.fold(strip_lines.fold(frame.to_dict("records"), opened), laned)
 
 
 def _durham_apron_clearance_column(
@@ -11931,6 +11937,32 @@ def _strip_worse(first: Screened, second: Screened) -> Screened:
     if first.lot.strip_reading in missed_streets.DOUBTS and _shown_green(second):
         kept = missed_streets.flagged(kept, first.lot.strip_reading)
     return kept
+
+
+def _lane_worse(laned: Screened, plain: Screened) -> Screened:
+    """What a lot GREEN on ``plain``, its lines as they are, shows after the screen with a
+    private lane beside it a street (:mod:`flats.ingest.lane_streets`): ``laned`` where that is
+    GREEN or YELLOW, and ``plain``'s plan held YELLOW where it is RED. Any other lot
+    keeps ``plain``. s5o cut its envelope without the lane: a fit on it is a question."""
+    if not _shown_green(plain):
+        return plain
+    kept = laned if held_plan.rank(laned) else held_plan.held_over(plain, laned, lane_streets.DOUBT)
+    if not held_plan.rank(kept) or (laned.envelope is not None and laned.envelope.source == "quadfit"):
+        kept = kept if held_plan.rank(kept) else plain
+        kept = dataclasses.replace(
+            kept, screening=_street_unconfirmed(kept.screening), signed=_street_unconfirmed(kept.signed)
+        )
+    if _shown_green(kept):
+        return _tolerance_carried(kept, plain)
+    return missed_streets.said(kept, lane_streets.DOUBT, lane_streets.RULING)
+
+
+def _lane_unread(s: Screened) -> Screened:
+    """``s`` held out of GREEN beside such a lane where no row with it was made."""
+    if not _shown_green(s):
+        return s
+    held = dataclasses.replace(s, screening=_street_unconfirmed(s.screening), signed=_street_unconfirmed(s.signed))
+    return missed_streets.said(held, f"{lane_streets.DOUBT}, and the lot was not screened with it", lane_streets.RULING)
 
 
 def _missed_held(s: Screened, kind: str | None) -> Screened:
@@ -23603,145 +23635,179 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     windows = window_spot.reader(_WORKER.get("terrain"))
     for row in rows:
-        foundation_cap.forget()
-        repeats.next_lot()
-        lot = lot_from_row(row, _WORKER["rules"].layers, _WORKER["corridors"])
-        lot = with_steep(lot, _WORKER.get("terrain"))
-        if lot.second is not None:
-            lot.second.searches.work = lot.searches.work  # one lot's, however many ways it is read
-        run = functools.partial(
-            screen_lot,
-            rules=_WORKER["rules"],
-            policy=_WORKER["policy"],
-            relief=_WORKER["relief"],
-            step_deg=_WORKER["step_deg"],
-            roads=_WORKER.get("roads"),
-            terrain=_WORKER.get("terrain"),
-        )
-
-        def one_reading(run: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
-            # A plan a search moved is put beside the one found without it
-            # (FOLLOWUPS 371), then one held on its drawn doors is read once
-            # more (FOLLOWUPS 367).
-            settled = functools.partial(moved_plan.settled, screen=run)
-            return functools.partial(far_doors.screened, run=settled)
-
-        def read_with(run: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
-            # A lot behind another owner's strip is all of that twice, the strip
-            # closed and as street, the worse kept (FOLLOWUPS 331).
-            return functools.partial(strip_lines.screened, screen=one_reading(run), worse=_strip_worse)
-
-        strips = read_with(run)
-        # One whose missed street could not be read beside a second reading of
-        # its own is held as a marked one (FOLLOWUPS 520).
-        missed = row.get(missed_streets.MARK) or (None if lot.strip_reading else row.get(missed_streets.KIND))
-
-        def last(s: Screened) -> Screened:
-            # And one GREEN on a street the city's paving record does not hold
-            # (FOLLOWUPS 532), or on townhouses whose doors do not all face the
-            # street (FOLLOWUPS 519), or on a lot no line of which is measured:
-            # asked last, of the plan the row shows.
-            return home_doors_checked(lines_known_checked(
-                street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))
-            ))
-
-        def alone(s: Screened, design: Design) -> Screened:
-            # On the floor its own plan stands on (FOLLOWUPS 528).
-            (one,) = lower_floor.stood_as(s, lot, [design], strips)
-            return last(one)
-
-        def paved(lot: QuadfitLot, design: Design, roads: Any, run: Any = run) -> Screened:
-            # The truck on ``roads``, the plan it finds then measured from the
-            # roads as they are known (FOLLOWUPS 540).
-            (one,) = read_with(functools.partial(run, roads=roads))(lot, [design])
-            return last(_hose_again(one, _WORKER["roads"], policy=_WORKER["policy"], relief=_WORKER["relief"]))
-
-        def doors_met(s: Screened, design: Design) -> Screened:
-            # The answer, or one held on the doors of its drawn plan alone put
-            # where all of them face a street, and screened whole there.
-            def there(asked: Design) -> Screened:
-                (one,) = lower_floor.stood_as(s, known_plan._afresh(lot, Work()), [asked], strips)
-                return last(one)
-
-            # No line measured: no street to turn the building to.
-            lines = () if s.lot.edges is None else _door_streets(s.lot.edges)
-            streets = [(e.x1, e.y1, e.x2, e.y2) for e in lines]
-            return door_plans.tried(last(s), design, HOME_DOOR_FLAG, streets, townhouse_doors, TOWNHOUSE_HOMES, there)
-
-        def on_its_own(here: QuadfitLot, design: Design, work: Work | None = None) -> Screened:
-            # Every search but the past plan's, whose lot this is not.
-            (one,) = strips(known_plan._afresh(here, work or Work()), [design])
-            return last(one)
-
-        def first_pass(here: QuadfitLot, design: Design) -> Screened | None:
-            return next(iter(_screen_lot_plain(known_plan._afresh(here, Work()), [design], **run.keywords)), None)
-
-        def unstripped(marked: QuadfitLot, design: Design, rules: Any) -> Screened:
-            (one,) = read_with(functools.partial(run, rules=rules))(known_plan._afresh(marked, Work()), [design])
-            return last(one)
-
-        answers = []
-        # And a lot that reads worse than a past release's plan did is all of
-        # that once more where that plan stood (FOLLOWUPS 526).
-        known = functools.partial(
-            known_plan.screened, run=strips, plans=known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
-            every_street=hose_from_every_street,
-        )
-        if lot.strip_reading == missed_streets.FOOTPATH:
-            known = _known_by_reading(known, one_reading(run))
-        # One RED on its steps alone after all of that is read with its floor
-        # set lower into the slope (FOLLOWUPS 528).
-        def with_all(here: QuadfitLot, design: Design) -> Screened:
-            foundation_cap.forget()
-            with asked_once():
-                (one,) = lower_floor.screened(here, [design], known, _WORKER.get("terrain"))
-            foundation_cap.forget()
-            return doors_met(one, design)
-
-        with last_looks.held() as looks:
-            with asked_once():
-                screens = lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain"))
-                # Or, still RED, turned the other way round (FOLLOWUPS 369).
-                screens = turned_last.screened(lot, _WORKER["designs"], screens, known, _WORKER.get("terrain"))
-            for design, s in zip(_WORKER["designs"], screens, strict=True):
-                if lot.searches.spent and s.foundation is not None:
-                    # Cut short where it was (FOLLOWUPS 526): the row says so.
-                    s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
-                # And one RED beside a street only an old record calls gravel is read
-                # once more as if it were paved (FOLLOWUPS 540).
-                s = if_paved.settled(doors_met(s, design), lot, _WORKER.get("roads_if_paved"), paved)
-                # And one RED after its line moved off a neighbour's driveway is
-                # looked at once more on the lot the map draws (FOLLOWUPS 568).
-                s = moved_line.checked(s, lot, placed=STRIP_PLACED, again=on_its_own, drives=lambda f, p: _front_drives(f, f.lot, p))
-                # And one RED after everything is all of that once more with the
-                # looks kept back till now (FOLLOWUPS 585).
-                s = last_looks.settled(s, lot, design, looks, with_all)
-                # And one RED since its cars cannot turn, without the planted
-                # strip that takes the room (FOLLOWUPS 601).
-                s = strip_turns_checked(s, lot, design, rules=_WORKER["rules"], again=unstripped)
-                # And one RED still on what nobody has settled -- the side yard
-                # behind a sideways plan, a bend read as two streets, a private
-                # lane read two ways -- is read the other way (FOLLOWUPS 641).
-                s = red_reread.checked(
-                    s, lot, design, first=first_pass, again=on_its_own, silent_held=_side_yard_held,
-                )
-                # And one GREEN whose plan has too little window for its place is
-                # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).
-                looking = Work()
-
-                def there(asked: Design, end: bool, again: Any = functools.partial(on_its_own, work=looking)) -> Screened | None:
-                    return end_door.asked(lot, asked, again) if end else again(lot, asked)
-
-                s = window_spot.checked(
-                    s, design, window_spot.lines_of(row), windows, lambda one: row_for(hose_said(one)),
-                    there, lambda one: end_door_rule.read(one.rules, one.design).passes,
-                    doors=doors_allowed_at, spent=lambda work=looking: work.done >= WORK_MAX,
-                )
-                answers.append((s, row_for(hose_said(s))))
+        lines = window_spot.lines_of(row)
+        answers = _row_answers(row, windows, lines)
+        laned = row.get(lane_streets.LANED)
+        if laned and any(_shown_green(s) for s, _w, _a in answers):
+            # GREEN beside a private lane its place's code calls a street: all of it once
+            # more with the lane one, the worse kept (FOLLOWUPS 644). The windows are
+            # asked of the map's own lines, which count the lane themselves. The plan just
+            # found is offered it: another front, and the search lists other places first.
+            found = {s.design.key: known_plan.shown(written) for s, written, _a in answers if _shown_green(s)}
+            plans = known_plan.of_row(row) | {k: p for k, p in found.items() if p}
+            again = _row_answers({**laned, known_plan.KEY: json.dumps(plans)}, windows, lines)
+            answers = [_with_lane(a, b) for a, b in zip(answers, again, strict=True)]
+        elif row.get(lane_streets.UNREAD):
+            answers = [
+                (held, w if held is s else row_for(hose_said(held)), a) for s, w, a in answers for held in [_lane_unread(s)]
+            ]
         # A GREEN lot's townhouses, said to work part way, screened to the end
         # for the record alone, once every row of the lot is written (FOLLOWUPS 369).
-        out.extend(other_form_finished(s, written, again=functools.partial(alone, s)) for s, written in answers)
+        out.extend(other_form_finished(s, written, again=functools.partial(again, s)) for s, written, again in answers)
     return out
+
+
+#: One design's answer, the row written of it, and the whole screen of another design on its floor.
+_Answer = tuple[Screened, dict[str, Any], Callable[[Screened, Design], Screened]]
+
+
+def _with_lane(plain: _Answer, laned: _Answer) -> _Answer:
+    """:func:`_lane_worse` of one design's two answers, with what is written of the one kept."""
+    kept = _lane_worse(laned[0], plain[0])
+    if kept is plain[0]:
+        return plain
+    return kept, laned[1] if kept is laned[0] else row_for(hose_said(kept)), laned[2]
+
+
+def _row_answers(row: dict[str, Any], windows: Any, lines: Mapping[str, Any]) -> list[_Answer]:
+    """One row through the whole screen, for each design. ``lines``: the lot's street lines
+    as the windows are asked of them (:func:`flats.ingest.window_spot.lines_of`)."""
+    foundation_cap.forget()
+    repeats.next_lot()
+    lot = lot_from_row(row, _WORKER["rules"].layers, _WORKER["corridors"])
+    lot = with_steep(lot, _WORKER.get("terrain"))
+    if lot.second is not None:
+        lot.second.searches.work = lot.searches.work  # one lot's, however many ways it is read
+    run = functools.partial(
+        screen_lot,
+        rules=_WORKER["rules"],
+        policy=_WORKER["policy"],
+        relief=_WORKER["relief"],
+        step_deg=_WORKER["step_deg"],
+        roads=_WORKER.get("roads"),
+        terrain=_WORKER.get("terrain"),
+    )
+
+    def one_reading(run: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
+        # A plan a search moved is put beside the one found without it
+        # (FOLLOWUPS 371), then one held on its drawn doors is read once
+        # more (FOLLOWUPS 367).
+        settled = functools.partial(moved_plan.settled, screen=run)
+        return functools.partial(far_doors.screened, run=settled)
+
+    def read_with(run: Callable[..., list[Screened]]) -> Callable[..., list[Screened]]:
+        # A lot behind another owner's strip is all of that twice, the strip
+        # closed and as street, the worse kept (FOLLOWUPS 331).
+        return functools.partial(strip_lines.screened, screen=one_reading(run), worse=_strip_worse)
+
+    strips = read_with(run)
+    # One whose missed street could not be read beside a second reading of
+    # its own is held as a marked one (FOLLOWUPS 520).
+    missed = row.get(missed_streets.MARK) or (None if lot.strip_reading else row.get(missed_streets.KIND))
+
+    def last(s: Screened) -> Screened:
+        # And one GREEN on a street the city's paving record does not hold
+        # (FOLLOWUPS 532), or on townhouses whose doors do not all face the
+        # street (FOLLOWUPS 519), or on a lot no line of which is measured:
+        # asked last, of the plan the row shows.
+        return home_doors_checked(lines_known_checked(
+            street_paved.checked(_missed_held(s, missed), _WORKER.get("street_edges"))
+        ))
+
+    def alone(s: Screened, design: Design) -> Screened:
+        # On the floor its own plan stands on (FOLLOWUPS 528).
+        (one,) = lower_floor.stood_as(s, lot, [design], strips)
+        return last(one)
+
+    def paved(lot: QuadfitLot, design: Design, roads: Any, run: Any = run) -> Screened:
+        # The truck on ``roads``, the plan it finds then measured from the
+        # roads as they are known (FOLLOWUPS 540).
+        (one,) = read_with(functools.partial(run, roads=roads))(lot, [design])
+        return last(_hose_again(one, _WORKER["roads"], policy=_WORKER["policy"], relief=_WORKER["relief"]))
+
+    def doors_met(s: Screened, design: Design) -> Screened:
+        # The answer, or one held on the doors of its drawn plan alone put
+        # where all of them face a street, and screened whole there.
+        def there(asked: Design) -> Screened:
+            (one,) = lower_floor.stood_as(s, known_plan._afresh(lot, Work()), [asked], strips)
+            return last(one)
+
+        # No line measured: no street to turn the building to.
+        lines = () if s.lot.edges is None else _door_streets(s.lot.edges)
+        streets = [(e.x1, e.y1, e.x2, e.y2) for e in lines]
+        return door_plans.tried(last(s), design, HOME_DOOR_FLAG, streets, townhouse_doors, TOWNHOUSE_HOMES, there)
+
+    def on_its_own(here: QuadfitLot, design: Design, work: Work | None = None) -> Screened:
+        # Every search but the past plan's, whose lot this is not.
+        (one,) = strips(known_plan._afresh(here, work or Work()), [design])
+        return last(one)
+
+    def first_pass(here: QuadfitLot, design: Design) -> Screened | None:
+        return next(iter(_screen_lot_plain(known_plan._afresh(here, Work()), [design], **run.keywords)), None)
+
+    def unstripped(marked: QuadfitLot, design: Design, rules: Any) -> Screened:
+        (one,) = read_with(functools.partial(run, rules=rules))(known_plan._afresh(marked, Work()), [design])
+        return last(one)
+
+    answers = []
+    # And a lot that reads worse than a past release's plan did is all of
+    # that once more where that plan stood (FOLLOWUPS 526).
+    known = functools.partial(
+        known_plan.screened, run=strips, plans=known_plan.of_row(row), fronts=_fronts_on_offer, fronting=_front_taken,
+        every_street=hose_from_every_street,
+    )
+    if lot.strip_reading == missed_streets.FOOTPATH:
+        known = _known_by_reading(known, one_reading(run))
+    # One RED on its steps alone after all of that is read with its floor
+    # set lower into the slope (FOLLOWUPS 528).
+    def with_all(here: QuadfitLot, design: Design) -> Screened:
+        foundation_cap.forget()
+        with asked_once():
+            (one,) = lower_floor.screened(here, [design], known, _WORKER.get("terrain"))
+        foundation_cap.forget()
+        return doors_met(one, design)
+
+    with last_looks.held() as looks:
+        with asked_once():
+            screens = lower_floor.screened(lot, _WORKER["designs"], known, _WORKER.get("terrain"))
+            # Or, still RED, turned the other way round (FOLLOWUPS 369).
+            screens = turned_last.screened(lot, _WORKER["designs"], screens, known, _WORKER.get("terrain"))
+        for design, s in zip(_WORKER["designs"], screens, strict=True):
+            if lot.searches.spent and s.foundation is not None:
+                # Cut short where it was (FOLLOWUPS 526): the row says so.
+                s = dataclasses.replace(s, foundation={**s.foundation, "searches_spent": True})
+            # And one RED beside a street only an old record calls gravel is read
+            # once more as if it were paved (FOLLOWUPS 540).
+            s = if_paved.settled(doors_met(s, design), lot, _WORKER.get("roads_if_paved"), paved)
+            # And one RED after its line moved off a neighbour's driveway is
+            # looked at once more on the lot the map draws (FOLLOWUPS 568).
+            s = moved_line.checked(s, lot, placed=STRIP_PLACED, again=on_its_own, drives=lambda f, p: _front_drives(f, f.lot, p))
+            # And one RED after everything is all of that once more with the
+            # looks kept back till now (FOLLOWUPS 585).
+            s = last_looks.settled(s, lot, design, looks, with_all)
+            # And one RED since its cars cannot turn, without the planted
+            # strip that takes the room (FOLLOWUPS 601).
+            s = strip_turns_checked(s, lot, design, rules=_WORKER["rules"], again=unstripped)
+            # And one RED still on what nobody has settled -- the side yard
+            # behind a sideways plan, a bend read as two streets, a private
+            # lane read two ways -- is read the other way (FOLLOWUPS 641).
+            s = red_reread.checked(
+                s, lot, design, first=first_pass, again=on_its_own, silent_held=_side_yard_held,
+            )
+            # And one GREEN whose plan has too little window for its place is
+            # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).
+            looking = Work()
+
+            def there(asked: Design, end: bool, again: Any = functools.partial(on_its_own, work=looking)) -> Screened | None:
+                return end_door.asked(lot, asked, again) if end else again(lot, asked)
+
+            s = window_spot.checked(
+                s, design, lines, windows, lambda one: row_for(hose_said(one)),
+                there, lambda one: end_door_rule.read(one.rules, one.design).passes,
+                doors=doors_allowed_at, spent=lambda work=looking: work.done >= WORK_MAX,
+            )
+            answers.append((s, row_for(hose_said(s)), alone))
+    return answers
 
 
 #: Best colour a lot's designs reached, for the one-line-per-lot view.
@@ -24176,6 +24242,8 @@ def run(
     inputs_held.refuse_short_dem(dem, ((str(r["TLID"]), r.get("lot_wkb") or r.get("wkb")) for r in rows), log)
     # The other reading of a lot behind another owner's strip, a row of its own
     # while the rows are measured off their lines (FOLLOWUPS 331).
+    laned = lane_streets.unfold(rows)
+    log(f"bridge: {laned:,} lots beside a private lane their code calls a street, screened with it too where GREEN")
     opened = strip_lines.unfold(rows)
     log(f"bridge: {opened:,} lots behind another owner's strip read both ways")
     classed = with_local_street(rows, sources, log)
@@ -24268,7 +24336,7 @@ def run(
     # The street maps and the fabric are read for the last time above.
     forget_maps()
     driveway_spacing.forget_lots()
-    strip_lines.fold(rows, opened)
+    lane_streets.fold(strip_lines.fold(rows, opened), laned)
     if second:
         from flats.ingest import second_building
 

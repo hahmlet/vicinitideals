@@ -240,3 +240,56 @@ def test_only_the_countys_run_of_numbers_with_its_ground_and_a_unit_is_a_condomi
     names = ["1S2E12BC  -70000", "1S2E12BC  -70001", "1S2E12BC  -80000", "1S2E12BC  -90001", "1S2E12BC  -00100", "11E25AA70000"]
     why = [s.COMMON_GROUND, s.UNIT, s.COMMON_GROUND, s.UNIT, None, s.COMMON_GROUND]
     assert s.condominiums(names, why) == {"1S2E12BC  -70000": "1S2E12BC  -70000", "1S2E12BC  -70001": "1S2E12BC  -70000"}
+
+
+# --- the tax map's own access strips (FOLLOWUPS 644) --------------------------------------------
+
+#: Two flag lots whose 12 ft strips run side by side up our east line.
+FLAG_A = box(100, 0, 112, 200).union(box(0, 200, 112, 320))
+FLAG_B = box(112, 0, 124, 200).union(box(112, 200, 220, 320))
+
+
+def _strips(*rows, edges=SIDES, side=1, own="OWN"):
+    rows = [(own, OWN, True), *rows]
+    lots = s.Lots([r[0] for r in rows], [r[1] for r in rows], [r[2] for r in rows], {r[0] for r in rows if r[0] != "BACK"} - {"LEFT", "RIGHT"})
+    return s.strips([edges[side]], lots.named[own], s.turn_of(edges), lots, {})
+
+
+def test_two_built_flag_lots_strips_side_by_side_are_a_lane_the_street_map_misses():
+    got = _strips(("A", FLAG_A, True), ("B", FLAG_B, True))
+    assert (got["lots"], got["on"], got["osm"], got["of"]) == (2, s.LOT, s.STRIP + "A", ["A", "B"])
+    assert got["lines"] == [[100, 0, 100, 120]]
+    # Only the side they lie along: not the west line, nor the rear line their houses stand behind.
+    assert _strips(("A", FLAG_A, True), ("B", FLAG_B, True), side=3) is None
+
+
+@pytest.mark.parametrize("rows", [
+    [("A", FLAG_A, True), ("B", FLAG_B, False)],  # 16025 Hunter Ave: one strip runs to empty land.
+    [("A", FLAG_A, True)],  # A strip to one home is a drive.
+    [("A", FLAG_A, True), ("B", box(112, 0, 220, 320), True)],  # Next to it a plain lot, not a strip.
+    [("GAP", box(100, 0, 125, 120), True), ("A", FLAG_A.difference(box(100, 0, 125, 120)), True)],
+])
+def test_a_strip_to_one_home_or_to_empty_land_is_no_lane(rows):
+    assert _strips(*rows) is None
+
+
+def test_a_thin_tract_to_two_homes_with_no_street_of_their_own_is_a_lane():
+    tract = ("TRACT", box(100, 0, 115, 300), False)
+    homes = [("LEFT", box(0, 125, 100, 300), True), ("RIGHT", box(115, 125, 220, 300), True)]
+    got = _strips(tract, *homes)
+    assert (got["lots"], got["on"], got["of"]) == (2, s.TRACT, ["LEFT", "RIGHT"])
+    assert _strips(tract, homes[0]) is None
+    assert _strips(tract, homes[0], (homes[1][0], homes[1][1], False)) is None
+
+
+def test_the_lots_own_strip_is_no_street_beside_it():
+    own = box(88, 0, 100, 200).union(box(0, 200, 100, 320))
+    edges = [[88, 0, 100, 0, "F"], [100, 0, 100, 320, "S"], [100, 320, 0, 320, "R"], [0, 320, 0, 200, "S"], [0, 200, 88, 200, "S"], [88, 200, 88, 0, "S"]]
+    rows = [("OWN", own, True), ("A", box(100, 0, 112, 330).union(box(100, 330, 200, 450)), True), ("B", box(76, 0, 88, 190).union(box(0, 100, 76, 190)), True)]
+    lots = s.Lots([r[0] for r in rows], [r[1] for r in rows], [r[2] for r in rows], {"OWN", "A", "B"})
+    assert s.strips([edges[5]], 0, s.turn_of(edges), lots, {}) is None
+
+
+def test_the_central_point_strips_are_in_the_file():
+    for tlid, first in (("32E07BB00400", "32E07BB00300"), ("32E07AC11400", "32E07AC11401")):
+        assert s.STRIP + first in {x["osm"] for x in s.load()[tlid]}

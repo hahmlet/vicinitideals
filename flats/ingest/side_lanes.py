@@ -5,12 +5,14 @@ does not hold is no street line there, so the wall facing it was never asked for
 windows: 15765 SE Ruby Dr (21E11DA03600) has a paved road for five homes along one
 side, and its place calls that a street.
 
-:data:`PATH` holds, one lot a line, each lot line that such a lane runs beside, and
+:data:`PATH` holds, one lot a line, for every place whose own code calls a private way a
+street (:mod:`flats.ingest.lane_streets`), each lot line that such a lane runs beside, and
 how many lots the lane serves. :mod:`flats.ingest.window_check` judges the lot with the
 line a street line and without it, and keeps the worse, where the lot's place calls a
 lane for that many lots a street (``lanes`` in ``window_rules.yaml``). :mod:`flats.ingest.side_roads`
 keeps the parking behind the building along it, where the place's parking rule reaches such a
-street. Nothing else reads it: the yards and the front line are read off the lot table alone.
+street. :mod:`flats.ingest.lane_streets` screens a GREEN lot again with the line a street's, for
+its yards, its front and rear lines and its drive (FOLLOWUPS 644).
 
 **What is beside a line** (:func:`beside`). The lane runs along it, within
 :data:`REACH_FT`, for :data:`ALONG_FT` of it or :data:`SHARE` of a short one, and the
@@ -34,6 +36,15 @@ county record has it). Common ground is no tract: no land division made it. A ro
 number only where :func:`common_drive` finds the whole drive on that ground and nobody else
 on it. What a place makes of it is ``condominium`` in ``window_rules.yaml``.
 
+**Access strips on the tax map** (:func:`strips`, FOLLOWUPS 644). Where the map draws no lane that
+counts, the strips two or more houses behind reach the street by, side by side along the line,
+are one (19231 Central Point Rd, 32E07BB00400), and so is a strip parcel of nobody's house that
+two or more such houses lie on. A strip to an empty lot serves nobody (16025 Hunter Ave). Their
+``osm`` is ``strip:`` and the first of the lots served, ``of`` all of them.
+
+**Counts read on a photo** (``counted`` in ``lane_streets.yaml``) replace the map's own for the
+lots they name (:func:`load`).
+
     python -m flats.ingest.side_lanes --s4 s4_lots.parquet --s1 s1_lots.parquet \\
         --osm osm_roads.geojson --streets s1_streets.parquet
 """
@@ -52,6 +63,7 @@ from pathlib import Path
 from typing import Any
 
 PATH = Path(__file__).resolve().parents[1] / "config" / "side_lanes.jsonl"
+STREETS = PATH.with_name("lane_streets.yaml")
 
 #: How far off a lot line a lane's middle may run and still be beside it, ft.
 REACH_FT = 30.0
@@ -83,6 +95,13 @@ STREET_EDGE_FT = 60.0
 #: Multnomah County numbers a condominium's records in one run of ten thousand: the common
 #: ground ``...-70000``, its units ``...-70001`` on.
 CONDO_RE = re.compile(r"^(\d.*-[4-9])\d{4}$")
+#: A flag lot's strip to the street is the part of it no wider than twice this, ft (its body
+#: grown back a little further, so the corners go with it), of at least so many sq ft.
+POLE_HALF_FT, POLE_BACK_FT, POLE_SQFT = 13.0, 13.8, 800.0
+#: Two such strips lie side by side along a line within this far of it, ft.
+POLES_FT = 14.0
+#: What the ``osm`` of a strip begins with.
+STRIP = "strip:"
 #: The two readings of a condominium record (:mod:`flats.normalize.condo`).
 COMMON_GROUND, UNIT = "SUSPECT_CONDO_COMMON_AREA", "CONDO_AIR_PARCEL"
 #: The classes of the map that are lanes; any other road of it is a street a lane
@@ -112,6 +131,11 @@ def is_road(row: Mapping[str, Any]) -> bool:
     """Whether a lane of the file has a name of its own, or is drawn as a road: more
     than one house's drive, however many lots are counted along it."""
     return bool(row.get("name")) or row.get("class", LANE) != LANE
+
+
+def turn_of(edges: Sequence[Sequence[Any]]) -> float:
+    """Which hand of its lines a lot's outside is on."""
+    return 1.0 if sum(e[0] * e[3] - e[2] * e[1] for e in edges) > 0 else -1.0
 
 
 def _outward(a: Sequence[float], turn: float) -> tuple[float, float]:
@@ -348,6 +372,57 @@ def common_drive(
     return ground if line.difference(common).difference(mouths).length <= END_FT else None
 
 
+def _pole(lots: Lots, i: int, held: dict[int, Any]) -> Any:
+    """The narrow part of lot ``i``: a flag lot's strip to its street."""
+    import shapely
+
+    if i not in held:
+        lot = lots.polys[i].buffer(0)
+        held[i] = shapely.make_valid(lot.difference(lot.buffer(-POLE_HALF_FT).buffer(POLE_BACK_FT)))
+    return held[i]
+
+
+def strips(side: Sequence[Sequence[Any]], own: int | None, turn: float, lots: Lots, held: dict[int, Any]) -> dict[str, Any] | None:
+    """The access strips of the tax map beside one side of a lot, as :func:`beside` gives a
+    lane (see the module), or None. ``held`` keeps the narrow parts already cut."""
+    from shapely.geometry import LineString
+
+    line = LineString([side[0][:2], *(a[2:4] for a in side)])
+    if line.length < ALONG_FT:
+        return None
+    ox, oy = _outward(side[len(side) // 2], turn)
+    out = LineString([(x + ox * 2, y + oy * 2) for x, y in line.coords])
+    near = [i for i in lots.near(out, POLES_FT) if i != own]
+    flags = [i for i in near if lots.built[i] and lots.fronts[i] and _pole(lots, i, held).area > POLE_SQFT]
+    thin = [i for i in near if not lots.built[i] and lots.polys[i].area / lots.polys[i].length <= EMPTY_FT]
+    if len(flags) < 2 and not thin:
+        return None
+    if own is not None and _pole(lots, own, held).buffer(1.0).intersection(line).length > line.length / 2:
+        return None  # The lot's own strip.
+    poles = {i for i in flags if line.intersection(_pole(lots, i, held).buffer(POLES_FT)).length >= ALONG_FT}
+    # One of them lies on the line itself: a strip with a lot between is not this lot's.
+    if not any(out.intersection(_pole(lots, i, held)).length >= ALONG_FT / 2 for i in poles):
+        poles = set()
+    on = LOT
+    for i in thin:
+        lot = lots.polys[i]
+        if out.intersection(lot).length < ALONG_FT / 2 or line.intersection(_pole(lots, i, held).buffer(POLES_FT)).length < ALONG_FT:
+            continue
+        homes = {
+            k for k in lots.near(lot, 1.0)
+            if k not in (i, own) and lots.built[k] and not lots.fronts[k] and lots.polys[k].buffer(1.0).intersection(lot.exterior if lot.geom_type == "Polygon" else lot.boundary).length > INTO_FT
+        }
+        if len(homes) > 1:
+            poles, on = poles | homes, TRACT
+    if len(poles) < 2:
+        return None
+    of = sorted(lots.names[i] for i in poles)
+    return {
+        "lines": [[round(float(v), 1) for v in a[:4]] for a in side], "lots": len(of), "on": on, "own": False,
+        "osm": STRIP + of[0], "name": "", "class": LANE, "of": of,
+    }
+
+
 def sides(edges: Sequence[Sequence[Any]]) -> list[list[Sequence[Any]]]:
     """A lot's ordinary lines, one bent a little at each of several points held as one."""
     def way(e: Sequence[Any]) -> float:
@@ -383,7 +458,7 @@ def beside(
     condominium's drive whatever ground they stand on."""
     from shapely.geometry import LineString, Point
 
-    turn = 1.0 if sum(e[0] * e[3] - e[2] * e[1] for e in edges) > 0 else -1.0
+    turn = turn_of(edges)
     near_ways = list(near_ways)
     got = []
     for side in sides(edges) if near_ways else ():
@@ -447,8 +522,24 @@ def beside(
 
 
 @lru_cache(maxsize=2)
+def counted(path: Path = STREETS) -> Mapping[tuple[str, str], int]:
+    """(TLID, way) -> how many lots that way serves there, read on an aerial photo."""
+    import yaml
+
+    out: dict[tuple[str, str], int] = {}
+    for row in yaml.safe_load(path.read_text(encoding="utf-8"))["counted"]:
+        key = (str(row["tlid"]).rstrip(), str(row["osm"]))
+        if key in out or not row["saw"] or int(row["lots"]) < 1:
+            raise ValueError(f"{path}: {key} is read twice, serves nobody or does not say what was seen")
+        out[key] = int(row["lots"])
+    return out
+
+
+@lru_cache(maxsize=2)
 def load(path: Path = PATH) -> Mapping[str, list[dict[str, Any]]]:
-    """TLID (no trailing spaces) -> its lines with a lane beside them."""
+    """TLID (no trailing spaces) -> its lines with a lane beside them, each with the count
+    read on a photo where there is one (:func:`counted`)."""
+    read = counted()
     out: dict[str, list[dict[str, Any]]] = {}
     with path.open(encoding="utf-8") as fh:
         for text in fh:
@@ -457,7 +548,9 @@ def load(path: Path = PATH) -> Mapping[str, list[dict[str, Any]]]:
                 raise ValueError(f"{path}: {row['tlid']} is read twice")
             if bad := [x for x in row["lanes"] if x["on"] not in (TRACT, LOT) or x["lots"] < 1 or not x["lines"]]:
                 raise ValueError(f"{path}: {row['tlid']}: {bad[0]} is no lane this can read")
-            out[row["tlid"]] = row["lanes"]
+            out[row["tlid"]] = [
+                {**x, "lots": read[key]} if (key := (row["tlid"], str(x.get("osm", "")))) in read else x for x in row["lanes"]
+            ]
     return out
 
 
@@ -522,6 +615,7 @@ def build(
     net = Lanes([w["points"] for w in ways], comes_out)
     tree = shapely.STRtree(net.shapes)
     named = {i for i, w in enumerate(ways) if is_road(w)}
+    held: dict[int, Any] = {}
     out = []
     for tlid, place, raw in zip(s4["TLID"], s4["jurisdiction"], s4["edges_json"], strict=True):
         count = places.get(place)
@@ -537,6 +631,14 @@ def build(
             row = {**r, "osm": way["osm"], "name": way["name"], "class": way["class"]}
             if count.ground != TRACT or r["on"] == TRACT or is_road(row):
                 rows.append(row)
+        taken = {tuple(map(tuple, x["lines"])) for x in rows if count.counts(x)}
+        for side in sides(edges):
+            lines = {tuple(round(float(v), 1) for v in a[:4]) for a in side}
+            if any(lines & set(t) for t in taken):
+                continue
+            row = strips(side, lots.named.get(name), turn_of(edges), lots, held)
+            if row is not None and (count.ground != TRACT or row["on"] == TRACT):
+                rows.append(row)
         if rows:
             out.append({"tlid": name, "lanes": rows})
     return sorted(out, key=lambda r: r["tlid"])
@@ -546,8 +648,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     import pyarrow.parquet as pq
     import shapely
 
+    from flats.ingest import lane_streets
     from flats.ingest.normalize import NOT_A_TAXLOT_RE
-    from flats.ingest.window_check import load_rules
 
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n", 1)[0])
     ap.add_argument("--s4", type=Path, required=True, help="the lot table the scans stand on")
@@ -556,8 +658,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--osm", type=Path, required=True, help="OpenStreetMap's roads, one GeoJSON feature a line, EPSG:2913")
     ap.add_argument("--out", type=Path, default=PATH)
     args = ap.parse_args(argv)
-    rules = load_rules()
-    places = {jurisdiction(layer): lane for layer, lane in rules.lanes.items() if lane.from_lots}
+    places = {jurisdiction(layer): lane for layer, lane in lane_streets.listed().items()}
     s4 = pq.read_table(args.s4, columns=["TLID", "jurisdiction", "edges_json", "street_kind_json"]).to_pandas()
     fronts = set()
     for tlid, raw, kinds in zip(s4["TLID"], s4["edges_json"], s4["street_kind_json"], strict=True):

@@ -187,6 +187,30 @@ def _spots(plan: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     return [plan, {**plan, "building": plan["asked"]}] if plan.get("asked") else [plan]
 
 
+def _looks(plan: Mapping[str, Any]) -> Iterable[tuple[Mapping[str, Any], float]]:
+    """Where ``plan`` is asked for, and within how many feet. One told ``either_way``
+    (:func:`shown`) is asked for both ways round on each: which way round a building stands is
+    told from the lot's front, and the row asked may have another."""
+    if not plan.get("either_way"):
+        return itertools.product(_spots(plan), NEAR_FT)
+    ways = [Orientation(plan["way"]), *(o for o in Orientation if o is not Orientation(plan["way"]))]
+    return [({**plan, "way": way.value}, near) for near in NEAR_FT for way in ways]
+
+
+def shown(row: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The plan a written row shows, as a plan to ask another row of its lot for (the lot
+    with a private lane a street: :mod:`flats.ingest.lane_streets`); None where it draws none."""
+    drawing = json.loads(row.get("drawing") or "null") or {}
+    if not (drawing.get("building") and drawing.get("fits") and row.get("fit_orientation") and row.get("colour") in RANK):
+        return None
+    front = row.get("front_deg")
+    return {
+        "colour": str(row["colour"]), "way": row["fit_orientation"], "front_deg": None if front is None else float(front),
+        "building": drawing["building"], "room": _room_of(json.loads(row.get("foundation_cap") or "{}")),
+        "release": "this screen", "asked": None, "held": False, "either_way": True,
+    }
+
+
 def _on_hose(s: Any) -> bool:
     """Whether the hose is among what ``s`` is RED on."""
     return any(b.check == HOSE for x in (s.screening, s.signed) for b in x.binds)
@@ -242,15 +266,15 @@ def screened(
     out, reached = [], every_street(lot)
     for design, s in zip(designs, run(lot, designs), strict=True):
         plan, first, work = plans.get(design.key), s, Work()
-        for spot, near in itertools.product(_spots(plan), NEAR_FT) if plan is not None else ():
+        for spot, near in _looks(plan) if plan is not None else ():
             if held_plan.rank(s) >= RANK.get(plan["colour"], 0):
                 break
             front = _front(plan, first, lambda one: fronts(lot, one))
             named = contextlib.nullcontext() if front is None else fronting(front)
-            with only_orientation(Orientation(plan["way"])), named:
-                (other,) = run(_afresh(lot, work, plan["way"], front), [_asked(design, spot, near)])
+            with only_orientation(Orientation(spot["way"])), named:
+                (other,) = run(_afresh(lot, work, spot["way"], front), [_asked(design, spot, near)])
                 if reached is not None and not held_plan.rank(s) and not held_plan.rank(other) and _on_hose(other):
-                    (there,) = run(_afresh(reached, work, plan["way"], front, HOSE), [_asked(design, spot, near)])
+                    (there,) = run(_afresh(reached, work, spot["way"], front, HOSE), [_asked(design, spot, near)])
                     other = held_plan.held_over(there, other, DOUBT)
             if held_plan.rank(other) > held_plan.rank(s):
                 s = _noted(other, spot, near, first)
