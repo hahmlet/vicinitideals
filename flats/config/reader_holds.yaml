@@ -871,3 +871,4 @@ lots:
   "1N1W01DC  -06300": {item: 545, why: "Our drive is drawn onto an alley that is full of trees and was never opened. A paved piece of it reaches only the rear corner of this lot, about 70 feet away, and a plan that enters there was not tried"}
   "1S2E11AC  -01400": {item: 637, why: "A utility pole stands where the building is drawn. The hold can come off when a plan clear of the pole is drawn"}
   "22E21DC02400": {item: 646, why: "The parking court and the drive stand on a recorded easement that others may use to get in and out. What the easement forbids must be read, or the parking moved, first"}
+  "1S109AD02500": {item: 632, why: "This lot is one part of an apartment complex, and one of its buildings stands about 10 feet over the line onto the lot next door, so it cannot be cleared or sold alone"}
