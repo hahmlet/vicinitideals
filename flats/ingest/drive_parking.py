@@ -11,6 +11,7 @@ taken. A plan is kept only as drawn: fitting, its whole paving on the lot.
 from __future__ import annotations
 
 import dataclasses
+import math
 from typing import Any, Callable, Sequence
 
 from flats.fit import drive_court
@@ -22,6 +23,11 @@ FLAG = "PARKING-ALONG-DRIVE"
 KEY = "court_kind"
 #: Paving off the lot this small is the line's own error, as the fit's half foot.
 OFF_FT = 0.5
+#: A side line shorter than this says nothing about the way the lot runs.
+SIDE_FT = 20.0
+#: No lot narrower than this on average is tried: the building's end and the
+#: narrowest strip any of these asks, with some to spare for a bent lot.
+NARROWEST_FT = 25.0 + 32.0
 
 _RANK = {flag_plan.Colour.green: 2, flag_plan.Colour.yellow: 1}
 
@@ -40,7 +46,20 @@ def asks(lot: Any, s: Any) -> bool:
         and any(b.check in ("fit_ft", "fit_across_ft") for b in s.signed.binds)
         and not lot.facts.corner
         and not lot.facts.landlocked
+        and (lot.facts.lot_width_ft or math.inf) >= NARROWEST_FT
     )
+
+
+def square_deg(edges: Any, design: Any) -> tuple[float, ...]:
+    """The bearings square to the lot's side lines, longest first, for a plan
+    of these: its strip runs the whole depth, so a lot leaning off its street
+    holds it square to its sides or not at all."""
+    from flats.geom.edges import EdgeClass
+
+    if edges is None or design.parking.drive_court is None:
+        return ()
+    sides = sorted((e for e in edges.of_class(EdgeClass.side) if e.length_ft >= SIDE_FT), key=lambda e: -e.length_ft)
+    return tuple(dict.fromkeys((e.bearing_deg + 90.0) % 180.0 for e in sides))
 
 
 def stands(s: Any) -> bool:

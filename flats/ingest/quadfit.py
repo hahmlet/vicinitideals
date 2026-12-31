@@ -68,7 +68,7 @@ import json
 import math
 import os
 import sys
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -8505,11 +8505,13 @@ def _screen_aisle(
 
 def _near_miss(s: Screened) -> bool:
     """Whether the fit is all that fails ``s``, by no more than
-    :data:`flats.fit.finer.WITHIN_FT`."""
+    :data:`flats.fit.finer.WITHIN_FT`; by any amount for the cars along or at
+    the end of the drive (FOLLOWUPS 660), whose strip runs the lot's whole
+    depth: a side line a hair off the grid's own costs it a whole column of
+    cells, which reads as no depth at all."""
     failing = [c for c in s.signed.checks if c.verdict is CheckVerdict.fails]
-    return bool(failing) and all(
-        c.check in _FIT_CHECKS and c.shortfall <= finer.WITHIN_FT for c in failing
-    )
+    within = math.inf if s.design.parking.drive_court is not None else finer.WITHIN_FT
+    return bool(failing) and all(c.check in _FIT_CHECKS and c.shortfall <= within for c in failing)
 
 
 def _aisle_on(
@@ -8547,7 +8549,11 @@ def _aisle_on(
         streets = here.edges
     if endwise and env.side_ground is not None:
         env = dataclasses.replace(env, ground=env.side_ground)
-    key = (*_search_key(env), res)
+    # The strip along or behind the drive runs the lot's whole depth, so it is
+    # looked for square to the side lines too (FOLLOWUPS 660).
+    square = tuple(map(normalize, drive_parking.square_deg(here.edges, design)))
+    angles = tuple(sorted({*angles, *square})) if square else angles
+    key = (*_search_key(env), res, square)
     if key not in fitters:
         fitters[key] = here.searches.fitter(
             env.geom, angles, env.ground, res=res, building_off=clear_of_utility.building_off(here)
@@ -8618,9 +8624,12 @@ def _aisle_on(
             corner=facts.corner,
             frontage_ft=facts.cap_frontage_ft,
             street_deg=_access_deg(here, front),
+            square_deg=square,
             lot_width_ft=facts.lot_width_ft,
         )
-        if fit.beside and not beside_reaches_street(here, design, got, fit, fitter, env):
+        if fit.beside and fit.width_short_ft is None and not beside_reaches_street(
+            here, design, got, fit, fitter, env
+        ):
             # The court beside the building has its aisle in from the street;
             # where the only room for it stands back from the street (the wide
             # back of an L-shaped lot, behind a flag pole) no drive reaches it,
@@ -13946,10 +13955,12 @@ def _screen_lot_whole_once(
     # on its court, and kept only where it does better (FOLLOWUPS 4(a)).
     kinds: list[str] = []
     seen: set[str] = set()
+    near: set[str] = set()
     log = _ALLEY_TAKEN.set(kinds)
     side = _SIDE_COURT_SHORT.set(seen)
     try:
-        rect = once()
+        with screen_mod.beside_near_seen(near):
+            rect = once()
     finally:
         _SIDE_COURT_SHORT.reset(side)
         _ALLEY_TAKEN.reset(log)
@@ -13982,7 +13993,59 @@ def _screen_lot_whole_once(
             roads=roads, terrain=terrain,
         ))
 
-    return parallel_court_checked(designs, rect, got, again=parallel)
+    got = parallel_court_checked(designs, rect, got, again=parallel)
+    return beside_near_checked(designs, got, near, again=answered)
+
+
+def beside_near_checked(
+    designs: Sequence[Design],
+    got: list[Screened],
+    near: Collection[str],
+    *,
+    again: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """``got`` with each plan that is not GREEN, and whose court beside the
+    building came within :data:`flats.fit.finer.WITHIN_FT` of clearing at or
+    near the street's bearing (``near``,
+    :func:`flats.score.screen.beside_near_seen`), screened once more on that
+    court (:func:`flats.score.screen.beside_near_pass`, FOLLOWUPS 659).
+
+    The search before it takes the court beside only where it clears on the
+    half-foot grid at the street's own bearings, and reports the row's miss
+    otherwise. So a court beside an inch short was a 58 ft miss: never
+    measured on the finer grid, never inside the half-foot tolerance. The
+    pass is the whole screen again, every check any plan answers, and
+    :func:`beside_near_kept` keeps it only where it is better."""
+    todo = [
+        d for d, s in zip(designs, got)
+        if d.id in near and s.signed.colour is not flag_plan.Colour.green
+    ]
+    if not todo:
+        return got
+    with screen_mod.beside_near_pass():
+        found = {s.design.id: s for s in again(todo)}
+    return [beside_near_kept(s, found.get(d.id)) for d, s in zip(designs, got)]
+
+
+def beside_near_kept(got: Screened, beside: Screened | None) -> Screened:
+    """``got``, or the court beside the pass found where that is strictly
+    better: it stands on a court beside the building the plan DRAWS, and
+    colours the lot better signed and no worse unsigned -- so the pass only
+    ever moves a lot toward GREEN, and never on a plan nobody placed
+    (:func:`l_court_kept`'s rule). GREEN takes a plan drawn whole, at most the
+    fit's tolerance short; a near miss (under a foot, YELLOW: rulings.yaml
+    ``2026-10-02-near-miss-one-foot-red``) is drawn in the room there is, as
+    the row's is."""
+    if beside is None or beside.fit is None or not beside.fit.beside:
+        return got
+    drawing = beside.drawing or {}
+    if not drawing.get("court"):
+        return got
+    if not drawing.get("fits") and flag_plan.Colour.green in (beside.signed.colour, beside.screening.colour):
+        return got
+    if _l_colour(beside.signed) >= _l_colour(got.signed) or _l_colour(beside.screening) > _l_colour(got.screening):
+        return got
+    return beside
 
 
 ROW_WIDTH_RANGE = "MEASURE-ROW-WIDTH-RANGE"

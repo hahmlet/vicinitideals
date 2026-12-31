@@ -61,10 +61,11 @@ import dataclasses
 import enum
 import math
 from dataclasses import dataclass, field as _dc_field
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any, Callable, Iterator, Mapping, Sequence
 
 from flats.designs.model import Design, Orientation, ParkingConfig, Plat
 from flats.fit.frontage import STEP_FT as LOOK_FT
+from flats.fit import finer
 from flats.fit.rectangle import Fit, Fitter
 from flats.fit import drive_grade as dg
 from flats.fit.slope import FT_PER_M, ONE_M, STATE_1M
@@ -4761,6 +4762,63 @@ def l_court_pass(
 def l_court_live() -> bool:
     """Whether :func:`fit_for` tries the L court here."""
     return L_COURT and _L_PASS.get()
+
+
+#: THE COURT BESIDE, A HAIR SHORT OR A LITTLE TURNED (FOLLOWUPS 659). Outside
+#: a pass :func:`fit_for` takes the court beside the building only where it
+#: clears on the half-foot grid at the street's own bearings, and a lot it
+#: does not clear is read on the row behind the building: a lot whose court
+#: beside misses by an inch is reported as the row's miss of 58 ft, so nothing
+#: measures it finer and no tolerance reaches it; and a lot whose side lines
+#: lean two degrees off its street has no room at the street's bearing. Inside
+#: :func:`beside_near_pass` the court beside is searched at the angles near
+#: the street's too, and its nearest miss is the lot's answer. The bridge runs
+#: the pass last, whole, and keeps it only where it is better
+#: (:func:`flats.ingest.quadfit.beside_near_checked`).
+_BESIDE_NEAR: contextvars.ContextVar[bool] = contextvars.ContextVar("flats_beside_near", default=False)
+#: Where the screen before the pass records each design the pass could answer.
+_BESIDE_SEEN: contextvars.ContextVar[set[str] | None] = contextvars.ContextVar(
+    "flats_beside_near_seen", default=None
+)
+#: How far off the street's bearing the pass turns the building and its court.
+BESIDE_TURN_DEG = 12.0
+
+
+@contextlib.contextmanager
+def beside_near_pass() -> Iterator[None]:
+    """Take the court beside the building at its nearest miss, at the angles
+    near the street's (:func:`fit_for`), inside this block."""
+    token = _BESIDE_NEAR.set(True)
+    try:
+        yield
+    finally:
+        _BESIDE_NEAR.reset(token)
+
+
+@contextlib.contextmanager
+def beside_near_seen(seen: set[str]) -> Iterator[None]:
+    """Collect in ``seen`` the design ids :func:`beside_near_pass` would find
+    a court beside for, inside this block; no answer changes."""
+    token = _BESIDE_SEEN.set(seen)
+    try:
+        yield
+    finally:
+        _BESIDE_SEEN.reset(token)
+
+
+def off_bearing_deg(a: float, b: float) -> float:
+    """How far apart two bearings are, a half turn being the same one."""
+    return abs((a - b + 90.0) % 180.0 - 90.0)
+
+
+def _beside_angles(street_deg: tuple[float, ...], fit: Fit) -> tuple[float, ...]:
+    """The angles ``fit``'s court beside was found at: the street's, and its
+    own where the pass turned it (:func:`beside_near_pass`)."""
+    if not fit.beside or fit.angle_deg is None or any(off_bearing_deg(fit.angle_deg, b) < 1e-6 for b in street_deg):
+        return street_deg
+    return (*street_deg, fit.angle_deg)
+
+
 #: How far short of its court the rectangle must fall before the L is tried,
 #: in feet: the ``fit_ft`` tolerance in ``flats/config/slack.yaml`` (a miss
 #: inside it is already GREEN with ``tight_fit``, Steph 2026-09-25), so a lot
@@ -5416,6 +5474,7 @@ def fit_for(
     corner: bool = False,
     frontage_ft: float | None = None,
     street_deg: tuple[float, ...] = (),
+    square_deg: tuple[float, ...] = (),
     lot_width_ft: float | None = None,
     menu: Sequence[Fix] | None = None,
     face_street: bool = False,
@@ -5461,6 +5520,8 @@ def fit_for(
     screen has always charged; so does a lot neither arrangement fits, whose
     near miss was always measured on the row. It is searched once for each
     room to turn that serves it, the first that clears taken (FOLLOWUPS 573).
+    ``square_deg`` is the bearings square to the side lines, which the cars
+    along or at the end of the drive (FOLLOWUPS 660) are searched at too.
 
     ROOM TO TURN (FOLLOWUPS 36(2)). A row a car cannot use as drawn is
     given room (:mod:`flats.score.turns`) -- a deeper aisle, wider stalls,
@@ -5567,41 +5628,74 @@ def fit_for(
     )
     if menu is not None:
         courts = tuple(c for c in courts if c.fix in menu) or courts
-    for court in courts:
-        if court.turns is False:
-            break  # no room lets a car use it: the other plans are looked at instead
+
+    def beside_at(angles: tuple[float, ...]) -> Iterator[tuple[Fit, float]]:
+        """Each court beside searched at ``angles``, and its miss (0 or less
+        where it clears), as the fit check scores it (:func:`_checks`)."""
+        for court in courts:
+            if court.turns is False:
+                return  # no room lets a car use it: the other plans are looked at instead
+            got = beside_court(court, angles)
+            if got is None:
+                continue
+            beyond = _beside_beyond(court, got.required_ft, rules, carved_rear_ft, lot_width_ft=lot_width_ft)
+            miss = beyond - got.slack_ft
+            if got.width_short_ft is not None:
+                at_short = got.depth_at_short_width_ft
+                miss = max(got.width_short_ft, 0.0 if at_short is None else got.required_ft + beyond - at_short)
+            yield dataclasses.replace(got, court_fix=court.fix if any(court.fix) else None), miss
+
+    def beside_court(court: Beside, angles: tuple[float, ...]) -> Fit | None:
         overlap = side_yard_court_overlap_ft(rules, court.band_ft, corner=corner)
-        got = fitter.fit_beside(
+        return fitter.fit_beside(
             design.footprint.width_ft,
             design.footprint.depth_ft,
             band_ft=court.band_ft - overlap + design.flank_reserve_ft,
-            beyond=lambda deep, court=court: _beside_beyond(
-                court, deep, rules, carved_rear_ft, lot_width_ft=lot_width_ft
-            ),
-            angles=street_deg,
+            beyond=lambda deep: _beside_beyond(court, deep, rules, carved_rear_ft, lot_width_ft=lot_width_ft),
+            angles=angles,
             allow_flip=not axis_required,
             placement=placement,
-            over=lambda deep, court=court: _beside_over(
-                court, deep, rules, carved_rear_ft, lot_width_ft=lot_width_ft
-            ),
+            over=lambda deep: _beside_over(court, deep, rules, carved_rear_ft, lot_width_ft=lot_width_ft),
         )
-        # Taken only where it CLEARS: a lot neither arrangement fits keeps
-        # the court behind, the one its near-miss and relief were read on.
-        if got is not None and (
-            got.slack_ft
-            - _beside_beyond(
-                court, got.required_ft, rules, carved_rear_ft, lot_width_ft=lot_width_ft
-            )
-            >= 0
-        ):
-            fit = dataclasses.replace(got, court_fix=court.fix if any(court.fix) else None)
-            break
-        if got is not None and court.drive_court is not None:
-            # The one plan asked: its own miss is the answer (half a foot of
-            # it is the fit's tolerance), never the row behind's.
-            fit = got
+
+    def near_street(*more: float) -> tuple[float, ...]:
+        """The street's bearings, then the searched angles near them."""
+        return tuple(dict.fromkeys((*street_deg, *(
+            a for a in (*more, *fitter.angles) if any(off_bearing_deg(a, b) <= BESIDE_TURN_DEG for b in street_deg)
+        ))))
+
     if design.parking.drive_court is not None:
+        # The cars along or at the end of the drive (FOLLOWUPS 660) are the one
+        # plan asked: its own nearest miss is the answer, never the row
+        # behind's, and no other arrangement is looked at.
+        nearest = min(
+            beside_at(near_street(*square_deg)) if street_deg else (),
+            key=lambda x: max(x[1], 0.0), default=None,
+        )
+        fit = fit if nearest is None else nearest[0]
         return dataclasses.replace(fit, stalls=courts[0].stalls if courts and fit.beside else 0)
+
+    # Taken only where it CLEARS: a lot neither arrangement fits keeps the
+    # court behind, the one its near-miss and relief were read on.
+    fit = next((got for got, miss in beside_at(street_deg) if miss <= 0), fit)
+    seen = _BESIDE_SEEN.get()
+    if courts and street_deg and not fit.beside and (
+        _BESIDE_NEAR.get() or (seen is not None and design.id not in seen)
+    ):
+        # The nearest court beside at or near the street's bearing
+        # (FOLLOWUPS 659): the answer inside the pass, a note outside it.
+        near = near_street()
+        best_near: tuple[Fit, float] | None = None
+        for got, miss in beside_at(near):
+            if best_near is None or miss < best_near[1]:
+                best_near = (got, miss)
+            if miss <= 0:
+                break
+        if best_near is not None and best_near[1] <= finer.WITHIN_FT:
+            if _BESIDE_NEAR.get():
+                fit = best_near[0]
+            elif seen is not None:
+                seen.add(design.id)
     # THE L (FOLLOWUPS 4(a), Steph 2026-11-30): only where every arrangement
     # above misses outright, so a lot any of them passes keeps that plan.
     l_fit = (
@@ -5636,7 +5730,7 @@ def fit_for(
             alley=alley,
             corner=corner,
             frontage_ft=frontage_ft,
-            street_deg=street_deg,
+            street_deg=_beside_angles(street_deg, fit),
             fix=_fix(fit),
             lot_width_ft=lot_width_ft,
         ),

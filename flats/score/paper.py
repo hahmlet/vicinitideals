@@ -1859,6 +1859,8 @@ class Beside:
     def overhang_ft(self, deep_ft: float) -> float:
         """How far past the building's rear wall the court runs, for a
         building ``deep_ft`` deep; ``inf`` where it may not run past it."""
+        if self.drive_court is not None and deep_ft < self.drive_court.deep_ft - 1e-6:
+            return math.inf  # laid out along the building's long side only
         past = max(0.0, self.length_ft - deep_ft)
         if past > 1e-9 and self.within_building:
             return math.inf

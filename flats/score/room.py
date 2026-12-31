@@ -46,6 +46,7 @@ from flats.score.paper import (
     side_yard_lane_overlap_ft,
 )
 from flats.score.screen import (
+    _beside_angles,
     _beside_beyond,
     _beside_over,
     _court_beyond_rear,
@@ -127,7 +128,7 @@ def _plan(
                 court, deep + t, rules, carved_rear_ft, lot_width_ft=lot_width_ft
             ),
             fixed=False,
-            angles=street_deg,
+            angles=_beside_angles(street_deg, fit),
         )
     if fit.column:
         lane = court_across(design, rules, alley, corner=corner).lane_ft

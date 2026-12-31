@@ -30,7 +30,7 @@ from typing import Callable, NamedTuple, Sequence
 import shapely
 from shapely.geometry.base import BaseGeometry
 
-from flats.fit.parallel import ARRIVALS, DEPARTURES, HEADINGS, parked
+from flats.fit.parallel import ARRIVALS, parked
 from flats.fit.turning import (
     BACK_IN,
     DRIVE_IN,
@@ -43,6 +43,7 @@ from flats.fit.turning import (
     finds,
     parked_in,
     parked_pose,
+    route,
 )
 
 ALONG = "along"
@@ -53,6 +54,8 @@ END = "end"
 APPROACH_FT = 26.0
 #: A sliver of shared edge, so the search does not lose a car that touches one.
 _TOUCH_FT = 1e-3
+#: Poses one leg of a trip is searched for; running out is a "no".
+_LEG_POSES = 500_000
 
 
 class DriveCourt(NamedTuple):
@@ -114,9 +117,11 @@ class DriveCourt(NamedTuple):
 
     def drawn(self) -> tuple[BaseGeometry, BaseGeometry | None]:
         """The court as the plan draws it, the wall's clear strip with it, and
-        the drive down to it where one runs past open ground (``end``)."""
+        the drive: down to it past open ground (``end``), or through it past
+        the parked cars (``along``)."""
         if self.kind == ALONG:
-            return shapely.union_all([self.paving(), shapely.box(0.0, 0.0, self.gap_ft, self.long_ft)]), None
+            court = shapely.union_all([self.paving(), shapely.box(0.0, 0.0, self.gap_ft, self.long_ft)])
+            return court, shapely.box(self.gap_ft, 0.0, self.gap_ft + self.drive_ft, self.deep_ft)
         front = max(self.long_ft - self.stall_deep_ft - self.turn_ft, 0.0)
         far = self.across_ft
         return shapely.box(0.0, front, far, self.long_ft), shapely.box(far - self.drive_ft, 0.0, far, front)
@@ -154,27 +159,65 @@ def _found(ground: BaseGeometry, start: Pose, ok: Callable[[Pose], bool], phases
     return finds(ground, start, ok, phases, **kw)
 
 
+def _leg(ground: BaseGeometry, start: Pose, ok: Callable[[Pose], bool], phases: Sequence[int], toward: tuple[float, float]) -> Pose | None:
+    """Where one leg of a trip ends, or None: the next leg starts from there,
+    so the legs together are one real path."""
+    for greed in (3.0, 1.0):
+        path = route(ground, start, ok, phases, toward=toward, greed=greed, max_poses=_LEG_POSES)
+        if path:
+            return path[-1]
+    return None
+
+
+def _along_in(court: DriveCourt, i: int) -> bool:
+    """In to stall ``i``, nose away from the street: four moves or fewer."""
+    ok, pose = parked(court.stall(i), math.pi / 2)
+    return ok(pose) and any(
+        _leg(court.ground(i), court.street_end(), ok, phases, (pose.x, pose.y)) is not None for phases in ARRIVALS
+    )
+
+
+def _along_out(court: DriveCourt, i: int) -> bool:
+    """Out of stall ``i``: up the aisle to the turning space, round in it, and
+    down to the street nose first, in four moves or fewer all told."""
+    stall, ground = court.stall(i), court.ground(i)
+    _, pose = parked(stall, math.pi / 2)
+    mid = court.gap_ft + (court.strip_ft - court.stall_deep_ft) / 2
+    up = stall.bounds[1] + court.stall_deep_ft + 11.0
+    last = i == court.stalls - 1
+
+    def on_aisle(p: Pose) -> bool:
+        return facing(p.heading, math.pi / 2, 6.0) and abs(p.x - mid) < 3.0 and p.y > up
+
+    def round_again(p: Pose) -> bool:
+        return p.y < court.deep_ft - 5.0 and facing(p.heading, -math.pi / 2, 10.0) and p.x < court.gap_ft + court.drive_ft + 2.0
+
+    # Straight out of the stall, or backing a little first; the turn itself is
+    # forward, back and forward, its first forward the one that left the stall.
+    for off in ((1,), (-1, 1)):
+        # The last stall is beside the turning space: it turns from where it stands.
+        at = pose if last else _leg(ground, pose, on_aisle, off, (mid, up + 4.0))
+        if at is None:
+            continue
+        phases = (*off, -1, 1) if last else DRIVE_OUT
+        turned = _leg(ground, at, round_again, phases, (court.gap_ft + court.drive_ft - 4.0, court.deep_ft - 25.0))
+        if turned is not None and _leg(ground, turned, court.gone, (1,), court.exit_toward()) is not None:
+            return True
+    return False
+
+
 def usable(court: DriveCourt, i: int, *, quick: bool = True) -> bool:
     """Whether a car can use stall ``i`` with every other stall taken: in by
     four moves or fewer and out the same, nose first onto the street."""
+    if court.kind == ALONG:
+        return _along_in(court, i) and _along_out(court, i)
     stall, ground = court.stall(i), court.ground(i)
     start, toward = court.street_end(), court.exit_toward()
-
-    def there(ok: Callable[[Pose], bool], pose: Pose, phases: Sequence[int]) -> bool:
-        return _found(ground, start, ok, phases, toward=(pose.x, pose.y), quick=quick)
-
-    def back(pose: Pose, phases: Sequence[int]) -> bool:
-        return _found(ground, pose, court.gone, phases, toward=toward, quick=quick)
-
-    if court.kind == ALONG:
-        for heading in HEADINGS:
-            ok, pose = parked(stall, heading + math.pi / 2)
-            if ok(pose) and any(there(ok, pose, a) for a in ARRIVALS) and any(back(pose, d) for d in DEPARTURES):
-                return True
-        return False
     for nose_out, arrive, depart in ((False, DRIVE_IN, THREE_POINT), (True, BACK_IN, DRIVE_OUT)):
         pose = parked_pose(stall, nose_out=nose_out)
-        if there(parked_in(stall, pose.heading), pose, arrive) and back(pose, depart):
+        if _found(
+            ground, start, parked_in(stall, pose.heading), arrive, toward=(pose.x, pose.y), quick=quick
+        ) and _found(ground, pose, court.gone, depart, toward=toward, quick=quick):
             return True
     return False
 
