@@ -14,12 +14,15 @@ import pandas as pd
 import pytest
 import yaml
 
+from flats.designs.model import load_catalog
+from flats.encode.load import load_trusted
 from flats.geom.edges import EdgeClass
 from flats.ingest import lane_mouths, missed_streets, side_lanes
 from flats.ingest import lane_streets as ls
 from flats.ingest import quadfit as qf
 from flats.ingest import strip_lines as sl
 from flats.ingest.quadfit import lot_from_row
+from flats.score import relief, slack
 from flats.score.flags import Colour
 from flats.tests.test_each_reading_302 import green  # noqa: F401 -- the fixture
 from flats.tests.test_quadfit_bridge import row
@@ -289,6 +292,34 @@ def test_only_a_green_lot_is_screened_again_with_its_lane(green, monkeypatch, ro
     if asked == 2:
         # The plan found without the lane is offered the row with it.
         assert json.loads(seen[1][qf.known_plan.KEY])[flats.design.key]["either_way"]
+
+
+@pytest.mark.parametrize(("mark", "laned", "want", "asked"), [
+    (ls.LANED, "red", "yellow", 2), (ls.LANED, "yellow", "yellow", 2), (ls.LANED, "green", "green", 2),
+    (ls.UNREAD, None, "yellow", 1),
+])
+def test_a_plan_the_last_look_at_a_red_lot_finds_meets_the_lane_too(green, monkeypatch, mark, laned, want, asked):  # noqa: F811
+    """:mod:`flats.ingest.red_reread` (FOLLOWUPS 641) can make a RED lot GREEN on its side yard.
+    That comes before the lane is asked, so the GREEN owes the second screen like any other."""
+    lots = json.loads((Path(__file__).parent / "fixtures" / "red_reread_lots.json").read_text(encoding="utf-8"))["lots"]
+    lot = {k: bytes.fromhex(v["hex"]) if isinstance(v, dict) else v for k, v in lots["21E34DC02300"].items()}
+    flats = dataclasses.replace(green, envelope=dataclasses.replace(green.envelope, source="flats"))
+    seen = []
+
+    def checked(s, *_a, **_k):
+        seen.append(s.signed.colour)
+        return flats if len(seen) == 1 else _as(flats, laned)
+
+    monkeypatch.setattr(qf.red_reread, "checked", checked)
+    monkeypatch.setattr(qf.window_spot, "checked", lambda s, *_a, **_k: s)
+    monkeypatch.setattr(qf, "other_form_finished", lambda s, written, again: written)
+    monkeypatch.setattr(qf, "_WORKER", {
+        "rules": load_trusted(strict=False).rules, "corridors": (), "designs": load_catalog().active(),
+        "policy": slack.load_policy(), "relief": relief.load_policy(), "step_deg": 1.0,
+    })
+    [got] = qf._work_chunk([{**lot, mark: dict(lot) if mark == ls.LANED else "yes"}])
+    assert seen[0] is Colour.red and len(seen) == asked and got["colour"] == want
+    assert (missed_streets.MISSED_FLAG in str(got["flags"])) is (want == "yellow")
 
 
 def test_every_reading_on_file_is_a_lot_beside_a_lane_and_adds_street():

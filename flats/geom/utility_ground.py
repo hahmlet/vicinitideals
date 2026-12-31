@@ -22,7 +22,18 @@ import shapely
 import yaml
 
 from flats.geom import sewer
-from flats.geom.utility_maps import APPROVAL, KINDS, NOTE, Layer, load_maps, parse, query_ft
+from flats.geom.utility_maps import (
+    APPROVAL,
+    HOLD,
+    KINDS,
+    NOTE,
+    PAPER,
+    RECORDED,
+    Layer,
+    load_maps,
+    parse,
+    query_ft,
+)
 from flats.geom.utility_maps import missing as _missing
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "utility_ground.yaml"
@@ -31,6 +42,12 @@ ROW_KEY = "utility_ground_json"
 #: Feet of overlap, square, a building may have with that ground and be clear
 #: of it: the drawing's corners are rounded to a tenth of a foot.
 TOUCH_SQFT = 1.0
+#: A recorded easement's overlap with the lot narrower than this, feet, is two
+#: maps drawn apart: the city's line and the county's are up to a foot off.
+SLIVER_FT = 1.0
+#: Of the lot, the share past which an upkeep paper
+#: (:attr:`flats.geom.utility_maps.Term.paper`) is about the whole site.
+WHOLE_SITE = 0.75
 #: The parts of a drawing that are paving.
 PAVING = ("court", "lane", "drive")
 _PAVED = {"court": "parking court", "lane": "drive", "drive": "drive"}
@@ -136,17 +153,19 @@ class Part:
     #: As its publisher draws it, cut to the lot's surroundings.
     geom: Any
     #: What a drive or a parking court on its ground does
-    #: (:data:`~flats.geom.utility_maps.APPROVAL`, ``NOTE`` or "").
+    #: (:data:`~flats.geom.utility_maps.APPROVAL`, ``HOLD``, ``NOTE`` or "").
     paving: str = ""
 
     @cached_property
     def building_off(self) -> Any:
         """The ground no building may stand on."""
+        if self.kind == PAPER:
+            return shapely.Polygon()
         return self.geom.buffer(self.off_ft) if self.off_ft else self.geom
 
     @cached_property
     def paving_off(self) -> Any:
-        if self.paving == APPROVAL:
+        if self.paving in (APPROVAL, HOLD):
             return self.building_off
         return None if self.paving_off_ft is None else self.geom.buffer(self.paving_off_ft)
 
@@ -155,7 +174,7 @@ class Part:
         ft = self.geom.distance(body)
         if ft >= 0.1:
             return f"{self.what} is {ft:.1f} ft from the drawn building, which keeps {round(self.off_ft, 2):g} ft off it"
-        return f"{self.what} is under the drawn building" if self.kind in ("main", "easement") else (
+        return f"{self.what} is under the drawn building" if self.kind in ("main", "easement", RECORDED) else (
             f"{self.what} is on or over the drawn building"
         )
 
@@ -174,7 +193,10 @@ class Reading:
         with its ground: a pipe, a sewer easement, a tower, and a line whose
         owner approves what stands under it. Another line's wires pass over a
         wall as over parking."""
-        return tuple((p.what, p.building_off) for p in self.parts if p.kind != "power" or p.paving == APPROVAL)
+        return tuple(
+            (p.what, p.building_off) for p in self.parts
+            if p.kind != PAPER and (p.kind != "power" or p.paving == APPROVAL)
+        )
 
     @cached_property
     def paving_off(self) -> Any:
@@ -186,7 +208,10 @@ class Reading:
         where no building is drawn (nothing shows it clear)."""
         body = _shape(plan, "building")
         if body is None:
-            return tuple((p, f"{p.what} is on the lot and no building is drawn to measure from it") for p in self.parts)
+            return tuple(
+                (p, f"{p.what} is on the lot and no building is drawn to measure from it")
+                for p in self.parts if p.kind != PAPER
+            )
         paved = _paved(plan)
         out = []
         for p in self.parts:
@@ -199,6 +224,8 @@ class Reading:
                 if p.paving == APPROVAL:
                     # Not the building's ground: its own kind, its own flag.
                     out.append((replace(p, kind=APPROVAL), f"the drawn {name} is on or under {p.what}"))
+                elif p.paving == HOLD:
+                    out.append((replace(p, kind=HOLD), f"the drawn {name} is on {p.what}"))
                 else:
                     out.append((p, f"{p.what} stands in the drawn {name}"))
         return tuple(out)
@@ -209,8 +236,20 @@ class Reading:
         paved = _paved(plan)
         return tuple(dict.fromkeys(
             f"{p.what} is over or within {round(p.off_ft, 2):g} ft of the drawn {_PAVED[n]}"
-            for p in self.parts if p.paving == NOTE
+            for p in self.parts if p.paving == NOTE and p.kind not in (RECORDED, PAPER)
             for n, g in paved if p.building_off.intersection(g).area > TOUCH_SQFT
+        ))
+
+    def over_recorded(self, plan: Mapping[str, Any] | None) -> tuple[str, ...]:
+        """The recorded easements the plan's paving crosses and may (FOLLOWUPS
+        646), and the upkeep papers that cover the lot whole, in words."""
+        paved = _paved(plan)
+        return tuple(dict.fromkeys(
+            [f"the whole lot is in {p.what}" for p in self.parts if p.kind == PAPER]
+            + [
+                f"the drawn {_PAVED[n]} crosses {p.what}" for p in self.parts if p.kind == RECORDED
+                for n, g in paved if p.building_off.intersection(g).area > TOUCH_SQFT
+            ]
         ))
 
 
@@ -262,7 +301,7 @@ def with_utility(
     for row, (parts, unmapped) in zip(shaped, found, strict=True):
         if parts:
             row[ROW_KEY] = json.dumps(parts, separators=(",", ":"))
-            for kind in {p["kind"] for p in parts}:
+            for kind in {RECORDED if p["kind"] == PAPER else p["kind"] for p in parts}:
                 counts[kind] += 1
         if unmapped:
             row[UNMAPPED_KEY] = ",".join(unmapped)
@@ -301,13 +340,21 @@ def _parts(lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any]) 
             reach = max(held.off_ft[j], layer.paving_off_ft or 0.0)
             if geom.buffer(max(reach, 1e-6)).intersection(lots[i]).area < 0.01:
                 continue
+            kind, paving, record = layer.kind, layer.paving, "city record "
+            if layer.kind == RECORDED:
+                on = geom.intersection(lots[i])
+                if on.buffer(-SLIVER_FT / 2.0).is_empty:
+                    continue
+                paving, record = held.paving[j], ""
+                if held.paper[j] and on.area >= WHOLE_SITE * lots[i].area:
+                    kind = PAPER
             # A little past its reach, so the cut end keeps the ground square.
             part = geom.intersection(lots[i].buffer(reach + 5.0))
-            name = f" (city record {held.names[j]})" if held.names[j] else ""
+            name = f" ({record}{held.names[j]})" if held.names[j] else ""
             out[i].append({
-                "kind": layer.kind, "what": f"{layer.what}{name}", "off": held.off_ft[j],
+                "kind": kind, "what": f"{layer.what}{name}", "off": held.off_ft[j],
                 **({} if layer.paving_off_ft is None else {"paving_off": layer.paving_off_ft}),
-                **({"paving": layer.paving} if layer.paving else {}),
+                **({"paving": paving} if paving else {}),
                 "wkb": shapely.to_wkb(part, hex=True),
             })
     return out
