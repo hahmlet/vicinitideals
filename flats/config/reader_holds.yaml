@@ -37,6 +37,8 @@ lists:
       easement: {says: "", hold: true}
       close_call: {says: "Not proven clear of the wires", hold: true}
       seen: {says: "Overhead power wires near the building", hold: true}
+      # Measured on photos by a reader; the screen reads the map line, up to 15 ft off, so its new plan alone does not lift one.
+      high_voltage: {says: "The building stands too close to a high-voltage power line", hold: true}
       mirror_untried: {says: "Overhead power wires near the building", hold: true}
       # Weaker: a wire half seen, or only on the utility's own map.
       part_seen: {says: "Possible overhead power wires near the building", hold: true}
