@@ -538,15 +538,18 @@ def test_the_named_lot_is_one_whose_ground_is_not_proven() -> None:
 STREET_LINES = [[0, 0, 160, 0, "F"], [160, 0, 160, 220, "S"], [160, 220, 0, 220, "R"], [0, 220, 0, 0, "S"]]
 
 
-def _glazed(monkeypatch, body, *, zone="RM1", row=None, swap=None):
-    """:func:`sb.windows` of the standard 80 x 25 building standing as ``body``."""
+def _glazed(monkeypatch, body, *, zone="RM1", row=None, swap=None, but=()):
+    """:func:`sb.windows` of the standard 80 x 25 building standing as ``body``,
+    less the approved building options in ``but``."""
     from flats.ingest import window_check as wc
+
+    rules = dataclasses.replace(wc.load_rules(), approved=wc.load_rules().approved - set(but))
 
     monkeypatch.setattr(quadfit, "row_for", lambda s: {
         "TLID": "x", "layer_id": PDX, "zone": zone, "design": next(iter(wc.load_glass())), "observed": "{}",
         "foundation_cap": json.dumps({"best": "A", "height_in": 8}), "flags": "[]",
     })
-    monkeypatch.setattr(sb, "_window_rules", lambda _: (wc.load_rules(), wc.load_glass(), None, swap))
+    monkeypatch.setattr(sb, "_window_rules", lambda _: (rules, wc.load_glass(), None, swap))
     monkeypatch.setattr(sb, "other_face", lambda s, terrain: None)
     return sb.windows(object(), {"building": _ring(body)}, row or {"edges_json": json.dumps(STREET_LINES)}, None)
 
@@ -568,9 +571,10 @@ def test_a_strip_nobody_settled_is_read_both_ways(monkeypatch: pytest.MonkeyPatc
     opened = [[*e[:4], "F" if i == 1 else e[4]] for i, e in enumerate(STREET_LINES)]
     row = {"edges_json": json.dumps(plain), strip_lines.OPEN: {"edges_json": json.dumps(opened)}}
     along = box(40, 10, 120, 35)
-    assert "too little window" in _glazed(monkeypatch, along, row=row).short
+    assert "too little window" in _glazed(monkeypatch, along, row=row, but=("far_end_ab",)).short
+    assert _glazed(monkeypatch, along, row=row).short is None  # the last home's five end windows (FOLLOWUPS 629)
     sure = {**row, missed_streets.KIND: missed_streets.STREET}
-    assert _glazed(monkeypatch, along, row=sure).short is None
+    assert _glazed(monkeypatch, along, row=sure, but=("far_end_ab",)).short is None
 
 
 def test_a_door_on_the_end_needs_the_ground_there(monkeypatch: pytest.MonkeyPatch) -> None:
