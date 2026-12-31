@@ -36,8 +36,7 @@ that misses for nothing else says so.
 **What is tried for a lot that misses** (:func:`tries`): the plan turned end for
 end, the side-door building (home 1's front door on its outside end), and either with more glass --
 a bigger window in each home's front, one more in home 1's end, and, only where
-nothing else tried works on a corner lot by its place's own test whose two streets
-really meet (:mod:`flats.ingest.true_corner`), windows in the last home's
+nothing else tried works and the code asks windows of that wall, windows in the last home's
 outside end -- alone and together, each either way round. They need no
 new search: the building covers the same ground. The building facing the lot's other
 street does need one and is not tried; the flag says so.
@@ -67,7 +66,6 @@ import yaml
 from flats.foundation.frame import Frame, frame
 from flats.ingest import drive_off, missed_streets, short_lines, side_lanes
 from flats.ingest.end_door_swap import UNREAD, Swap
-from flats.ingest.true_corner import meets
 from flats.rules import street_features
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -359,8 +357,6 @@ class Rules:
     side_door_only: str = HOLD
     #: How near what it owes a wall counted by glass rests on the glass estimate.
     near: float = 0.05
-    #: Lots read by hand: their streets meet, though a tax line leaves a gap there.
-    corner_read: frozenset[str] = frozenset()
     #: layer -> which private lane is a street there.
     lanes: Mapping[str, Lane] = field(default_factory=dict)
     #: A lot's number -> the ways beside it that somebody looked at and are no street.
@@ -432,7 +428,7 @@ def load_rules(path: Path = RULES) -> Rules:
     return Rules(
         doc["colour"], float(doc["facing_deg"]), float(doc["facing_min_ft"]), frozenset(doc["not_a_street"]), rules,
         frozenset(doc["approved"]), doc["side_door_only"], float(doc["glass_estimate_within"]),
-        frozenset(map(str, doc["corner_read"])), lanes, _no_street(doc["no_street"], lanes),
+        lanes, _no_street(doc["no_street"], lanes),
     )
 
 
@@ -602,18 +598,24 @@ END_DOOR = "end_door"
 DOORS_TO_STREET = "entrance_faces_street"
 
 
+def far_end_owes(rule: Rule, glass: Glass, at: Stand) -> bool:
+    """Whether ``rule`` asks windows of the last home's outside end, standing ``at``."""
+    return any("plumbing_end" in m.walls for _, m in owed(rule, glass, at))
+
+
 def tries(
     rule: Rule, glass: Mapping[str, Glass], at: Stand, *, door_to_street: bool, drawn: str = STANDARD,
-    approved: frozenset[str] = frozenset(), corner: bool = False,
+    approved: frozenset[str] = frozenset(),
 ) -> list[str]:
     """The changes with no new search that clear ``rule`` on a plan standing
     ``at``, a building of :data:`NEEDS` or one with ``_turned``: those that ask for
     no more than is ``approved``, then the rest. In each, the order Steph set
     (2026-12-27): the drawn building, that plan turned, the other building, and
-    windows in the last home's end only after all of those, and only on a true corner
-    (``corner``: Steph, 2026-12-27, :func:`true_corner`). ``door_to_street``: the code makes a main entrance face a
-    street, so a plan with none there is no answer. ``drawn``: the building the plan
-    already has."""
+    windows in the last home's end only after all of those, and only where the code asks
+    windows of that wall (:func:`far_end_owes`): on a corner, by a second street that
+    makes none, or beside a private road the place counts as a street (Steph, 2026-12-31,
+    FOLLOWUPS 629). ``door_to_street``: the code makes a main entrance face a street, so a
+    plan with none there is no answer. ``drawn``: the building the plan already has."""
     def order(change: tuple[str, bool]) -> tuple[Any, ...]:
         name, turned = change
         asks = NEEDS[name]
@@ -624,9 +626,9 @@ def tries(
     for name, turned in sorted(((n, t) for n in NEEDS for t in (False, True)), key=order):
         if name == drawn and not turned:
             continue
-        if NEEDS[name] & set(FAR_ENDS) and not (corner and len(at.street) > 1):
-            continue
         s = at.turned() if turned else at
+        if NEEDS[name] & set(FAR_ENDS) and not far_end_owes(rule, glass[name], s):
+            continue
         doors = {"front"} | ({"stair_end"} if SIDE_DOOR in NEEDS[name] else set())
         if door_to_street and not doors & set(s.street):
             continue
@@ -925,21 +927,6 @@ def without_short(lot: Mapping[str, Any], tlid: str) -> Mapping[str, Any]:
     return {**lot, "edges_json": json.dumps([[*e[:4], "S"] if k in gone else e for k, e in enumerate(edges)])}
 
 
-def true_corner(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -> bool:
-    """Whether the lot is a corner lot by its place's own test, as the screen read it
-    (one it could not read is none), and two of its streets really meet there: the
-    screen's test asks only that they run two ways (FOLLOWUPS 590)."""
-    seen = json.loads(row.get("observed") or "{}") or {}
-    if seen.get("corner_lot") is not True or lot is None or not lot.get("edges_json"):
-        return False
-    if str(row.get("TLID") or "").rstrip() in rules.corner_read:
-        return True
-    edges = json.loads(lot["edges_json"])
-    kinds = json.loads(lot.get("street_kind_json") or "null") or [None] * len(edges)
-    rules = _plain(rules)
-    return meets(edges, [rules.is_street(e[4], kind) for e, kind in zip(edges, kinds, strict=True)])
-
-
 def by_side_door(row: Mapping[str, Any]) -> bool:
     """Whether the plan drawn on an assign ``row`` has home 1's front door on the
     street end. The screen tries that only on a lot with no GREEN without it
@@ -1000,11 +987,10 @@ def check(
         return Answer("passes", "", rule, at, guessed=not read, near=near)
     cap = json.loads(row.get("foundation_cap") or "{}") or {}
     to_street = drawn == SIDE_DOOR or cap.get("door_face_rule") == DOORS_TO_STREET
-    corner = true_corner(row, lot, rules)
 
     def fixes(at: Stand, rule: Rule = rule) -> tuple[str, ...]:
         return tuple(tries(
-            rule, glass, at, drawn=drawn, door_to_street=to_street, approved=rules.approved, corner=corner))
+            rule, glass, at, drawn=drawn, door_to_street=to_street, approved=rules.approved))
 
     clears = fixes(at)
     # A plan the side-door building saves only at the state's share needs that door
@@ -1031,7 +1017,7 @@ def check(
     if waiver is not None and less is not None:
         floor = waiver[1]
         for name in [drawn, *(n for n in NEEDS if NEEDS[n] <= rules.approved and got.measured(n))]:
-            if NEEDS[name] & set(FAR_ENDS) and not corner:
+            if NEEDS[name] & set(FAR_ENDS) and not far_end_owes(less, glass[name], at):
                 continue
             wall = glass[name].area
             window = all(
@@ -1142,7 +1128,7 @@ def said(a: Answer, approved: Iterable[str] = ()) -> str:
     elif not a.clears and not a.unless_bare:
         words += (
             ". Nothing tried fixes it: not the side-door building, and not more glass in the front, "
-            "home 1's end or, on a corner lot, the far end wall"
+            "home 1's end or the far end wall"
         )
     if a.at and len(a.at.street) > 1 and not (a.clears and not _asks(a.clears[0]) & set(FAR_ENDS)):
         words += ". The building fronting the lot's other street was not tried"

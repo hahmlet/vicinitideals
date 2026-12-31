@@ -81,9 +81,10 @@ designs:
     #                 nothing downstairs (30.4 by glass, 40 by openings).
     #   far_end_ab    the same, and two 60x60 and one 36x60 downstairs (80.7 and 105):
     #                 five windows (Factory, 2026-12-27: built, not yet in its main).
-    #                 No more fits upstairs. Steph agreed to it (the same ruling) on
-    #                 corner lots, only where nothing else works.
-    #                 Both only on a true corner, and only where nothing else tried works.
+    #                 No more fits upstairs. Steph agreed to it on corner lots
+    #                 (the same ruling), and on 2026-12-31 wherever the code asks
+    #                 windows of that wall (FOLLOWUPS 629). Only where nothing else
+    #                 tried works.
     options:
       front_70:
         standard:

@@ -434,54 +434,54 @@ def test_a_plan_turned_end_for_end_keeps_no_lot_green():
     assert w.run(pd.DataFrame([row]), {"A  -1": _lot(SOUTH)}, HELD, DESIGNS, _flat(), _stands)[1]["held"] == ["A  -1"]
 
 
-@pytest.mark.parametrize("corner", [False, None])
-def test_far_end_windows_are_for_a_true_corner_by_the_places_own_test(corner):
-    lot = _lot(SOUTH, EAST)
-    assert _ask(lot).clears[0] == "far_end_ab"
-    a = _ask(lot, seen={"corner_lot": corner})
-    assert a.at.street == ("front", "plumbing_end") and a.clears == () and a.by == w.WINDOWS_SHORT
+@pytest.mark.parametrize("corner", [True, False, None])
+def test_far_end_windows_need_no_corner_only_a_wall_the_code_asks_windows_of(corner):
+    """FOLLOWUPS 629: Steph, 2026-12-31. Until then a true corner was asked for."""
+    a = _ask(_lot(SOUTH, EAST), seen={"corner_lot": corner})
+    assert a.at.street == ("front", "plumbing_end") and a.clears[0] == "far_end_ab" and a.by == w.WINDOWS_FAR_END
+    # The end that owes nothing is never given windows: the street is behind, or at home 1's end.
+    for lot in (_lot(SOUTH, NORTH), _lot(SOUTH, WEST)):
+        a = _ask(lot, _flat(9.0), seen={"corner_lot": corner})
+        assert a.state == "misses" and not any(w._asks(c) & set(w.FAR_ENDS) and not c.endswith("_turned") for c in a.clears)
 
 
 #: The lot of ``_lot`` with a neighbour standing on the corner between its two streets.
 ROUND_A_NEIGHBOUR = [[0, 0, 95, 0], [95, 0, 95, 6], [95, 6, 100, 6], [100, 6, 100, 120], NORTH, WEST]
 
 
-def test_far_end_windows_need_the_two_streets_to_meet_whatever_the_screens_test_says():
-    """FOLLOWUPS 590: four GREENs of rel38 had two streets that never met."""
+def test_a_lot_whose_two_streets_never_meet_opens_with_far_end_windows_and_not_without():
     south, _, _, east = ROUND_A_NEIGHBOUR[:4]
     apart = _lot(south, east, lines=ROUND_A_NEIGHBOUR)
-    a = _ask(apart)
-    assert a.at.street == ("front", "plumbing_end") and a.clears == () and a.by == w.WINDOWS_SHORT
-    # The same lot with the street on the cut too: a corner cut off by the street still meets.
-    assert _ask(_lot(*ROUND_A_NEIGHBOUR[:4], lines=ROUND_A_NEIGHBOUR)).clears[0] == "far_end_ab"
-    # A freeway is no street, so it makes no corner.
-    assert not w.true_corner(_row(), _lot(SOUTH, EAST, kinds=["street", "freeway", None, None]), RULES)
-    assert not w.true_corner(_row(), None, RULES)
-
     every = dataclasses.replace(HELD, approved=w.load_rules().approved)
-    got, said = w.run(pd.DataFrame([_row()]), {"A  -1": apart}, every, DESIGNS, _flat(), _stands)
-    assert list(got["colour"]) == ["yellow"] and said["held"] == ["A  -1"]
-    assert list(w.run(pd.DataFrame([_row()]), {"A  -1": _lot(SOUTH, EAST)}, every, DESIGNS, _flat(), _stands)[0]["colour"]) == ["green"]
+    without = dataclasses.replace(HELD, approved=every.approved - {"far_end_ab"})
+    seen = [w.run(pd.DataFrame([_row()]), {"A  -1": apart}, r, DESIGNS, _flat(), _stands) for r in (every, without)]
+    assert [(list(got["colour"]), said["held"]) for got, said in seen] == [(["green"], []), (["yellow"], ["A  -1"])]
+    # What the owner must know stands on the GREEN: the building change it rests on.
+    words = json.loads(seen[0][0]["flags"][0])[0]["source"]
+    assert "two upstairs and three downstairs windows in the far end wall" in words
 
 
-def test_the_states_share_is_not_said_to_be_met_by_far_end_windows_where_no_streets_meet():
+def test_far_end_windows_are_used_only_where_nothing_else_works():
+    every = dataclasses.replace(HELD, approved=w.load_rules().approved)
+    # Home 1's end on the street: the side-door building does it. A bigger front window does the next.
+    for lot, ground, first in ((_lot(SOUTH, WEST), _flat(), w.SIDE_DOOR), (_lot(SOUTH), _flat(9.0), "front_70")):
+        assert w.check(_row(), lot, every, DESIGNS, ground, _stands).clears[0] == first
+
+
+def test_the_states_share_may_rest_on_far_end_windows_wherever_that_wall_owes_them():
     south, _, _, east = ROUND_A_NEIGHBOUR[:4]
     every = dataclasses.replace(HELD, approved=w.load_rules().approved)
 
     def on(lot):
         return w.check(_row(place=CLACK), lot, every, DESIGNS, _flat(5.0), waiver=(0.30, 0.12)).waived_on
 
-    assert "far end" in on(_lot(SOUTH, EAST)) and on(_lot(south, east, lines=ROUND_A_NEIGHBOUR)) == ""
+    assert "far end" in on(_lot(SOUTH, EAST)) and "far end" in on(_lot(south, east, lines=ROUND_A_NEIGHBOUR))
+    assert "far end" not in on(_lot(SOUTH, NORTH))
 
 
-def test_a_corner_read_by_hand_is_named_with_its_reason_and_no_other_lot_gets_it(tmp_path):
-    south, _, _, east = ROUND_A_NEIGHBOUR[:4]
-    apart, row = _lot(south, east, lines=ROUND_A_NEIGHBOUR), {**_row(), "TLID": "1S1E07DC  -04400"}
-    assert w.load_rules().corner_read == {"1S1E07DC  -04400"}
-    assert w.true_corner(row, apart, RULES) and not w.true_corner(_row(), apart, RULES)
-    # The place's own test still has to call it a corner.
-    assert not w.true_corner({**row, "observed": json.dumps({"corner_lot": False})}, apart, RULES)
+def test_a_corner_read_by_hand_is_named_with_its_reason(tmp_path):
     doc = yaml.safe_load(w.RULES.read_text(encoding="utf-8"))
+    assert set(doc["corner_read"]) == {"1S1E07DC  -04400"}
     doc["corner_read"] = {"A  -1": " "}
     (tmp_path / "rules.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
     with pytest.raises(ValueError, match="says why"):
@@ -554,7 +554,7 @@ def test_a_lot_that_needs_more_front_and_far_end_glass_passes_only_with_both():
     assert _ask(_lot(SOUTH), _flat(9.0)).by == w.WINDOWS_FRONT  # Portland counts the foundation itself
 
 
-def test_end_windows_come_last_the_fewer_first_and_only_where_two_streets_are_faced():
+def test_end_windows_come_last_and_the_fewer_first():
     # Washington County asks 5 percent of a side street's wall: the upstairs pair is enough.
     side = _ask(_lot(SOUTH, EAST), place=WASHCO)
     assert side.clears[0] == "far_end_a" and side.by == w.WINDOWS_FAR_END
@@ -565,11 +565,12 @@ def test_end_windows_come_last_the_fewer_first_and_only_where_two_streets_are_fa
     # Every change that leaves the end blank is named before one that does not.
     every = dataclasses.replace(RULES, approved=RULES.approved | set(w.OPTIONS))
     west = w.check(_row(), _lot(SOUTH, WEST), every, DESIGNS, _flat())
-    far = [bool(w._asks(c) & set(w.FAR_ENDS)) for c in west.clears]
-    assert west.clears[0] == w.SIDE_DOOR and True in far and far == sorted(far)
-    # One street, and the last home's end is what faces it: never.
+    assert west.clears[0] == w.SIDE_DOOR and not any(w._asks(c) & set(w.FAR_ENDS) for c in west.clears)
+    far = [bool(w._asks(c) & set(w.FAR_ENDS)) for c in w.check(_row(), _lot(SOUTH, EAST), every, DESIGNS, _flat(0.0, plumbing_end=2.0)).clears]
+    assert far and far == sorted(far)
+    # One street, and the last home's end is what faces it.
     one = w.check(_row(rule="toward_parking"), _lot(EAST), every, DESIGNS, _flat(2.5))
-    assert one.at.street == ("plumbing_end",) and not any("far_end" in c for c in one.clears)
+    assert one.at.street == ("plumbing_end",) and one.clears[0] == "far_end_ab"
     assert "other street" not in w.said(one)
     none = w.check(_row(rule="toward_parking"), _lot(EAST), every, DESIGNS, _flat(0.0, plumbing_end=10.0))
     assert none.clears == () and none.by == w.WINDOWS_SHORT
@@ -844,10 +845,12 @@ def test_a_lane_beside_home_1s_end_is_answered_by_the_side_door_building_and_nev
     assert w.posed(row, near, HELD)[0][0].fl != w.posed(row, lot, HELD)[0][0].fl
 
 
-def test_a_lane_makes_no_true_corner_and_opens_no_far_end_windows():
-    # Windows in the far end are for two real streets that meet; the screen's own corner word stands on those.
-    a = w.check(_row(place=CLACK), w.with_lanes(_lot(SOUTH), [_beside()]), HELD, DESIGNS, _flat(), _stands)
-    assert a.state == "misses" and not a.clears
+def test_far_end_windows_answer_a_private_lane_the_place_counts_as_a_street():
+    lot = w.with_lanes(_lot(SOUTH), [_beside()])
+    every = dataclasses.replace(HELD, approved=w.load_rules().approved)
+    a = w.check(_row(place=CLACK), lot, every, DESIGNS, _flat(), _stands)
+    assert a.state == "misses" and a.clears[0] == "far_end_ab" and a.cleared_by(every.approved)
+    assert _with(_beside(), rules=every)[0] == "green" and _with(_beside())[0] == "yellow"
 
 
 def test_a_lane_never_lowers_what_the_street_wall_owes():

@@ -31,14 +31,16 @@ side_door_only: hold
 # Two limits stand on all of them. The side-door building keeps a lot GREEN where it was
 # not drawn only if the steps at its end door are shown to fit there
 # (flats/ingest/end_door_swap.py), and a plan turned end for end never does: its doors
-# would stand on ground nobody measured. Windows in the far end wall are offered only on
-# a true corner: by the place's own test as the screen reads it (`corner_lot`), and only
-# where two of the lot's street lines really meet (flats/ingest/true_corner.py).
+# would stand on ground nobody measured. Windows in the far end wall are named last, only
+# where nothing else tried works, and only where the code asks windows of that wall: on a
+# corner, by a second street that makes no corner, or beside a private road the place
+# counts as a street (Steph, 2026-12-31, FOLLOWUPS 629; until then, true corners only).
 approved: [side_door, front_70, stair_end_4, far_end_ab]
 
 # Lots whose two streets meet although the tax-lot map leaves a gap between the lines,
 # each read by hand: the ground in the gap is the same platted lot. A gap that is a
-# neighbour's or a sign tract's ground is never listed.
+# neighbour's or a sign tract's ground is never listed. The screen's own corner fact reads
+# it (flats/ingest/true_corner.py); the windows no longer do.
 corner_read:
   "1S1E07DC  -04400": >-
     The 52 ft gap is tax lot 4401 (589 sq ft), cut off by a tax-district line through one
