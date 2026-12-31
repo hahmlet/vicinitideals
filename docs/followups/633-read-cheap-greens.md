@@ -58,3 +58,5 @@ Wave 1, 12-30: the cheapest 105, three readers (w1-A, -B, -C). Wrong ones are he
 **w26-M to w29-M, 12-31 UTC (the last 113 lots):** 96 right, 3 wrong (5421 NE 60th, massage business; 13117 SE Center and 10301 NE 6th Dr, vehicle yards), 3 unsure (7930 SE 79th, 7345 SE Webster Ln, 3025 SE 162nd), all six sent for rel43; 11 already held. Best buys: 5215 SE 104th (sold 2025-10, $77,500 a home; check the lot size), 614 NE 157th (21,207 sq ft), 4554 SE 105th (sold 2026-10, $93,750), 5420 SE Long, 4255 NE Alberta, 6104 NE Sumner, 5919 NE Alberta, 13739 SE Knight, 6554 SE 76th, 11537 SE Madison.
 
 **READING DONE 2026-12-31 UTC.** 1,163 lots read, 1,044 right. **Left:** one ranked list of the best buys for Steph, made once rel43 is live, from the w*.read.csv files less the lots held in rel43.
+
+**Ranked list DONE 2026-12-31:** ../vicinitideals-worktrees/best-buys-1231.csv (150 lots) and .md (top 25), on run 177 and rel44's first assign. Refresh after each release: drop lots that change colour, add the new cheap GREENs. The city's summer 2025 photo tiles are newer than the 2024 ones and good for looking, not measuring.

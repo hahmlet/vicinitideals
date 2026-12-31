@@ -15,11 +15,24 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 
 ## Waiting on your answer
 
-- **Selling the homes one by one on Portland's commercial land.** You asked why this changes. State law gives fourplexes a quick way to be split into four for-sale lots, but only on land zoned for homes. Portland's updated code limits the quick split to residential zones from January 1. On commercial and mixed-use land, 569 of our greens at last count, you can still build the four homes and sell them as condos, or use the ordinary, slower split on most of them. I'm looking up the city's own stated reason. The question stays: add a note and a filter for those lots? Pick: yes, no colour change.
+- **Selling the homes one by one on Portland's commercial land.** You asked why this changes. State law requires the quick split into four for-sale lots only on land zoned for homes. Portland had offered it on commercial land too, and ends that January 1 because it wants that land kept in larger pieces for mixed-use buildings. You can still build the four homes and sell them as condos, or use the ordinary, slower split on many of the lots. 360 greens are affected, 11 of them at $100,000 a home or less. Add a note and a filter for them? Pick: yes, no colour change.
 
 ## For you to do, when you like
 
-- **Nine best-priced green lots to look at first** (all read on photos and records, nobody has visited): 4526 SE 105th Ave and the empty side lot of 4506 SE 105th (the house lot at 4506 itself is red), 9227 SE Harold St, 12419 SE Steele St, 2513 SE 153rd Ave, 12333 SE Schiller St, 6726 S/ SE 134th Ave, the corner of SE 134th Ave and Powell Blvd, and SE Schroeder Ave between 13755 and 13711 in Oak Grove. Prices are $39,000 to $66,000 a home by county value; owners usually want more.
+- **Best lots to go after first** (new list, December 31). 150 greens at about $100,000 a home or less are ranked by how likely they are to be for sale, price and room to spare. The best ones were checked on summer 2025 photos and county records; nobody has visited. Prices are a home, by county value or a recent sale; owners usually want more.
+  - **One call first:** numbers 1, 2, 6 and 8 share one owner's mailing address, which holds about 50 empty parcels in Portland.
+  - 1: just south of 4506 SE 105th Ave, $39,000. Mown grass. Buy with number 2.
+  - 2: 4526 SE 105th Ave, $52,500. Mown grass.
+  - 3: 14109 SE Foster Rd, $47,000. Fenced grass corner. The driveway would use SE 141st, which the city doesn't maintain.
+  - 4: corner just east of 6871 SE Austin Dr, Hillsboro, $56,000. Big level corner with a large oak to check.
+  - 5: just south of 6726 SE 134th Ave, $52,500. Grass and firs. Survey it first: 6 ft to spare.
+  - 6: 4414 NE Going St, $65,000. Close-in, grass and trees.
+  - 7: corner of SE 134th Ave and Powell Blvd, west of 13505, $49,000. A builder bought it in 2023 and may build.
+  - 8: just south of 1602 NE 71st Ave, $66,000. Close-in, square.
+  - 9: 4832 SE 60th Ave, $67,000. The house is already gone.
+  - 10: 11870 SE Pardee St, $60,000. Cleared; the owner once planned seven homes.
+  - Next in line: 4570 SW 173rd Ave (Beaverton area), SE Schroeder Ave between 13711 and 13755 (Milwaukie area), 5537 NE Going St, just east of 14106 SE Foster Rd, just east of 13210 SE Claybourne St, 9227 SE Harold St.
+  - Off the old list: 12419 SE Steele St (the neighbour's house may stand over the line), 12333 SE Schiller St (the city wants about nine homes there), and 10325 SE 36th Ave (now yellow, the street may be too narrow).
 - **One Oregon City document:** the council adopted new geologic hazard rules (file LEG 26-04) this fall. Its meeting packet site doesn't allow automated reading, so I need a person to download it. It should be in a City Commission packet from November or early December. Put the PDF in the Files for Agent folder. 236 greens are in Oregon City.
 - **Gresham permit list:** a request for every permit since 2005 (address, type, dates, units) is drafted for you to send through https://greshamoregon.justfoia.com/publicportal/home/newrequest. The first 30 minutes of the city's time are free, and the draft asks for a price first.
 - **State approval of the plans.** You want this with or without Oregon Homes, so the building can go anywhere in the state.
@@ -36,7 +49,7 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 - Five windows in the far end wall: allowed wherever that wall needs them, only where nothing else works.
 - Three front doors on a narrow side yard: green, with a note that they need one raised walk.
 - Trim: fibre cement.
-- A church agreeing to sell is just a sale, so it never decides the colour. The 60 lots stay green. I'm checking whether the city must also approve.
+- A church agreeing to sell is just a sale, so it never decides the colour. Most of those lots stay green. My call: 17 turn yellow in the next release, because 16 are the church's own car park, which the city must review before it is sold, and one has approval papers we can't see online.
 - One owner has both lots and the neighbour drives or parks across ours: green with a note.
 - The other 115 Gresham design reviews: downloading now.
 - Two filters: lots that sold lately for less than the county value, and leaving out churches and nonprofits. Being built.
