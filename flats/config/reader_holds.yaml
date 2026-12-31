@@ -29,6 +29,8 @@ lists:
       easement: {says: "", hold: true}
       close_call: {says: "Not proven clear of the wires", hold: true}
       seen: {says: "Overhead power wires near the building", hold: true}
+      # Measured on photos by a reader; the screen reads the map line, up to 15 ft off, so its new plan alone does not lift one.
+      high_voltage: {says: "The building stands too close to a high-voltage power line", hold: true}
       mirror_untried: {says: "Overhead power wires near the building", hold: true}
       # Weaker: a wire half seen, or only on the utility's own map.
       part_seen: {says: "Possible overhead power wires near the building", hold: true}
@@ -359,8 +361,6 @@ lots:
   "34E29AB01700": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
   "34E29AB01300": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
   # Read 2026-12-31: comes off when the plan is drawn again about 3 feet farther west (rel43).
-  "22E09CB05800": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street. They face the gravel lane, 19.1 feet away, and SE Johnson Rd is nearer, 16.8 feet"}
-  "21E02CD05100": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street. They face the private lane, 25.0 feet away, and SE Fairoaks Ln is nearer, 22.2 feet"}
   # Drawn larger than the county's own tax map prints them, with a plan that has no room for the difference (FOLLOWUPS 542, 2026-12-30). The rest are held by flats/config/printed_area.csv; this one also waits on its front doors.
   "21E01DC08400": {item: 542, why: "The county's tax map prints 91 ft of street line, the lot is drawn 92.3 ft wide, and the plan has only 0.3 to 0.6 ft to spare. From January 1, 2027 the county also asks the front doors to face the nearest street."}
   # A neighbour's drive or parking lies on these (second reading, FOLLOWUPS 576, 2026-12-30). The first five: another owner, or not to be told. The rest: one owner
@@ -863,3 +863,4 @@ lots:
   "1S2E08BC  -18400": {item: 632, why: "A working warehouse showroom fills this lot and 6417 SE Powell Blvd next door as one business. Its hall stands about 5 feet over the west line and is joined to the other hall, so this lot cannot be cleared or sold alone"}
   "1S124DC05502": {item: 642, why: "7775 SW 74th Ave, another owner's, reaches its garage only over this lot's paved drive, where our building and front steps leave about 5 to 11 feet. Find out what right it has before buying"}
   "1N1W01DC  -06300": {item: 545, why: "Our drive is drawn onto an alley that is full of trees and was never opened. A paved piece of it reaches only the rear corner of this lot, about 70 feet away, and a plan that enters there was not tried"}
+  "1S2E11AC  -01400": {item: 637, why: "A utility pole stands where the building is drawn. The hold can come off when a plan clear of the pole is drawn"}
