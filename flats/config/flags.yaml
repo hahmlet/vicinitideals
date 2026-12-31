@@ -6458,7 +6458,7 @@ types:
     raised_from: [READER_NOTE]
   # FOLLOWUPS 632: raised by flats.ingest.map_shift at assign. A note, never a colour.
   MAP-SHIFT:
-    description: "The county's map of this block looks shifted, so the house next door seems to stand over the line of this lot"
+    description: "The county's map of this block looks shifted, so the lot lines drawn here may not be the real ones"
     kind: categorical
     risk: possible
     severity: 1
@@ -6472,6 +6472,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [MAP_SHIFT]
+  # FOLLOWUPS 662: raised by flats.ingest.map_shift at assign, on a GREEN lot.
+  MAP-SHIFT-UNREAD:
+    description: "The county's map of this block, or of one near it, looks shifted, and nobody has checked yet that the plan drawn here stands on this lot's own ground. Coordinator 2026-12-31 (rulings.yaml 2026-12-31-map-of-the-block-shifted-coordinator-call): held until somebody has"
+    kind: categorical
+    risk: possible
+    severity: 6
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Measure the block with scripts/flats_map_shift.py, read the plan on the photos moved onto the true ground, and set its row in map_shift_blocks.csv"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [MAP_SHIFT_UNREAD]
   # FOLLOWUPS 638: raised by flats.ingest.car_cases at assign. A note, never a colour.
   PAST-CAR-WORK:
     description: "City or state records mention car work, junk, a machine yard or a paint booth here, or a building or machine yard works here now; nobody tested the soil"

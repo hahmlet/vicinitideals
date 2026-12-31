@@ -52,6 +52,8 @@ lists:
     item: 632
     groups:
       shifted: {says: "", hold: false}
+      # The block is shifted, and no building stands over the line of this lot even on the map (FOLLOWUPS 662).
+      block_shifted: {says: "", hold: false}
       not_agreed: {says: "Not settled", hold: true}
       # Still over the line when the shift is taken out: stays held whatever a survey says of the shift.
       still_over: {says: "Not settled", hold: true}

@@ -1,25 +1,82 @@
-# Lots where a neighbour's building stands over the line on the map and the county's map of the block
-# may be shifted (FOLLOWUPS 632; rulings.yaml 2026-12-31-map-of-the-block-shifted-coordinator-call).
-# Groups in reader_holds.yaml, `lists`: `shifted` is a note (flats/ingest/map_shift.py), feet the size
-# of the shift; the others are held YELLOW. A survey settles its own block only, so move single rows
-# of `not_agreed` to `shifted` block by block. `still_over` stays held even when a shift is confirmed.
+# Lots where the county's map of the block is shifted, or may be, and what a person saw (FOLLOWUPS 632, 662;
+# rulings.yaml 2026-12-31-map-of-the-block-shifted-coordinator-call). The measurements are in map_shift_blocks.csv.
+# Groups in reader_holds.yaml, `lists`: `shifted` (the house next door stands over the line on the map) and
+# `block_shifted` (it does not) are a note (flats/ingest/map_shift.py), feet the size of the shift; the others are
+# held YELLOW. A survey settles its own block only, so move single rows of `not_agreed` to `shifted` block by block.
+# `still_over` stays held even when a shift is confirmed.
 tlid,group,feet,why,read
+1N117DC12600,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N119AB02900,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N127BD02600,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N133CD08002,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E05CC  -06600,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E05CC  -06900,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E05CC  -09100,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E05CC  -12500,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E06CB  -15700,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E06CC  -01600,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E06CC  -15000,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E06CC  -15300,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E06CD  -04900,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E06CD  -08500,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E06DB  -01300,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E06DB  -01800,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AA  -00800,still_over,,"A white shop stands across the west line of this lot, inside our parking, and seems to belong to 9310 N Wall Ave. The map of this block is off by about 16 feet, and with the shift taken out the plan has no ground to spare. A survey settles it",2026-12-31
+1N1E07AA  -11000,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AA  -11200,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07AA  -11400,shifted,11,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
-1N1E07AA  -12300,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E07AA  -12100,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AA  -12300,shifted,10,"Read on the photos: a fence or walk follows the moved line, and with the shift taken out the plan stands clear on this lot's own ground",2026-12-31
+1N1E07AB  -04500,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07AB  -08500,shifted,14,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07AB  -09700,block_shifted,16,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AB  -09800,block_shifted,16,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AB  -11900,shifted,15,"Read on the photos: a fence or walk follows the moved line, and with the shift taken out the plan stands clear on this lot's own ground",2026-12-31
 1N1E07AC  -02200,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E07AC  -03500,still_over,,"The map of this block is off by about 16 feet to the west. With that taken out, the plan reaches the fence and the drive of 8970 N Fortune Ave. A survey settles it",2026-12-31
+1N1E07AC  -06700,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AC  -11500,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AD  -02100,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AD  -06000,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AD  -09800,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07AD  -10900,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07AD  -14600,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but taking the shift out puts a building on the other side over the line. A survey settles it",2026-12-31
+1N1E07AD  -16000,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07AD  -18300,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07AD  -18500,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07AD  -18600,shifted,10,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1E07AD  -21100,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1E07BA  -00400,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
-1N1E07BA  -11700,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
-1N1E07BC  -06000,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E07BA  -05000,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07BA  -11700,shifted,8,"Read on the photos: a fence or walk follows the moved line, and with the shift taken out the plan stands clear on this lot's own ground",2026-12-31
+1N1E07BB  -11900,still_over,,"The map of this block is off by about 5 feet to the east. With that taken out, the white porch of 7222 N Leonard St still stands 1 to 3.5 feet over the line, beside our parking. A survey settles it",2026-12-31
+1N1E07BC  -06000,shifted,5,"Read on the photos: a fence or walk follows the moved line, and with the shift taken out the plan stands clear on this lot's own ground",2026-12-31
+1N1E07CA  -00500,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07CA  -01200,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07CA  -15700,shifted,5,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07CA  -16400,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07CD  -00100,shifted,6,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07CD  -01300,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07CD  -06100,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DA  -01700,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DA  -01800,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07DA  -02500,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DA  -03300,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DA  -04500,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DA  -10000,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DA  -10600,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07DA  -11700,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DA  -13700,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DA  -14800,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DB  -15800,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DB  -16500,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DC  -01700,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DC  -01900,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DC  -05200,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DC  -11500,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DC  -12100,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DC  -13300,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DC  -13400,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E07DC  -13500,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1E07DC  -13600,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1E07DC  -13700,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
@@ -27,32 +84,199 @@ tlid,group,feet,why,read
 1N1E07DC  -13900,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1E07DC  -14000,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1E07DC  -14100,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
-1N1E07DC  -14200,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E07DC  -14200,shifted,8,"Read on the photos: a fence or walk follows the moved line, and with the shift taken out the plan stands clear on this lot's own ground",2026-12-31
+1N1E07DD  -05000,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DD  -05800,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DD  -07400,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DD  -08500,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DD  -10500,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DD  -10600,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DD  -11300,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E07DD  -14200,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E08AD  -06800,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
-1N1E08BB  -09500,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E08AD  -07000,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BB  -09200,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BB  -09400,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BB  -09500,shifted,8,"Read on the photos: a fence or walk follows the moved line, and with the shift taken out the plan stands clear on this lot's own ground",2026-12-31
+1N1E08BB  -10300,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BB  -11100,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BB  -11500,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E08BB  -16000,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E08BB  -16900,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BB  -17000,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BC  -07800,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BD  -01300,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BD  -12700,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08BD  -13600,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08CA  -08700,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08CA  -16000,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E08CA  -16100,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1E08CB  -04200,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1E08CB  -06900,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but taking the shift out puts a building on the other side over the line. A survey settles it",2026-12-31
-1N1E08CB  -12800,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E08CB  -12800,shifted,8,"Read on the photos: a fence or walk follows the moved line, and with the shift taken out the plan stands clear on this lot's own ground",2026-12-31
 1N1E08CC  -01200,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E08CC  -02200,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08CC  -12800,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08CC  -13900,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08CD  -00800,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08CD  -01900,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08CD  -10100,still_over,,"The map of this block is off by about 11 feet. With that taken out, a white awning or carport beside 7465 N Huron Ave stands about 4 to 5 feet over the line, up to our wall, and whose it is cannot be told. A survey settles it",2026-12-31
+1N1E08DA  -01000,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DA  -04900,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DA  -06800,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DA  -12100,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E08DA  -13600,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E08DA  -13900,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -01700,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E08DB  -04900,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E08DB  -05300,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -07500,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -08900,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -10700,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -10900,still_over,,"The map of this block is off by about 8 feet. With that taken out, a dark roofed structure against the garage of 8014 N Woolsey Ave reaches about 7 feet over the north line, onto the corner of our parking, and whose it is cannot be told. A survey settles it",2026-12-31
+1N1E08DB  -11400,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -11500,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -11800,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -14600,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -15400,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -16300,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -17900,block_shifted,15,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DB  -18900,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DD  -01500,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E08DD  -01600,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BB  -02400,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BB  -03100,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BC  -07101,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E09BC  -09900,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E09BC  -10000,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BC  -12700,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BC  -12800,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E09BC  -13000,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E09BC  -13100,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BC  -13500,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BC  -13700,block_shifted,13,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BC  -19000,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BC  -19500,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BD  -05400,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BD  -09800,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BD  -10900,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BD  -11400,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BD  -16000,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09BD  -16200,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E09BD  -16600,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E09CA  -02900,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09CA  -16500,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E09CA  -17700,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E09CA  -19200,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09CB  -00100,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E09CB  -07100,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E09CB  -10000,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09CB  -11500,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09CB  -14800,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E09CD  -08600,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E13CA  -07500,shifted,3,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E16AC  -01300,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E16AC  -01600,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E16AC  -01700,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1E16AC  -10100,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
-1N1E24DA  -17000,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E16CA  -02200,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E17BB  -02300,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E17BB  -05800,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E17BB  -08600,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E18AA  -07900,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E18AA  -10000,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E22CC  -08700,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E22DB  -13900,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E22DC  -12000,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E22DD  -16500,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -11700,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -11800,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -14200,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -15300,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -17000,shifted,5,"Read on the photos: a fence or walk follows the moved line, and with the shift taken out the plan stands clear on this lot's own ground",2026-12-31
 1N1E24DA  -17800,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
 1N1E24DA  -18800,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E24DA  -18900,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -19000,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -19100,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -19200,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -19800,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -20000,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E24DA  -20100,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E25CA  -15000,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E25CA  -15100,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E25CA  -16300,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E25CA  -16400,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E25CA  -16500,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E27BA  -02800,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E35DA  -12600,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1E35DD  -06400,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01AC  -05100,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1W01AC  -05800,shifted,4,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1N1W01AC  -06300,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1W01CA  -05200,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01CA  -06600,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01CA  -06700,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01CA  -07000,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01CA  -08100,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01CA  -08200,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01CA  -08300,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01CA  -08400,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01CA  -08800,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DA  -19600,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DA  -20100,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1W01DA  -20200,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1W01DA  -20300,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DC  -10200,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DC  -10700,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DC  -13500,block_shifted,9,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DD  -00900,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DD  -08200,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DD  -08300,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W01DD  -20600,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W12AA  -00400,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W12AA  -00500,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N1W12AA  -04700,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1N1W12AB  -00100,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1W12AB  -11100,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N2E29BB  -12800,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N2E29DA  -00300,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N2E29DA  -03300,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N2E29DA  -03400,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N2E32AC  -04400,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1N2E34AA  -10100,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S104CD07000,block_shifted,16,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S104CD07200,block_shifted,15,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S1E01CA  -18300,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S1E11AB  -15600,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S1E11AC  -03900,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S1E11AD  -14600,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S1E13BA  -02800,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S1E14DB  -11200,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S1E23DB  -10700,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E04BC  -06500,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E04BC  -06700,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E06CA  -00200,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
 1S2E07DB  -14600,still_over,,"The house next door at 3945 SE 52nd Ave stands about 4.5 feet over the south line of this lot, about 1 foot from our building, and a garage stands about 5 feet over the north line; only a survey or the plat settles it",2026-12-31
 1S2E07DB  -14700,not_agreed,,"The house on this lot stands about 4.5 feet over the north line onto the lot at 3935 SE 52nd Ave, so this lot cannot be cleared or sold alone; only a survey or the plat settles it",2026-12-31
-1N1E07AB  -11900,not_agreed,,"A long building stands across the east line of this lot, inside our plan. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
-1N1E07AA  -00800,still_over,,"A white shop stands across the west line of this lot, inside our parking, and seems to belong to 9310 N Wall Ave. The map of this block is off by about 16 feet, and with the shift taken out the plan has no ground to spare. A survey settles it",2026-12-31
+1S2E11BA  -08300,block_shifted,8,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E12BD  -00900,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E14CD  -04800,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E14DC  -01300,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E14DC  -06700,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E14DC  -06800,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E17BC  -00100,block_shifted,16,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E17BC  -01800,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E17BC  -01900,block_shifted,14,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E17BC  -02000,block_shifted,16,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E17BC  -02100,block_shifted,16,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E18CA  -08900,block_shifted,4,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E18DA  -10200,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E18DB  -15600,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E18DB  -15700,block_shifted,6,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E20DD  -03400,block_shifted,5,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S2E23BA  -03000,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+1S306AC08400,block_shifted,12,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+21E02DB05100,block_shifted,11,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+22E07BD10100,block_shifted,10,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31
+22E20BB01300,block_shifted,7,The houses of the block agree on the shift. Read on the photos with the shift taken out: the plan stands on this lot's own ground,2026-12-31

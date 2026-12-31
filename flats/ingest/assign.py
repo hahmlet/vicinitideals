@@ -77,6 +77,9 @@ for each lot it cannot colour, why:
 * a GREEN lot with a **building over the line** to a lot of the same owner is held YELLOW
   until a person has looked (:mod:`flats.ingest.building_across`, FOLLOWUPS 632,
   ``BUILDING_ACROSS_UNREAD``); one home on two lots is a note;
+* a GREEN lot in a block where the **county's lot map looks shifted** is held YELLOW until its
+  plan has been checked on the true ground (:mod:`flats.ingest.map_shift`, FOLLOWUPS 662,
+  ``MAP_SHIFT_UNREAD``); a lot that was read carries a note to get a survey;
 * a GREEN lot whose drawn plan stands on **ground a neighbour drives over** is held YELLOW
   (:mod:`flats.ingest.way_beside`, FOLLOWUPS 642); a plan clear of it carries a note;
 * a GREEN lot whose **fire truck comes by a street no record gives a width for** is asked
@@ -978,8 +981,11 @@ def assign(
 
     from flats.ingest import map_shift
 
-    both, map_shifted = map_shift.run(both, map_shift.load())
-    say(f"a shifted county map: {len(map_shifted):,} lots carry a note, no colour")
+    shift_notes = map_shift.load()
+    both, map_shifted = map_shift.run(both, shift_notes)
+    both, shift_unread = map_shift.hold_unread(both, map_shift.load_blocks(), shift_notes)
+    say(f"a shifted county map: {len(map_shifted):,} lots carry a note, no colour; "
+        f"{len(shift_unread):,} GREEN lots held YELLOW until somebody has looked")
 
     from flats.ingest import building_across
 
@@ -1143,6 +1149,7 @@ def assign(
             "plat_road_held_lots": plat_road_held,
             "past_car_work_lots": past_cars,
             "map_shift_lots": map_shifted,
+            "map_shift_unread_lots": shift_unread,
             "reader_note_lots": reader_noted,
             "building_across_held_lots": across_held,
             "one_home_two_lots": one_home_lots,
@@ -1246,6 +1253,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - ROAD_OF_ANOTHER_PLAT (held YELLOW, the drive as drawn opens onto a private road made for other homes): {len(a['plat_road_held_lots']):,}")
     if a.get("building_across_held_lots"):
         out.append(f"  - BUILDING_ACROSS_UNREAD (held YELLOW, a building over the line to a lot of the same owner, nobody has looked): {len(a['building_across_held_lots']):,}")
+    if a.get("map_shift_unread_lots"):
+        out.append(f"  - MAP_SHIFT_UNREAD (held YELLOW, the county's map of the block looks shifted and nobody has looked): {len(a['map_shift_unread_lots']):,}")
     if a.get("one_home_two_lots"):
         out.append(f"  - ONE_HOME_TWO_LOTS (a note, one home stands on two lots): {len(a['one_home_two_lots']):,}")
     if a.get("car_trade_held_lots"):

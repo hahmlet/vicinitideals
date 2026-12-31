@@ -14539,12 +14539,16 @@
     across the crossed line and no building is more than about 1 foot over a line once it is
     taken out. Otherwise YELLOW.
   effect: >-
-    50 lots read one by one: 25 carry the note and 25 are held, in map_shift.csv. A survey
-    settles its own block only; the group still_over stays held even then. FOLLOWUPS 632.
+    Every lot read is in map_shift.csv: `shifted` and `block_shifted` carry the note, the rest
+    are held. A survey settles its own block only; the group still_over stays held even then.
+    The shift of every block with a GREEN was measured on 2026-12-31 (map_shift_blocks.csv); a
+    new GREEN in a shifted block is held until its plan is read on the true ground, and there is
+    no note where the fences follow the county's line. FOLLOWUPS 632, 662.
   source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 632)
   encoded_in:
     - flats/config/map_shift.csv
     - flats/config/reader_holds.yaml
+    - flats/config/map_shift_blocks.csv
     - flats/ingest/map_shift.py
 - id: 2026-12-30-private-lane-red-one-way-yellow-coordinator-call
   kind: ruling

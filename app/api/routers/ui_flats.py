@@ -3155,7 +3155,8 @@ _REASON_WORDS = {
     "ALLEY_SURFACE": "the lot must take its cars in from the alley behind, and on the aerial photos that alley is unpaved, or trees hide it — drive it before buying; this changes no color",
     "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door, which seems to have the same owner — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
     "READER_NOTE": "a person read this lot's plan and passed it, with something to know before buying; the note says what (this changes no color)",
-    "MAP_SHIFT": "the county's map of this block looks shifted, so the house next door seems to stand over the line. Get a survey before buying (a note; this changes no color)",
+    "MAP_SHIFT": "the county's map of this block looks shifted, so the lot lines drawn here may not be the real ones. Get a survey before buying (a note; this changes no color)",
+    "MAP_SHIFT_UNREAD": "the county's map of this block, or of one near it, looks shifted, so the plan drawn here may stand on a neighbor's ground — it is held yellow until a person has checked it on the photos",
     "PAST_CAR_WORK": "city or state records mention car work, junk, a machine yard or a paint booth here, or a building or machine yard works here now. Test the soil before buying (a note; this changes no color)",
     "RAISED_WALK": "the front doors stand on a narrow side yard, and their steps leave less than 3 ft to walk past — one raised concrete walk along that wall, with a landing at each door, solves it (a note; this changes no color)",
     "ONE_HOME_TWO_LOTS": "one home stands on this lot and the lot next door, with one owner — you would buy both, so the price per home counts both; this changes no color",
@@ -5193,9 +5194,9 @@ _PRIVATE_ROAD_FLAGS = ("ACCESS-ROAD-PUBLIC-LAND", "ACCESS-ROAD-OTHER-PLAT")
 #: FOLLOWUPS 632: each names the lot next door the building stands on too.
 _ACROSS_FLAGS = ("BUILDING-ACROSS-UNREAD", "ONE-HOME-TWO-LOTS")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
-#: Notes in the lot's own words: a reader's, a shifted county map, past car work, a raised walk (FOLLOWUPS 630, 632, 637, 638).
+#: In the lot's own words: a reader's note, a shifted county map (a note, and a hold until it is read), past car work, a raised walk (FOLLOWUPS 630, 632, 637, 638).
 _READER_NOTE_FLAG = "READER-NOTE"
-_NOTE_FLAGS = ("MAP-SHIFT", "PAST-CAR-WORK", "RAISED-WALK")
+_NOTE_FLAGS = ("MAP-SHIFT", "MAP-SHIFT-UNREAD", "PAST-CAR-WORK", "RAISED-WALK")
 #: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
 _STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
 #: FOLLOWUPS 648: names the fire truck's street and what was seen of it.
