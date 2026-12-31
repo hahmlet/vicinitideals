@@ -304,6 +304,8 @@ class Streets:
             return self._whole[i]
         b = min(b, self.lines[i].length)
         out: list[tuple[str, Stretch | int]] = [(NARROW, i) for x, y in self.shut.get(i, ()) if min(y, b) - max(x, a) > TOUCH_FT]
+        # Surely under 20 ft, and what the records give there is under it too (:func:`load_streets`).
+        out += [(UNDER, s) for x, y, s in self.read.get(i, ()) if s.kind == UNDER and min(y, b) - max(x, a) > TOUCH_FT]
         open_: list[tuple[float, float]] = []
         for (x, y), ft in zip(PARTS, self.width[i], strict=True):
             lo, hi = max(a, x * self.lines[i].length), min(b, y * self.lines[i].length)
@@ -530,6 +532,25 @@ class Places:
             out.append((i, at_, toward, False))
         return out
 
+    def across(self, points: Any) -> list[tuple[int, float, float] | None]:
+        """For each of ``points`` the scan lets no truck stand off: the street line across from
+        it, how far along that, and the hose from there to the point. None for the others."""
+        import numpy as np
+        import shapely
+
+        pts = shapely.points(points)
+        at = self.net.tree.nearest(pts)
+        lines = np.asarray(self.net.geoms, dtype=object)[at]
+        along = shapely.line_locate_point(lines, pts)
+        walks, hose = self.net.walks, self.start(points)
+        back = np.minimum(along + walks.walk0[at], shapely.length(lines) - along + walks.walk1[at])
+        out: list[tuple[int, float, float] | None] = []
+        for k, piece in enumerate(at):
+            i = None if walks.stand[piece] else self.line_of(int(piece))
+            spot = shapely.line_interpolate_point(lines[k], along[k])
+            out.append(None if i is None else (i, self.streets.lines[i].project(spot), float(hose[k] - back[k])))
+        return out
+
     def ask(self, points: Any) -> list[tuple[str, tuple[Stretch | int, ...], str | None]]:
         """The kind of place each of ``points`` is served from, why, and the street it is
         on: None where the run's own data gave the width."""
@@ -590,7 +611,9 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
 def no_way_in(lines: Sequence[tuple[float, float, float, float]], places: Places, rules: Rules, building: Any, lot: Any) -> tuple[Stretch, ...]:
     """The stretches that shut every way in to a lot by its street ``lines``: each is surely
     under 20 ft, and no hose reaches from beyond them. Empty where any place the truck could
-    stand, for any plan of the lot, is not known to be behind one."""
+    stand, for any plan of the lot, is not known to be behind one. Where the scan lets no truck
+    stand (a private lane measured under 20 ft), the lane across from the lot is asked, and the
+    hose is walked from the near end of what is surely under 20 ft."""
     import numpy as np
 
     from flats.fit import fire
@@ -602,17 +625,27 @@ def no_way_in(lines: Sequence[tuple[float, float, float, float]], places: Places
     if not len(points):
         return ()
     by: list[Stretch] = []
-    for kind, why, _name in places.ask(points):
+    for (kind, why, _name), lane in zip(places.ask(points), places.across(points), strict=True):
+        if kind != UNDER and lane is not None:
+            kind, why = places.streets.ask(lane[0], lane[1])
         if kind != UNDER:
             return ()
         by += why  # type: ignore[arg-type]
     limit = rules.route_ft
 
+    def beyond(hose: float, spot: Any, lane: Any) -> float:
+        """The hose to a point from the nearest place not known to be under 20 ft."""
+        if spot is None:
+            return hose
+        if lane is not None and places.streets.ask(*spot[:3])[0] != UNDER:
+            return lane[2] + places.streets.off(lane[0], lane[1], limit)
+        return hose + places.streets.off(spot[0], spot[1], limit)
+
     def offset(p: Any) -> Any:
         out = np.asarray(places.start(p), dtype=float).copy()
         on = np.flatnonzero(np.isfinite(out))
         if len(on):
-            out[on] += [0.0 if s is None else places.streets.off(s[0], s[1], limit) for s in places.spots(p[on])]
+            out[on] = [beyond(*q) for q in zip(out[on], places.spots(p[on]), places.across(p[on]), strict=True)]
         return out
 
     if offset(points).min() <= limit - rules.red.least_hose_ft:
