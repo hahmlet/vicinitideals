@@ -187,6 +187,7 @@ tiers:
       - {county: multnomah, tlid: "1N2E28    -00200", why: "Crossroads Christian School, preschool to 8th grade, 2505 NE 102nd Ave (https://privateschoolreview.com/crossroads-christian-school-profile/97220), on its church's lot"}
       - {county: washington, tlid: "1N234DB03000", why: "Orenco Christian Preschool, run by Orenco Church on its lot (CC504536, https://winnie.com/place/orenco-christian-preschool-hillsboro)"}
       - {county: washington, tlid: "1S113BA07600", why: "Valley Christian Preschool, run by Valley Community Presbyterian Church at its own address, 8060 SW Brentwood St (https://www.valleychristianpreschool.com/), on its church's lot"}
+      - {county: multnomah, tlid: "1S2E02AA  -07800", why: "Cairo Academy Early Learning Center, a licensed day care center in its own building (CC504663, https://multco.us/news/pfa-facilities-funding-granted-cairo-early-learning-center)"}
   shopping_centre:
     # Malls and shopping centres are RED (Steph 2026-10-06; the mall category
     # of institutional.yaml). That category asks OpenStreetMap for shop=mall
