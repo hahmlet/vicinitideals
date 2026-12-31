@@ -577,3 +577,5 @@ lots:
   "1N1E16BD  -09100": {item: 576, why: "The church car park next door runs about 5 to 6 feet over the south line for the full width, and our parking covers about 4.5 feet of that strip. The tax map may be off by about 5 feet; only a survey or the plat settles it"}
   "1S2E03DD  -09900": {item: 576, why: "The pool and fence of the home next door, 2356 SE 117th Ave, stand about 8.5 feet over the north line, where our building and parking start about 7 feet in. The tax map looks 10 to 12 feet off here; only a survey or the plat settles it"}
   "1S118BD01400": {item: 632, why: "The apartment office stands about 15 feet over the lot line and the rear row of apartments about 11 feet, and one car park serves this lot and the one next door, so this lot cannot be cleared or sold alone"}
+  # Read 2026-12-30 (FOLLOWUPS 642; three sets of photos).
+  "1S2E14BD  -01800": {item: 642, why: "The only drive to the garages behind the home next door on the south runs through the gap on this lot, where our drive is drawn"}
