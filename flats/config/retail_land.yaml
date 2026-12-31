@@ -385,6 +385,7 @@ looked:
   # A car repair and dismantling yard behind a house (Cheap-C, coordinator 2026-12-30, FOLLOWUPS 638).
   - {county: multnomah, tlid: "1S2E10BB  -03100", kind: car_business, saw: "2642 SE 103rd Ave, cars repaired and taken apart in the yard on both 2024 photos; city complaints 2015-224076, 2016-147092 and 2024-095898"}
   - {county: multnomah, tlid: "1S2E02AB  -06900", kind: car_business, saw: "13508 SE Stark St, cars sold and repaired from the house"}
+  - {county: multnomah, tlid: "1S3E07BB  -08600", kind: car_business, saw: "2724 SE 164th Ave, a repair and tow business with oil and parts, named in city cases from 2008; whether it still works here is not shown"}
   # Batch 7 part Q, 2026-12-30.
   - {county: washington, tlid: "1S116DB11000", kind: unclear, saw: "5175 SW ERICKSON AVE, a working business building with roll-up doors and a paved yard, not named anywhere; worth more than its land"}
   - {county: multnomah, tlid: "1N2E27CA  -02100", kind: office, saw: "11134 NE SACRAMENTO ST, a 1964 church in use, with its own car park"}
