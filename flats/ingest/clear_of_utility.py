@@ -31,6 +31,16 @@ coordinator-call``): the building moves off it, or the lot is YELLOW until it is
 read. Paving may cross most of them, and a GREEN whose does says so
 (:func:`noted_recorded`); not one that keeps trees or ground as they are, or
 that gives a neighbour the way across, where it is moved off as Bonneville's is.
+
+A main power line on ordinary poles (FOLLOWUPS 637, rulings.yaml ``2026-12-31-
+building-clear-of-main-power-lines-coordinator-call``) is asked one way more:
+
+* ``mirrored`` -- the plan the lot has, stood at any other spot clear of that
+  ground, its drive on the lot's other side too
+  (:func:`flats.ingest.drive_elsewhere.spot_checked`).
+
+Such a line often runs along one side or the back of a lot, and the fit draws
+the drive on one side alone.
 """
 
 from __future__ import annotations
@@ -39,18 +49,22 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from flats.geom.utility_maps import APPROVAL, HOLD, RECORDED
+from flats.geom.utility_maps import APPROVAL, HOLD, RECORDED, WIRE
 from flats.ingest import held_plan
 from flats.score import flags as flag_plan
 
 BUILDING = "building"
 ROOM = "room"
 WAYS = (BUILDING, ROOM)
+MIRRORED = "mirrored"
 
 PIPE_FLAG = "PIPE-UNDER-BUILDING"
 PIPE_REASON = "PIPE_UNDER_BUILDING"
 POWER_FLAG = "POWER-LINE-AT-BUILDING"
 POWER_REASON = "POWER_LINE_AT_BUILDING"
+#: A main line on ordinary poles (FOLLOWUPS 637).
+WIRE_FLAG = "MAIN-LINE-AT-BUILDING"
+WIRE_REASON = "MAIN_LINE_AT_BUILDING"
 #: What kind of ground each flag is for.
 APPROVAL_FLAG = "POWER-LINE-APPROVAL"
 APPROVAL_REASON = "POWER_LINE_APPROVAL"
@@ -69,9 +83,11 @@ RULING = (
 )
 PAVING_RULING = "rulings.yaml 2026-12-24-parking-under-power-lines (Steph)"
 RECORDED_RULING = "rulings.yaml 2026-12-30-building-in-a-recorded-easement-coordinator-call"
+WIRE_RULING = "rulings.yaml 2026-12-31-building-clear-of-main-power-lines-coordinator-call"
 _HELD = (
     (PIPE_FLAG, PIPE_REASON, ("main", "easement"), RULING),
     (POWER_FLAG, POWER_REASON, ("power", "tower"), RULING),
+    (WIRE_FLAG, WIRE_REASON, (WIRE,), WIRE_RULING),
     (APPROVAL_FLAG, APPROVAL_REASON, (APPROVAL,), PAVING_RULING),
     (RECORDED_FLAG, RECORDED_REASON, (RECORDED,), RECORDED_RULING),
     (RECORDED_PAVING_FLAG, RECORDED_PAVING_REASON, (HOLD,), RECORDED_RULING),
@@ -92,9 +108,23 @@ def building_off(lot: Any) -> Any:
     :meth:`~flats.fit.searches.Searches.fitter`; None on a lot not :func:`closed`.
     With it the strip closed for homes' windows
     (:func:`flats.ingest.home_windows.closed`)."""
-    off = lot.utility.building_off if lot.utility_closed and lot.utility is not None else None
+    off = lot.utility.building_off if lot.utility_closed in WAYS and lot.utility is not None else None
     strip = getattr(lot, "windows_closed", None)
     return strip if off is None else off if strip is None else off.union(strip)
+
+
+def placing(lot: Any, fitter: Any) -> Any:
+    """``fitter`` as a plan is stood elsewhere with it: on a lot closed
+    :data:`MIRRORED`, no window with the building on that ground is listed. The
+    lot's own fit is as it was, so there is a plan to stand elsewhere."""
+    if fitter is None or getattr(lot, "utility_closed", "") != MIRRORED or lot.utility is None:
+        return fitter
+    return fitter.closed_to(lot.utility.building_off)
+
+
+def on_ground(s: Any, lot: Any, shown: Callable[[Any], Any]) -> bool:
+    """Whether ``s``'s plan stands on that ground of a lot closed :data:`MIRRORED`."""
+    return bool((s.drawing or {}).get("fits")) and bool(lot.utility.stands_on(shown(s.drawing)))
 
 
 def room(lot: Any, env: Any) -> Any:
@@ -215,7 +245,7 @@ def checked(
         if not on:
             return s
         design = next((d for d in designs if d.key == s.design.key), s.design)
-        for way in WAYS:
+        for way in (*WAYS, MIRRORED) if any(p.kind == WIRE for p, _ in on) else WAYS:
             found = again(closed(lot, way), design)
             if (
                 found is not None
@@ -236,6 +266,7 @@ __all__ = [
     "APPROVAL_FLAG",
     "APPROVAL_REASON",
     "BUILDING",
+    "MIRRORED",
     "NOTE_FLAG",
     "PIPE_FLAG",
     "PIPE_REASON",
@@ -249,12 +280,16 @@ __all__ = [
     "ROOM",
     "UNMAPPED_FLAG",
     "WAYS",
+    "WIRE_FLAG",
+    "WIRE_REASON",
     "building_off",
     "checked",
     "closed",
     "held",
     "noted",
     "noted_recorded",
+    "on_ground",
+    "placing",
     "room",
     "unmapped",
 ]

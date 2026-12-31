@@ -2668,6 +2668,72 @@ datasets:
       pairs lay (3.45, -2.12) off (2026-12-24, FOLLOWUPS 514). Drawn loosely: 10
       ft and more beside the wires on aerials in places.
 
+  util_wires_pge:
+    kind: arcgis
+    label: PGE overhead main power lines
+    provides: utility
+    geometry: polyline
+    url: https://services6.arcgis.com/eqsXlDArbs19VWhn/arcgis/rest/services/Public_Data/FeatureServer/17
+    fields: [OBJECTID]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      PGE's own Public_Data layer 17, "Overhead Primary Distribution", published
+      weekly for public use as is; edited 2026-12-28. Its lines lie about 5 ft
+      to one side of its own poles, so FLATS draws them on util_poles_pge
+      (utility_ground.yaml). Transmission is util_power_pge; service and
+      low-voltage wires are not published (FOLLOWUPS 637).
+
+  util_poles_pge:
+    kind: arcgis
+    label: PGE street and yard poles
+    provides: utility
+    geometry: point
+    url: https://services6.arcgis.com/eqsXlDArbs19VWhn/arcgis/rest/services/Public_Data/FeatureServer/13
+    fields: [CONSTRUCTIONSTATUS]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      PGE's own Public_Data layer 13, weekly, for public use as is; edited
+      2026-12-28. 358,552 poles in the three counties, 2026-12-30. Up to 13 to
+      25 ft from the pole in the photos in places (FOLLOWUPS 637).
+
+  util_wires_pacificorp:
+    kind: arcgis
+    label: Pacific Power main power lines
+    provides: utility
+    geometry: polyline
+    url: https://services1.arcgis.com/ePo6UhbBpZFy1wO2/arcgis/rest/services/Transmission_and_Distribution_Public/FeatureServer/4
+    fields: [CIRCUIT_ID, Line_Type]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    fetch_srid: 2269
+    shift_ft: [0.0, -2.1]
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      PacifiCorp's own Transmission_and_Distribution_Public layer 4, weekly,
+      "for general location purposes only"; edited 2026-12-29. 156 circuits in
+      the three counties, some underground (Line_Type). Its place is
+      util_poles_pacificorp's.
+
+  util_poles_pacificorp:
+    kind: arcgis
+    label: Pacific Power poles
+    provides: utility
+    geometry: point
+    url: https://services1.arcgis.com/ePo6UhbBpZFy1wO2/arcgis/rest/services/Transmission_and_Distribution_Public/FeatureServer/0
+    fields: [Pole_Type]
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    fetch_srid: 2269
+    shift_ft: [0.0, -2.1]
+    serves: [or/multnomah, or/clackamas, or/washington]
+    notes: >-
+      Layer 0 of the same service. 24,651 poles in the three counties,
+      2026-12-30. Asked for in EPSG:2269, as util_power_pacificorp is, and moved
+      2.1 ft south: its lines along shared lot lines lay that far north
+      everywhere measured. East to west they lay on the lot lines between x
+      7,648,000 and 7,672,000 and about 3.5 ft west of them outside it, so
+      utility_ground.yaml draws the lines in both places (FOLLOWUPS 637).
+
   util_power_bpa:
     kind: arcgis
     label: Bonneville Power transmission lines

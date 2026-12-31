@@ -16,11 +16,14 @@ from pathlib import Path
 from typing import Any
 
 from flats import kept
+from flats.geom.pole_lines import pole_to_pole
 from flats.geom.sewer_maps import _dataset_path, _kept, _manifest
 
 #: An easement a city draws from its recorded papers (FOLLOWUPS 646).
 RECORDED = "recorded"
-KINDS = ("main", "easement", "power", "tower", RECORDED)
+#: An overhead main line, as drawn and laid pole to pole (FOLLOWUPS 637).
+WIRE = "wire"
+KINDS = ("main", "easement", "power", "tower", RECORDED, WIRE)
 #: A recorded paper that covers a whole site and names no strip of it: no
 #: ground of its own, a note (:attr:`Term.paper`).
 PAPER = "paper"
@@ -87,6 +90,21 @@ class Layer:
     read: tuple[str, ...] = ()
     record: tuple[str, ...] = ()
     terms: tuple[Term, ...] = ()
+    #: An overhead line's poles, by dataset, and how near a mapped stretch one
+    #: carries it, feet; ``also`` names other datasets of lines read with it.
+    poles: tuple[str, ...] = ()
+    snap_ft: float = 0.0
+    also: tuple[str, ...] = ()
+    #: The step to the other place a line may stand, east and north, feet, where
+    #: the map's own place cannot be settled: it is drawn in both.
+    or_moved_ft: tuple[float, float] | None = None
+    #: How far off it a building that has to move is stood, feet.
+    clear_ft: float | None = None
+
+    @property
+    def datasets(self) -> tuple[str, ...]:
+        """Every dataset the layer is read from, its own first."""
+        return (self.key, *self.also, *self.poles)
 
     @property
     def reach_ft(self) -> float:
@@ -94,7 +112,7 @@ class Layer:
         says. A pipe bigger than ``by_size`` expects reaches farther, so the
         index is asked out to :func:`query_ft`, which reads the features."""
         return max(
-            self.off_ft, self.paving_off_ft or 0.0, self.wider[2] if self.wider else 0.0,
+            self.off_ft, self.paving_off_ft or 0.0, self.clear_ft or 0.0, self.wider[2] if self.wider else 0.0,
             self.by_size.unknown_ft if self.by_size else 0.0,
         )
 
@@ -172,6 +190,8 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
             raise ValueError(f"utility_ground.yaml {key}: `read` names a {RECORDED} layer's attributes, and only its")
         if v.get("paving", "") not in ("", APPROVAL, NOTE):
             raise ValueError(f"utility_ground.yaml {key}: paving {v['paving']!r} is neither {APPROVAL} nor {NOTE}")
+        if (v["kind"] == WIRE) != bool(v.get("poles")) or bool(v.get("poles")) != (float(v.get("snap_ft") or 0) > 0):
+            raise ValueError(f"utility_ground.yaml {key}: a {WIRE} layer, and only one, names its poles and a snap_ft")
         drops = {str(f): frozenset(str(x).upper() for x in vals) for f, vals in (v.get("exclude") or {}).items()}
         wider = v.get("wider")
         out.append(Layer(
@@ -185,6 +205,10 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
             read=tuple(str(x) for x in v.get("read") or ()),
             record=tuple(str(x) for x in v.get("record") or ()),
             terms=tuple(_term(str(key), t) for t in v.get("terms") or ()),
+            poles=tuple(str(x) for x in v.get("poles") or ()), snap_ft=float(v.get("snap_ft") or 0.0),
+            also=tuple(str(x) for x in v.get("also") or ()),
+            clear_ft=None if v.get("clear_ft") is None else float(v["clear_ft"]),
+            or_moved_ft=(float(v["or_moved_ft"][0]), float(v["or_moved_ft"][1])) if v.get("or_moved_ft") else None,
         ))
     if not out:
         raise ValueError("utility_ground.yaml names no layer")
@@ -205,11 +229,12 @@ class Drawn:
 
 
 def missing(sources: Path | None, layers: tuple[Layer, ...]) -> tuple[str, ...]:
-    """The layers a snapshot lacks; every one where there is no snapshot."""
+    """The datasets a snapshot lacks; every one where there is no snapshot."""
+    keys = tuple(dict.fromkeys(k for layer in layers for k in layer.datasets))
     if sources is None:
-        return tuple(layer.key for layer in layers)
+        return keys
     manifest = _manifest(sources)
-    return tuple(layer.key for layer in layers if not _dataset_path(sources, manifest, layer.key).is_file())
+    return tuple(k for k in keys if not _dataset_path(sources, manifest, k).is_file())
 
 
 def load_maps(sources: Path, layers: tuple[Layer, ...]) -> dict[str, Drawn]:
@@ -221,7 +246,7 @@ def load_maps(sources: Path, layers: tuple[Layer, ...]) -> dict[str, Drawn]:
         module=__name__,
         files={
             "manifest": sources / "manifest.json",
-            **{layer.key: _dataset_path(sources, manifest, layer.key) for layer in layers},
+            **{k: _dataset_path(sources, manifest, k) for layer in layers for k in layer.datasets},
         },
         args=layers,
     )
@@ -282,6 +307,33 @@ def _wide(geom: Any, ft: float) -> Any:
     return shapely.union_all(got) if got else None
 
 
+def _spans(sources: Path, manifest: Mapping[str, Any], layer: Layer) -> list[Any]:
+    """An overhead line where its poles put it, each span straight from pole to
+    pole, and where the utility drew it: the poles beside the drawing are not
+    always its own (10600 SE Pardee St: 9.6 ft off by the poles, about 7 in the
+    photos), so the nearer of the two holds."""
+    import shapely
+    from shapely.affinity import translate
+    from shapely.geometry import shape
+
+    from flats.ingest.delta import iter_features
+
+    def parts(key: str) -> list[Any]:
+        path = _dataset_path(sources, manifest, key)
+        return [
+            part for f in (iter_features(path) if path.is_file() else ())
+            if f.get("geometry") and _kept(f.get("properties") or {}, layer.exclude or {})
+            for part in shapely.get_parts(shapely.force_2d(shape(f["geometry"]))) if not part.is_empty
+        ]
+
+    lines = [line for key in (layer.key, *layer.also) for line in parts(key)]
+    spans = lines + pole_to_pole(
+        lines,
+        [pole for key in layer.poles for pole in parts(key)], layer.snap_ft,
+    )
+    return spans if layer.or_moved_ft is None else [*spans, *(translate(s, *layer.or_moved_ft) for s in spans)]
+
+
 def _read(sources: Path, manifest: Mapping[str, Any], layers: tuple[Layer, ...]) -> dict[str, Drawn]:
     import shapely
     from shapely.geometry import shape
@@ -291,6 +343,11 @@ def _read(sources: Path, manifest: Mapping[str, Any], layers: tuple[Layer, ...])
 
     out: dict[str, Drawn] = {}
     for layer in layers:
+        if layer.kind == WIRE:
+            spans = _spans(sources, manifest, layer)
+            if spans:
+                out[layer.key] = Drawn(STRtree(spans), (layer.off_ft,) * len(spans), ("",) * len(spans))
+            continue
         shapes: list[Any] = []
         offs: list[float] = []
         names: list[str] = []
@@ -331,6 +388,6 @@ def _read(sources: Path, manifest: Mapping[str, Any], layers: tuple[Layer, ...])
 
 
 __all__ = [
-    "APPROVAL", "HOLD", "KINDS", "NOTE", "PAPER", "RECORDED", "BySize", "Drawn", "Layer", "Term", "load_maps", "missing",
+    "APPROVAL", "HOLD", "KINDS", "NOTE", "PAPER", "RECORDED", "WIRE", "BySize", "Drawn", "Layer", "Term", "load_maps", "missing",
     "parse", "query_ft", "record_of",
 ]
