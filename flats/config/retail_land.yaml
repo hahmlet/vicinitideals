@@ -771,3 +771,7 @@ looked:
   - {county: multnomah, tlid: "1S2E11DB  -06000", kind: cars_unclear, saw: "3529 SE 136TH AVE; 10 to 12 trucks, vans, trailers and motorhomes behind on both 2024 photos, with a shop; no city case, no business registered"}
   - {county: multnomah, tlid: "1S2E09BD  -07800", kind: old_cars, saw: "3234 SE 87TH AVE UNIT A; city case of 2005: cars towed onto the lot; clean and bare now"}
   - {county: clackamas, tlid: "21E01DB02800", kind: cars_unclear, saw: "13714 SE BRIGGS ST; a car company registered here in 2022; 8 to 12 cars packed behind the house on the 2023 and 2024 photos"}
+  - {county: multnomah, tlid: "1N1E07BB  -11900", kind: old_cars, saw: "7238 N LEONARD ST; city cases: 2000 scrap metal; 2011 dismantling or parts; clean now; the side porch of 7222 N Leonard also stands 3 to 5 ft over the line"}
+  - {county: multnomah, tlid: "1S2E11AA  -02000", kind: old_cars, saw: "2802 SE 141ST AVE; city cases: 2015 stored vehicles; 2016 repair; 2024 stored vehicles, twice; 8 to 10 cars along the drive on every photo"}
+  - {county: multnomah, tlid: "1S2E11BA  -09000", kind: old_cars, saw: "2732 SE 129TH AVE; city cases: 2024-084003 stored vehicles, dismantling or parts; about 8 vehicles 2024, 2 in summer 2025"}
+  - {county: multnomah, tlid: "1S2E19AD  -07800", kind: old_cars, saw: "5708 SE KNAPP ST; city cases: 2019 repair, dismantling or parts; 2020 repair, dismantling or parts; vehicles and parts at the drive in 2024"}

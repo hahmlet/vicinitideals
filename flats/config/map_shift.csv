@@ -54,3 +54,5 @@ tlid,group,feet,why,read
 1N1W12AB  -00100,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
 1S2E07DB  -14600,still_over,,"The house next door at 3945 SE 52nd Ave stands about 4.5 feet over the south line of this lot, about 1 foot from our building, and a garage stands about 5 feet over the north line; only a survey or the plat settles it",2026-12-31
 1S2E07DB  -14700,not_agreed,,"The house on this lot stands about 4.5 feet over the north line onto the lot at 3935 SE 52nd Ave, so this lot cannot be cleared or sold alone; only a survey or the plat settles it",2026-12-31
+1N1E07AB  -11900,not_agreed,,"A long building stands across the east line of this lot, inside our plan. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E07AA  -00800,still_over,,"A white shop stands across the west line of this lot, inside our parking, and seems to belong to 9310 N Wall Ave. The map of this block is off by about 16 feet, and with the shift taken out the plan has no ground to spare. A survey settles it",2026-12-31
