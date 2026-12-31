@@ -20,6 +20,8 @@ a new GREEN is asked too and a stretch read again needs no scan:
   few lots seen to be served from the clear part are named in the yaml, ``by_stretch``);
 * where the hose cannot start in front of the lot and is walked back to where the truck can
   stand, it is that place's way out that is asked;
+* a lot the engine serves from the wide main road beside it (FIRE-WIDE-ROAD: an arterial or
+  a highway, Steph 2026-11-19) passes: that road is the one asked, and it is wide;
 * the lot passes where the hose reaches all round the drawn building from places that pass.
   Otherwise it is held for the least bad kind of place it needs (:data:`KINDS`), and every
   hold is YELLOW. A plan whose route cannot be drawn again here is held as unread.
@@ -46,6 +48,8 @@ from flats.ingest.holds import held as hold_rows
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "street_width.yaml"
 REASON, FLAG = "STREET_WIDTH_NOT_PROVEN", "FIRE-STREET-WIDTH"
 CLEAR, UNREAD, UNSURE, NARROW = KINDS = ("clear", "unread", "unsure", "narrow")
+#: The flag of a lot served from the wide main road beside it (flats.score.screen).
+WIDE_ROAD = "FIRE-WIDE-ROAD"
 RANK = {k: n for n, k in enumerate(KINDS)}
 #: What a stretch of each kind costs a way out, in feet: no way is so long that a worse
 #: kind would be chosen over it.
@@ -446,13 +450,15 @@ def plan(green: Any, table: Mapping[str, Mapping[str, Any]], outlines: Mapping[s
 
     out: dict[str, tuple[str, str]] = {}
     cuts: dict[int, Places] = {}
-    for tlid, layer, drawing in zip(green["TLID"], green["layer_id"], green["drawing"], strict=True):
+    for tlid, layer, drawing, flags in zip(*(green[c] for c in ("TLID", "layer_id", "drawing", "flags")), strict=True):
         t = str(tlid).rstrip()
         if t in rules.passed:
             continue
         if t in rules.held:
             kind, why = rules.held[t]
             out[t] = kind, f"{rules.says[kind]}: {why}"
+            continue
+        if isinstance(flags, str) and any(f.get("code") == WIDE_ROAD for f in json.loads(flags or "[]")):
             continue
         cut = net.at(layer)
         if id(cut) not in cuts:
