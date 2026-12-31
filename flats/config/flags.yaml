@@ -6443,6 +6443,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [COUNTY_DRIVE_WIDTH]
+  # FOLLOWUPS 648: raised by flats.ingest.street_width at assign, on a GREEN lot.
+  FIRE-STREET-WIDTH:
+    description: "The street the fire truck comes by, or the way to it, has no recorded width and is not shown to be 20 ft wide: it looks narrower on the photos, the photos cannot settle it, a city survey says less, or nobody has read it; the flag's own words say which"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Measure the street's pavement at the narrowest place between the lot and the first wide street; 20 ft or more clears it (flats/config/street_widths.csv, where the stretch is then marked)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_WIDTH_NOT_PROVEN]
   # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED;
   # and by flats.ingest.known_plan on a lot standing on a past plan a person held (538).
   READER-HOLD:

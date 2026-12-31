@@ -1,0 +1,27 @@
+# Is the street the fire truck comes by wide enough? (FOLLOWUPS 648; rulings.yaml
+# 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call.) Asked of every GREEN lot at
+# the assign step by flats/ingest/street_width.py, whose docstring says how; it needs no scan.
+#
+# hold: false switches the whole item off, the lots held by name with it.
+hold: true
+# The stretches read, beside this file. A stretch read again is changed there.
+table: street_widths.csv
+# OFC 503.2.1, or/ofc.2025.applications-guide.txt#L171-L173.
+clear_ft: 20
+# A city's pavement survey under clear_ft is not the width record Steph trusts (2026-12-24): a photo
+# of this much or more beats it (coordinator, 2026-12-31). Without one the survey stands.
+photo_beats_survey_ft: 22
+# The longest hose, as the screen passes it (jurisdictions: fire_access_max_ft 155) and its rounding.
+route_ft: 155.0001
+# The first words of each kind of hold; the street and what was seen follow.
+says:
+  narrow: Street looks under 20 ft
+  unsure: Street width not settled
+  unread: Street not read
+# Lots the table cannot answer, each with who looked: held as `kind`, or let through.
+held:
+  "1N2E19BA  -04100":
+    kind: narrow
+    why: "no record gives a width for Roselawn, the private road the fire truck comes by, and it looks 16 to 17 feet wide in photos. A fire truck needs 20 feet"
+    read: 2026-12-31
+passed: {}

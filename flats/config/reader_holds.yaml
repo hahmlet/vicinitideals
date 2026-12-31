@@ -14,14 +14,6 @@
 #   tlid, group, why, read. A row taken out lifts that lot; `hold: false` on a group lifts the
 #   group. A lot that also stands below, or in two lists, gives both reasons.
 lists:
-  # rulings.yaml 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call.
-  street_width_holds.csv:
-    item: 648
-    cite: ["or/ofc.2025.applications-guide.txt#L171-L173"]
-    groups:
-      narrow: {says: "Street looks under 20 ft", hold: true}
-      # These wait for a second reading.
-      not_settled: {says: "Street width not settled", hold: true}
   # rulings.yaml 2026-12-31-institution-at-work-on-the-lot-yellow-coordinator-call; Steph is asked.
   institution_holds.csv:
     item: 651

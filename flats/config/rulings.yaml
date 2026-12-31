@@ -14450,15 +14450,20 @@
     photos it looks under 20 ft, or they cannot settle it. Does the lot stay GREEN?
   ruling: >-
     COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. No: YELLOW until
-    the width is known. A city record under 20 ft holds it too. It never changes a RED lot.
+    the width is known. A city's pavement survey under 20 ft holds it too, unless a photo
+    shows 22 ft or more: such a survey is not the width record Steph trusts (2026-12-24),
+    and Beaverton's low figures were wrong each time they were checked. It never changes a
+    RED lot.
   effect: >-
-    Held by name in street_width_holds.csv, read lot by lot, in two groups: narrow, and
-    not_settled (these wait for a second reading). reader_holds.yaml lifts a group as one.
-    FOLLOWUPS 648.
+    Every GREEN lot is asked at the assign step where its fire truck can stand and how it
+    gets there; the streets with no recorded width were read stretch by stretch
+    (street_widths.csv). Narrow, not settled or never read: YELLOW. street_width.yaml is the
+    switch and the lots held or passed by name. FOLLOWUPS 648.
   source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 648)
   encoded_in:
-    - flats/config/reader_holds.yaml
-    - flats/config/street_width_holds.csv
+    - flats/config/street_width.yaml
+    - flats/config/street_widths.csv
+    - flats/ingest/street_width.py
 - id: 2026-12-31-neighbours-way-clear-of-the-plan-note-coordinator-call
   kind: ruling
   date: 2026-12-31

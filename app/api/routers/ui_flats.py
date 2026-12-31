@@ -3222,6 +3222,7 @@ _REASON_WORDS = {
     "TOWNHOUSE_DOOR_OFF_STREET": "the lot works only as four townhouses, and as drawn at least one home's front door does not have the street in front of it, which this zone asks of every townhouse",
     "FRONTAGE_90_UNSETTLED": "the city's 90 ft street-width rule may stop four homes here: the city has not settled what counts as the site",
     "STREET_NOT_MAINTAINED": "the city's own map says no city, county or state keeps up the only street this lot fronts, and Portland does not allow a fourplex on such a street — a state law may overrule that, so it is yellow, but expect the permit desk to say no",
+    "STREET_WIDTH_NOT_PROVEN": "fire truck: no record gives a width for the street it comes by, and the photos do not show the 20 ft it needs all the way, so it is yellow until the street is measured",
     "STREET_UPKEEP_UNREAD": "Portland allows a fourplex only on a lot that fronts a street the city, a county or the state keeps up, and the city's map does not say who keeps this one up — ask the city before buying",
     "STREET_NOT_ON_PAVING_RECORD": "the drive opens onto a mapped street, or the front doors face one, that the city's own record of its paved streets does not show beside the lot, or calls impassable: it may never have been built, so it is yellow until someone looks",
     "SEWER_STREET_MAIN": "the lot is outside every sewer district and service area, but another provider's public sewer main (usually a city's) runs in its street: hooking up needs that provider's agreement or annexation into it, so it is yellow until that is asked",
@@ -4059,6 +4060,7 @@ def _flag_rows(
                 cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
         if code in (
             _UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_PRIVATE_ROAD_FLAGS, *_STREET_UPKEEP_FLAGS, *_ACROSS_FLAGS,
+            _STREET_WIDTH_FLAG,
         ) and f.get("source"):
             said = str(f["source"])
             what = said[:1].upper() + said[1:]
@@ -5140,6 +5142,8 @@ _ACROSS_FLAGS = ("BUILDING-ACROSS-UNREAD", "ONE-HOME-TWO-LOTS")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
 #: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
 _STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
+#: FOLLOWUPS 648: names the fire truck's street and what was seen of it.
+_STREET_WIDTH_FLAG = "FIRE-STREET-WIDTH"
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),
     "side-door": ("The side-door building fixes it", "WINDOWS_SIDE_DOOR"),

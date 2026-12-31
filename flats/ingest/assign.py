@@ -79,6 +79,10 @@ for each lot it cannot colour, why:
   ``BUILDING_ACROSS_UNREAD``); one home on two lots is a note;
 * a GREEN lot whose drawn plan stands on **ground a neighbour drives over** is held YELLOW
   (:mod:`flats.ingest.way_beside`, FOLLOWUPS 642); a plan clear of it carries a note;
+* a GREEN lot whose **fire truck comes by a street no record gives a width for** is asked
+  the streets read on photos (:mod:`flats.ingest.street_width`, FOLLOWUPS 648): held YELLOW
+  where the street, or the way to it, looks under 20 ft, is not settled or was never read
+  (``STREET_WIDTH_NOT_PROVEN``);
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -637,6 +641,7 @@ def assign(
     retail_land: Path | None = None,
     shop_marks_dir: Path | None = None,
     car_trade: Path | None = None,
+    fire_roads: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -659,6 +664,8 @@ def assign(
     ``flats/config/cemetery.yaml`` names is read when none is given.
     ``retail_land`` is :mod:`flats.ingest.retail_land`'s layer, on the same terms, and
     ``shop_marks_dir`` its marks'. ``car_trade`` is :mod:`flats.ingest.car_trade`'s, too.
+    ``fire_roads`` is the scan's own ``fire_roads.parquet``; without it the one in the
+    bridge folder or beside quadfit's tables (:func:`flats.ingest.street_width.fire_roads_file`).
     """
     import pandas as pd
 
@@ -992,6 +999,17 @@ def assign(
     both, hose_held, hose_green = hose_unread.held(both)
     say(f"fire hose: {len(hose_held):,} YELLOW lots say it was not measured; {len(hose_green):,} of them were GREEN")
 
+    # After every hold above: it asks only what is still GREEN.
+    from flats.ingest import street_width
+
+    both, street_held, off_map = street_width.run(
+        both, quadfit_dir, *(Path(meta[k]) if meta.get(k) else None for k in ("roads", "curbs")),
+        street_width.fire_roads_file(fire_roads, bridge, quadfit_dir),
+    )
+    say("street width: NOT CHECKED -- " + ("switched off" if meta.get("roads") else "the run names no street map") if street_held is None
+        else "street width: GREEN lots held YELLOW, their fire truck's street " + ", ".join(f"{k} {len(v):,}" for k, v in street_held.items())
+        + (f"; {off_map:,} stretches of the table lie on no street of the map" if off_map else ""))
+
     from datetime import date
 
     from flats.ingest import state_waiver, window_check
@@ -1110,6 +1128,7 @@ def assign(
             "way_beside_noted_lots": way_noted,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
+            "street_width_held_lots": street_held,
             "new_lot_lines": new_lots,
             "windows": windows,
             "state_waiver": waivers,
@@ -1288,6 +1307,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="flats.ingest.retail_land's layer (default: the committed one flats/config/retail_land.yaml names)",
     )
+    ap.add_argument(
+        "--fire-roads",
+        type=Path,
+        default=None,
+        help="the scan's fire_roads.parquet (default: the one in the bridge folder, or beside quadfit's tables)",
+    )
     args = ap.parse_args(argv)
     # Before anything is read: a table older than the rules answers "city not
     # encoded" for a city we hold (FOLLOWUPS 356).
@@ -1307,6 +1332,7 @@ def main(argv: list[str] | None = None) -> int:
         lot_map=args.lot_map,
         cemeteries=args.cemeteries,
         retail_land=args.retail_land,
+        fire_roads=args.fire_roads,
     )
     print()
     for line in describe(meta):
