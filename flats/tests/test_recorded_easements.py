@@ -242,6 +242,15 @@ def test_a_sliver_between_two_maps_is_no_easement(tmp_path, monkeypatch) -> None
     assert _city(tmp_path, monkeypatch, GROUND, (shapely.box(-20, 0, 3, 120), "Access", None)) is not None
 
 
+def test_a_shape_that_crosses_itself_is_still_ground(tmp_path, monkeypatch) -> None:
+    """The city's traced shapes loop back on themselves; made valid, one can be
+    ground with a stray line in it, which nothing after can measure."""
+    looped = shapely.Polygon([(0, 0), (40, 0), (40, 30), (70, 30), (40, 30), (40, 40), (0, 40), (0, 0)])
+    assert shapely.make_valid(looped).geom_type == "GeometryCollection"
+    ground = _city(tmp_path, monkeypatch, GROUND, (looped, "PUE/Access", None))
+    assert ground.stands_on(PLAN) and all(p.geom.area > 0 for p in ground.parts)
+
+
 # --- the config --------------------------------------------------------------
 
 

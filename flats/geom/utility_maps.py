@@ -305,6 +305,8 @@ def _read(sources: Path, manifest: Mapping[str, Any], layers: tuple[Layer, ...])
             if geom.geom_type in ("Polygon", "MultiPolygon"):
                 geom = shapely.make_valid(geom)
             if layer.kind == RECORDED:
+                # A shape that crosses itself comes back valid with stray lines.
+                geom = shapely.union_all([g for g in shapely.get_parts(shapely.get_parts(geom)) if g.area > 0])
                 said = textwrap.shorten(record_of(layer, props), 90, placeholder=" ...") or "kind not stated"
                 number = next((n for f in layer.record if (n := str(props.get(f) or "").strip())), "")
                 name = f"{said}, record {number}" if number else said
