@@ -41,6 +41,14 @@ lists:
       # Weaker: a wire half seen, or only on the utility's own map.
       part_seen: {says: "Possible overhead power wires near the building", hold: true}
       map_only: {says: "A power line on the utility's map runs close to the building", hold: true}
+  # rulings.yaml 2026-12-27-small-shop-if-the-value-is-in-the-land, on newer county figures than the screen's.
+  shop_holds.csv:
+    item: 651
+    groups:
+      building: {says: "Working shop or business, not a small shop on valuable land", hold: true}
+      car_park: {says: "Car park in use", hold: true}
+      no_size: {says: "Working shop or trade yard", hold: true}
+      not_told: {says: "Business building, use not known", hold: true}
 lots:
   # Left after rel32 (its lanes settle the other 568): nothing merged answers these.
   "1S101DD01500": {item: 336, why: "a paved driveway that serves other homes crosses the lot under the drawn parking"}

@@ -1,0 +1,56 @@
+# Working shops and businesses that fail the small-shop ruling on the county's newest figures (FOLLOWUPS 651),
+# held YELLOW by flats/ingest/reader_holds.py. Here and not in retail_land.yaml: the value test there reads our
+# older roll, on which four of them would pass. Each group lifts as one in reader_holds.yaml, `lists`.
+tlid,group,why,read
+1N1E09CC  -19700,building,"Umpqua Bank branch, on its own lot, not in a shopping center. The county values the building at $690,660 and the land at $589,910",2026-12-30
+1N1E16BB  -01000,building,"Animal business by a city complaint and new 2026 signs; three addresses. The county values the building at $1,491,910 and the land at $816,870",2026-12-30
+1N1E16CD  -13700,building,"Convenience store; permits under review to turn it into restaurants. The county values the building at $806,140 and the land at $590,870",2026-12-30
+1N1E22AD  -01600,car_park,Car park in use beside a large store and office building,2026-12-30
+1N1E22AD  -15800,building,"Store and storage building, refitted 2018 to 2019; tenant not identified. The county values the building at $3,485,570 and the land at $839,960",2026-12-30
+1N1E22BD  -10000,building,"Dog day care, opened by permit January 2026. The county values the building at $735,580 and the land at $320,500",2026-12-30
+1N1E24BC  -04000,building,"Peak Performance gym, fills the lot. The county values the building at $1,674,670 and the land at $810,000",2026-12-30
+1N1E25DA  -15000,building,"Yoga studio, an architect and other tenants. The county values the building at $1,847,080 and the land at $611,430",2026-12-30
+1N1E25DD  -08100,building,"The Dance Center and homes. The county values the building at $1,265,580 and the land at $827,230",2026-12-30
+1N1E27DD  -05100,building,"Box Lift Building, 23,000 sq ft, several tenants. The county values the building at $5,021,610 and the land at $1,182,260",2026-12-30
+1N1E28DC  -05500,building,"Sniff dog hotel. The county values the building at $1,455,000 and the land at $750,000",2026-12-30
+1N1E29DD  -04600,building,"Restaurant and bar building; may be closed. The county values the building at $690,010 and the land at $634,410",2026-12-30
+1N1E33DB  -00100,building,"Vinopolis and Mud Bay. The county values the building at $1,049,630 and the land at $1,000,000",2026-12-30
+1N1E35CD  -07700,building,"Showroom warehouse; tenant not identified. The county values the building at $1,382,490 and the land at $766,670",2026-12-30
+1N1E35CD  -11400,building,"Sweetpea Baking and other shops. The county values the building at $1,889,480 and the land at $1,350,000",2026-12-30
+1N1E35DC  -04800,building,"Old house with a row of storefronts, five addresses. The county values the building at $1,139,970 and the land at $399,000",2026-12-30
+1N1E36BA  -03800,not_told,"10,000 sq ft industrial building, listed for sale and 25% leased; approved for cannabis growing 2017, today's tenant not known",2026-12-30
+1N1E36CA  -00500,no_size,Shop building and full car park; county holds no size for it. The county holds no size for the building,2026-12-30
+1N1E36CC  -20900,building,"Tusk restaurant and another tenant. The county values the building at $1,638,040 and the land at $1,215,000",2026-12-30
+1N2E19CD  -02500,building,"Store building with a full car park; tenant not identified. The county values the building at $669,190 and the land at $453,480",2026-12-30
+1N2E20AD  -00100,building,"Studio 6 motel, 32,516 sq ft. The county values the building at $1,289,990 and the land at $932,950",2026-12-30
+1N2E27DC  -03800,building,"Fast-food building. The county values the building at $451,090 and the land at $328,500",2026-12-30
+1N2E27DD  -07000,building,"Store building, 11,400 sq ft; tenant not identified. The county values the building at $1,378,340 and the land at $445,150",2026-12-30
+1N2E30CC  -04300,car_park,Marked car park beside shops,2026-12-30
+1N2E33CD  -04500,building,"Portland Metro Arts, an arts school and theater, 11,094 sq ft. The county values the building at $1,399,650 and the land at $291,720",2026-12-30
+1N2E33CD  -17800,building,"Store building; a dog boarding business by city complaints to 2019. The county values the building at $1,177,100 and the land at $549,290",2026-12-30
+1N2E34AD  -03200,building,"Small store building; tenant not identified. The county values the building at $350,440 and the land at $192,400",2026-12-30
+1N2E35DD  -01400,car_park,Front is the car park beside a bicycle shop; trees behind,2026-12-30
+1S1E02BA  -00600,building,"Northwest Fighting Arts gym. The county values the building at $1,154,410 and the land at $516,650",2026-12-30
+1S1E02BA  -01700,building,"Offices and former short-stay rooms, 12,154 sq ft; refit issued 2026. The county gives the building 12,154 sq ft, over the 10,000 a small shop may have",2026-12-30
+1S1E11AA  -11400,building,"Three-story building of 2011, offices and homes. The county values the building at $1,936,100 and the land at $525,640",2026-12-30
+1S1E11AD  -13300,building,"Academy of Kung Fu and other tenants. The county values the building at $1,152,580 and the land at $892,500",2026-12-30
+1S1E14BA  -00200,car_park,Car park of the stone and flooring showrooms next door,2026-12-30
+1S1E14BA  -00500,car_park,Car park of the Trackers building next door (classes and camps),2026-12-30
+1S1E23CD  -14000,car_park,Full car park beside shops,2026-12-30
+1S2E01DD  -08800,building,"Business building; what works there is not known. The county values the building at $447,880 and the land at $405,530",2026-12-30
+1S2E02CB  -01900,building,"Row of shops and offices; permit for a grocery store under review. The county values the building at $537,990 and the land at $331,060",2026-12-30
+1S2E02DD  -06400,no_size,Shop building; county holds no size for it. The county holds no size for the building,2026-12-30
+1S2E05AA  -02300,no_size,Building-materials yard with trucks. The county holds no size for the building,2026-12-30
+1S2E08DD  -01400,building,"Meals on Wheels People center and kitchen, being built out; permits still open. The county values the building at $1,747,340 and the land at $300,000",2026-12-30
+1S2E09BA  -00700,building,"Garden center: greenhouse, stock and customer car park; plan drawn on the car park. The county gives the building 12,210 sq ft, over the 10,000 a small shop may have",2026-12-30
+1S2E09BC  -06000,building,"Restaurant; refit permit issued 2023 to 2025. The county values the building at $1,598,530 and the land at $846,790",2026-12-30
+1S2E09DD  -11700,not_told,"Apartment house once ordered empty by the city, power back 2025; the 2025 use approval (LU 25-031755) has no public text",2026-12-30
+1S2E10CC  -12700,building,"House turned salon (permit 2019). The county values the building at $486,990 and the land at $232,500",2026-12-30
+1S2E10DC  -08500,building,"Holgate Market. The county values the building at $685,330 and the land at $237,980",2026-12-30
+1S2E11AB  -11000,building,"Row of small shops; a food cart by a 2025 complaint. The county values the building at $446,470 and the land at $170,400",2026-12-30
+1S2E15DD  -03600,building,"House the county calls commercial; what works there is not known. The county values the building at $294,270 and the land at $195,000",2026-12-30
+1S2E16CB  -15100,building,"Small building the county calls commercial; what works there is not known. The county values the building at $325,840 and the land at $222,500",2026-12-30
+1S2E17BA  -06300,building,"Storefronts, an acupuncture clinic among them. The county values the building at $882,080 and the land at $516,790",2026-12-30
+1S2E18DC  -00300,building,"Showroom and workshop of a sign company (owner of record). The county values the building at $1,109,200 and the land at $759,750",2026-12-30
+1S2E19BD  -06100,building,"Row of three shops. The county values the building at $703,240 and the land at $377,550",2026-12-30
+1S2E20BA  -00100,building,"Food Fair Market. The county values the building at $766,090 and the land at $237,500",2026-12-30
