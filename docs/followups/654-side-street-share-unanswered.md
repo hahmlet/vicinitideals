@@ -5,3 +5,5 @@ Found 2026-12-31 UTC by Red-Fix-641. On corner lots no more than 20 percent of t
 **Now (Corner-Check):** read the 38, hold what fails; then make an unanswered share hold a lot YELLOW.
 
 **Answered 12-31 UTC (Corner-Check):** all 38 greens pass. A small fix that answers the share is built (flats/corner-parking-653 0d4f1be67); it rides rel44 if its trial passes before 10:00 UTC.
+
+**Fix passed its trial 12-31 UTC:** flats/corner-parking-653 aeec5b061, on rel44's try-out branch; 537 lots to scan, no moves expected. An unanswered share now holds a lot YELLOW.
