@@ -4,4 +4,8 @@ Found 2026-12-30 (rel42 batch 9, part T). Where the county records no width for 
 
 - Coordinator call, not Steph's: a public street with no recorded width that looks under 20 ft in photos is YELLOW, as already ruled for private lanes.
 - That lot: slide building, parking and drive about 26 ft north and re-screen; the hose from Harmony is then about 152 ft.
-- Being sized over all live greens, cheap ones read first; also looking for a public record of street widths we do not use.
+- **Sized 12-30:** 1,777 of 14,568 live greens rest on a public street with no recorded width (Clackamas 1,313, Washington 455, Multnomah 9); 99 at $100k a home or less.
+- **Read 197:** of the 99 cheap, 10 clearly under 20 ft, 12 can't tell. Of 40 random others, 2 narrow, 6 can't tell. Table: worktrees folder `narrow-streets-648.csv`.
+- **Held in rel43: 71** (40 narrow by photo or city record, 31 photos can't settle). Coordinator call: can't tell = YELLOW until a second reading clears it.
+- **Records to load:** Oregon City StreetSaver (maps.orcity.org, StreetSaver/MapServer/0; covers 181 of 187 lots) and Beaverton 2025 Street PCI Scores (ArcGIS Online; covers 157 of 158). Beaverton's low widths were wrong on all three checked: a low one needs a photo. No published widths found for Clackamas County.
+- **Now:** the rest being read street by street. **Then build:** load the two records, carry the read widths as a hand table, and stop assuming 20 ft for an unrecorded Clackamas street.
