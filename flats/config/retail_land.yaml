@@ -753,3 +753,5 @@ looked:
   - {county: multnomah, tlid: "1S2E15BB  -14600", kind: garden_centre, saw: "10225 SE PARDEE ST; the city approved the nursery on this lot and the two beside it (LU 22-212612 CU)"}
   - {county: multnomah, tlid: "1S2E15BB  -14400", kind: garden_centre, saw: "10245 SE PARDEE ST; the city approved the nursery on this lot and the two beside it (LU 22-212612 CU)"}
   - {county: clackamas, tlid: "12E32AC03400", kind: scrap_yard, saw: "7412 SE HARMONY DR; the rear yard packed with scrap, machinery and trailers in winter and summer 2024; a trucking company registered here in 2021; sold February 2025"}
+  - {county: multnomah, tlid: "1S2E15BB  -14800", kind: garden_centre, saw: "10216 SE HOLGATE BLVD; the same nursery as the three Pardee St lots, approved with them (LU 22-212612 CU)"}
+  - {county: multnomah, tlid: "1S2E11BD  -06200", kind: old_cars, saw: "3450 SE 128TH AVE; city case of 2002: cars being sold from the Powell Blvd side of this lot"}

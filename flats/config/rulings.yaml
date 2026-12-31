@@ -14341,3 +14341,21 @@
   source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 648)
   encoded_in:
     - flats/config/reader_holds.yaml
+- id: 2026-12-31-neighbours-way-clear-of-the-plan-note-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    Neighbours drive over a strip along the edge of the lot, and our drawn plan stays clear
+    of it. Does the lot stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. Yes, with a note to
+    check the title for a right of way, as with an easement the plan stays out of. A plan
+    that stands on the strip is YELLOW.
+  effect: >-
+    The strips are in others_ways_beside.csv, asked of the drawn plan at every assign; the
+    first are the lane behind 13022 to 13054 SE Alder St. FOLLOWUPS 642.
+  source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 642)
+  encoded_in:
+    - flats/config/others_ways_beside.csv
+    - flats/ingest/way_beside.py

@@ -788,7 +788,6 @@ lots:
   "1S2E10BA  -08400": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
   "1N1E25AB  -00100": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N133CD10400": {item: 642, why: "The neighbour's rear building stands about 7 feet over the line of this lot, and its trailers and truck stand in a row on this side of it. Find out what right it has before buying"}
-  "1S2E02BA  -03500": {item: 642, why: "A gravel lane to the garages and yards of the lots behind runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
   "1N1E24CC  -04100": {item: 642, why: "One garage stands across the line, and the neighbour reaches its half only by the drive on this lot. Find out what right it has before buying"}
   "1N1E17AA  -12200": {item: 642, why: "Not settled: the neighbour's only drive to its rear parking runs about 2 feet, and 5 at most, over the line of this lot. Find out what right it has before buying"}
   "1S111CC04800": {item: 642, why: "Not settled: a business's parking and building stand 15 to 18 feet inside this lot as the map draws it, and the map's line may be off. A survey settles it"}
@@ -796,7 +795,42 @@ lots:
   "1S2E19CB  -17200": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
   "1S2E21CC  -06900": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
   "1N2E34BD  -04400": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
-  "1S2E02BA  -03400": {item: 642, why: "A gravel lane to the back garages of other homes runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
-  "1S2E02BA  -03600": {item: 642, why: "A gravel lane to the back garages of other homes runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
   "1S2E02BA  -05100": {item: 642, why: "A gravel lane to the back garages of other homes runs along the north side of this lot, about 5 feet of it on this lot. Find out what right they have before buying"}
   "1S2E02BA  -05200": {item: 642, why: "A gravel lane to the back garages of other homes runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
+  "1S304AA03500": {item: 632, why: "Not settled: the house next door may stand over the west line of this lot: the building map shows it about 7 feet in, the photos from 0 to 6. A survey settles it"}
+  # An institution, care home or business at work on the lot, or approved for it, from the city's cases and the state's list (Permit-Uses, 2026-12-30).
+  "1S1E23AB  -01500": {item: 651, why: "A church here rents rooms to a working preschool. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E22AD  -04500": {item: 651, why: "The city is reviewing this whole building as a preschool (26-008612). It is not shown open yet. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E09BC  -02600": {item: 651, why: "Working shops stand here, and the building is worth more than the land. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S1E01CC  -05400": {item: 651, why: "Working shops stand here, in a building of about 14,550 sq ft. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E34AD  -00500": {item: 651, why: "A licensed care facility works here (Menlo Park Post Acute, 83 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E34AD  -00400": {item: 651, why: "A licensed care facility works here (Firwood Gardens, 85 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E19DB  -08000": {item: 651, why: "A licensed care facility works here (Porthaven, 99 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E10CD  -07000": {item: 651, why: "A licensed care facility works here (Crystal Springs, 66 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N1E07DA  -04700": {item: 651, why: "A licensed care facility works here (Donham Place, 13 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E20DA  -04400": {item: 651, why: "A licensed care facility works here (Mt Scott residential care, 46 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E05DC  -13400": {item: 651, why: "A licensed care facility works here (Tabor Crest, 30 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S3E06DC  -08300": {item: 651, why: "A licensed care facility works here (Whitewood Gardens, 41 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E11BC  -05100": {item: 651, why: "A licensed care facility works here (Kellyville, 50 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E05CC  -08701": {item: 651, why: "A licensed care facility works here (Courtyard at Mt Tabor, 104 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N1E07BB  -00101": {item: 651, why: "A licensed care facility works here (Assumption Village, 84 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E31DC  -12900": {item: 651, why: "A licensed care facility works here (Laurelhurst House, 38 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "32E08AC13100": {item: 651, why: "A licensed care facility works here (Heritage Heights, 75 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "31E01AD03100": {item: 651, why: "A licensed care facility works here (River Terrace Memory Care, 54 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S117CB02300": {item: 651, why: "A licensed care facility works here (Serenity Hills, 71 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E11CC  -06500": {item: 651, why: "A detox center works here (city case LU 25-062614). Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E27CD  -11100": {item: 651, why: "This lot is inside the approved site of the Parkview retirement community. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N1E35AB  -04900": {item: 651, why: "The Holladay Park Plaza retirement community works here (city case LU 15-237877). Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E06BA  -14700": {item: 651, why: "The county lists this as a home for the elderly. We could not tell who uses it now. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E18CD  -04600": {item: 651, why: "A Cascadia residential treatment building stands here. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S1E01BA  -00103": {item: 651, why: "Bare land inside the approved plan of a care campus (city case LU 15-279171). Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E26DC  -09000": {item: 651, why: "The Shepherd's Door shelter works here, with about 42 residents. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N2E22BC  -08900": {item: 651, why: "The Portland Rescue Mission's shelter, The Harbor, works here, with 38 residents. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E16DC  -09400": {item: 651, why: "The Path Home family shelter works here. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N1W12AB  -10900": {item: 651, why: "The St Johns Village shelter stands here, and our plan is drawn on its homes. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N1E08CB  -05000": {item: 651, why: "The St Andrew's village of small homes stands here, and our plan is drawn on it. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1N1W01AD  -03000": {item: 651, why: "The city approved an arts and community center here (LU 25-017288). Its permits are under review. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S1E02AC  -15400": {item: 651, why: "A city record says new building here needs a conditional use review (2014-174671). Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E23AB  -02400": {item: 651, why: "The nursery next door uses this lot, and the city approved it for shop and warehouse use (LU 12-172004). Find out whether the lot can be bought and its use ended before counting on it"}
+  "22E17DD00900": {item: 651, why: "Tukwila Springs, 48 senior apartments the county housing authority sponsors, stands here. Find out whether the lot can be bought and its use ended before counting on it"}
+  "1S2E07DB  -14300": {item: 651, why: "The Dougy Center works here, in its own approved building (city case LU 11-145076). Find out whether the lot can be bought and its use ended before counting on it"}
