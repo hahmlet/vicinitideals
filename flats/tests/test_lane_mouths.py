@@ -193,3 +193,32 @@ def test_the_file_is_read_whole() -> None:
         ds.CLEAR, "why", each, [_Street()], ds.rules_for(CLACKAMAS), None, held, "22E18AA00800")
     assert answer == ds.CLEAR
     assert [round(n[0]) for n in got[2] if n[1] == 25.0] == [-23, 220]
+
+
+# --- the tax map's own access strips (FOLLOWUPS 644) --------------------------------------------
+
+
+def _strip(of=("A", "B")):
+    return {"OWN": [{"lines": [[100, 0, 100, 120]], "lots": len(of), "on": s.LOT, "own": False, "osm": s.STRIP + of[0], "class": s.LANE, "of": list(of)}]}
+
+
+def _pole_edges(x, w=12.0):
+    return [[x, 0, x + w, 0, "F"], [x + w, 0, x + w, 200, "S"], [x + w, 200, x, 200, "R"], [x, 200, x, 0, "S"]]
+
+
+def test_two_strips_come_out_as_one_mouth_in_their_middle() -> None:
+    [got] = lm.strip_mouths(_strip(), {"A": _pole_edges(100), "B": _pole_edges(112)})
+    assert got["at"] == [112.0, 0.0] and got["to"][0] == 112.0 and got["to"][1] > 20
+    assert (got["osm"], got["lots"], got["of"]) == (s.STRIP + "A", 2, ["A", "B"])
+    lm._mouth(json.loads(json.dumps(got)))
+
+
+def test_a_mouth_the_street_map_has_one_not_known_and_a_wide_lots_are_left_out() -> None:
+    fronts = {"A": _pole_edges(100), "B": _pole_edges(112)}
+    assert not lm.strip_mouths(_strip(), fronts, [{"at": [115.0, -3.0]}])
+    assert not lm.strip_mouths(_strip(), {"A": fronts["A"], "B": _pole_edges(400)})
+    assert not lm.strip_mouths(_strip(), {"A": _pole_edges(100, 80.0)}) and not lm.strip_mouths(_strip(), {})
+
+
+def test_the_files_strip_mouths_are_read() -> None:
+    assert sum(m.osm.startswith(s.STRIP) for m in lm.load().all) == 389
