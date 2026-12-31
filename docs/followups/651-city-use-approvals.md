@@ -7,3 +7,8 @@ Found 2026-12-30 (633 w13-F). The screen does not read city conditional-use appr
 - **Asked for rel43 12-30:** 5544 SE 128th (YELLOW until shown open: LU 24-100746 CU puts the school in two church buildings and needs a finalized permit; RED if open), 5526 SE 128th, 4735 NE 72nd, 6405 NE Wygant, and 10231, 10225, 10245 SE Pardee YELLOW.
 - **Now:** lane Permit-Uses reads the other matches, looks for the same record in the other cities, and leaves a standing check to run before each release beside 634's.
 - Churches stay as ruled. Antennas and short-term rentals are no fault. No question for Steph yet.
+
+**Read 12-31 UTC (Permit-Uses):** 100 lots read, 37 new YELLOW holds in rel43, none RED; none of the three approved schools and day cares is shown open. 5 rest on rulings (two preschools, garden centre, two shop buildings). About 30 are working care homes, shelters, treatment or retirement sites: coordinator call YELLOW, own kind so they lift together, **asked of Steph 12-31 UTC** (pick: yellow; ordinary houses with a few residents stay GREEN). The 12-24 call that care homes "stay screened" was about the owner's name.
+- **Left:** 34 shop, bank and motel lots that fail the small-shop test because the rule asks only lots OpenStreetMap marks (being read, fix being sized); 3 lots with no case text; 23 greens with approved new homes need the 635 note (`permit-uses-651/new-home-cases-for-635.csv`).
+- **Standing check:** `permit-uses-651/standing/permit_uses.py`, about 8 minutes, before each release. Hand-off `permit-uses-651.handoff.md`.
+- **Blind:** Beaverton, Hillsboro, Milwaukie and the counties' own cases; largest is Washington County outside its cities (1,729 greens), whose search works only by hand in a browser.
