@@ -3148,6 +3148,7 @@ _REASON_WORDS = {
     "ALLEY_BLOCKED": "the lot must take its cars in from the alley behind, and no car can get through that alley — trees, hedge, lawn or a shed stand in it — so it is red until the alley is opened",
     "ALLEY_SURFACE": "the lot must take its cars in from the alley behind, and on the aerial photos that alley is unpaved, or trees hide it — drive it before buying; this changes no color",
     "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door, which seems to have the same owner — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
+    "MAP_SHIFT": "the county's map of this block looks shifted, so the house next door seems to stand over the line. Get a survey before buying (a note; this changes no color)",
     "PAST_CAR_WORK": "city or state records mention car work here in the past. Test the soil before buying (a note; this changes no color)",
     "ONE_HOME_TWO_LOTS": "one home stands on this lot and the lot next door, with one owner — you would buy both, so the price per home counts both; this changes no color",
     "COUNTY_DRIVE_WIDTH": "the plan's driveway is the 12 ft the county asks of a house, and one county drawing shows 20 ft for a private drive serving four homes — state law holds four homes to the house's standard, so this changes no color",

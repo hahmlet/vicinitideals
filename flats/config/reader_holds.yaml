@@ -49,6 +49,15 @@ lists:
       car_park: {says: "Car park in use", hold: true}
       no_size: {says: "Working shop or trade yard", hold: true}
       not_told: {says: "Business building, use not known", hold: true}
+  # rulings.yaml 2026-12-31-map-of-the-block-shifted-coordinator-call. A group that does not hold is the
+  # note of flats/ingest/map_shift.py. A survey settles one block: move its rows, not a whole group.
+  map_shift.csv:
+    item: 632
+    groups:
+      shifted: {says: "", hold: false}
+      not_agreed: {says: "Not settled", hold: true}
+      # Still over the line when the shift is taken out: stays held whatever a survey says of the shift.
+      still_over: {says: "Not settled", hold: true}
 lots:
   # Left after rel32 (its lanes settle the other 568): nothing merged answers these.
   "1S101DD01500": {item: 336, why: "a paved driveway that serves other homes crosses the lot under the drawn parking"}
@@ -603,8 +612,6 @@ lots:
   # Read in batch 7 (part P), 2026-12-30 (ruling 2026-12-30-building-across-the-lot-line-yellow).
   "22E09CB02800": {item: 632, why: "The church building on this lot crosses the west line by about 11 feet onto the lot behind it, so this lot cannot be cleared or sold alone. The car park aisle the lot next door also uses runs under the edge of our parking"}
   # The live GREENs that touch a 576 or 632 hold, read 2026-12-30 (hold-neighbours.csv outside git; three sets of photos with the lot lines and our plan).
-  "1S2E07DB  -14600": {item: 632, why: "The house next door at 3945 SE 52nd Ave stands about 4.5 feet over the south line of this lot, about 1 foot from our building, and a garage stands about 5 feet over the north line; only a survey or the plat settles it"}
-  "1S2E07DB  -14700": {item: 632, why: "The house on this lot stands about 4.5 feet over the north line onto the lot at 3935 SE 52nd Ave, so this lot cannot be cleared or sold alone; only a survey or the plat settles it"}
   "1S1E12DB  -02800": {item: 632, why: "The shop building next door on SE Powell Blvd stands about 5 feet over the north line for about 165 feet, about 5 feet from our parking"}
   "1N2E29DA  -02500": {item: 632, why: "The house next door at 2147 NE 81st Ave stands about 6.5 feet over the north line, under the edge of our building. The tax map may be off by about that much; only a survey or the plat settles it"}
   "1N2E29DA  -02200": {item: 632, why: "The apartment building on this lot stands about 7 feet over the south line, and the house next door at 2223 stands about 9 feet over the north line, under the corner of our building. The tax map may be off by about that much; only a survey or the plat settles it"}
@@ -651,7 +658,6 @@ lots:
   "1S2E08DD  -12200": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E16AA  -11500": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S124CD02700": {item: 642, why: "Not settled: the neighbour's rear yard fence and vehicles stand about 5 feet inside this lot. Find out what right it has to that strip before buying"}
-  "1N1E08CB  -04200": {item: 632, why: "Not settled: the neighbour's garage stands about 5 feet over the line of this lot on the map, and the map's line may be off. A survey settles it"}
   # Batch 8 part S, 2026-12-30 (FOLLOWUPS 644).
   "32E06BB03001": {item: 644, why: "A paved lane along the north line is the only way in to two homes, so it counts as a street and this is a corner lot. The building stands 8.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
   "32E07AB04500": {item: 644, why: "A lane beside this lot is shared by two or more homes, so it counts as a street and this is a corner lot. The building stands 5.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
