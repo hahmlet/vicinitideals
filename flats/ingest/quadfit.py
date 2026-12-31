@@ -12965,7 +12965,7 @@ def _screen_lot_at(
         by = drive_elsewhere.DriveTry(
             missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, own_room=True,
             routed=lambda s, at: drive_needs_route(s, at) or clear_of_utility.on_ground(s, at, shown_drawing),
-            sight=lambda s, at: drive_sight_holds(s, at, roads),
+            sight=lambda s, at: drive_sight_holds(s, at, roads), beside=True,
         )
         found = closed(drive_elsewhere.asked(here, by), design)
         if found is None:

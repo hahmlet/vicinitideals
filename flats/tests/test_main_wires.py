@@ -22,7 +22,7 @@ from flats.geom import utility_maps as um
 from flats.geom import wire_readings
 from flats.geom.pole_lines import pole_to_pole
 from flats.ingest import clear_of_utility as cu
-from flats.ingest.quadfit import lot_from_row
+from flats.ingest.quadfit import lot_from_row, shown_drawing
 from flats.score.flags import Colour, registry
 from flats.score.screen import Triage
 from flats.tests.test_dedication import X0, Y0
@@ -246,6 +246,46 @@ def test_the_plan_is_turned_round_where_its_drives_side_is_the_only_clear_one(co
     # A pipe is not asked that way.
     kept, same = _screen(corpus, across, _part(wire))
     assert same.equals(body) and cu.PIPE_REASON in kept.signed.reasons
+
+
+def _beside(corpus, tmp_path, *parts):  # noqa: F811
+    """Portland R5, 80 by 99 ft: it fits only end-on with the parking beside
+    the building, open straight on the street, which the code lets into one
+    side yard. 2811 SE 120th Ave and 5233 SE Harney Dr are of this shape."""
+    from flats.tests import test_end_door as ends
+
+    s = ends._screen(corpus, tmp_path, 80.0, 99.0, utility=ug.Reading(parts) if parts else None)
+    body, court = (shapely.Polygon(shown_drawing(s.drawing)[k]) for k in ("building", "court"))
+    return s, body, court
+
+
+def test_parking_open_on_the_street_is_turned_round_too(corpus, tmp_path) -> None:  # noqa: F811
+    from flats.foundation import doors
+    from flats.ingest import end_door
+    from flats.tests.test_fire import X0 as WEST
+    from flats.tests.test_fire import Y0 as SOUTH
+
+    s, body, court = _beside(corpus, tmp_path / "a")
+    assert s.fit.beside and not s.drawing.get("lane") and court.bounds[2] <= body.bounds[0] + 0.1
+    side = body.bounds[2] + 4  # over the neighbour's line, away from the parking
+    wire = LineString([(side, SOUTH - 60), (side, SOUTH + 200)])
+    got, moved, paved = _beside(corpus, tmp_path / "b", _wire(wire))
+    assert wire.distance(moved) >= 11.4 and paved.bounds[0] >= moved.bounds[2] - 0.1
+    assert got.signed.colour is s.signed.colour and got.signed.reasons == s.signed.reasons
+    assert {f.code for f in got.signed.flags} == {f.code for f in s.signed.flags}
+    # The whole plan as it was: its size, its side yard, its parking on the lot
+    # and as near the street, and the building's own way round.
+    assert (paved.area, moved.area) == (pytest.approx(court.area, rel=0.01), pytest.approx(body.area, rel=0.01))
+    assert moved.bounds[0] >= WEST + 5 - 0.1 and paved.bounds[2] <= WEST + 80 + 0.1
+    assert abs(paved.bounds[1] - court.bounds[1]) <= 1.0
+    assert got.drawing[end_door.KEY]["looks"] == [0.0, -1.0] and got.drawing[end_door.KEY]["others_look"] == [1.0, 0.0]
+    # Its steps are measured where the doors now are, over the parking.
+    assert got.foundation["door_face_rule"] == doors.STREET_END and got.lot.drive_try is None
+    # With a line where it would stand too there is no such plan, and a pipe is not asked.
+    near = LineString([(WEST + 20, SOUTH - 60), (WEST + 20, SOUTH + 200)])
+    for parts, reason in (((_wire(wire), _wire(near)), cu.WIRE_REASON), ((_part(wire.buffer(6)),), cu.PIPE_REASON)):
+        kept, same, _ = _beside(corpus, tmp_path / reason / str(len(parts)), *parts)
+        assert same.equals(body) and reason in kept.signed.reasons
 
 
 def test_the_building_slides_back_from_a_line_along_the_street(corpus, across) -> None:  # noqa: F811

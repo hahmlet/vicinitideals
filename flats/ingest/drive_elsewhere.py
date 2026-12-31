@@ -181,6 +181,12 @@ class DriveTry:
     #: on that reading, the other reading being screened on its own
     #: (:mod:`flats.ingest.ground_barred`, FOLLOWUPS 518). False: no street.
     as_read: bool = False
+    #: A court beside the building, its end open on the street with no lane, is
+    #: stood elsewhere too, on the lot's other flank among the rest
+    #: (:func:`court_reached`, :func:`mirrored`; FOLLOWUPS 657). The search for
+    #: a building off a main power line alone
+    #: (:mod:`flats.ingest.clear_of_utility`): the others leave such a plan be.
+    beside: bool = False
 
 
 def asked(lot: Any, by: DriveTry | None) -> Any:
@@ -630,19 +636,38 @@ def _ways(s: Any, fronts: Sequence[float]) -> list[tuple[str, str, float | None]
     return ways[:WAYS_MAX]
 
 
-def mirrored(s: Any, fitter: Any) -> Any | None:
+def mirrored(s: Any, fitter: Any, beside: bool = False) -> Any | None:
     """``fitter`` turned so its listing stands the lane on the flank the
     drawing never tries (:meth:`flats.fit.rectangle.Fitter.turned`); None
     where both flanks are listed already: a corner lot's lane, and any lane
-    the code keeps out of the side yard, stands inside the buildable room."""
+    the code keeps out of the side yard, stands inside the buildable room.
+    With ``beside`` (:attr:`DriveTry.beside`), a court beside the building the
+    code lets into the side yard too: it is drawn on one flank the same way."""
     from flats.score import paper
 
     plan, facts = s.drawing or {}, s.lot.facts
-    if fitter is None or facts.corner or not plan.get("lane"):
+    if fitter is None or facts.corner:
+        return None
+    if beside and s.fit.beside:
+        return fitter.turned() if paper.side_yard_court_overlap_ft(s.rules, math.inf) > 0 else None
+    if not plan.get("lane"):
         return None
     if paper.side_yard_lane_overlap_ft(s.rules, paper.drive_width(s.rules, s.design.parking.lane_width_ft) or 0.0) <= 0:
         return None
     return fitter.turned()
+
+
+def court_reached(s: Any, lot: Any, by: DriveTry) -> Callable[[Any, dict[str, Any]], bool] | None:
+    """The proof :func:`flats.ingest.wall_openings.stood_elsewhere` wants that a
+    court beside the building is driven into where it is drawn, no lane leading
+    to it: its end runs straight on to a street line across a drive's width,
+    the way in the drawing shows (:attr:`DriveTry.routed`). None where ``by``
+    asks for no such plan or ``s`` is another; the search then stands no court
+    elsewhere that has no lane and no side street's drive."""
+    if not by.beside or by.routed is None or not s.fit.beside:
+        return None
+    routed = by.routed
+    return lambda at, drawn: not routed(dataclasses.replace(at, fit=s.fit, drawing=drawn), lot)
 
 
 def turned_about(s: Any, other: Any) -> Any | None:
@@ -726,12 +751,13 @@ def spot_checked(
         near = None if by.near is None else by.near(s, lot, fitter, terrain, keeping(lambda at, drawn: True, s, lot))
         return s if near is None else near
     fitter = clear_of_utility.placing(lot, fitter)
+    way_in = court_reached(s, lot, by)
 
     def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter, plan: Any = s) -> Any | None:
         # (:func:`keeping`, inside the search, asks the drive first.)
         return stood_elsewhere(
             plan, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads, court_anywhere=True, side_fed=True,
+            step_deg=step_deg, roads=roads, court_anywhere=True, side_fed=True, way_in=way_in,
         )
 
     moved, read = None, None
@@ -750,7 +776,7 @@ def spot_checked(
     if moved is None and read != 0:
         moved = stood(lambda at, drawn: True)
     if moved is None:
-        other = mirrored(s, fitter)
+        other = mirrored(s, fitter) if way_in is None else mirrored(s, fitter, beside=True)
         if other is not None:
             moved = stood(lambda at, drawn: clear_of_side(s, lot, drawn), other)
             if moved is None and (about := turned_about(s, other)) is not None:
@@ -795,6 +821,6 @@ OWN_ROOM = frozenset({KEY, "all_holds", NEARBY.key})
 
 
 __all__ = [
-    "DRIVE_HELD", "DriveTry", "KEY", "NEARBY", "OWN_ROOM", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "fronted", "keeping", "may_clear",
+    "DRIVE_HELD", "DriveTry", "KEY", "NEARBY", "OWN_ROOM", "RULING", "Search", "access", "asked", "clear_of_side", "court_on_front", "court_reached", "fronted", "keeping", "may_clear",
     "mirrored", "own_drive_ft", "passes", "replaced", "spot_checked", "stands", "street_lets", "turned_about", "worth_trying",
 ]

@@ -595,6 +595,42 @@ def test_the_mirror_is_asked_only_where_the_lane_overlaps_a_side_yard(corpus, po
     assert de.mirrored(dataclasses.replace(let, lot=corner), Turns()) is None
 
 
+def test_a_court_beside_the_building_is_mirrored_only_where_asked(corpus, policies) -> None:  # noqa: F811
+    """Its end open on the street, no lane: until 2026-12-31 never turned round
+    (2811 SE 120th Ave), and left so in every search but the main wires'."""
+    from flats.tests.test_court_end import _rules_with
+
+    class Turns:
+        def turned(self):
+            return "turned"
+
+    s = _plan(corpus, policies, lane_x=10, at=AT)
+    s = dataclasses.replace(
+        s, fit=dataclasses.replace(s.fit, beside=True), drawing={**s.drawing, "lane": None},
+        rules=_rules_with(
+            s, parking_side_yard_allowed="lane_and_court", parking_side_prohibited=False, setback_side_ft=5.0,
+            parking_lot_line_buffer_ft=0.0,
+        ),
+    )
+    assert de.mirrored(s, Turns()) is None and de.mirrored(s, Turns(), True) == "turned"
+    # The parking kept out of the side yard, or a corner: both flanks are listed.
+    lane_only = dataclasses.replace(s, rules=_rules_with(s, parking_side_yard_allowed="lane"))
+    assert de.mirrored(lane_only, Turns(), True) is None
+    corner = dataclasses.replace(s.lot, facts=dataclasses.replace(s.lot.facts, corner=True))
+    assert de.mirrored(dataclasses.replace(s, lot=corner), Turns(), True) is None
+
+    # And it is stood only where a drive runs straight in from the street.
+    by = de.DriveTry(missed=_never, ranks=_never, routed=lambda at, lot: at.drawing["court"] == "far", beside=True)
+    ok = de.court_reached(s, s.lot, by)
+    assert ok(s, {"court": "near"}) and not ok(s, {"court": "far"})
+    assert de.court_reached(s, s.lot, dataclasses.replace(by, beside=False)) is None
+    assert de.court_reached(dataclasses.replace(s, fit=dataclasses.replace(s.fit, beside=False)), s.lot, by) is None
+
+
+def _never(*_):
+    raise AssertionError("not asked")
+
+
 def test_a_mirrored_lane_keeps_on_the_lot_and_off_its_strip(corpus, policies) -> None:  # noqa: F811
     import shapely
 

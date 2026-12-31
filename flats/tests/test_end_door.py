@@ -242,7 +242,7 @@ def test_the_note_never_moves_the_colour() -> None:
     assert kind.severity < 3 and kind.raised_from == (END_DOOR,)
 
 
-def _screen(corpus, tmp_path, wide: float, deep: float, zone: str = "R5"):
+def _screen(corpus, tmp_path, wide: float, deep: float, zone: str = "R5", utility=None):
     from flats.ingest.quadfit import lot_from_row, screen_lot
     from flats.tests.dem import plane, write_dem
     from flats.fit.slope import Terrain
@@ -261,7 +261,7 @@ def _screen(corpus, tmp_path, wide: float, deep: float, zone: str = "R5"):
     )
     where = write_dem(tmp_path / "dem" / "tile.tif", lot_box.bounds, plane(1.0))
     (s,) = screen_lot(
-        lot_from_row(row, corpus.layers), [POD], rules=corpus, policy=slack.load_policy(),
+        dataclasses.replace(lot_from_row(row, corpus.layers), utility=utility), [POD], rules=corpus, policy=slack.load_policy(),
         relief=relief.load_policy(), step_deg=30.0, terrain=Terrain(where.parent, None),
     )
     return s
