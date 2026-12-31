@@ -124,6 +124,8 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E07BC  -06300,1S2E07BC  -06000,15,held,2026-12-30,
 1S2E07BC  -11000,1S2E07BC  -11100,2,clear,2026-12-30,
 1S2E07DD  -18600,1S2E07DD  -18500,15,clear,2026-12-30,
+1S2E08AC  -05400,1S2E08AC  -05401,15,held,2026-12-30,"one large building stands on both lots, about 100 ft into each (city winter 2024 aerial); the owner of one is not on record"
+1S2E08AC  -05401,1S2E08AC  -05400,15,held,2026-12-30,"one large building stands on both lots, about 100 ft into each (city winter 2024 aerial); the owner of one is not on record"
 1S2E08BC  -18300,1S2E08BC  -18400,15,held,2026-12-30,
 1S2E09CA  -08200,1S2E09CA  -08100,15,held,2026-12-30,
 1S2E09CA  -08200,1S2E09CA  -08300,15,held,2026-12-30,

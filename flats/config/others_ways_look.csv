@@ -1050,7 +1050,7 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 1S2E08DC  -02900,1S2E08DD  -11100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
 1S2E08DC  -03000,1S2E08DD  -10901,0.0,,clear,2026-12-27,"no building on it and no drive in use across our lot to it, or reached another way"
 1S2E08DC  -03000,1S2E08DD  -11100,0.0,,clear,2026-12-27,"reached another way (own strip, private street, alley or another lot)"
-1S2E08DD  -06500,1S2E08DD  -06600,,a mapped driveway runs along the line between them,clear,2026-12-30,"first reading, city winter 2024 aerial: no drive of the neighbour seen on this lot"
+1S2E08DD  -06500,1S2E08DD  -06600,,a mapped driveway runs along the line between them,clear,2026-12-30,"the neighbour has about 12 ft of drive of its own; the paving joins at the line, so the strip here is measured in others_ways.csv"
 1S2E08DD  -06500,1S2E08DD  -10100,0.0,,clear,2026-12-27,same property as the land in front
 1S2E08DD  -06600,1S2E08DD  -10100,0.0,,clear,2026-12-27,same property as the land in front
 1S2E08DD  -07600,1S2E08DD  -08900,10.0,,clear,2026-12-27,"its own strip to the street, 10 to 12 ft wide"
