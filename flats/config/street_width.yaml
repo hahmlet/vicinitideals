@@ -28,6 +28,10 @@ held:
     kind: narrow
     why: "no record gives a width for Trona, the private road the fire truck comes by, and it looks 15 to 19 feet wide in photos, of gravel. A fire truck needs 20 feet"
     read: 2026-12-31
+  "21E02BB00500":
+    kind: unsure
+    why: "the record beside the lot gives Iron Mountain Blvd 20 feet, but trees hide its edges there in photos, and the way out to the main road looks 18 feet wide. A fire truck needs 20 feet"
+    read: 2026-12-31
 # None. A lot let through here is asked nothing: read the stretch and put it in the table first.
 passed: {}
 # Lots whose street turns narrow or unsure at one side of the lot, read on photos: the truck comes by

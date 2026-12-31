@@ -4,7 +4,7 @@ A fire truck needs 20 clear feet (OFC 503.2.1). The scan takes a street with no
 recorded width as 20 ft wide, so a lot can be GREEN on a street that is narrower. Such
 streets were read on aerial photos, stretch by stretch, and with two cities' pavement
 surveys, into ``flats/config/street_widths.csv``: ``clear`` (20.5 ft or more), ``unsure``
-(19 to 20 ft, or its edge hidden) or ``narrow`` (19 ft or less). A photo of 22 ft or more
+(19 to 20 ft, its edge hidden, or gated) or ``narrow`` (19 ft or less). A photo of 22 ft or more
 beats a survey under 20. Here, at the assign step, each GREEN lot is asked of the table, so
 a new GREEN is asked too and a stretch read again needs no scan:
 
@@ -39,6 +39,7 @@ import csv
 import heapq
 import json
 import math
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
@@ -65,10 +66,11 @@ WIDE_TYPES: frozenset[int] = frozenset({HIGHWAY, 1300, 1321, 1400, 1421})
 PARTS = ((0.0, 0.375), (0.375, 0.625), (0.625, 1.0))
 #: OFC 503.2.1, asked of the curbs drawn along a street nothing else is known of.
 CLEAR_FT = 20.0
-#: Why the scan's fire roads let no truck through a piece (:mod:`flats.fit.fire_roads`); a
-#: dead end is not on the list, for a way in runs through no dead end but the lot's own.
+#: Why the scan's fire roads let no truck through a piece (:mod:`flats.fit.fire_roads`). Two
+#: of its reasons are not here: a dead end, for a way in runs through none but the lot's own,
+#: and ``lane_unread``, a private lane nobody measured: unread, till the table reads it.
 SHUT: frozenset[str] = frozenset({
-    "narrow", "narrow_row", "narrow_paving", "lane_unread", "gravel", "gravel_unsure", "cut_off", "cut_off_row", "cut_off_gravel",
+    "narrow", "narrow_row", "narrow_paving", "gravel", "gravel_unsure", "cut_off", "cut_off_row", "cut_off_gravel",
 })
 #: How far a stretch's middle and ends may lie from the street line it is matched to.
 MATCH_FT = 3.0
@@ -159,8 +161,7 @@ class Streets:
     width: Any
     read: Mapping[int, list[tuple[float, float, Stretch]]]
     #: Where the scan lets no truck through on each line, from and to: under 20 ft by
-    #: record or by its right-of-way, gravel, a private lane nobody measured, and what
-    #: lies only beyond one (:data:`SHUT`).
+    #: record or by its right-of-way, gravel, and what lies only beyond one (:data:`SHUT`).
     shut: Mapping[int, list[tuple[float, float]]] = field(default_factory=dict)
     unmatched: int = 0
     #: The curbs drawn along the streets, and their index: the width of a street with
@@ -487,15 +488,16 @@ def words(kind: str, by: Sequence[Stretch | int], streets: Streets, rules: Rules
         return f"{rules.says[kind]}: no record gives a width for {street.rstrip(',')}, and nobody has read it on a photo. {needs}"
     if not isinstance(first, Stretch):
         return f"{rules.says[kind]}: the records show {street} under 20 feet wide, or gravel, on the way in. {needs}"
-    seen = "" if first.edge_hidden else f"it {'looks' if kind == NARROW else 'reads'} {first.seen} feet wide in photos"
+    feet = re.match(r"(\d[\d.]*(?: to \d[\d.]*)?(?: or more)?)[, ]*(.*)", first.seen)
+    seen = "" if first.edge_hidden or not feet else f"it {'looks' if kind == NARROW else 'reads'} {feet[1]} feet wide in photos{feet[2] and f' ({feet[2]})'}"
     if first.record and float(first.record) < rules.clear_ft:
-        also = f", and {seen}" if seen and first.seen[:1].isdigit() else ""
+        also = f", and {seen}" if seen else ""
         return f"{rules.says[kind]}: the city's pavement survey gives {street} {first.record} feet{also}. {needs}"
     if first.edge_hidden:
         seen = "its edge is hidden in the photos"
-    elif not first.seen[:1].isdigit():
+    elif not feet:
         seen = f"in photos it shows as: {first.seen}"
-    close = ", too close to tell" if kind == UNSURE and not first.edge_hidden else ""
+    close = ", too close to tell" if kind == UNSURE and feet and not first.edge_hidden else ""
     return f"{rules.says[kind]}: no record gives a width for {street} and {seen}{close}. {needs}"
 
 
