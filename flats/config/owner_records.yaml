@@ -88,6 +88,30 @@ hold:
   # Clackamas's never does (0 of 155,000 valued lots, read 2026-12-24): there
   # nothing says whether the lot is taxed, so no lot is let off.
   untaxed_shown: [multnomah, washington]
+  # INSIDE THE OWNER'S OWN LAND USE SITE (FOLLOWUPS 609; rulings.yaml
+  # 2026-12-30-school-lot-inside-its-own-site-coordinator-call). In a Portland
+  # R zone a school, college, hospital or church is a conditional use
+  # (or/multnomah/portland/33.110.txt#L255-L258, 33.120.txt#L346-L349). On its
+  # site at most 2,000 sq ft of floor may be added without a review
+  # (33.815.txt#L193; under a master plan 33.820.txt#L207): four homes are
+  # more. A lot may leave the site by right along its own lot line, but only if
+  # every condition of approval still holds, no service is cut off and the
+  # parking count barely moves (33.815.txt#L179-L189,L214-L230;
+  # 33.820.txt#L195-L203,L220-L221). Those approvals are not read, so the lot is
+  # YELLOW, a taxed house too. `held`: the kinds of site held, in plain words.
+  # The list also carries `church` (a church's site with no school in it): NOT
+  # held, because Steph keeps churches screened (2026-10-06); add it to `held`
+  # to hold them. scripts/flats_case_sites.py redraws the list, off the city's
+  # case map (PortlandMaps BDS_Layers 41); no other city's case map is held.
+  case_sites:
+    list: case_site_lots.csv
+    retrieved: 2026-12-30
+    zones: '^R'
+    church_names: '\b(CHURCH\w*|MINISTR\w+|LUTHERAN|BAPTIST|CATHOLIC|METHODIST|PRESBYTERIAN|EPISCOPAL|CONFERENCE|BISHOP|ARCHBISHOP|DIOCESE|ARCHDIOCESE|SISTERS|PARISH|BUDDHIST|MOSQUE|ISLAMIC|SYNAGOGUE|CONGREGATION|FELLOWSHIP|SANGHA|JEHOVAH\w*)\b'
+    held:
+      school: a school or college
+      hospital: a hospital
+      church_school: a church that runs or houses a school
 
 # Legal words of a parcel the county has retired: it is becoming another lot,
 # mostly condominium ground. Its owner is `unknown`.

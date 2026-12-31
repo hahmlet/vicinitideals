@@ -1,8 +1,8 @@
 """A drive drawn off the lot onto somebody else's ground (FOLLOWUPS 546).
 
 :mod:`flats.geom.drive_ground` reads which stretches of a lot's street lines
-have another's lot, a strip or an unnamed private lane outside them rather than
-a street. :func:`mark` writes them on the row beside the lines on a state
+have another's lot, a strip, an unnamed private lane or another plat's private
+court (:func:`flats.ingest.plat_road.courts`) outside them rather than a street. :func:`mark` writes them on the row beside the lines on a state
 highway (:data:`flats.ingest.state_highway.ROW_KEY`): both are lines the lot
 fronts and no drawn drive may open on, so every step that keeps a drive off a
 highway -- the check of the drawn plan, the search for another
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from flats.geom import drive_ground
-from flats.ingest import load_rows, state_highway, tract_shares
+from flats.ingest import load_rows, plat_road, state_highway, tract_shares
 from flats.score import flags as flag_plan
 from flats.score.screen import DRIVE_ON_OTHERS_GROUND, Screening, Triage
 
@@ -45,15 +45,20 @@ def mark(rows: Sequence[dict[str, Any]], fabric: Path, roads: Path, log: Callabl
     if not reached:
         return counts
     ground = drive_ground.load(fabric, roads, tract_shares.load())
+    private = [f'"{k}"' for k in drive_ground.PRIVATE_KINDS]
+    homes = plat_road.load(fabric, {str(r["TLID"]) for r in reached if any(k in (r.get("street_kind_json") or "") for k in private)})
 
     def read(row: dict[str, Any]) -> list[list[Any]]:
+        edges, kinds = json.loads(row.get("edges_json") or "[]"), json.loads(row.get("street_kind_json") or "null")
+        tlid = str(row["TLID"]).rstrip()
         return drive_ground.barred(
-            json.loads(row.get("edges_json") or "[]"),
-            json.loads(row.get("street_kind_json") or "null"),
+            edges,
+            kinds,
             shapely.from_wkb(bytes(row["lot_wkb"])),
-            ground.addresses.get(str(row["TLID"]).rstrip()),
+            ground.addresses.get(tlid),
             ground,
-            str(row["TLID"]).rstrip() in ground.shares,
+            tlid in ground.shares,
+            plat_road.courts(edges, kinds, tlid, ground, homes),
         )
 
     for row, got in zip(reached, load_rows.each(reached, read, label="ground a drive lands on", log=log), strict=True):

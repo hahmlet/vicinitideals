@@ -30,6 +30,7 @@ LS = "local_service"
 TANC = "traffic_access_neighborhood_collector"
 DC = "district_collector"
 MCT = "major_city_traffic"
+RTMCT = "major_city_traffic_regional"
 
 
 def _rules() -> ds.SpacingRules:
@@ -72,12 +73,15 @@ def test_d6_sends_the_driveway_to_the_lowest_classified_street() -> None:
 
 def test_the_entry_holds_the_printed_figures() -> None:
     p = _rules()
-    by_on = {next(iter(r.on)): r for r in p.intersections}
+    by_on = {min(r.on): r for r in p.intersections}
+    # A Regional Trafficway that is also a Major City Traffic Street takes the
+    # latter's rows (the TSP's own words; FOLLOWUPS 616).
+    assert by_on[MCT].on == {MCT, RTMCT}
     assert {k: r.figure_ft for k, r in by_on.items()} == {LS: 25, TANC: 50, DC: 75, MCT: 150}
     # Signals are not mapped: a miss is short of the unsignalized figure.
     assert {k: r.fail_ft for k, r in by_on.items()} == {LS: 25, TANC: 50, DC: 50, MCT: 75}
     # "All" intersecting streets, measured from the lot's corner.
-    assert all(r.cross == {LS, TANC, DC, MCT} for r in p.intersections)
+    assert all(r.cross == {LS, TANC, DC, MCT, RTMCT} for r in p.intersections)
     assert all(r.basis == "right_of_way_line" for r in p.intersections)
     assert not p.frontage and not p.unread and p.corner_hold is None
     assert p.lowest_only is not None and p.lowest_only.quote == f"{DOC}#L78"
@@ -96,9 +100,11 @@ def test_the_class_words_off_the_tsp_map() -> None:
     assert spec is CLASS_MAPS["street_class_portland"]
     words = [p.class_of_rank(r, spec) for r in sorted(set(spec.rank.values()))]
     # Local Service; Traffic Access and Neighborhood Collector (one Table 1
-    # row); District Collector; Major City Traffic; Regional Trafficway
-    # (not in Table 1: unread).
-    assert words == [LS, TANC, DC, MCT, None]
+    # row); District Collector; Major City Traffic, alone and on a Regional
+    # Trafficway too; a Regional Trafficway alone (not in Table 1: unread).
+    assert words == [LS, TANC, DC, MCT, RTMCT, None]
+    text = " ".join(ProvenanceStore().quote(f"{TSP}#L29-L31").split())
+    assert "retain the operational characteristics of a Major City Traffic Street" in text
     for code in ("N/A", "UNK", None, "", "Proposed"):
         assert class_rank(code, spec) is None
 
@@ -108,10 +114,10 @@ def test_the_class_words_off_the_tsp_map() -> None:
 
 def test_a_local_service_frontage_takes_25_ft_from_the_corner() -> None:
     p = _rules()
-    # Pass: 25 ft + 30 ft half right-of-way, then a 20 ft apron and a 5 ft
-    # inset: 80 ft.
-    assert ds.chain_answer(80.0, _at(LS), LS, p) == ds.CLEAR
-    assert ds.chain_answer(60.0, _at(MCT), LS, p) == ds.UNREAD
+    # Pass: 25 ft + 30 ft half right-of-way, then the plan's 9 ft drive:
+    # 64 ft (FOLLOWUPS 616; until then a 20 ft apron 5 ft in, 80 ft).
+    assert ds.chain_answer(64.0, _at(LS), LS, p) == ds.CLEAR
+    assert ds.chain_answer(63.0, _at(MCT), LS, p) == ds.UNREAD
     assert ds.chain_answer(20.0, _at(LS), LS, p) == ds.BLOCKED
     # A cross street the map does not read (a Regional Trafficway): the
     # same 25 ft, "All", for a pass; never a miss on its own.
@@ -121,15 +127,15 @@ def test_a_local_service_frontage_takes_25_ft_from_the_corner() -> None:
 
 def test_a_neighborhood_collector_frontage_takes_50_ft() -> None:
     p = _rules()
-    assert ds.chain_answer(105.0, _at(LS), TANC, p) == ds.CLEAR
-    assert ds.chain_answer(100.0, _at(LS), TANC, p) == ds.UNREAD
+    assert ds.chain_answer(89.0, _at(LS), TANC, p) == ds.CLEAR
+    assert ds.chain_answer(88.0, _at(LS), TANC, p) == ds.UNREAD
     assert ds.chain_answer(45.0, _at(LS), TANC, p) == ds.BLOCKED
 
 
 def test_a_district_collector_clears_the_signalized_figure_and_misses_the_unsignalized() -> None:
     p = _rules()
-    # 75 + 30 + 20 + 5 = 130.
-    assert ds.chain_answer(130.0, _at(LS), DC, p) == ds.CLEAR
+    # 75 + 30 + 9 = 114.
+    assert ds.chain_answer(114.0, _at(LS), DC, p) == ds.CLEAR
     # 60 ft from the centreline clears an unsignalized corner (50 ft), not
     # a signalized one (75 ft): signals are not mapped, so unread.
     assert ds.chain_answer(100.0, _at(LS), DC, p) == ds.UNREAD
@@ -140,9 +146,9 @@ def test_a_district_collector_clears_the_signalized_figure_and_misses_the_unsign
 
 def test_a_major_city_traffic_frontage_takes_150_ft_signalized() -> None:
     p = _rules()
-    # 150 + 30 + 20 + 5 = 205.
-    assert ds.chain_answer(205.0, _at(LS), MCT, p) == ds.CLEAR
-    assert ds.chain_answer(200.0, _at(LS), MCT, p) == ds.UNREAD
+    # 150 + 30 + 9 = 189.
+    assert ds.chain_answer(189.0, _at(LS), MCT, p) == ds.CLEAR
+    assert ds.chain_answer(188.0, _at(LS), MCT, p) == ds.UNREAD
     assert ds.chain_answer(80.0, _at(LS), MCT, p) == ds.UNREAD
     assert ds.chain_answer(70.0, _at(LS), MCT, p) == ds.BLOCKED
 
@@ -184,7 +190,7 @@ def _corner(monkeypatch, classes: list[str | None], answers: dict[str, str]) -> 
     monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: next(it))
     monkeypatch.setattr(ds, "chain_junctions", lambda *a, **k: [])
     monkeypatch.setattr(ds, "chain_answer", lambda length, junctions, on, rules: answers[on])
-    return ds.read_lot(CORNER, [0.0, 90.0], object(), None, _rules())
+    return ds.read_lot(CORNER, [0.0, 90.0], StreetNetwork.build([], []), None, _rules())
 
 
 def test_a_busier_frontage_that_clears_does_not_clear_the_lot(monkeypatch) -> None:
@@ -410,10 +416,10 @@ def test_signals_read_off_the_map() -> None:
     city = _city()
     at_corner = ds.SignalPoints.build([Point(X0 - 15, Y0 - 25)], city)
     far_off = ds.SignalPoints.build([Point(X0 - 20, Y0 - 1500)], city)
-    # 160 ft from 20 ft past the cross street's centreline.
-    assert _signal_read(160.0, None)[0] == ds.UNREAD
-    assert _signal_read(160.0, far_off)[0] == ds.CLEAR
-    assert _signal_read(160.0, at_corner)[0] == ds.UNREAD
+    # 158 ft from 20 ft past the cross street's centreline.
+    assert _signal_read(158.0, None)[0] == ds.UNREAD
+    assert _signal_read(158.0, far_off)[0] == ds.CLEAR
+    assert _signal_read(158.0, at_corner)[0] == ds.UNREAD
     assert _signal_read(100.0, at_corner)[0] == ds.BLOCKED
 
 
@@ -445,8 +451,8 @@ def test_no_signal_is_unsignalized_only_where_the_maps_cover_every_agency() -> N
     # A signal on the map settles it signalized wherever it stands.
     near = [Point(X0 - 15, Y0 - 25)]
     assert ds.SignalPoints.build(near).settle(corner) is True
-    # And the lot reads as it would signalized: 160 ft is not enough.
-    assert _signal_read(160.0, ds.SignalPoints.build(nothing, edge))[0] == ds.UNREAD
+    # And the lot reads as it would signalized: 158 ft is not enough.
+    assert _signal_read(158.0, ds.SignalPoints.build(nothing, edge))[0] == ds.UNREAD
 
 
 def test_portlands_signal_maps_cover_odot_and_the_city_limit() -> None:

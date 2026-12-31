@@ -472,7 +472,8 @@ class FlatsLotPrice(Base):
     snapshot_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey(f"{SCHEMA}.snapshots.id", ondelete="CASCADE"), nullable=False
     )
-    #: The first positive price in ``PRICE_SOURCES`` order, with its name and as-of.
+    #: The first positive price in ``PRICE_SOURCES`` order, with its name and as-of; for one
+    #: home on two lots the county's value of both (``BOTH_LOTS``, FOLLOWUPS 632).
     amount: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
     source: Mapped[str | None] = mapped_column(String(80), nullable=True)
     as_of: Mapped[str | None] = mapped_column(String(160), nullable=True)

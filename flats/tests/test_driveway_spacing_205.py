@@ -277,9 +277,9 @@ def test_hillsboro_local_frontage_by_a_collector_or_arterial_takes_100_ft() -> N
     hillsboro = _rules(HILLSBORO)
     assert ds.chain_answer(60.0, [], "local", hillsboro) == ds.CLEAR
     assert ds.chain_answer(60.0, [], "neighborhood_route", hillsboro) == ds.CLEAR
-    # Pass: 100 ft from the right-of-way line (30 ft out), a 20 ft apron and
-    # a 5 ft inset: 155 ft.
-    assert ds.chain_answer(160.0, _at("collector"), "local", hillsboro) == ds.CLEAR
+    # Pass: 100 ft from the right-of-way line (30 ft out) and the plan's own
+    # 12 ft drive: 142 ft (FOLLOWUPS 616; until then a 20 ft apron, 155).
+    assert ds.chain_answer(142.0, _at("collector"), "local", hillsboro) == ds.CLEAR
     assert ds.chain_answer(120.0, _at("collector"), "local", hillsboro) == ds.UNREAD
     assert ds.chain_answer(60.0, _at("arterial"), "local", hillsboro) == ds.BLOCKED
     # A Neighborhood Route across is held to the same.
@@ -287,17 +287,17 @@ def test_hillsboro_local_frontage_by_a_collector_or_arterial_takes_100_ft() -> N
     assert ds.chain_answer(120.0, _at("neighborhood_route"), "local", hillsboro) == ds.UNREAD
     # A street across the map cannot class takes the strictest, for a pass.
     assert ds.chain_answer(160.0, _at(None), "local", hillsboro) == ds.CLEAR
-    assert ds.chain_answer(150.0, _at(None), "local", hillsboro) == ds.UNREAD
+    assert ds.chain_answer(141.0, _at(None), "local", hillsboro) == ds.UNREAD
 
 
 def test_hillsboro_local_frontage_by_a_local_street() -> None:
     hillsboro = _rules(HILLSBORO)
     # Note 3 governs the pass: 10 ft past the curb's point of curvature,
-    # taken as 30 + 35 ft out, then 20 + 5: 100 ft. Note 2's 25 ft from the
-    # right-of-way corner (30 + 25 + 25 = 80 ft) is inside it.
-    assert ds.chain_answer(105.0, _at("local"), "local", hillsboro) == ds.CLEAR
+    # taken as 30 + 35 ft out, then the 12 ft drive: 87 ft. Note 2's 25 ft
+    # from the right-of-way corner (30 + 25 + 12 = 67 ft) is inside it.
+    assert ds.chain_answer(87.0, _at("local"), "local", hillsboro) == ds.CLEAR
     assert ds.chain_answer(105.0, _at("local"), "neighborhood_route", hillsboro) == ds.CLEAR
-    assert ds.chain_answer(95.0, _at("local"), "local", hillsboro) == ds.UNREAD
+    assert ds.chain_answer(86.0, _at("local"), "local", hillsboro) == ds.UNREAD
     assert ds.chain_answer(40.0, _at("local"), "local", hillsboro) == ds.UNREAD
     assert ds.chain_answer(20.0, _at("local"), "local", hillsboro) == ds.BLOCKED
 

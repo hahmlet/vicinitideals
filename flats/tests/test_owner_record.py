@@ -440,7 +440,7 @@ def test_the_common_land_holds_are_not_weakened(tmp_path: Path, records: Any) ->
 
 def test_the_names_agree() -> None:
     assert owner_record.HOUSING_AUTHORITY_LAND == HOUSING_AUTHORITY_LAND
-    assert set(owner_holds.FLAGS) == {"OUTLINE_OWNER_DISAGREE", "OWNER_NOT_PRIVATE", "INSTITUTION_OWNS_LOT", HOUSING_AUTHORITY_LAND}
+    assert set(owner_holds.FLAGS) == {"OUTLINE_OWNER_DISAGREE", "OWNER_NOT_PRIVATE", "INSTITUTION_OWNS_LOT", HOUSING_AUTHORITY_LAND, owner_record.LOT_IN_INSTITUTION_SITE}
     tiers = {roll.PREFIX + t.key for t in roll.load_rules().tiers}
     assert {c for c in owner_record.load_rules().screened | owner_record.load_rules().housing if c.startswith(roll.PREFIX)} <= tiers
 
@@ -471,3 +471,75 @@ def test_the_script_drops_names_and_keeps_only_rows_of_use() -> None:
     got = draw.rows(lots, seen, [], r, roll.load_rules())
     assert [(x["tlid"], x["kind"]) for x in got] == [("CITY", "public"), ("STALE", "private")]
     assert all(set(x) == set(owner_record.FIELDS) for x in got) and "A PERSON" not in str(got)
+
+
+# --- a lot inside its owner's own land use site (FOLLOWUPS 609) ----------------------------------
+
+
+HOUSE = {"county": M, "jurisdiction": PORTLAND, "zone": "R10", "PROP_CODE": "101", "BLDGSQFT": 1600.0, **WORTH}
+
+
+@pytest.mark.parametrize("tlid", ["1S1E27CA  -01200", "1S1E27CA  -01300", "1S1E27CA  -01400", "1S1E27CD  -01700", "1S1E27CD  -00100", "1N2E26DC  -07100"])
+def test_a_taxed_house_inside_its_schools_own_site_is_held(tlid: str) -> None:
+    # Five houses a college owns beside its campus, and one of a church's with a
+    # school: taxed, ordinary, GREEN until a person read the city's case map.
+    why = owner_record.case_site({**HOUSE, "tlid": tlid}, owner_record.load_rules())
+    assert why and "case map" in why and "need a review" in why
+
+
+def test_a_lot_outside_its_owners_site_or_owned_by_somebody_else_is_not_held() -> None:
+    config = owner_record.load_rules()
+    # A college's house and a hospital foundation's outside any such site; a
+    # commercial zone, where a school needs no conditional use.
+    for tlid in ("1S1E27CD  -01100", "1S2E03DB  -13100"):
+        assert owner_record.case_site({**HOUSE, "tlid": tlid}, config) is None
+    assert owner_record.case_site({**HOUSE, "tlid": "1S1E27CA  -01200", "zone": "CM1"}, config) is None
+    assert owner_record.case_site({**HOUSE, "tlid": "1S1E27CA  -01200", "county": "washington"}, config) is None
+
+
+def test_a_churchs_own_site_is_held_only_where_a_school_is_in_it() -> None:
+    config = owner_record.load_rules()
+    sites = config.case_sites
+    assert "church" not in sites.held and {"school", "hospital", "church_school"} == set(sites.held)
+    church = [t for (_c, t), (kind, _case) in sites.lots.items() if kind == "church"]
+    assert church and all(owner_record.case_site({**HOUSE, "tlid": t}, config) is None for t in church)
+
+
+def test_the_case_site_list_names_nobody() -> None:
+    import csv
+
+    with (owner_record.CONFIG.parent / "case_site_lots.csv").open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert set(rows[0]) == set(owner_record.CASE_FIELDS)
+    for row in rows:
+        assert row["site"] in owner_record.CASE_KINDS and int(row["lots"]) >= 2 and float(row["share"]) > 0.5
+        assert not set(row["case"].split()) & {"CHURCH", "COLLEGE", "SCHOOL"}, row
+
+
+def test_assign_holds_a_green_lot_inside_its_owners_site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = owner_record.load_rules()
+    sites = dataclasses.replace(config.case_sites, lots={(M, "IN"): ("school", "PR 1"), (M, "RED"): ("school", "PR 1"), (M, "CH"): ("church", "PR 2")})
+    monkeypatch.setattr(owner_record, "load_rules", lambda *_a, **_k: dataclasses.replace(config, records={}, case_sites=sites))
+    red = {"triage": "red", "if_signed": "red", "colour": "red"}
+    lots = [{**HOUSE, "zone": "R5", "tlid": t} for t in ("IN", "RED", "CH", "NEXT DOOR")]
+    by, _meta = _assign(tmp_path, lots, [{"TLID": x["tlid"], **(red if x["tlid"] == "RED" else {})} for x in lots])
+    assert (by.loc["IN"]["colour"], by.loc["IN"]["reasons"]) == ("yellow", owner_record.LOT_IN_INSTITUTION_SITE)
+    assert json.loads(by.loc["IN"]["flags"])[0]["code"] == owner_record.SITE_FLAG
+    assert by.loc["CH"]["colour"] == by.loc["NEXT DOOR"]["colour"] == "green"
+    assert by.loc["RED"]["colour"] == "red" and "SITE" not in str(by.loc["RED"]["reasons"])
+
+
+def test_the_script_tells_an_owners_own_site_from_one_drawn_over_it() -> None:
+    from scripts import flats_case_sites as draw
+
+    college, other = draw.words("LEWIS & CLARK COLLEGE"), draw.words("SMITH, A")
+    assert college == draw.words("LEWIS AND CLARK COLLEGE") != other
+    own = [("MAIN", college, 90_000.0), ("HOUSE", college, 9_000.0), ("HOME", other, 9_000.0)]
+    assert draw.site("HOUSE", "school", own, frozenset()) == ("school", 2, 0.92)
+    assert draw.site("HOME", "school", own, frozenset()) is None, "a private home drawn inside the campus"
+    assert draw.site("HOUSE", "school", [("HOUSE", college, 9_000.0), ("BIG", other, 90_000.0), ("LOT", college, 5_000.0)], frozenset()) is None
+    assert draw.site("HOUSE", "school", [("HOUSE", college, 9_000.0)], frozenset()) is None, "its own case, one lot"
+    assert draw.site("HOUSE", "church", own, frozenset()) == ("church", 2, 0.92)
+    assert draw.site("HOUSE", "church", own, frozenset({"MAIN"})) == ("church_school", 2, 0.92)
+    rows = draw.rows({"HOUSE": "school", "HOME": "church"}, {"HOUSE": [("PR 1", own)], "HOME": [("PR 1", own)]}, frozenset())
+    assert rows == [{"county": M, "tlid": "HOUSE", "site": "school", "case": "PR 1", "lots": 2, "share": 0.92}]

@@ -32,7 +32,17 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   before a building permit issues. It sets what the document says, not what may be built. No
   distance in it.
 
-  A USE PROHIBITION ON THIS EXACT BUILDING, READ 2026-09-09, AND NOT ENCODED. PCC 33.110.240.E opens
+  READ AND NOT ENCODED: Chapter 33.815, Conditional Uses. Fetched 2026-12-30 for lots inside a
+  college''s or church''s own site (FOLLOWUPS 609). It is the review for a "CU" cell of the use tables
+  ("Most Community Service uses are regulated by Chapter 33.815"); the pod''s permission is the
+  Household Living and housing-type rows the zone blocks read. 33.815.105 is the approval criteria of
+  that review in residential zones, and 33.815.040 exempts institutional uses from the maximum transit
+  street setback. What it says of ground inside such a site (33.815.txt#L171-L193) is asked of the lot
+  at the assign step (flats/config/owner_records.yaml), and is no cell of this file.
+
+  A USE PROHIBITION ON THIS EXACT BUILDING, READ 2026-09-09. ASKED SINCE 2026-12-30 AT THE ASSIGN
+  STEP, off the city''s own map of who keeps up each street (flats/ingest/maintained_street.py,
+  FOLLOWUPS 608); it is no cell of this file, and what follows is why it could not be one. PCC 33.110.240.E opens
   the triplex and fourplex standards with a sentence that is not a standard: "Triplexes and
   fourplexes that meet the following standards are allowed in the R20 through R2.5 zones. Triplexes
   and fourplexes ARE PROHIBITED ON LOTS THAT DO NOT HAVE FRONTAGE ON A MAINTAINED STREET, except
@@ -42,7 +52,7 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   satisfy this requirement." That last sentence closes the obvious escape, and the whole of it
   reaches every R zone this layer encodes a fourplex into.
 
-  It is a site fact and nothing here measures it. There is no condition for it in the register
+  It is a site fact and nothing in this file measures it. There is no condition for it in the register
   either: `flag_lot` is the nearest and it is not the same question, because a flag lot may reach a
   maintained street down its pole and a lot with generous frontage on an unmaintained one fails.
   What would answer it is Portland maintenance responsibility cut against the parcel frontage, and
@@ -589,7 +599,8 @@ readings:
       oldcards-pdx (2026-12-04): Residential infill options. The pod is the triplex/fourplex
       option of E (33.110.265.txt#L45-L60); its four-unit cap and Table 110-7 lot areas are held
       (portland.yaml#L4027-L4030, L4147, L4370), and the maintained-street rule is ruled
-      (2026-09-30-portland-maintained-street). L83 and L89 are E's visitability rule, which
+      (2026-09-30-portland-maintained-street; since 2026-12-30 asked of each lot at the assign
+      step, 2026-12-30-portland-unmaintained-street-yellow). L83 and L89 are E's visitability rule, which
       reaches the pod and is ruled not screened (2026-11-28-portland-visitability-ends). L28 and
       L42 are attached-house lots and detached duplexes; L103-L123 are the affordable option F, a
       bonus the screen does not take; L168-L286 are cottage clusters (G), a different building.
@@ -5930,32 +5941,11 @@ crossrefs:
       Chapter 33.251)" line printed under those two rows of the 33.120 use tables, which is why
       they land beside the parking geometry read from the same page. The pod is factory-built and
       is neither a manufactured dwelling nor sited in a park.
-  "33.613":
-    outcome: later
-    note: >-
-      Lots in Commercial/Mixed Use Zones. The sentence this screen reads -- "There is no required
-      minimum lot size for development of land in commercial/mixed use zones" -- is followed by
-      one sending lot *creation* to this chapter. Creating a lot is not a test an existing lot has
-      to pass to be built on, and CR, CM1, CM2, CM3, CE and CX are encoded on the development
-      half of that pair. The campus institutional zones state both halves outright, which is what
-      shows the split is the code's and not a reading of it. Parked rather than closed: no pod in
-      flats/config/pods declares plat: unit_lots, so this screen never creates a lot. The day one
-      does, this is a fetch.
-  "33.614":
-    outcome: later
-    note: >-
-      "Lot size regulations are in Chapters 33.614 and 33.615", the whole of what 33.140 says
-      about lot size in the employment and industrial zones. Land-division chapters, same shape
-      as 33.613 in the commercial chapter: how a lot may be created, not a minimum a built lot
-      has to meet. EX is encoded exempt on that sentence. Parked with 33.613 for the same reason:
-      no pod declares plat: unit_lots today.
-  "33.612":
-    outcome: later
-    note: >-
-      Lots in Multi-Dwelling Zones. 33.120.205 says only "The creation of new lots is subject to
-      the lot size standards listed in Chapter 33.612" -- the multi-dwelling twin of the 33.613
-      sentence above, and parked for the same reason: it is how a lot may be made, not a minimum
-      a built lot has to meet, and no pod declares plat: unit_lots. (FOLLOWUPS 105, 2026-11-08.)
+  # 33.612, 33.613 and 33.614 (how a new lot is made) were ruled "later" here until
+  # 2026-12-30. They are held and read now: they bind no lot being built on, so every
+  # minimum-lot answer stands, and they bind a plan that works only as four townhouses on
+  # new lots (flats/config/unit_lots.yaml, FOLLOWUPS 615). 33.615 is not read: the
+  # industrial zones allow no homes.
 
   # --- FOLLOWUPS 105 (2026-11-08): every remaining binding reference followed one layer down ---
   "33.248":
@@ -6035,12 +6025,6 @@ crossrefs:
       Title 30, Affordable Housing, cited for the affordability level that earns a bonus floor
       area or density option (33.110.txt#L496, L1510; 33.846.txt). A bonus this screen never
       grades against.
-  "33.815":
-    outcome: other_path
-    note: >-
-      Conditional Uses: "Most Community Service uses are regulated by Chapter 33.815" and the
-      review process for any "CU" use-table cell (33.120/33.120.100.txt). The pod's permission is
-      the Household Living / housing-type rows the zone blocks read.
   "33.237":
     outcome: other_building
     note: >-
@@ -6130,22 +6114,12 @@ crossrefs:
       Planned Development Review, cited from the Johnson Creek Basin plan district for a planned
       development (33.537.110.txt#L27,L39). The pod is not placed as a planned development (the
       33.270 ruling above).
-  "33.815.105":
-    outcome: other_path
-    note: >-
-      The approval criteria "for other conditional uses in residential zones, found in
-      33.815.105" (33.515.130.txt#L18-L19). Reached only from a conditional-use cell.
   "33.677.300":
     outcome: other_path
     note: >-
       Property line adjustments: footnote [2] to Table 110-3 prints its own figures for an R5 lot
       adjusted under 33.677.300 (36 ft wide, 1,600 sq ft; 33.110.txt#L391-L393). 33.677 is the
       procedure that makes such a lot; the screen takes the lot as it stands.
-  "33.815.040":
-    outcome: other_building
-    note: >-
-      An exemption from the maximum transit street setback inside 33.110.270 Institutional
-      Development Standards (33.110.txt#L1789). Institutional uses only.
   "17.107":
     outcome: other_path
     note: >-
@@ -6243,6 +6217,19 @@ code:
     # (pdx-drift, 2026-11-09). Plain prints Table 610-2 a column at a time
     # (RF's cells, then R20's, ...), not row by row.
     extraction: plain
+  # What each NEW lot of an ordinary land division must be, outside the
+  # single-dwelling zones. Read for a plan GREEN only as four townhouses, each
+  # home on its own lot: 10 ft of front lot line per lot
+  # (flats/config/unit_lots.yaml, asked at the assign step; FOLLOWUPS 615).
+  - id: "33.612"
+    url: https://www.portland.gov/sites/default/files/code/612-md-lots_0.pdf
+    title: Chapter 33.612 Lots in Multi-Dwelling and IR Zones
+  - id: "33.613"
+    url: https://www.portland.gov/sites/default/files/code/613-comm-lots.pdf
+    title: Chapter 33.613 Lots in Commercial/Mixed Use and CI Zones
+  - id: "33.614"
+    url: https://www.portland.gov/sites/default/files/code/614-emp-lots_0.pdf
+    title: Chapter 33.614 Lots in Employment Zones
   - id: "33.120"
     url: https://www.portland.gov/sites/default/files/code/120-md-zones_3.pdf
     title: Chapter 33.120 Multi-Dwelling Zones
@@ -8880,8 +8867,8 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # nothing reads the neighbours' homes, so the exception is an
-        # unanswered fact and a short lot is held, never refused. Declined:
+        # one that plainly does none answers it no (frontage_neighbours); else an
+        # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
         # Development Review (C.2.c, discretionary).
@@ -9299,8 +9286,8 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # nothing reads the neighbours' homes, so the exception is an
-        # unanswered fact and a short lot is held, never refused. Declined:
+        # one that plainly does none answers it no (frontage_neighbours); else an
+        # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
         # Development Review (C.2.c, discretionary).
@@ -9732,8 +9719,8 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # nothing reads the neighbours' homes, so the exception is an
-        # unanswered fact and a short lot is held, never refused. Declined:
+        # one that plainly does none answers it no (frontage_neighbours); else an
+        # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
         # Development Review (C.2.c, discretionary).
@@ -10132,8 +10119,8 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # nothing reads the neighbours' homes, so the exception is an
-        # unanswered fact and a short lot is held, never refused. Declined:
+        # one that plainly does none answers it no (frontage_neighbours); else an
+        # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
         # Development Review (C.2.c, discretionary).
@@ -10458,8 +10445,8 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # nothing reads the neighbours' homes, so the exception is an
-        # unanswered fact and a short lot is held, never refused. Declined:
+        # one that plainly does none answers it no (frontage_neighbours); else an
+        # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
         # Development Review (C.2.c, discretionary).

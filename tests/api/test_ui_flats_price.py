@@ -35,7 +35,7 @@ from app.models.flats import (
     FlatsLotVacant,
 )
 from app.services import flats_price
-from flats.ingest import lot_prices
+from flats.ingest import building_across, lot_prices
 from flats.score import price as price_calc
 from tests.api.test_ui_flats_lots import _login, _seed, _today
 from tests.conftest import seed_org
@@ -525,6 +525,41 @@ async def test_one_sale_of_several_lots_is_shared_by_their_county_values(
     assert got[lots[A].id] == got[lots[B].id] == (Decimal("900000.00"), 2)
 
 
+async def test_one_home_on_two_lots_is_priced_over_both_of_them(
+    client: AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+):
+    """FOLLOWUPS 632: the side lot of 4775 SE Stark St read $68,250 a home, without the house's own lot."""
+    await _login(client, session)
+    await _seed(session)
+    pair = building_across.Pair(A, B, 8, building_across.ONE_HOME)
+    monkeypatch.setattr(building_across, "load", lambda: (pair,))
+    lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == B))).scalar_one()
+    lot.county = "multnomah"
+    await _price(session, A, {"total_value": 273_000})
+    await _price(session, B, {"total_value": 1_917_550})
+    for _again in range(2):  # a second fill adds nothing more
+        await _refresh(session)
+        await session.commit()
+
+    page = (await client.get("/flats/lots")).text
+    rows = {t: page.split(t, 1)[1].split("</tr>", 1)[0] for t in (A, B)}
+    assert "$547,638" in rows[A] and "County value of both lots" in rows[A] and "$68,250" not in rows[A]
+    # The pair is asked one way only: the other lot is a row of its own, or none.
+    assert "$479,388" in rows[B] and "County real market value" in rows[B]
+    shown = (await client.get(f"/flats/lots/multnomah/{A}")).text.split('id="lot-price"', 1)[1]
+    assert "both are bought together" in shown.split("lot-verdict", 1)[0]
+    # The filter reads the same figure.
+    assert A not in _rows((await client.get("/flats/lots?ppu=1&ppu_max=100000")).text)
+    assert A in _rows((await client.get("/flats/lots?ppu=1&ppu_max=547638")).text)
+
+    # The county gives the lot next door no value: half a sum is no price for both, so the lot keeps its own.
+    await _price(session, B, {"total_value": 0})
+    await _refresh(session)
+    await session.commit()
+    page = (await client.get("/flats/lots")).text
+    assert "$68,250" in page.split(A, 1)[1].split("</tr>", 1)[0]
+
+
 async def test_the_filter_s_price_is_the_label_s_whichever_figure_is_highest(session: AsyncSession):
     await _seed(session)
     lot = (await session.execute(select(FlatsLot).where(FlatsLot.tlid == A))).scalar_one()
@@ -764,3 +799,32 @@ async def test_a_lot_valued_far_under_its_neighbours_land_is_unknown_and_leaves_
     await session.execute(text("DELETE FROM flats.lots WHERE tlid = '1S2E08BA  -00009'"))
     assert (await _why(session, lot))[0] is None
     await session.rollback()
+
+
+async def test_one_home_on_two_lots_is_priced_even_where_the_side_lot_s_own_account_has_no_land(
+    session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+):
+    """632 and 636 together: the sum over both lots is the whole price, so the lot with
+    half an account is not "price unknown"; and it sums the county's newest figures."""
+    await _seed(session)
+    monkeypatch.setattr(
+        building_across, "load", lambda: (building_across.Pair(A, B, 8, building_across.ONE_HOME),)
+    )
+    lots = await _lots(session)
+    lots[B].county = lots[A].county
+    await _price(session, A, {"total_value": 50_000})
+    await _price(session, B, {"total_value": 100_000})
+    await _account(session, lots[A], 0, 60_000)
+    await _account(session, lots[B], 300_000, 200_000)
+    for _again in range(2):
+        await _refresh(session)
+        row = (
+            await session.execute(
+                select(FlatsLotPrice).where(FlatsLotPrice.lot_id == lots[A].id).execution_options(populate_existing=True)
+            )
+        ).scalar_one()
+        assert (row.amount, row.source, row.unknown_why) == (Decimal(560_000), price_calc.BOTH_LOTS.name, None)
+    monkeypatch.setattr(building_across, "load", tuple)
+    await _refresh(session)
+    await session.refresh(row)
+    assert row.unknown_why == "no_land"  # alone, its price is not known

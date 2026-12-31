@@ -12,6 +12,8 @@ street lines (quadfit's ``s4_lots.parquet``). No scan is needed.
 * ``flats/config/building_glass.yaml``: the sizes and the glass of both our
   buildings, wall by wall, for each design. A design change is one line there. A
   design with no block there is not judged: it is never read off another's walls.
+* ``flats/config/street_features.yaml``: the places whose building has grids in its
+  street-facing windows, and the clear glass they leave (FOLLOWUPS 606).
 
 **What it does to a lot.** With ``colour: hold`` in the rules a GREEN lot that
 misses, and that no ``approved`` building option clears, is YELLOW, never RED (Steph,
@@ -42,7 +44,9 @@ street does need one and is not tried; the flag says so.
 
 **The lines are the ones the screen read** (:func:`street_table`): a jog, a street, an
 unbuilt strip or a footpath the lot map misses faces a wall as much as any other. Where
-nobody has settled whether a line is street line, the plan has to pass both ways.
+nobody has settled whether a line is street line, the plan has to pass both ways. So too
+beside a private lane only OpenStreetMap shows, where the place's code makes it a
+street (``lanes`` in the rules, :mod:`flats.ingest.side_lanes`, FOLLOWUPS 610).
 
 **The glass is an estimate.** A wall counted by its glass that has nearly what it
 owes, over or under (``glass_estimate_within``), carries a second flag and no colour.
@@ -61,9 +65,10 @@ from typing import Any
 import yaml
 
 from flats.foundation.frame import Frame, frame
-from flats.ingest import missed_streets
+from flats.ingest import missed_streets, side_lanes
 from flats.ingest.end_door_swap import UNREAD, Swap
 from flats.ingest.true_corner import meets
+from flats.rules import street_features
 
 ROOT = Path(__file__).resolve().parents[2]
 RULES = ROOT / "flats" / "config" / "window_rules.yaml"
@@ -155,6 +160,13 @@ class Glass:
     pieces: Mapping[str, tuple[tuple[str, int, bool], ...]]
     windows: Mapping[str, Mapping[str, float]]
     doors: Mapping[str, Mapping[str, Any]]
+    #: The walls whose windows have grids in them.
+    grids: tuple[str, ...] = ()
+
+    def _window(self, wall: str, name: str, how: str) -> float:
+        if how == "frame":
+            return self.windows[name]["frame"]
+        return street_features.load().grid_glass[name] if wall in self.grids else self.windows[name]["glass"]
 
     def has(self, wall: str, *, window: str, door: str, ground: bool = False) -> float:
         """Sq ft on ``wall`` that count the way a rule counts them (``door`` "none":
@@ -164,7 +176,7 @@ class Glass:
             if ground and not low:
                 continue
             if name in self.windows:
-                got += homes * self.windows[name]["frame" if window == "frame" else "glass"]
+                got += homes * self._window(wall, name, window)
                 continue
             d = self.doors[name]
             if door == "glass":
@@ -258,6 +270,81 @@ class Rule:
     base: str = ""
 
 
+#: What ``one_lot`` of a place's ``lanes`` may say.
+OTHER_LAND = "other_land"
+#: What ``condominium`` of a place's ``lanes`` may say.
+DRIVEWAY = "driveway"
+
+
+@dataclass(frozen=True)
+class Lane:
+    """What a private lane only OpenStreetMap shows has to be before its place calls it a
+    street (``lanes``): serving this many lots, 0 for never, and on ground of this kind."""
+
+    from_lots: int
+    ground: str = side_lanes.LOT
+    cite: str = ""
+    quote: str = ""
+    #: A way to one lot is a street too where it runs over somebody else's land
+    #: (``one_lot: other_land``): not that lot's own driveway.
+    one_lot: bool = False
+    #: The zones whose rule on where parking stands beside a street reaches such a lane too
+    #: (``parking``, :mod:`flats.ingest.side_roads`); "*" every zone, none where it does not.
+    parking: tuple[str, ...] = ()
+    #: A condominium's drive on its own common ground is the site's driveway there, no street
+    #: (``condominium: driveway``).
+    condo_drive: bool = False
+
+    def keeps_parking(self, zone: str | None) -> bool:
+        """Whether parking in ``zone`` is kept off such a lane as off any street."""
+        return "*" in self.parking or zone in self.parking
+
+    def counts(self, row: Mapping[str, Any], from_lots: int | None = None) -> bool:
+        """Whether ``row`` of :mod:`flats.ingest.side_lanes` is a street."""
+        least = self.from_lots if from_lots is None else from_lots
+        if not self.from_lots:
+            return False
+        if side_lanes.is_road(row):
+            return True
+        if self.condo_drive and row.get("condo"):
+            return False
+        if self.one_lot and not row["own"]:
+            least = 1
+        return row["lots"] >= least and (self.ground != side_lanes.TRACT or row["on"] == side_lanes.TRACT)
+
+
+def _lane(layer: str, row: Mapping[str, Any]) -> Lane:
+    least = row["from_lots"]
+    parking = row.get("parking")
+    if parking is not None and (least == "never" or not parking["zones"] or not (parking["cite"] and parking["quote"])):
+        raise ValueError(f"lanes: {layer}: parking names its zones, cites and quotes its rule, and is of a place that has such streets")
+    if least == "never":
+        return Lane(0, side_lanes.LOT, row["cite"], row["quote"])
+    if type(least) is not int or least < 1 or row["ground"] not in ("any", side_lanes.TRACT) or row.get("one_lot", OTHER_LAND) != OTHER_LAND:
+        raise ValueError(f"lanes: {layer}: from_lots is 1 or more or never, ground any or tract, and one_lot {OTHER_LAND}")
+    condo = row.get("condominium")
+    if condo is not None and (condo["is"] != DRIVEWAY or not (condo["cite"] and condo["quote"] and condo["ruling"])):
+        raise ValueError(f"lanes: {layer}: condominium is a {DRIVEWAY}, cited, quoted and by a ruling")
+    ground = side_lanes.TRACT if row["ground"] == side_lanes.TRACT else side_lanes.LOT
+    return Lane(least, ground, row["cite"], row["quote"], "one_lot" in row, tuple(map(str, parking["zones"])) if parking else (), condo is not None)
+
+
+def _no_street(doc: Mapping[str, Any], places: Iterable[str]) -> dict[str, frozenset[str]]:
+    """The ways read on an aerial photo and found no street (``no_street``): a lot's number
+    -> those beside it. A row says what its place's words call the way, and what was seen."""
+    texts = doc["texts"]
+    for layer, kinds in texts.items():
+        if layer not in places or any(not (t.get("ruling") or (t.get("cite") and t.get("quote"))) for t in kinds.values()):
+            raise ValueError(f"no_street: {layer}: a place of lanes, each text cited and quoted or a ruling")
+    got: dict[str, set[str]] = {}
+    for way, row in doc["ways"].items():
+        if row["is"] not in texts.get(row["in"], ()) or not row["lots"] or not str(row.get("saw") or "").strip():
+            raise ValueError(f"no_street: way {way}: what its place calls it, its lots, and what was seen")
+        for tlid in row["lots"]:
+            got.setdefault(str(tlid), set()).add(str(way))
+    return {tlid: frozenset(ways) for tlid, ways in got.items()}
+
+
 @dataclass(frozen=True)
 class Rules:
     colour: str
@@ -274,6 +361,15 @@ class Rules:
     near: float = 0.05
     #: Lots read by hand: their streets meet, though a tax line leaves a gap there.
     corner_read: frozenset[str] = frozenset()
+    #: layer -> which private lane is a street there.
+    lanes: Mapping[str, Lane] = field(default_factory=dict)
+    #: A lot's number -> the ways beside it that somebody looked at and are no street.
+    no_street: Mapping[str, frozenset[str]] = field(default_factory=dict)
+
+    def ways(self, tlid: str, beside: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+        """``beside``, the lot's rows of :mod:`flats.ingest.side_lanes`, without those."""
+        gone = self.no_street.get(tlid.rstrip(), frozenset())
+        return [x for x in beside if x["osm"] not in gone]
 
     def is_street(self, letter: str, kind: str | None) -> bool:
         return letter == "F" and kind not in self.not_a_street
@@ -328,10 +424,13 @@ def load_rules(path: Path = RULES) -> Rules:
         raise ValueError(f"{path.name}: {sorted(bad)} is no building option")
     if any(not str(why or "").strip() for why in doc["corner_read"].values()):
         raise ValueError(f"{path.name}: corner_read says why each lot is a corner")
+    lanes = {str(layer): _lane(layer, row) for layer, row in doc["lanes"].items()}
+    if bad := sorted({x.layer for x in rules if x.owes} ^ set(lanes)):
+        raise ValueError(f"{path.name}: lanes says of each place with a window share, and no other, what is a street: {bad}")
     return Rules(
         doc["colour"], float(doc["facing_deg"]), float(doc["facing_min_ft"]), frozenset(doc["not_a_street"]), rules,
         frozenset(doc["approved"]), doc["side_door_only"], float(doc["glass_estimate_within"]),
-        frozenset(map(str, doc["corner_read"])),
+        frozenset(map(str, doc["corner_read"])), lanes, _no_street(doc["no_street"], lanes),
     )
 
 
@@ -392,13 +491,20 @@ class Stand:
     front_street: tuple[str, ...]
     #: Ft of bare foundation along each wall, on average (:func:`bare_ground`).
     bare: Mapping[str, float] = field(default_factory=dict)
+    #: Whether the place's building has grids in the windows that face a street.
+    grids: bool = False
+
+    def of(self, glass: Glass) -> Glass:
+        """``glass`` as it stands here: with grids in its street walls, or none."""
+        return replace(glass, grids=self.street) if self.grids else glass
 
     def turned(self) -> Stand:
         """The plan turned end for end: every wall trades places with its opposite."""
         def flip(ws: Iterable[str]) -> tuple[str, ...]:
             got = {OPPOSITE[w] for w in ws}
             return tuple(w for w in WALLS if w in got)
-        return Stand(flip(self.street), flip(self.front_street), {OPPOSITE[w]: ft for w, ft in self.bare.items()})
+        bare = {OPPOSITE[w]: ft for w, ft in self.bare.items()}
+        return Stand(flip(self.street), flip(self.front_street), bare, self.grids)
 
     def group(self, name: str) -> tuple[str, ...]:
         if name == "street":
@@ -455,7 +561,7 @@ class Miss:
 def owed(rule: Rule, glass: Glass, at: Stand) -> list[tuple[Owe, Miss]]:
     """Each wall (or walls taken together) of ``glass`` standing ``at`` that
     ``rule`` reaches: what it has and what it owes, short or not."""
-    out = []
+    out, glass = [], at.of(glass)
     for o in rule.owes:
         walls = at.group(o.walls)
         area = dict(glass.ground if o.ground else glass.area)
@@ -551,6 +657,9 @@ class Answer:
     waived: str = ""
     #: The building that has enough there, in words.
     waived_on: str = ""
+    #: The lanes counted as streets in this reading (:func:`readings`), and why there.
+    lanes: tuple[Mapping[str, Any], ...] = ()
+    lane_cite: str = ""
 
     def cleared_by(self, approved: Iterable[str]) -> bool:
         """Whether a building that asks for no more than ``approved``, and is measured
@@ -595,21 +704,24 @@ MORE = {
 }
 
 
+def _change(change: str) -> str:
+    """A change of :func:`tries` in words."""
+    asks = _asks(change)
+    more = " and ".join(MORE[o] for o in OPTIONS if o in asks)
+    if change == TURNED:
+        return "turning the plan end for end"
+    if SIDE_DOOR in asks:
+        return "the side-door building" + (f" with {more}" if more else "")
+    return more or "the standard building"
+
+
 def _fix(clears: Sequence[str]) -> str:
     """The least change's words (:func:`tries` lists it first)."""
     first = clears[0]
-    turned = first != TURNED and first.endswith("_turned")
     asks = _asks(first)
-    more = " and ".join(MORE[o] for o in OPTIONS if o in asks)
-    if first == TURNED:
-        words = "turning the plan end for end fixes it"
-    elif SIDE_DOOR in asks:
-        words = "the side-door building" + (f" with {more}" if more else "") + " fixes it"
-    elif more:
-        words = f"{more} {'fixes' if asks == {FRONT} else 'fix'} it"
-    else:
-        words = "the standard building fixes it"
-    return words + (", the plan turned end for end" if turned else "")
+    many = bool(asks) and SIDE_DOOR not in asks and asks != {FRONT}
+    turned = first != TURNED and first.endswith("_turned")
+    return f"{_change(first)} {'fix' if many else 'fixes'} it" + (", the plan turned end for end" if turned else "")
 
 
 def _named(name: str, drawn: str) -> str:
@@ -713,7 +825,17 @@ def posed(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -
     lines = street_lines(edges, kinds, rules)
     if not lines:
         return None, "no street line of the lot is known"
-    fr = frame(ring, [ln.seg for ln in lines])
+    # A lane beside the lot (LANE) is one more street the walls face. The doors stay
+    # where the plan was drawn with them, by the lot's own streets.
+    own = street_lines(edges, kinds, _plain(rules)) or lines
+    fr = frame(ring, [ln.seg for ln in own])
+
+    def stood(fr: Frame) -> Stand:
+        # A lane narrower than the front street may be the front one too: both owe as fronts.
+        at, plain = stand(fr, lines, rules), stand(fr, own, rules)
+        front = {*at.front_street, *plain.front_street}
+        return replace(at, front_street=tuple(w for w in WALLS if w in front))
+
     mark = drawing.get(END_DOOR)
     if mark:
         # The side-door building is drawn (FOLLOWUPS 179): its front is the long
@@ -721,18 +843,44 @@ def posed(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -
         out = looks(fr)["front"]
         if out[0] * mark["others_look"][0] + out[1] * mark["others_look"][1] < 0:
             fr = fr.turned()
-        return (fr, stand(fr, lines, rules)), ""
+        return (fr, stood(fr)), ""
     cap = json.loads(row.get("foundation_cap") or "{}") or {}
     if cap.get("door_face") == "away":
         fr = fr.turned()
-    at = stand(fr, lines, rules)
+    at = stand(fr, own, rules)
     # The frame calls the long wall NEARER a street the front. Where the code
     # makes the doors face a street and only the other long wall does, the doors
     # are there: the screen held the plan to it.
     if cap.get("door_face_rule") == DOORS_TO_STREET and "front" not in at.street and "back" in at.street:
         fr = fr.turned()
-        at = stand(fr, lines, rules)
-    return (fr, at), ""
+    return (fr, stood(fr)), ""
+
+
+#: The ``street_kind`` of a lot line beside a private lane only OpenStreetMap shows
+#: (:func:`with_lanes`): the walls that face it owe what a street's do, and nothing else reads it.
+LANE = "lane"
+
+
+def _plain(rules: Rules) -> Rules:
+    """``rules`` with such a lane no street."""
+    return replace(rules, not_a_street=rules.not_a_street | {LANE})
+
+
+def with_lanes(lot: Mapping[str, Any], lanes: Iterable[Mapping[str, Any]]) -> dict[str, Any] | None:
+    """``lot`` with each of ``lanes`` (:mod:`flats.ingest.side_lanes`) a street line, or
+    None where every line of theirs is a street's already. A lane that lies on none of the
+    lot's lines raises: the file is older than the lot table."""
+    edges = json.loads(lot["edges_json"])
+    kinds = json.loads(lot.get("street_kind_json") or "null") or [None] * len(edges)
+    changed = False
+    for lane in lanes:
+        at = side_lanes.matched(edges, lane)
+        if not at:
+            raise side_lanes.Moved(str(lot.get("TLID")))
+        for k in at:
+            if edges[k][4] != "F":
+                edges[k], kinds[k], changed = [*edges[k][:4], "F"], LANE, True
+    return {**lot, "edges_json": json.dumps(edges), "street_kind_json": json.dumps(kinds)} if changed else None
 
 
 def true_corner(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -> bool:
@@ -746,6 +894,7 @@ def true_corner(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Ru
         return True
     edges = json.loads(lot["edges_json"])
     kinds = json.loads(lot.get("street_kind_json") or "null") or [None] * len(edges)
+    rules = _plain(rules)
     return meets(edges, [rules.is_street(e[4], kind) for e, kind in zip(edges, kinds, strict=True)])
 
 
@@ -801,7 +950,7 @@ def check(
         return Answer("unmeasured", why, rule)
     fr, at = pose
     bare, read = _bare(fr, row, ground)
-    at = replace(at, bare=bare)
+    at = replace(at, bare=bare, grids=street_features.grids(row.get("layer_id"), row.get("zone")) is not None)
     drawn = SIDE_DOOR if by_side_door(row) else STANDARD
     short = misses(rule, glass[drawn], at)
     near = nearly(rule, glass[drawn], at, rules.near)
@@ -844,7 +993,7 @@ def check(
                 continue
             wall = glass[name].area
             window = all(
-                sum(glass[name].has(w, window=o.window, door="none") for w in m.walls)
+                sum(at.of(glass[name]).has(w, window=o.window, door="none") for w in m.walls)
                 >= floor * sum(wall[w] + glass[name].wide_ft[w] * at.bare.get(w, 0.0) for w in m.walls)
                 for o, m in owed(less, glass[name], at) if o.share >= floor)
             if waived != YES and (window or not waived) and not misses(less, glass[name], at):
@@ -868,7 +1017,8 @@ def _swapped(
         return UNREAD
     edges = json.loads(lot["edges_json"])
     kinds = json.loads(lot.get("street_kind_json") or "null") or [None] * len(edges)
-    return swap(fr, row, edges, [ln.seg for ln in street_lines(edges, kinds, rules)])
+    # A lane is no street to the steps: they keep to the side yard they were screened with.
+    return swap(fr, row, edges, [ln.seg for ln in street_lines(edges, kinds, _plain(rules))])
 
 
 BARE = {
@@ -913,20 +1063,31 @@ def estimated(a: Answer) -> str:
             f"one wall has enough window, but only by a small margin on the factory's glass estimate: {_walls(over)}. "
             f"The miss on this lot is another wall's: {'; '.join(m.text() for m in a.short)}"
         )
-    return words + (f" ({a.rule.cite})" if a.rule and a.rule.cite else "")
+    return words + (f" ({a.rule.cite})" if a.rule and a.rule.cite else "") + (f". {_lanes(a)}" if a.lanes else "")
 
 
-def said(a: Answer) -> str:
-    """The flag's own words, for a plan that misses or could not be judged."""
+def said(a: Answer, approved: Iterable[str] = ()) -> str:
+    """The flag's own words, for a plan that misses or could not be judged. One that a
+    change already ``approved`` clears where it stands has its windows, and says that first."""
     if a.state != "misses":
         return f"the building's windows were not checked: {a.why}"
     bare = BARE.get(a.rule.base if a.rule else "", BARE[UNSAID])
-    words = "too little window for the code on " + "; ".join(m.text() for m in a.short)
+    fixed = a.cleared_by(approved)
+    short = "; ".join(m.text() for m in a.short)
+    if fixed:
+        words = f"enough window for the code with a building change that is already approved: {_change(a.clears[0])}"
+        if a.fix_near:
+            words += ", by a margin that rests on the factory's glass estimate"
+        words += f". The standard drawing alone is short on {short}"
+        if a.drawn == SIDE_DOOR:
+            words = words.replace("The standard drawing alone", "Without it this plan")
+    else:
+        words = f"too little window for the code on {short}"
     if a.guessed:
         words += " (the ground along the wall was not read, so its bare foundation is a cautious stand-in)"
     if a.unless_bare:
         words += f". It has enough if {bare}"
-    if a.clears:
+    if a.clears and not fixed:
         words += f". {_fix(a.clears).capitalize()}"
         if a.fix_near:
             words += ", by a margin that rests on the factory's glass estimate"
@@ -934,7 +1095,7 @@ def said(a: Answer) -> str:
             why = a.swap if a.drawn == STANDARD and SIDE_DOOR in _asks(a.clears[0]) and a.swap else ""
             words += f", but that was not shown to work here: {why or 'the ground at its doors was not read'}"
     less = a.clears_unless_bare[:1] if not a.unless_bare else ()
-    if less and (not a.clears or len(_asks(less[0])) < len(_asks(a.clears[0]))):
+    if less and not fixed and (not a.clears or len(_asks(less[0])) < len(_asks(a.clears[0]))):
         words += f". {_fix(a.clears_unless_bare).capitalize()} if {bare}"
     elif not a.clears and not a.unless_bare:
         words += (
@@ -947,7 +1108,20 @@ def said(a: Answer) -> str:
         words += f". {_estimate(a)}"
     if a.rule and a.rule.cite:
         words += f" ({a.rule.cite})"
+    if a.lanes:
+        words += f". {_lanes(a)}"
     return words
+
+
+def _lanes(a: Answer) -> str:
+    """The private lanes counted as streets, in words."""
+    named = " and ".join(dict.fromkeys(
+        (x.get("name") or "a private lane")
+        + (f" that serves {x['lots']} lots" if x["lots"] > 1 else "") for x in a.lanes))
+    return (
+        f"{named[0].upper()}{named[1:]} runs along the side of the lot, on OpenStreetMap and not in Metro's street "
+        f"file, and the code here counts it as a street ({a.lane_cite})"
+    )
 
 
 # --- at the assign step ----------------------------------------------------------
@@ -955,6 +1129,8 @@ def said(a: Answer) -> str:
 
 #: A lot's other reading, where nobody has settled which is right (:func:`street_table`).
 AGAIN = "again"
+#: A lot's lines a private lane runs beside (:mod:`flats.ingest.side_lanes`).
+LANES = "lanes"
 #: The kinds of missed line that are known to be street line. Beside any other the
 #: lot table's own lines are asked of as well.
 SURE = frozenset({missed_streets.STREET, missed_streets.JOG, missed_streets.FOOTPATH})
@@ -987,12 +1163,28 @@ def street_table(quadfit_dir: Path, tlids: Iterable[str]) -> dict[str, dict[str,
     laid = laid.astype(object)
     laid = strip_lines.fold(laid.where(laid.notna(), None).to_dict("records"), opened)
     for key, new in zip(got, laid, strict=True):
-        other = new.get(strip_lines.OPEN)
-        if not other or all(new[c] == other[c] for c in ("edges_json", "street_kind_json")):
-            continue
-        got[key] = {c: new[c] for c in plain.columns}
-        if new.get(missed_streets.KIND) not in SURE:
-            got[key][AGAIN] = {c: other[c] for c in plain.columns}
+        if new.get(strip_lines.OPEN):
+            got[key] = read_lines(new, tuple(plain.columns)) or got[key]
+    held = side_lanes.load()
+    for key in got:
+        if key in held:
+            got[key][LANES] = held[key]
+    return got
+
+
+def read_lines(
+    row: Mapping[str, Any], columns: Sequence[str] = ("TLID", "edges_json", "street_kind_json"),
+) -> dict[str, Any] | None:
+    """A lot's street lines (:func:`street_table`) off its ``row`` with the lines quadfit
+    misses laid over it: None where both its readings are the same ones."""
+    from flats.ingest import strip_lines
+
+    other = row.get(strip_lines.OPEN)
+    if other and all(row.get(c) == other.get(c) for c in ("edges_json", "street_kind_json")):
+        return None
+    got = {c: row.get(c) for c in columns}
+    if other and row.get(missed_streets.KIND) not in SURE:
+        got[AGAIN] = {c: other.get(c) for c in columns}
     return got
 
 
@@ -1031,11 +1223,70 @@ def _kept(row: Mapping[str, Any], a: Answer, rules: Rules) -> bool:
     return rules.colour == NOTE or a.state != "misses" or a.cleared_by(rules.approved)
 
 
+def _worst(row: Mapping[str, Any], got: Sequence[Answer], rules: Rules) -> Answer:
+    """Of a lot's readings the one it fails worst, by :func:`_fails` and then the walls short."""
+    return max(got, key=lambda a: (_fails(row, a, rules), len(a.short)))
+
+
+def readings(
+    lot: Mapping[str, Any], lanes: Sequence[Mapping[str, Any]],
+) -> list[tuple[Mapping[str, Any], tuple[Mapping[str, Any], ...]]]:
+    """Every way to read a lot's street lines, and the lanes counted in each: as the
+    screen read them, the other way where that is not settled (:data:`AGAIN`), and either
+    with each of ``lanes`` a street, and all of them."""
+    out: list[tuple[Mapping[str, Any], tuple[Mapping[str, Any], ...]]] = []
+    plain = [lot, *([lot[AGAIN]] if lot.get(AGAIN) else ())]
+    out += [(x, ()) for x in plain]
+    for some in [*((x,) for x in lanes), *([tuple(lanes)] if len(lanes) > 1 else ())]:
+        for x in plain:
+            if x.get("edges_json") and (more := with_lanes(x, some)) is not None:
+                out.append((more, some))
+    return out
+
+
+def streets_beside(tlid: str, layer: str | None, rules: Rules) -> list[dict[str, Any]]:
+    """The private lanes beside a lot that its place counts as streets."""
+    lane = rules.lanes.get(str(layer))
+    if lane is None:
+        return []
+    return [x for x in rules.ways(tlid, side_lanes.load().get(tlid.rstrip(), ())) if lane.counts(x)]
+
+
+#: What :func:`_fails` says of an answer that turns the lot YELLOW.
+HELD = 3
+
+
 def _fails(row: Mapping[str, Any], a: Answer, rules: Rules) -> int:
     """How much worse one answer of a lot is than another: held, a miss, not judged."""
     if a.state not in ("misses", "unmeasured", "unread"):
         return 0
-    return 3 if not _kept(row, a, rules) else 2 if a.state == "misses" else 1
+    return HELD if not _kept(row, a, rules) else 2 if a.state == "misses" else 1
+
+
+def judged(
+    row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules, designs: Designs,
+    ground: Ground | None = None, swap: Swap | None = None, waiver: Cut | None = None,
+    lanes: Sequence[Mapping[str, Any]] | None = None,
+) -> Answer:
+    """:func:`check`, the worst of every reading of the lot's lines (:func:`readings`):
+    the plan has to pass on each. ``lanes`` are the private lanes to count as streets;
+    None is every one the lot's place counts, and none where its lines have moved since."""
+    if lot is None:
+        return check(row, lot, rules, designs, ground, swap, waiver)
+    if lanes is None:
+        try:
+            return judged(row, lot, rules, designs, ground, swap, waiver, streets_beside(str(row["TLID"]), row["layer_id"], rules))
+        except side_lanes.Moved:
+            lanes = ()
+    cite = rules.lanes[str(row["layer_id"])].cite if lanes else ""
+    return _worst(row, [
+        replace(check(row, x, rules, designs, ground, swap, waiver), lanes=some, lane_cite=cite if some else "")
+        for x, some in readings(lot, lanes)], rules)
+
+
+def holds(row: Mapping[str, Any], a: Answer, rules: Rules) -> bool:
+    """Whether :func:`run` would hold a GREEN ``row`` YELLOW on the answer ``a``."""
+    return _fails(row, a, rules) == HELD
 
 
 def run(
@@ -1062,17 +1313,37 @@ def run(
     held_by: dict[str, int] = {}
     swaps: dict[str, int] = {}
     asked: list[str] = []
+    beside: dict[str, dict[str, int]] = {}
+    one_house: dict[str, list[str]] = {}
+    moved: list[str] = []
     for i in frame_.index[frame_["colour"] == "green"] if len(frame_) else ():
         row = frame_.loc[i].to_dict()
         row = {k: v if isinstance(v, str) or (isinstance(v, int | float) and math.isfinite(v)) else None
                for k, v in row.items()}
         tlid = str(row["TLID"]).rstrip()
         lot = streets.get(tlid)
-        a = check(row, lot, rules, designs, ground, swap, waiver)
-        # Two readings of the lot's lines: the plan has to pass on both.
-        if lot is not None and lot.get(AGAIN):
-            a = max(a, check(row, lot[AGAIN], rules, designs, ground, swap, waiver), key=lambda x: _fails(row, x, rules))
+
+        def ask(lanes: Sequence[Mapping[str, Any]], row: Mapping[str, Any] = row, lot: Mapping[str, Any] | None = lot) -> Answer:
+            return judged(row, lot, rules, designs, ground, swap, waiver, lanes)
+
+        a = ask(())
         here = a.rule.id if a.rule else f"{row['layer_id']} {row['zone']}"
+        lane = rules.lanes.get(str(row["layer_id"]))
+        known = rules.ways(tlid, (lot or {}).get(LANES) or ())
+        if known and lane is not None and a.state in ("passes", "misses", "unmeasured"):
+            plain, streets_too = a, [x for x in known if lane.counts(x)]
+            try:
+                a = ask(streets_too)
+                # A drive to one house is no street here, and Steph may say it is: what that would hold.
+                every = [x for x in known if lane.counts(x, 1)]
+                if len(every) > len(streets_too) and _fails(row, a, rules) < HELD <= _fails(row, ask(every), rules):
+                    one_house.setdefault(here, []).append(tlid)
+            except side_lanes.Moved:
+                moved.append(tlid)
+            if streets_too:
+                count = beside.setdefault(here, {"lots": 0, "held": 0})
+                count["lots"] += 1
+                count["held"] += _fails(row, plain, rules) < HELD <= _fails(row, a, rules)
         place = counts.setdefault(here, {})
         place[a.state] = place.get(a.state, 0) + 1
         if a.near and a.rule:
@@ -1096,7 +1367,7 @@ def run(
                     swaps["held"] = swaps.get("held", 0) + 1
                 hold.setdefault(a.by, {})[tlid] = words
             else:
-                notes[i] = (a.by, said(a))
+                notes[i] = (a.by, said(a, rules.approved))
     lots = {str(frame_.at[i, "TLID"]).rstrip() for i in notes}.union(*hold.values())
     frame_ = noted(noted(frame_, notes), near, NEAR_FLAG)
     for by, words in sorted(hold.items()):
@@ -1109,11 +1380,16 @@ def run(
         # it is not drawn; the held ones a state request could cure; and the lots
         # nobody could judge, by place and why.
         "held_by_place": dict(sorted(held_by.items())), "side_door_swap": dict(sorted(swaps.items())),
+        # GREENs beside a private lane that is a street there, and those held for it alone;
+        # the ones a drive to one house would hold if it were a street; and the ones whose
+        # lot lines have moved since the lanes were read.
+        "lanes": dict(sorted(beside.items())), "one_house_lanes": {k: sorted(v) for k, v in sorted(one_house.items())},
+        "lanes_moved": sorted(moved),
         "state_could_waive": sorted(asked), "not_judged": {k: sorted(v) for k, v in sorted(unjudged.items())},
     }
 
 
 __all__ = [
-    "Answer", "Glass", "Rules", "Stand", "bare_ground", "buildings", "check", "ground_at", "load_glass", "load_rules", "misses", "run",
-    "said", "stand", "street_table", "swap_at", "tries",
+    "Answer", "Glass", "Rules", "Stand", "bare_ground", "buildings", "check", "ground_at", "holds", "judged", "load_glass", "load_rules", "misses",
+    "read_lines", "run", "said", "stand", "street_table", "swap_at", "tries",
 ]

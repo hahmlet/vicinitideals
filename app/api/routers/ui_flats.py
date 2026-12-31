@@ -113,7 +113,7 @@ from flats.encode.load import load_trusted
 from flats.score import cites as reason_cites
 from flats.encode.triage import Card, feed, fields_in, unscreened
 from flats.encode.worklist import KINDS, QUEUES
-from flats.ingest.finished_forms import door_words
+from flats.ingest.finished_forms import door_words, line_words
 from flats.encode.worklist import Card as ReadingCard
 from flats.encode.worklist import card_key
 from flats.encode.worklist import context as reading_context
@@ -3047,6 +3047,7 @@ _REASON_WORDS = {
     "CLOSER_LOOK_ROOF_ELEMENTS": "closer look: the city wants the street face to show three roof design features from its list (Tualatin), half of which need a sloped roof, and this building's flat roof reaches three only with deep eaves, an overhang and roof sections at different heights, none of them in the design yet -- a design change to confirm with the architect",
     "CLOSER_LOOK_ENTRANCE_SIDE": "closer look: fits only turned sideways, its doors to a side yard — the code wants a front door to face the street, and either one door on the street end of the building is not shown to be enough here or no plan with that door was found that passes",
     "END_DOOR": "front door on the street end: the building stands end-on to the street with the first home's front door on its 25 ft street wall, and the other three front doors facing right as seen from the street (a note; the colour does not move)",
+    "WINDOW_GRIDS": "needs window grids: the city's list of design features is met only with grids in every window that faces a street, so order the building for this lot with them (a note; the colour does not move)",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK": "closer look: the driveway sits between the code's two distances from a neighbour's lot line (Beaverton 3 or 6 ft; Gladstone 8 or 11 ft, the curb cut's 5 ft plus its 3 or 6 ft wing); which one applies depends on the street's sidewalk type, which we do not hold, so it is only clear at the smaller",
     "CLOSER_LOOK_ALLEY_STREET": "closer look: the city's code may count an alley as a street (Milwaukie, Happy Valley, Wood Village, King City), so the alley beside this lot may make it a through lot or a corner-like lot, with bigger yards, and may bar parking between the building and the alley",
     "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS": "closer look: Troutdale may also hold a fourplex to the single-house front and rear yards, which are deeper than the fourplex table's; the plan fits at the fourplex yards but not at the single-house ones (in the Town Center's MDR, the single-house 20 ft of street frontage against the fourplex 16), so the lot stays yellow until that reading is settled (Steph 2026-11-30)",
@@ -3136,8 +3137,9 @@ _REASON_WORDS = {
     "OUTLINE_OWNER_DISAGREE": "the map draws a school or a park over this lot, but the region's tax records show a private owner paying tax on it — the lot was screened, and is held yellow until a person looks at which of the two is right",
     "OWNER_NOT_PRIVATE": "the region's tax records show a homeowners' association or a public body owns this lot — it may be common land, public land nobody sells, or a public building still in use, and nothing we read settles which, so it is held yellow for a person to look at",
     "INSTITUTION_OWNS_LOT": "the region's tax records show a school, college, hospital, utility or railroad owns this lot, and the county's roll does not show it is an ordinary house or bare lot the owner pays tax on — it may be part of a campus or a working site, so it is held yellow for a person to look at",
+    "LOT_IN_INSTITUTION_SITE": "a school, college, hospital or a church with a school owns this lot, and the city's map of land use cases draws it inside the owner's own site — four homes there need a city review unless the lot can be taken out of the site, and nobody has read the approval that says whether it can — so it is held yellow",
     "RETAIL_LAND": "this lot is, or may be, ground a working shop uses — a big store, a shop's car park, a business we could not name, or ground the map draws as shops and nobody has looked at yet — so it is held yellow; a shopping center is red",
-    "GROUND_CLEANUP": "a car business (or a dry cleaner) is or was on this lot — the ground may be contaminated and need cleaning up, so it is held yellow",
+    "GROUND_CLEANUP": "a car business, fuel station, dry cleaner or shooting range is, was or may have been on this lot — the ground may be contaminated and need cleaning up, so it is held yellow",
     "SHOP_VALUE_IN_BUSINESS": "a shop or other business works on this lot, and its value is in the building and the business rather than the land, or the county has no figures to say — held yellow",
     "SHOP_BUYOUT": "a working shop stands on this lot, so buying it means buying the shop out — the county puts most of the value in the land, so this changes no color",
     "SHOP_BELOW_HOMES": "a shop works in the apartment building on this lot — the building is mainly homes, and an existing building changes no color",
@@ -3145,9 +3147,13 @@ _REASON_WORDS = {
     "BUILDING_IN_USE": "an office, a church or another working building that is not a shop stands on this lot — buying it means buying them out, and an existing building changes no color",
     "ALLEY_BLOCKED": "the lot must take its cars in from the alley behind, and no car can get through that alley — trees, hedge, lawn or a shed stand in it — so it is red until the alley is opened",
     "ALLEY_SURFACE": "the lot must take its cars in from the alley behind, and on the aerial photos that alley is unpaved, or trees hide it — drive it before buying; this changes no color",
+    "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door, which seems to have the same owner — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
+    "ONE_HOME_TWO_LOTS": "one home stands on this lot and the lot next door, with one owner — you would buy both, so the price per home counts both; this changes no color",
     "COUNTY_DRIVE_WIDTH": "the plan's driveway is the 12 ft the county asks of a house, and one county drawing shows 20 ft for a private drive serving four homes — state law holds four homes to the house's standard, so this changes no color",
     "READER_HOLD": "a person read this lot's plan before it went live and found something the screen had missed or could not settle — it is held yellow until that is fixed or answered, or for good where the owner has ruled it yellow",
-    "PLAN_NEEDS_UNPROVEN_GROUND": "the map draws this lot more than a tenth larger than the area the county records for it, and the plan needs that extra ground, which nobody has shown is the lot's — it is held yellow until the deed or the plat settles where the lot ends",
+    "PLAN_NEEDS_UNPROVEN_GROUND": "the map draws this lot larger than the county's own records or tax map show it, and the plan needs that extra ground, which nobody has shown is the lot's — it is held yellow until the deed or the plat settles where the lot ends",
+    "NEW_LOT_NO_STREET_LINE": "the plan works here only as four townhouses, each on its own new lot — the city asks each new lot to touch a street for 10 ft, and the way the building stands not all four would — so it is held yellow until a plan is drawn that gives every home its piece of street",
+    "NEW_LOT_STREET_LINE_UNREAD": "the plan works here only as four townhouses, each on its own new lot, and whether each new lot would touch the street as the city asks could not be measured — so it is held yellow",
     "COUNTY_ROLL_RED": "the county's records or the map rule it out — public land, a school, a mall or shopping center, a tract or common parcel, open space, or a parcel the county values at $0 — red and left out of the scan (churches and charities are still screened)",
     "STREET_LINE_LIMITED_WAY": "one side of the lot faces a freeway, a ramp or a railroad rather than a street it can use — checked both as a street side and as an ordinary side, and held yellow for a person to look at that side",
     "HOUSING_AUTHORITY_LAND": "a housing authority owns the lot — held yellow for a person to decide, not ruled out as other public land is",
@@ -3158,12 +3164,14 @@ _REASON_WORDS = {
     "THROUGH_ACCESS_BACK_STREET": "closer look: the lot has a street at each end, and the city sends the driveway to the quieter one, which is the street behind the building (or a street has no class on file); parking entered from the back street was not drawn",
     "STREET_UNCONFIRMED": "one of the lot's streets may only be a private drive, or lies behind a strip of land someone else owns, and the lot's answer rests on it",
     "ROAD_RIGHT_ASSUMED": "note: the only street is a private road over a neighbour's land or across the lot; the right to use it is assumed (Steph 2026-12-05) for the title report to confirm, and its paving is not known",
+    "ROAD_ON_PUBLIC_LAND": "the only street, or the one the driveway opens onto, is a private road on land that belongs to a public body, a school or a utility (a park's entrance road, for one), so a right to use it is not assumed: ask the owner, or find a recorded right, before buying",
+    "ROAD_OF_ANOTHER_PLAT": "the driveway as drawn opens onto a private road made for the homes beside it, and nothing read shows this lot is one of them; the lot has its own street and may still work with the driveway there",
     "DRIVEWAY_SPACING_BLOCKED": "every street the lot fronts is one where the city keeps a new driveway farther from corners or other driveways than the lot allows, so a new driveway needs the city's (or ODOT's) agreement; worth a call about access",
     "DRIVEWAY_SPACING_UNREAD": "the city keeps new driveways a set distance from corners by street type, and the street types or corners here could not be read to show the driveway clears",
     "STATE_HIGHWAY_DRIVEWAY": "the driveway as drawn opens onto a state highway, where the state keeps a new driveway a long way from the neighbours' driveways and no map shows where those are; worth a call to ODOT about access",
     "LOT_SHORT_BY_AN_INCH": "have it surveyed: on the county map the lot is an inch or less short of the minimum width, depth or street frontage, or short of the minimum area by no more than an inch along its longest side, which is closer than the map can tell",
     "DRIVE_BUSIER_STREET": "closer look: the city sends the driveway to the lot's alley or its quietest street, and the plan as drawn puts it on a busier one; another layout may work",
-    "DRIVE_ON_OTHERS_GROUND": "closer look: the driveway as drawn leaves the lot over a neighbour's land, a strip between the lot and the street, or a private lane nobody has shown the lot may use; the lot has another street, and another layout may work",
+    "DRIVE_ON_OTHERS_GROUND": "closer look: the driveway as drawn leaves the lot over a neighbour's land, a strip between the lot and the street, or a private road nobody has shown the lot may use; the lot has another street, and another layout may work",
     "PARKING_SETBACK_DOUBT": "fits the neighbour district's quadplex setback but the parking court may also owe the larger single-house setback, a question still open",
     "REAR_COURT_SHORT": "the parking court as drawn stands closer to the line opposite the front than the rear yard the city keeps parking out of",
     "COURT_FRONT_YARD": "the parking court as drawn stands in a front yard (between the building and the street, or nearer a street than the code lets parking stand), and no other spot tried keeps it out",
@@ -3206,6 +3214,9 @@ _REASON_WORDS = {
     "PUBLIC_FOOTPATH_BESIDE_THE_LOT": "a public footpath runs along one side of the lot: the plan keeps a street's yards on that side and no car comes in off it — a note, the lot keeps its colour",
     "DRIVE_ONTO_GRAVEL_STREET": "gravel street: the driveway opens onto a street the city's own records call gravel, though it may have been paved since, so look at the street before buying — a note, the lot keeps its colour",
     "TOWNHOUSE_DOOR_OFF_STREET": "the lot works only as four townhouses, and as drawn at least one home's front door does not have the street in front of it, which this zone asks of every townhouse",
+    "FRONTAGE_90_UNSETTLED": "the city's 90 ft street-width rule may stop four homes here; its exceptions are still being checked",
+    "STREET_NOT_MAINTAINED": "the city's own map says no city, county or state keeps up the only street this lot fronts, and Portland does not allow a fourplex on such a street — a state law may overrule that, so it is yellow, but expect the permit desk to say no",
+    "STREET_UPKEEP_UNREAD": "Portland allows a fourplex only on a lot that fronts a street the city, a county or the state keeps up, and the city's map does not say who keeps this one up — ask the city before buying",
     "STREET_NOT_ON_PAVING_RECORD": "the drive opens onto a mapped street, or the front doors face one, that the city's own record of its paved streets does not show beside the lot, or calls impassable: it may never have been built, so it is yellow until someone looks",
     "SEWER_STREET_MAIN": "the lot is outside every sewer district and service area, but another provider's public sewer main (usually a city's) runs in its street: hooking up needs that provider's agreement or annexation into it, so it is yellow until that is asked",
     "FOUNDATION_STEPS_CAP": "foundation: a door needs more than six steps on every method -- on the ground under the drawn building, every foundation method open to the lot puts a door's floor more than 51.5 in above the ground, so it is red",
@@ -3770,6 +3781,9 @@ def _form_fails(name: str, form: Mapping[str, Any]) -> str:
     if isinstance(form.get("door_homes"), int) and not isinstance(form.get("door_homes"), bool):
         # Each townhouse's own front door must face the street (FOLLOWUPS 519).
         return door_words(int(form["door_homes"]))
+    if form.get("lot_lines") is not None:
+        # Each new lot must touch the street (FOLLOWUPS 615).
+        return line_words(form["lot_lines"])
     colour = str(form.get("colour") or "unknown")
     binds, flags = _bind_rows(form), _flag_rows(form)
     if colour == "red" and binds:
@@ -3972,7 +3986,7 @@ _ANY_PLACE_WORDS: dict[str, str] = {
     "MEASURE-WALL-OPENINGS": "The building code allows no door or window in a wall within 3 ft of a side or rear lot line, and the building's long walls have both; no fitting building was drawn here, so how far its walls would stand from those lines is not measured",
     "NEIGHBOUR-DRIVEWAY-GAP": "The code here asks a gap between this lot's new driveway and a driveway on the lot next door. The neighbours' driveways are not mapped, so the gap is not checked: look on site. A note; the colour does not move",
     # A lane measured on an aerial photo says its own width (flats_lot_words).
-    "FIRE-NARROW-STREET": "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road (26 ft in Canby): its paving is recorded, or measured on an aerial photo, as narrower than that, or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paving is not measured. Fire review often refuses such a street",
+    "FIRE-NARROW-STREET": "Narrow street: the fire truck reaches the lot only along a street too narrow for a 20 ft fire road (26 ft in Canby): its paving is recorded, or measured on an aerial photo, as narrower than that, or its right-of-way cannot hold the road and its curbs (under 22 ft; under 28 ft in Canby) and its paving is not measured, or it is a lane the lot map draws no street strip for and nobody has measured its paving. Fire review often refuses such a street",
     "FRONT-YARD-AVERAGING": "The code here may set this lot's front yard by the front yards of the homes beside it. Those are not measured, so the front yard asked may be deeper than the one screened. A note; the colour does not move",
 }
 
@@ -4037,7 +4051,9 @@ def _flag_rows(
             what = f"A person read this lot's plan and held it: {flats_plain.held_because(f['source'])}"
             if cite:
                 cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
-        if code == _UNPROVEN_GROUND_FLAG and f.get("source"):
+        if code in (
+            _UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_PRIVATE_ROAD_FLAGS, *_STREET_UPKEEP_FLAGS, *_ACROSS_FLAGS,
+        ) and f.get("source"):
             said = str(f["source"])
             what = said[:1].upper() + said[1:]
         if code == _OUTLINE_CHANGED_FLAG and f.get("source"):
@@ -4751,7 +4767,7 @@ def _price_label(
 ) -> dict[str, Any]:
     """The lot's price per home and how it was reached, for the page. Nearby land
     sales can raise a vacant parking lot's price, and the lot's own recent sale any
-    lot's (FOLLOWUPS 620). ``second``: what was found when a second building was
+    lot's (FOLLOWUPS 620); one home on two lots counts both (632). ``second``: what was found when a second building was
     looked for. ``stored``: the lot's price row, for that sale, for the county's
     newest figure over every account on the lot, and for why the price is not known
     where that figure is only part of it (FOLLOWUPS 636)."""
@@ -4774,6 +4790,10 @@ def _price_label(
     if sold:
         facts = {**facts, "recent_sale": sold}
         floors.append(price_calc.RECENT_SALE)
+    # One home on this lot and the next: both are bought, so both are counted (FOLLOWUPS 632).
+    if stored is not None and stored.source == price_calc.BOTH_LOTS.name and stored.amount is not None:
+        facts = {**facts, "both_lots": {"amount": float(stored.amount)}}
+        floors.append(price_calc.BOTH_LOTS)
     zone = (_pocket_of(facts) or lot.jurisdiction, lot.zone or "")
     placed = colour <= 1
     proven = flats_price.proven_homes(second, lot.area_sqft, green=colour == 0)
@@ -5032,7 +5052,14 @@ _WINDOWS_NEAR = "WINDOWS-NEAR"  # enough or not, by a margin inside the glass es
 #: Holds whose own note says what was found on this lot (FOLLOWUPS 571).
 _READER_HOLD_FLAG = "READER-HOLD"
 _UNPROVEN_GROUND_FLAG = "PLAN-ON-UNPROVEN-GROUND"
+_NEW_LOT_FLAG = "NEW-LOT-STREET-LINE"
+#: FOLLOWUPS 619: each says in the lot's own words which road it is and whose.
+_PRIVATE_ROAD_FLAGS = ("ACCESS-ROAD-PUBLIC-LAND", "ACCESS-ROAD-OTHER-PLAT")
+#: FOLLOWUPS 632: each names the lot next door the building stands on too.
+_ACROSS_FLAGS = ("BUILDING-ACROSS-UNREAD", "ONE-HOME-TWO-LOTS")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
+#: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
+_STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),
     "side-door": ("The side-door building fixes it", "WINDOWS_SIDE_DOOR"),

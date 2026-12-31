@@ -1,0 +1,24 @@
+# Entry rules that name the street NEAREST the building on a lot with more than
+# one (FOLLOWUPS 612; read by flats/geom/door_nearest.py, called from
+# flats.ingest.quadfit._door_faces).
+#
+# Clackamas County Ord. ZDO-294, adopted 2026-12-03, Section 5: "This Ordinance
+# shall be effective on January 1, 2027." It rewrites the entry rule of three
+# and four homes on a lot (845.02(B)) and of townhouses (845.03(B)). Until then
+# the text says only "face the street", and any street serves.
+#
+# Each entry:
+#   entrance:  the document of the zone's own entrance_faces_street quote. A
+#              zone that takes its entrance rule from another text is not reached.
+#   effective: the first day the words bind.
+#   quote:     the words, in the ordinance as stored.
+#   says:      their deciding part, verbatim, whitespace aside.
+sections:
+  - name: Clackamas County ZDO 845.02(B) and 845.03(B), Ord. ZDO-294
+    entrance: "or/clackamas/_unincorporated/zdo.845.txt"
+    effective: 2027-01-01
+    enacted: "or/clackamas/_unincorporated/amended/zdo-294.txt#L137"
+    quote: "or/clackamas/_unincorporated/amended/zdo-294.txt#L10755-L10759"
+    says: >-
+      the entry orientation requirement shall apply to the street located
+      nearest to the structure

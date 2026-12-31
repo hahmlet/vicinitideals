@@ -573,6 +573,8 @@ pytestmark = pytest.mark.unit
 # 2026-12-13 (rel20 pack): parallel-read-92 (+1) with parking-strips-36/-36b (-1 +1): 323.
 # 162 -> 163 notes on 2026-12-23 (FOLLOWUPS 398): Happy Valley MURM's note lists the townhouse
 # density, minimum densities and stepped heights left out of a zone that cannot be GREEN.
+# 163 notes still on 2026-12-30 (rel42 pack): Portland's maintained-street sentence is asked at the assign step
+# (FOLLOWUPS 608, -1) and Chapter 33.815 is read and not encoded (FOLLOWUPS 609, +1).
 EXPECTED ={"notes": 163, "comments": 323, "tests": 22}
 # 21 -> 22 tests on 2026-12-23 (FOLLOWUPS 356): test_lot_table.py quotes the old table's "city not encoded".
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.

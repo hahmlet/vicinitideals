@@ -63,6 +63,241 @@ glass_estimate_within: 0.05
 # the cautious answer.
 not_a_street: [freeway, connector, limited, rail]
 
+# PRIVATE LANES ONLY OPENSTREETMAP SHOWS (FOLLOWUPS 610; flats/config/side_lanes.jsonl).
+# Metro's street file misses many private roads, so a wall facing one was never asked for
+# windows. Beside a lane the place's own text makes a street, a GREEN has to pass with
+# the lane a street and without it, and the worse answer is kept.
+#   from_lots: how many lots the lane has to serve. A drive to ONE house is no street
+#     here (Steph, 2026-12-30-drive-to-one-home-is-no-street; see
+#     2026-12-30-private-lane-beside-a-lot-coordinator-call for the rest). A lane with a
+#     name, or drawn as a road, counts whatever is counted along it. `never`: the
+#     place's window rule reaches no private lane.
+#   one_lot: other_land. The place's words reach a way to a single lot where it runs over
+#     somebody else's land, whatever from_lots says.
+#   ground: any | tract. `tract`: only one on ground of its own, or on no tax lot, not one
+#     across another lot's land by easement.
+#   parking: the place's rule on where parking may stand reaches such a lane too: it is kept
+#     behind the building along it as along a street (flats/ingest/side_roads.py, FOLLOWUPS
+#     627). Named only where the rule's words say plainly "the street", with the zones it
+#     governs. Left out, and so not read: a place whose rule names a public street, a class
+#     of street or the front yard alone, and Beaverton's 60.05.20.6, whose "abutting Primary
+#     Frontage" the text does not settle for a private street.
+#   condominium: driveway. A condominium's drive on its own common ground is the site's
+#     driveway and no street there. Read off `condo` of the lane's row, which flats/ingest/
+#     side_lanes.py writes only where the county's lot numbers show the common ground, the
+#     whole drive stands on it and only that condominium's units use it; never a way with a
+#     name or drawn as a road. No row of this kind: such a drive counts like any lane.
+# A place with a window share and no line here stops the run.
+lanes:
+  or/multnomah/portland:
+    from_lots: 2
+    ground: tract
+    cite: flats/provenance/docs/or/multnomah/portland/33.910/33.910.030.txt#L838
+    quote: "A right-of-way that is not dedicated or deeded to the public will be in a tract."
+    note: "a Street is a right-of-way (L998). 33.654.150 B lets a street's parts next to a public street, and an alley, lie in an easement, and an alley is no street lot line (L555)"
+    parking:
+      zones: ["*"]
+      cite: flats/provenance/docs/or/multnomah/portland/33.266/33.266.120.txt#L13-L17
+      quote: "Vehicle area is prohibited between the primary structure and the street except as follows."
+      note: "'street' is 33.910's own word, tract and all, and a building line runs along each front and side street lot line (33.910.030.txt#L61)"
+    condominium:
+      is: driveway
+      ruling: 2026-12-30-portland-condominium-drive-is-a-driveway-coordinator-call
+      cite: flats/provenance/docs/or/multnomah/portland/33.910/33.910.030.txt#L1035
+      quote: "A piece of land created and designated as part of a land division"
+      note: "a private right-of-way 'will be in a tract' (L838), and a condominium's common ground is none: no land division made it. A driveway is 'the area that provides vehicular access to a site' (L190)"
+  or/multnomah/_unincorporated:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/multnomah/_unincorporated/39.2000.definitions.txt#L1085-L1087
+    quote: "The entire right-of-way of any public or private way that provides ingress to, or egress from property by vehicles"
+    parking:
+      zones: ["*"]
+      cite: flats/provenance/docs/or/multnomah/_unincorporated/33.266.txt#L286-L288,L294-L297
+      quote: "Vehicle area is prohibited between the primary structure and the street except as follows."
+  or/multnomah/troutdale:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/multnomah/troutdale/1/1.020.txt#L525
+    quote: "Street, Private. A thoroughfare or street providing a means of access to a property or properties"
+  or/multnomah/gresham:
+    from_lots: never
+    cite: flats/provenance/docs/or/multnomah/gresham/3/3.0103.txt#L1094
+    quote: "The portion of a public right"
+  or/washington/_unincorporated:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/368/368.001.txt#L13
+    quote: "any public or private way"
+    note: "the county defines no street. Its window rule stands beside a frontage 'on a public or private street' (302/302-7.txt#L49), and CDC 106-1.4 sends an undefined term to state law. Section 409-2.1 A asks its standards of a private street for three lots, or for a flag lot, and names smaller ones as private streets too"
+  or/washington/hillsboro:
+    from_lots: 2
+    ground: tract
+    cite: flats/provenance/docs/or/washington/hillsboro/12.01/12.01.500.txt#L565
+    quote: "A right-of-way or tract intended for motor vehicle, pedestrian or bicycle travel and/or access to abutting property."
+    parking:
+      zones: [SCC-DT]
+      cite: flats/provenance/docs/or/washington/hillsboro/12.61/12.61.400.txt#L18
+      quote: "In no case shall parking or vehicular circulation be located between the building and the street."
+      note: "the one Hillsboro zone we read with such a ban"
+  or/washington/beaverton:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/washington/beaverton/bdc.90.definitions.txt#L1425-L1426
+    quote: "frontage on a private street, or access easement, the front lot line shall be the boundary of the private street or the access easement."
+    note: "the window rule itself reads 'all public or private street-facing facades' (bdc.60.05.design-review-standards.txt#L2556-L2558)"
+  or/washington/forest-grove:
+    from_lots: 3
+    ground: any
+    cite: flats/provenance/docs/or/washington/forest-grove/fgdc.art12.txt#L1088
+    quote: "A public or private way that is created to provide ingress or egress for persons to three or more lots"
+    note: "a way for one or two lots is a DRIVEWAY (L625)"
+  or/washington/sherwood:
+    from_lots: never
+    cite: flats/provenance/docs/or/washington/sherwood/sdc.16.14.residential-design.txt#L146-L147
+    quote: "adjacent to a public right-of-way or public accessway"
+  or/clackamas/_unincorporated:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.202.definitions.txt#L469
+    quote: "A public or private way created to provide ingress to, or egress from, one or more lots, parcels, areas or tracts of land"
+    one_lot: other_land
+    note: "'street' and 'access drive' (a private way for two lots, L39) are the same as 'road'. 'One or more lots' reaches a way to a single lot over another's land; a home's own drive on its own land is a 'driveway', the ground between a road and its parking (L165), and no road"
+  or/clackamas/milwaukie:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/milwaukie/19/19.201.txt#L669
+    quote: "A right-of-way that is not dedicated or deeded to the public is usually in a tract or easement."
+    parking:
+      zones: ["*"]
+      cite: flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.3.txt#L161
+      quote: "shall not be located directly between the façade of a primary building(s) and an abutting street right-of-way."
+      note: "a right-of-way may be privately owned (19.201.txt#L668). The downtown and Central Milwaukie zones say the same in their own words: 19.304.5.txt#L206, 19.303.4.txt#L145-L146"
+  or/clackamas/wilsonville:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/wilsonville/4/4.001.txt#L283
+    quote: "each abut a street or private drive"
+    note: "a Street is a public way (L603) and a private street is a Private Drive (L610): the window rule says street-facing, so this is the cautious reading"
+
+# WAYS THAT ARE NO STREET (FOLLOWUPS 627). OpenStreetMap draws a parking lot's aisle, a
+# business's own drive and one home's drive as the same "service" way as a private road, so
+# `lanes` above counts them. Each way here was looked at on the 2024 aerial photo and is
+# plainly one of those; only the lots listed are let off, and a way in doubt is not listed
+# (coordinator call, rulings.yaml 2026-12-30-drive-inside-one-site-is-no-street-coordinator-call).
+#   texts: by place, what its own words leave out of a street
+#   ways:  OpenStreetMap's number: the place, which text, the lots, and what was seen
+no_street:
+  texts:
+    or/clackamas/_unincorporated:
+      internal_street:
+        cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.202.definitions.txt#L583-L585
+        quote: "STREET: See \"ROAD\", except that \"street, internal\" and \"street, private\" shall have the definitions provided elsewhere in this Ordinance. STREET, INTERNAL: A way located outside of a road that is provided for motor vehicle circulation within a commercial, industrial, institutional, or mixed-use development or between multiple such developments. An internal street may also be located within a residential development that consists of housing other than detached single family dwelling(s)"
+      own_driveway:
+        cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.202.definitions.txt#L165
+        quote: "DRIVEWAY: The area of a property that is located between a road and a motor vehicle parking area."
+    or/washington/_unincorporated:
+      parking_aisle:
+        cite: flats/provenance/docs/or/washington/_unincorporated/409/409-2.txt#L7-L9
+        quote: "Which is not a parking aisle or parking lot driveway."
+      one_home:
+        ruling: 2026-12-30-drive-to-one-home-is-no-street
+    or/washington/beaverton:
+      parking_aisle:
+        cite: flats/provenance/docs/or/washington/beaverton/bdc.60.05.design-review-standards.txt#L694-L699
+        quote: "unless one of the following is met: 1. The parking lot drive aisle is less than 100 feet long; 2. The parking lot drive aisle serves 2 or less residential units; or 3. The parking lot drive aisle provides direct access to angled or perpendicular parking stalls."
+    or/multnomah/portland:
+      parking_aisle:
+        cite: flats/provenance/docs/or/multnomah/portland/33.910/33.910.030.txt#L190-L193
+        quote: "The area that provides vehicular access to a site. A driveway begins at the property line and extends into the site. A driveway does not include parking, maneuvering, or circulation areas in parking areas, such as aisles."
+      one_home:
+        ruling: 2026-12-30-drive-to-one-home-is-no-street
+  ways:
+    "1363166473":
+      in: or/clackamas/_unincorporated
+      is: internal_street
+      lots: [12E28BB12500, 12E28BB12400]
+      saw: "the one-way drive round the shops at 8864 SE 82nd Ave, with stalls along it, fenced off from both lots"
+    "462196651":
+      in: or/clackamas/_unincorporated
+      is: internal_street
+      lots: [22E09CB02800]
+      saw: "the way in to the church's own car park at 15655 SE Johnson Rd, striped stalls on both sides"
+    "160263690":
+      in: or/clackamas/_unincorporated
+      is: internal_street
+      lots: [22E19AB02301]
+      saw: "the one-way drive beside the business at 18600 SE McLoughlin Blvd, wholly on its lot, with stalls along it"
+    "130077350":
+      in: or/clackamas/_unincorporated
+      is: internal_street
+      lots: [22E05CD06700, 22E05CD06800, 22E05CD06900]
+      saw: "the loop inside the apartments at 14314 and 14404 SE Webster Rd, stalls and carports along it; no house uses it"
+    "461255528":
+      in: or/clackamas/_unincorporated
+      is: internal_street
+      lots: [21E02DA00900, 21E02DA01000]
+      saw: "the drive down the middle of one apartment court, 2021 SE Torbank Rd, which stands on both lots; it ends in the court's own parking"
+    "898353680":
+      in: or/clackamas/_unincorporated
+      is: own_driveway
+      lots: [12E28BA00800]
+      saw: "this house's own drive on its own land, to its own garages; it ends there"
+    "898346924":
+      in: or/clackamas/_unincorporated
+      is: own_driveway
+      lots: [21E02DA03100]
+      saw: "this house's own drive on its own side of the fence, to its own garage; it ends there"
+    "363360408":
+      in: or/washington/_unincorporated
+      is: parking_aisle
+      lots: [1S109BA03600, 1S109BA03601]
+      saw: "the loop between the apartment rows of 2435 SW Ecole Ave, stalls along it, all on that lot; a fence shuts off 2340 SW Briggs Rd"
+    "363359669":
+      in: or/washington/_unincorporated
+      is: parking_aisle
+      lots: [1S104CD09000]
+      saw: "an aisle of the car park that covers the whole lot, stalls on both sides; tagged a parking aisle on OpenStreetMap"
+    "461461615":
+      in: or/washington/_unincorporated
+      is: parking_aisle
+      lots: [1S113BA07502]
+      saw: "the parking drive of the apartment court at 8000 SW Brentwood St, stalls on both sides; it runs on into the same court's next lot"
+    "24530209":
+      in: or/washington/_unincorporated
+      is: one_home
+      lots: [1S118CB06800]
+      saw: "a line drawn from the school across SW 185th Ave onto the parking pad of one house, 4970 SW 185th Ave, and it ends there; the rest of it is across the road"
+    "368647846":
+      in: or/washington/beaverton
+      is: parking_aisle
+      lots: [1S115CC02800]
+      saw: "an aisle of the car park at 5650 SW Hall Blvd, head-in stalls along it, behind a row of trees; tagged a parking aisle on OpenStreetMap"
+    "761157064":
+      in: or/multnomah/portland
+      is: parking_aisle
+      lots: ["1N2E36CA  -00300"]
+      saw: "an aisle of the car park of 15150 NE Glisan St, which this lot is part of; stalls on both sides"
+    "1530504739":
+      in: or/multnomah/portland
+      is: one_home
+      lots: ["1S2E09DA  -01000"]
+      saw: "the drive of the one house behind, 3937 SE 102nd Ave, on that house's own strip; it ends at its garage"
+    # `for: drive_spacing`: the way is not beside the lot; it matters to the driveway spacing
+    # alone (flats/ingest/lane_mouths.py, FOLLOWUPS 628).
+    "462437903":
+      in: or/multnomah/portland
+      is: parking_aisle
+      lots: ["1S1E01DA  -06100"]
+      for: drive_spacing
+      saw: "the loop of the church's own car park beside 1844 SE Cesar E Chavez Blvd, half of it on this lot; no other use has it"
+    "871768862":
+      in: or/multnomah/portland
+      is: parking_aisle
+      lots: ["1N1E15DD  -00300"]
+      for: drive_spacing
+      saw: "the loop of the car park of the one business north of 5911 NE M L King Blvd, stalls along both arms; it ends there"
+
 # ONE ROW PER RULE. `layer` and `zones` ("*" is every zone; the first row naming
 # the zone wins). `form`: the row reaches only lots kept as that form.
 #   owes: each a wall group, a share and what counts

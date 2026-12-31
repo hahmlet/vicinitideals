@@ -1,0 +1,32 @@
+{
+  "fetched_at": "2026-12-30T16:10:39+00:00",
+  "srid": 2913,
+  "car_codes": {
+    "label": "Tax lots Multnomah County codes as a car trade",
+    "url": "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0",
+    "kept": 1504,
+    "codes": {
+      "AC": "a car wash",
+      "AD": "a car dealership",
+      "AG": "a gas station",
+      "AL": "an oil-change shop",
+      "AS": "a car service center",
+      "GS": "a shop or garage",
+      "SAG": "a store with a gas station",
+      "ZE": "a truck service shop"
+    }
+  },
+  "tanks": {
+    "label": "Oregon DEQ Underground Storage Tank Facility List",
+    "url": "https://www.oregon.gov/deq/FilterDocs/USTFacilitiesZip.csv",
+    "as_of": "October 14, 2024",
+    "kept": 4890,
+    "no_street_address": 338,
+    "left_out": "facility names, phone numbers and permittees"
+  },
+  "tank_sites": {
+    "label": "Oregon DEQ, Underground Storage Tanks (located sites)",
+    "url": "https://arcgis.deq.state.or.us/arcgis/rest/services/WQ/DrinkingWaterProtectionPCS/MapServer/18",
+    "kept": 566
+  }
+}

@@ -2505,11 +2505,18 @@ jurisdictions:
         # the one cell in a column that mostly reads "Variable" that is not.
         #   or/clackamas/happy-valley/16.22.residential.txt#L642,L644
         min_lot_sqft: 7000
+        # HV Ord. 607 (in force 2026-12-31) prints the R-5 figures where this column
+        # read "Variable" (FOLLOWUPS 612):
+        #   or/clackamas/happy-valley/amended/ord607.txt#L634-L637,L642-L643,L649-L651
+        min_lot_width_ft: 40
+        min_lot_depth_ft: 60
+        min_frontage_ft: 40
+        max_coverage_pct: 60
         min_density_du_per_acre: 6  # per NET developable area; the lot's gross area bounds it
         source: "HV LDC 16.22.040 (MUR-S, Mixed Use Residential-Single-Family); allows detached SFD"
         source_url: "https://www.happyvalleyor.gov/wp-content/uploads/2024/05/Model-Home-Application-5.31.24.pdf"
         confidence: needs_verification
-        notes: "Layer value 'MURS' = code 'MUR-S'. Setbacks from Model Home form (verified); max_coverage not shown in form (verify Table 16.22.040-2). Front 20 street/10 alley. In HV middle-housing zone list."
+        notes: "Layer value 'MURS' = code 'MUR-S'. Setbacks from Model Home form (verified). Front 20 street/10 alley. In HV middle-housing zone list."
       # Deferred (attached/area-plan zones that allow quadplex but whose
       # dimensional standards are not published in a usable table): SFA
       # (Single-Family Attached), MUR-A (Mixed Use Residential-Attached), VTH

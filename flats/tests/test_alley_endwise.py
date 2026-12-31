@@ -30,6 +30,13 @@ from flats.tests.test_quadfit_bridge import X0, Y0, row
 pytestmark = pytest.mark.unit
 
 
+@pytest.fixture(autouse=True)
+def _as_searched(monkeypatch):
+    """The plan as the search leaves it: it is later stood at the alley's line
+    (FOLLOWUPS 597, test_alley_row.py)."""
+    monkeypatch.setattr(q.alley_row, "moved", lambda s, lot, terrain, **how: s)
+
+
 @pytest.fixture(scope="module")
 def corpus():
     return load_trusted(strict=False).rules

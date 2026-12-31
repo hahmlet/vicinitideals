@@ -136,7 +136,8 @@ def test_normalize_gates_the_boundary_first_where_it_governs() -> None:
     assert nz.gate_for(city, inside_ugb=False, **args) is None
 
 
-def test_assign_sets_aside_a_measurement_the_ruling_answers(tmp_path: Path) -> None:
+def test_assign_sets_aside_a_measurement_the_ruling_answers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("flats.ingest.maintained_street.asked", lambda _frame: set())  # no lot lines here to ask it of
     pd = pytest.importorskip("pandas")
     pytest.importorskip("pyarrow")
     measured_out, measured_in, banks = "1S1E01AA  100", "1S1E01AA  200", "2N4W01AA  300"

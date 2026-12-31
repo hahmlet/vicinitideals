@@ -530,6 +530,14 @@ OPEN = {
     # L10 -> 33.120.211) and the garage walls sentence under the multi-dwelling
     # setbacks (33.120.220 L170 -> 33.120.283).
     "or/multnomah/portland 33.120.210 -> 33.120.211",
+    # 2026-12-30 (rel42 pack; pdx-lot-lines, FOLLOWUPS 615, stored 33.612 to 33.614):
+    # "The creation of new lots is subject to" those chapters. They are read, but no
+    # zone value quotes them: what they ask of a new lot is flats/config/unit_lots.yaml,
+    # asked at the assign step of a plan that stands only as four townhouse lots. A
+    # building on the lot as it is makes no new lot.
+    "or/multnomah/portland 33.120.205 -> 33.612",
+    "or/multnomah/portland 33.130.200 -> 33.613",
+    "or/multnomah/portland 33.150.202 -> 33.613",
     "or/multnomah/portland 33.120.220 -> 33.120.283",
     "or/washington/hillsboro 12.61.400 -> 12.23.300",
     "or/washington/hillsboro 12.61.400 -> 12.50.845",

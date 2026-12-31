@@ -16,6 +16,10 @@ A lot is listed where any of these holds, and it is not a condominium:
 * **private_road** -- 20 ft or more of the centre line of a private road
   (RLIS 1700) or a street OSM draws runs inside the lot.
 
+A lot whose only open line is on a hole in the tax map touches no road either, though
+a driveway is mapped across the hole (FOLLOWUPS 631: the home behind 3021 SE 115th Ave,
+Portland, two lots back). Such a lot is asked about by the first signal alone.
+
 What it cannot see: a neighbour that is not a screened lot (a condominium unit, a
 parcel outside every zone read), a driveway no map draws where two or more lots could carry
 it, and pavement that spills over a lot line from a road centred outside it.
@@ -34,8 +38,22 @@ YELLOW; it says which aerials to look at before a release. A pair marked
 in ``others_ways.csv`` is not asked at all. That no way is mapped never clears a
 pair, nor does a strip of the neighbour's own under 8 ft, which a car runs over.
 
+The first signal is followed past the lots that touch: a drive may cross a GREEN lot
+and the next one to a home two lots back (FOLLOWUPS 631). Every built lot within
+500 ft that opens on no street is asked which lots its mapped way cannot do without.
+Of 109 GREENs with such a home one lot further back and no mapped way across them, 108
+were clear on the winter 2024 aerial and one had gravel a few feet over its line, so no
+other signal is carried that far.
+
+A neighbour with a street of its own is listed too where one mapped driveway runs
+15 ft or more within 5 ft of the line between the two lots (FOLLOWUPS 576): next
+door may have a front line and still drive over the GREEN lot to its rear parking.
+Of 160 such GREENs read on the 2024 aerial, 20 lay under a drive or court both lots
+use, and every one had that sign. A
+shared drive no map draws there is still not seen.
+
 It leaves out condominium units, a neighbour that is the same property (same
-street address, or the same sale), and an empty neighbour that was sold together
+street address, the county's "WI/" for a part of one left aside, or the same sale), and an empty neighbour that was sold together
 with another lot beside it which has a street of its own. Two lots under one building are listed: no
 building outline is read here.
 
@@ -50,7 +68,7 @@ import csv
 import json
 import re
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -91,10 +109,16 @@ STRIP_FT = 6.0
 ASKED_SQFT = (800.0, 1_000_000.0)
 #: A strip of its own narrower than this is one the car runs over, feet.
 OWN_DRIVE_FT = 8.0
+#: A mapped driveway this near the line between two lots, for this long, may be
+#: the drive of both, feet.
+SHARED_NEAR_FT = 5.0
+SHARED_RUN_FT = 15.0
 #: RLIS types no lot opens on: freeways and their ramps.
 FREEWAY = ("111", "112", "115", "116", "117", "118")
 #: OSM ways a lot may open on.
 OPENS = (*STREETS, "tertiary", "secondary", "primary", "trunk", "service")
+#: Why a lot is listed when a mapped way needs it.
+CROSSES = "a mapped way crosses the lot to it"
 
 
 def features(path: str) -> Iterator[tuple[dict[str, Any], Any]]:
@@ -106,6 +130,11 @@ def features(path: str) -> Iterator[tuple[dict[str, Any], Any]]:
                 got = json.loads(line)
                 if got.get("geometry"):
                     yield got["properties"], shape(got["geometry"])
+
+
+def address(text: str | None) -> str:
+    """A street address; a lot written as within one ("4303 WI/ SE 80TH AVE") has it."""
+    return " ".join(w for w in (text or "").split() if w != "WI/")
 
 
 class Maps:
@@ -122,7 +151,7 @@ class Maps:
             road.append(t.endswith(("ROW", "ROADS", "-RD")) or not (p.get("SITEADDR") or float(p.get("LANDVAL") or 0)))
             built.append(float(p.get("BLDGVAL") or 0) >= BUILT)
             sale = (p.get("SALEDATE"), p.get("SALEPRICE")) if p.get("SALEDATE") and p.get("SALEPRICE") else None
-            asked.append((" ".join((p.get("SITEADDR") or "").split()), sale, bool(p.get("BLDGSQFT"))))
+            asked.append((address(p.get("SITEADDR")), sale, bool(p.get("BLDGSQFT"))))
         self.tlid = tlid
         self.lots = shapely.make_valid(np.array(ground, dtype=object))
         self.road = np.array(road)
@@ -164,6 +193,17 @@ class Maps:
                 out.append(int(i))
         return out
 
+    def streetless(self, among: Iterable[int], public: STRtree) -> list[int]:
+        """The built lots of ``among`` that open on no street everybody may use.
+        A line open to a hole in the tax map, or to a tract, with only a driveway
+        or a private road mapped by it, is not one."""
+        low, high = ASKED_SQFT
+        return [
+            i for i in sorted(among)
+            if self.built[i] and not self.road[i] and not self.strip[i] and low < self.area[i] < high
+            and not condominium(self.tlid[i]) and self.contact(i, public) < OPEN_FT
+        ]
+
     def shutting(self, i: int) -> list[int]:
         """The lots beside lot ``i`` that are nobody's road: a reserve strip is
         one, a tract with no address is not."""
@@ -188,6 +228,18 @@ class Maps:
         return max(
             (g.length + 3.0 for g in getattr(merged, "geoms", [merged])
              if len(streets.query(g, predicate="dwithin", distance=NEAR_FT))),
+            default=0.0,
+        )
+
+    def drive_on_line(self, i: int, j: int) -> float:
+        """How far one mapped driveway runs along the line between two lots, feet."""
+        line = shapely.intersection(self.lots[j].boundary, self.lots[i].buffer(TOUCH_FT / 2))
+        if line.is_empty:
+            return 0.0
+        beside = line.buffer(SHARED_NEAR_FT, cap_style="flat")
+        return max(
+            (shapely.intersection(self.ways[k], beside).length
+             for k in self.way_tree.query(beside, predicate="intersects") if self.kind[k] in DRIVES),
             default=0.0,
         )
 
@@ -247,23 +299,62 @@ def condominium(tlid: str) -> bool:
     return got is not None and int(got[1]) >= 70_000
 
 
-def to_look(maps: Maps, green: set[str], streets: STRtree, answered: set[str]) -> dict[tuple[str, str], tuple[float, str]]:
-    """``{(green lot, neighbour): (the neighbour's own street contact, signal)}``."""
+def open_streets(streets: str, osm: str) -> tuple[STRtree, STRtree]:
+    """The streets and ways a lot may open on, and those of them everybody may use."""
+    opens, public = [], []
+    for p, g in features(streets):
+        kind = str(p.get("TYPE"))
+        if kind.startswith("1180") or not kind.startswith(FREEWAY):
+            opens.append(g)
+            if not kind.startswith(PRIVATE):
+                public.append(g)
+    for p, g in features(osm):
+        if p["fclass"] in OPENS:
+            opens.append(g)
+            if p["fclass"] not in DRIVES:
+                public.append(g)
+    return STRtree(np.array(opens, dtype=object)), STRtree(np.array(public, dtype=object))
+
+
+def crossed_further_back(maps: Maps, ours: set[int], public: STRtree, answered: set[str]
+                         ) -> dict[tuple[str, str], tuple[float, str]]:
+    """The GREEN lots a mapped way crosses to a home with no street, however many
+    lots lie between, as :func:`to_look` gives them."""
+    reach: set[int] = set()
+    for i in ours:
+        reach.update(int(j) for j in maps.tree.query(maps.lots[i], predicate="dwithin", distance=REACH_FT))
+    out = {}
+    for j in maps.streetless(reach, public):
+        for k in ours & set(maps.carriers(j)[1]):
+            if maps.tlid[k] not in answered and not maps.same_property(k, j):
+                out[maps.tlid[k], maps.tlid[j]] = (maps.contact(j, public), CROSSES)
+    return out
+
+
+def to_look(maps: Maps, green: set[str], streets: STRtree, answered: set[str], public: STRtree | None = None
+            ) -> dict[tuple[str, str], tuple[float, str]]:
+    """``{(green lot, neighbour): (the neighbour's own street contact, signal)}``.
+    ``public`` is the streets everybody may use, all of ``streets`` where not given."""
     ours = {maps.at[t] for t in green if t in maps.at}
     near: set[int] = set()
     for i in ours:
         near.update(int(j) for j in maps.tree.query(maps.lots[i], predicate="dwithin", distance=NEAR_FT))
     low, high = ASKED_SQFT
-    out: dict[tuple[str, str], tuple[float, str]] = {}
+    out = crossed_further_back(maps, ours, public or streets, answered)
     for j in sorted(near):
         if maps.row[j] or maps.strip[j] or not low < maps.area[j] < high or condominium(maps.tlid[j]):
             continue
         if maps.road[j] and not maps.asked[j][2]:
             continue
         contact = maps.contact(j, streets)
-        if contact >= OPEN_FT:
-            continue
         beside = set(maps.shutting(j))
+        if contact >= OPEN_FT:
+            for k in ours & beside:
+                if maps.tlid[k] in answered or maps.same_property(k, j):
+                    continue
+                if (run := maps.drive_on_line(k, j)) >= SHARED_RUN_FT:
+                    out[maps.tlid[k], maps.tlid[j]] = (contact, f"a mapped driveway runs {run:.0f} ft along the line between them")
+            continue
         # An empty lot sold with a lot next door that has a street is reached over that one.
         if not maps.built[j] and not maps.asked[j][2] and any(
             maps.same_sale(k, j) and maps.contact(k, streets) >= OPEN_FT for k in beside - ours
@@ -274,7 +365,7 @@ def to_look(maps: Maps, green: set[str], streets: STRtree, answered: set[str]) -
         for k in ours & (beside | set(need)):
             if maps.tlid[k] in answered or maps.same_property(k, j):
                 continue
-            signal = "a mapped way crosses the lot to it" if k in need else (
+            signal = CROSSES if k in need else (
                 "the only lot between it and a street" if only == [k] else
                 "it has a strip of its own too narrow for a car" if 0 < contact < OWN_DRIVE_FT else
                 "a way is mapped, it may run elsewhere" if mapped else "no way is mapped to it"
@@ -300,7 +391,8 @@ def write_look(path: Path, done: dict[tuple[str, str], dict[str, str]], asked: d
         if pair not in done:
             rows[pair] = dict(zip(LOOK_FIELDS, (*pair, f"{contact:.1f}", signal, "look", seen, "")))
     with path.open("w", encoding="utf-8", newline="\n") as out:
-        out.write("# GREEN lots beside a neighbour with under 12 ft of street of its own (FOLLOWUPS 562).\n")
+        out.write("# GREEN lots beside a neighbour with under 12 ft of street of its own (FOLLOWUPS 562),\n")
+        out.write("# or with a mapped driveway along the line they share (FOLLOWUPS 576).\n")
         out.write("# Written by scripts/flats_others_ways.py --look, which keeps every answered row. A reading\n")
         out.write("# list: it colours nothing. Look at the aerial, then either set status to clear with a note,\n")
         out.write("# or put a measured or likely row for the lot in others_ways.csv.\n")
@@ -316,11 +408,9 @@ def main_look(taxlots: str, streets: str, osm: str, lots: str, seen: str, out: P
     with TABLE.open(encoding="utf-8", newline="") as src:
         answered = {r["tlid"] for r in csv.DictReader(line for line in src if not line.startswith("#"))}
     maps = Maps(taxlots, streets, osm)
-    opens = [g for p, g in features(streets)
-             if (t := str(p.get("TYPE"))).startswith("1180") or not t.startswith(FREEWAY)]
-    opens += [g for p, g in features(osm) if p["fclass"] in OPENS]
+    opens, public = open_streets(streets, osm)
     print(f"{len(green):,} GREEN lots, {len(maps.tlid):,} taxlots, {len(opens):,} streets and ways", flush=True)
-    asked = to_look(maps, green, STRtree(np.array(opens, dtype=object)), answered)
+    asked = to_look(maps, green, opens, answered, public)
     new = write_look(out, looked(out), asked, seen)
     print(f"{len(asked):,} pairs, {len({a for a, _ in asked}):,} GREEN lots; {new:,} pairs to look at", flush=True)
 
@@ -339,7 +429,10 @@ def main(taxlots: str, streets: str, osm: str, s4: str) -> None:
     print(f"{len(maps.tlid):,} taxlots, {len(maps.ways):,} ways", flush=True)
     rows: dict[str, tuple[str, str, str, str]] = {}
     shut = maps.landlocked(screened - public)
-    print(f"{len(shut):,} built lots touch no road", flush=True)
+    # A way that opens on a hole in the tax map alone: followed, never guessed at.
+    holes = set(maps.streetless((maps.at[t] for t in screened - public if t in maps.at), open_streets(streets, osm)[1]))
+    holes -= set(shut)
+    print(f"{len(shut):,} built lots touch no road, {len(holes):,} more touch a hole in the map", flush=True)
     count: dict[str, int] = defaultdict(int)
 
     def add(j: int, kind: str, serves: str, source: str, note: str) -> None:
@@ -348,14 +441,14 @@ def main(taxlots: str, streets: str, osm: str, s4: str) -> None:
             rows[t] = (kind, serves, source, note)
             count[note] += 1
 
-    for n, i in enumerate(shut):
+    for n, i in enumerate([*shut, *sorted(holes)]):
         if n % 1000 == 0:
             print(f"{n:,} followed", flush=True)
         mapped, need = maps.carriers(i)
         name = " ".join(maps.tlid[i].split())
         for j in need:
-            add(j, "neighbour_drive", name, "RLIS streets + OSM service ways", "a mapped way crosses the lot to it")
-        if mapped:
+            add(j, "neighbour_drive", name, "RLIS streets + OSM service ways", CROSSES)
+        if mapped or i in holes:
             continue
         beside = [
             int(j)

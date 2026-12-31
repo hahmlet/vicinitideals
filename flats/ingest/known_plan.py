@@ -143,7 +143,7 @@ DOUBT = "the fire hose reaches it only from a private road on other land, and wh
 #: the court turn fixes it passed over, which set how deep the court is
 #: (1S111DD01900), and which side of its aisle the stalls stood on. Its long
 #: faces' own strips are the spot's to answer.
-ROOM = ("court_ft", "flank_ft", "short_ft", "fixes_tried", "by_wall")
+ROOM = ("court_ft", "flank_ft", "short_ft", "fixes_tried", "by_wall", "yard_ft")
 
 
 def of_row(row: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
@@ -266,10 +266,15 @@ def _room_of(cap: Mapping[str, Any]) -> dict[str, Any]:
     stood elsewhere no longer says it kept (21E34DA00801: 8 ft, and its steps
     land on a court 5 ft back). A plan that was itself a past release's stands
     with the room it was asked for with, which its steps do not say either
-    (1S117CB02300: 4.42 ft of flank)."""
+    (1S117CB02300: 4.42 ft of flank). One slid over its court (:func:`flats.
+    ingest.end_spot.slid`) stands only with the strip it kept, which its steps
+    say only where they moved it."""
     steps = cap.get("stair_room") or {}
     kept = steps.get("kept") or {}
     room = {**((cap.get(KEY) or {}).get("room") or {}), **{k: kept[k] for k in ROOM if kept.get(k)}}
+    strip = (cap.get("end_spot") or {}).get("yard_ft")
+    if strip:
+        room["yard_ft"] = strip
     behind = max(room.get("court_ft", 0.0), steps.get("standoff_ft") or 0.0)
     return {**room, "court_ft": behind} if behind else room
 

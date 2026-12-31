@@ -127,7 +127,7 @@ readings:
     fingerprint: bbe6ae4b4c2789c4
   "19.501.1.txt#19.501.1":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
       CORRECTED 2026-09-10 -- this card previously read `never`, on the reason that 19.501.1
       "applies to a single detached dwelling on a lot created after June 3, 2022" and so could not
@@ -152,7 +152,13 @@ readings:
       is parcel history. Steph answered that on 2026-10-21: every taxlot is taken as legal
       (rulings.yaml 2026-10-21-existing-taxlots-are-lots-of-record), and this relief asks nothing
       else about the lot. Encoded as lot_of_record_relief lot_standards on R-MD, R-HD, DMU, NMU,
-      GMU and SMU. The density is not lifted.
+      GMU and SMU. The density is not lifted. RE-RULED 2026-12-30 (FOLLOWUPS 612): `never`.
+      Ordinance 2267 (adopted 2026-10-20, Section 3 effective 30 days later, 2026-11-19) keeps the
+      section's sentence and adds to limitation B "All middle housing development proposed on or
+      after June 3, 2022, must comply with the underlying zone's lot and development standards"
+      (or/clackamas/milwaukie/amended/ord2267.txt#L3356-L3367). A quadplex is middle housing, so
+      the lot rows bind it on every lot and the relief is taken off all six zones. The codified
+      page stored here is the text before that ordinance.
     fingerprint: f22b7f0d8fd35357
   "19.502.3.txt#19.502.3":
     queue: condition
@@ -3649,13 +3655,12 @@ zones:
         - value: 1500
           when: [unit_lots]
           quote: "or/clackamas/milwaukie/19.301/19.301.4.txt#L34-L45"
-    lot_of_record_relief:
-      # 19.501.1, by right: a legal lot or lot of record missing the area or
-      # dimensional rows may be put to a permitted use. Limitation A keeps every
-      # other Title 19 standard; limitation B is single detached only. The density
-      # stays. Every taxlot is a lot of record (rulings.yaml, Steph 2026-10-21).
-      value: lot_standards
-      quote: "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21"
+    # NO lot_of_record_relief since 2026-11-19 (FOLLOWUPS 612). 19.501.1 let any
+    # lot of record miss the area and dimension rows until Ord. 2267 (adopted
+    # 2026-10-20, in force 30 days later) added to limitation B: "All middle
+    # housing development proposed on or after June 3, 2022, must comply with
+    # the underlying zone's lot and development standards"
+    # (or/clackamas/milwaukie/amended/ord2267.txt#L3356-L3367).
     min_lot_width_ft:
       value: 60
       quote: "or/clackamas/milwaukie/19.301/19.301.4.txt#L60"
@@ -3929,13 +3934,12 @@ zones:
         - value: 1500
           when: [unit_lots]
           quote: "or/clackamas/milwaukie/19.302/19.302.4.txt#L13"
-    lot_of_record_relief:
-      # 19.501.1, by right: a legal lot or lot of record missing the area or
-      # dimensional rows may be put to a permitted use. Limitation A keeps every
-      # other Title 19 standard; limitation B is single detached only. The density
-      # stays. Every taxlot is a lot of record (rulings.yaml, Steph 2026-10-21).
-      value: lot_standards
-      quote: "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21"
+    # NO lot_of_record_relief since 2026-11-19 (FOLLOWUPS 612). 19.501.1 let any
+    # lot of record miss the area and dimension rows until Ord. 2267 (adopted
+    # 2026-10-20, in force 30 days later) added to limitation B: "All middle
+    # housing development proposed on or after June 3, 2022, must comply with
+    # the underlying zone's lot and development standards"
+    # (or/clackamas/milwaukie/amended/ord2267.txt#L3356-L3367).
     min_lot_width_ft:
       value: 20
       quote: "or/clackamas/milwaukie/19.302/19.302.4.txt#L24"
@@ -4324,13 +4328,12 @@ zones:
           cite: MMC 19.505.5.E.2, townhouse development must meet the minimum lot size of 1,500 sq ft (larger than the table 750)
           url: https://ecode360.com/print/MI4969?guid=43861924
           quote: "or/clackamas/milwaukie/19.505/19.505.5.txt#L262"
-    lot_of_record_relief:
-      # 19.501.1, by right: a legal lot or lot of record missing the area or
-      # dimensional rows may be put to a permitted use. Limitation A keeps every
-      # other Title 19 standard; limitation B is single detached only. The density
-      # stays. Every taxlot is a lot of record (rulings.yaml, Steph 2026-10-21).
-      value: lot_standards
-      quote: "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21"
+    # NO lot_of_record_relief since 2026-11-19 (FOLLOWUPS 612). 19.501.1 let any
+    # lot of record miss the area and dimension rows until Ord. 2267 (adopted
+    # 2026-10-20, in force 30 days later) added to limitation B: "All middle
+    # housing development proposed on or after June 3, 2022, must comply with
+    # the underlying zone's lot and development standards"
+    # (or/clackamas/milwaukie/amended/ord2267.txt#L3356-L3367).
     min_frontage_ft:
       value: 15
       quote: "or/clackamas/milwaukie/19.304/19.304.4.txt#L32-L33"
@@ -4492,13 +4495,12 @@ zones:
     min_lot_sqft:
       value: 1500
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L28-L29"
-    lot_of_record_relief:
-      # 19.501.1, by right: a legal lot or lot of record missing the area or
-      # dimensional rows may be put to a permitted use. Limitation A keeps every
-      # other Title 19 standard; limitation B is single detached only. The density
-      # stays. Every taxlot is a lot of record (rulings.yaml, Steph 2026-10-21).
-      value: lot_standards
-      quote: "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21"
+    # NO lot_of_record_relief since 2026-11-19 (FOLLOWUPS 612). 19.501.1 let any
+    # lot of record miss the area and dimension rows until Ord. 2267 (adopted
+    # 2026-10-20, in force 30 days later) added to limitation B: "All middle
+    # housing development proposed on or after June 3, 2022, must comply with
+    # the underlying zone's lot and development standards"
+    # (or/clackamas/milwaukie/amended/ord2267.txt#L3356-L3367).
     min_frontage_ft:
       value: 25
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L32-L33"
@@ -4637,13 +4639,12 @@ zones:
     min_lot_sqft:
       value: 1500
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L28-L29"
-    lot_of_record_relief:
-      # 19.501.1, by right: a legal lot or lot of record missing the area or
-      # dimensional rows may be put to a permitted use. Limitation A keeps every
-      # other Title 19 standard; limitation B is single detached only. The density
-      # stays. Every taxlot is a lot of record (rulings.yaml, Steph 2026-10-21).
-      value: lot_standards
-      quote: "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21"
+    # NO lot_of_record_relief since 2026-11-19 (FOLLOWUPS 612). 19.501.1 let any
+    # lot of record miss the area and dimension rows until Ord. 2267 (adopted
+    # 2026-10-20, in force 30 days later) added to limitation B: "All middle
+    # housing development proposed on or after June 3, 2022, must comply with
+    # the underlying zone's lot and development standards"
+    # (or/clackamas/milwaukie/amended/ord2267.txt#L3356-L3367).
     min_frontage_ft:
       value: 25
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L32-L33"
@@ -4796,13 +4797,12 @@ zones:
     min_lot_sqft:
       value: 1500
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L28-L29"
-    lot_of_record_relief:
-      # 19.501.1, by right: a legal lot or lot of record missing the area or
-      # dimensional rows may be put to a permitted use. Limitation A keeps every
-      # other Title 19 standard; limitation B is single detached only. The density
-      # stays. Every taxlot is a lot of record (rulings.yaml, Steph 2026-10-21).
-      value: lot_standards
-      quote: "or/clackamas/milwaukie/19.500.supplementary.txt#L15,L21"
+    # NO lot_of_record_relief since 2026-11-19 (FOLLOWUPS 612). 19.501.1 let any
+    # lot of record miss the area and dimension rows until Ord. 2267 (adopted
+    # 2026-10-20, in force 30 days later) added to limitation B: "All middle
+    # housing development proposed on or after June 3, 2022, must comply with
+    # the underlying zone's lot and development standards"
+    # (or/clackamas/milwaukie/amended/ord2267.txt#L3356-L3367).
     min_frontage_ft:
       value: 25
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L32-L33"

@@ -212,6 +212,39 @@ def test_the_drawing_keeps_the_strip_between_the_building_and_its_lane() -> None
     assert got.room.buffer(1e-6).contains(got.lane)
 
 
+def test_a_strip_kept_for_a_yard_slides_the_building_and_lane_over_the_court() -> None:
+    # FOLLOWUPS 617: on 60 ft a 50 ft court fills the envelope and the end-on
+    # building hugs one side of it, the ground left over lying past its lane.
+    def drawn(**kept):
+        fitter = Fitter(shapely.box(0, 0, 50, 120), angles=(0.0,))
+        fit = fitter.fit(25.0, 80.0, allow_flip=False, placement=False, lane_ft=12.0, court_width_ft=50.0)
+        return draw(fitter, fit, width_ft=25.0, depth_ft=80.0, lane_ft=12.0, court_depth_ft=30.0,
+                    court_beyond_ft=30.0, street=SOUTH, **kept)
+
+    plain, kept = drawn(), drawn(yard_strip_ft=8.0)
+    # No strip asked for: the drawing every other plan has, to the bit.
+    assert drawn(yard_strip_ft=0.0).to_json() == plain.to_json()
+    assert kept.fits and kept.court.equals(plain.court)
+    b, was, lane, court = (g.bounds for g in (kept.building, plain.building, kept.lane, kept.court))
+    lane_east = lane[0] >= b[2] - 1e-6
+    aside = b[0] - court[0] if lane_east else court[2] - b[2]
+    assert aside == pytest.approx(8.0)
+    assert (was[0] - court[0] if lane_east else court[2] - was[2]) == pytest.approx(0.0)
+    # The lane beside it still, meeting the court nearer its end and inside it.
+    assert (lane[0] - b[2] if lane_east else b[0] - lane[2]) == pytest.approx(0.0)
+    assert court[0] <= lane[0] and lane[2] <= court[2]
+    assert b[1] == pytest.approx(was[1]) and court[1] == pytest.approx(b[3])
+
+
+def test_the_strip_is_charged_across_and_kept_when_the_steps_ask_for_more(green) -> None:
+    d = _pod().reserving(StairRoom(yard_ft=8.0, flank_ft=3.5))
+    assert (d.flank_gap_ft, d.yard_strip_ft, d.flank_reserve_ft) == (3.5, 8.0, 11.5)
+    s = _with_hits(green)
+    slid = dataclasses.replace(s, design=s.design.reserving(StairRoom(yard_ft=8.0)))
+    got = fc.next_room(slid)
+    assert got is not None and got.yard_ft == 8.0 and (got.court_ft, got.lot_ft) == (6.25, 3.5)
+
+
 def test_the_drawing_stands_the_building_back_so_its_steps_stay_on_the_lot() -> None:
     lot = shapely.box(-5, -2, 75, 125)  # the front lot line 2 ft off the envelope
     plain = _drawn()

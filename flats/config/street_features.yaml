@@ -1,0 +1,83 @@
+# What our building's walls show a street, and the lists of design features it is
+# counted against (FOLLOWUPS 606; flats/rules/street_features.py). The one place these
+# facts are held: a change to the building's trim or window grids is made here.
+#
+# Steph 2026-12-30 (rulings.yaml 2026-12-30-trim-everywhere-grids-by-place): trim on
+# every window of every building, and grids only where a city requires them.
+building:
+  # Every window of every wall, on every version of the building.
+  trim: {width_in: 4, windows: every}
+  # An option, taken only in a place below with `grids: true`: sealed inside the glass of
+  # every window that faces a street, never in a door. They cover part of the glass. The
+  # factory gives 5 to 10 percent; the most is taken (2026-12-30). `glass` is what is left
+  # of a window, sq ft, where a place counts clear glass alone (building_glass.yaml's
+  # names; its whole-window figure, `frame`, is not changed).
+  grids: {windows: street, taken_pct: 10, glass: {w36x60: 9.4, w60x60: 17.9}}
+  # From the finished outside face of a wall to the room behind it, feet, rounded up:
+  # skin, 2x6 framing and wallboard (1-5/8 + 5-1/2 + 1/2 in, foundation.yaml `building`).
+  wall_ft: 0.65
+
+# Each list, read from the stored text. Only what every one of our buildings has is
+# counted, each item once; an item whose words are not clear for us is left out.
+#   layer, document: whose list, and the stored text the zone's entrance rule or its
+#             list is read from.
+#   asks:     the lines that say how many, `says` their words, `wants` the number.
+#   counts:   `item` its number in the list, `by` what of ours meets it, `worth` how many
+#             of the number wanted it is, `cite` and `says` its words.
+#             by: trim | grids | openings (windows and the front door along the wall) |
+#             near_front (true of a plan only where it stands within `within_ft`: measured
+#             on each plan, flats/ingest/end_door.py).
+#   grids:    true where the list is met only with the grids, so the building has them.
+#             A list that asks trim 5/8 in deep is counted for a board at least that thick.
+#   lacks:    what the list also makes one of the features be, that we have none of.
+lists:
+  # The front facade needs five, on a fourplex on one lot (17.16.060.B, L5394-L5399). As
+  # four townhouses each home needs five of its own (17.16.030.B, L5222-L5227), and one end
+  # door is no answer there. Item 9, trim, is not counted beside 11, which asks the same
+  # trim on every wall. 8: the street end is 25 ft, 15 percent is 3.75 ft, and the door and
+  # the window beside it are 6; the long front has more. 21: the front yard setback is
+  # measured from the front lot line (17.04.1110, L3049-L3051), on a corner the narrowest
+  # frontage (17.04.490, L1702-L1704). Nothing in Title 17 or Chapter 16.12 says whether
+  # that is today's line or the one left once a strip is given to the road, so a plan must
+  # stand within five feet of the setback off both; and "living space" is not defined, so
+  # it is measured to the room, not to the outside of the wall.
+  - layer: or/clackamas/oregon-city
+    section: "OCMC 17.14.040.A"
+    document: or/clackamas/oregon-city/17.zoning.txt
+    zones: [R-10, R-8, R-6, R-5, R-3.5, R-2]
+    asks: or/clackamas/oregon-city/17.zoning.txt#L4833-L4837
+    says: "five of the residential design elements in OCMC 17.14.040.A on the front facade of the structure."
+    wants: 5
+    grids: true
+    counts:
+      - {item: "8", by: openings, worth: 1, cite: or/clackamas/oregon-city/17.zoning.txt#L4953-L4955, says: "Windows and main entrance doors that occupy a minimum of fifteen percent of the lineal length of the front facade"}
+      - {item: "10", by: grids, worth: 1, cite: or/clackamas/oregon-city/17.zoning.txt#L4958-L4959, says: "Window grids on all street facing windows"}
+      - {item: "11", by: trim, worth: 2, cite: or/clackamas/oregon-city/17.zoning.txt#L4960-L4961, says: "Windows on all elevations include a minimum of four-inch trim (worth two elements)"}
+      - {item: "21", by: near_front, within_ft: 5, worth: 1, cite: or/clackamas/oregon-city/17.zoning.txt#L4982-L4983, says: "The living space of the dwelling is within five feet of the front yard setback"}
+  - layer: or/clackamas/milwaukie
+    section: "MMC 19.505.1.C.4"
+    document: or/clackamas/milwaukie/19.505/19.505.1.txt
+    asks: or/clackamas/milwaukie/19.505/19.505.1.txt#L263
+    says: "All buildings shall include at least 5 of the following features on any street-facing"
+    wants: 5
+    counts:
+      - {item: "l", by: trim, worth: 1, cite: or/clackamas/milwaukie/19.505/19.505.1.txt#L309, says: "Window trim around all windows at least 3 in wide and 5/8 in deep."}
+  - layer: or/multnomah/fairview
+    section: "FMC 19.30.040.C"
+    document: or/multnomah/fairview/19.30/19.30.040.txt
+    asks: or/multnomah/fairview/19.30/19.30.040.txt#L61
+    says: "Each street-facing facade must include at least two of the following"
+    wants: 2
+    counts:
+      - {item: "9", by: trim, worth: 1, cite: or/multnomah/fairview/19.30/19.30.040.txt#L97, says: "Window trim that is a minimum width of four inches"}
+  # One must be a porch, a recessed entry, an offset or a balcony (group a). Grids are an
+  # item too, and would not change the answer, so the building does not have them there.
+  - layer: or/washington/sherwood
+    section: "SZCDC 16.14.010.D"
+    document: or/washington/sherwood/sdc.16.14.residential-design.txt
+    asks: or/washington/sherwood/sdc.16.14.residential-design.txt#L170-L175
+    says: "quadplexes shall incorporate at least five (5) of the fol"
+    wants: 5
+    lacks: "a porch, a recessed entry, an offset or a balcony"
+    counts:
+      - {item: "c.i", by: trim, worth: 1, cite: or/washington/sherwood/sdc.16.14.residential-design.txt#L232-L234, says: "Window trim around all windows at least three (3) inches wide and five-eighths (5/8) inches deep."}

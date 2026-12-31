@@ -98,6 +98,13 @@
 # (the lot facing the top of a "T") is not spaced from. Codes that count
 # accesses "on both sides of the road" (Clackamas County, Sherwood) carry no
 # `across_t`.
+# PRIVATE LANES ONLY OPENSTREETMAP SHOWS (FOLLOWUPS 628) are corners under every
+# `from_intersections` row too: flats/ingest/lane_mouths.py says which lane counts, and
+# flats/config/lane_mouths.jsonl holds where each meets its street. Whether one is a corner at
+# all is Steph's 2026-12-05-private-drive-is-a-corner; a lane to one other home is that
+# neighbour's drive, a flag (2026-12-10-neighbour-driveway-gap-flag), and holds nothing. How far
+# the drive must stand is the row's own figure. A frontage a lane leaves no clear place on is
+# unread, never blocked. A county road inside a city reads its lanes by the city's rows alone.
 # `county_roads` (Canby): a county road inside the city is read by the
 # county entry `rules_of` too (its map and rules), and a frontage on one
 # takes the stricter answer of the two (blocked over unread over clear).
@@ -345,6 +352,15 @@ jurisdictions:
         driveway_point: centre
         driveway_quote: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
         driveway_words: "from the proposed centerline to the centerline"
+    # Read for the plan's own drive anywhere on the frontage (FOLLOWUPS 616,
+    # 2026-12-30): the code measures to its centreline.
+    drive:
+      width_ft: 12
+      cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway
+      quote: or/clackamas/_unincorporated/roadway.220.txt#L28-L29
+      words: "from the proposed centerline to the centerline"
+      width_cite: >-
+        the plan's own 12 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft, "elsewhere the plan's 12 ft stands")
     street_end:
       cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway; note **, access a minimum of 100 feet from any intersection with an arterial roadway
       quote: or/clackamas/_unincorporated/roadway.220.txt#L52
@@ -516,6 +532,18 @@ jurisdictions:
           basis: right_of_way_line
           cite: Cornelius CMC 18.35 (A-2) Internal Access, no entrance or exit closer than 100 feet to any intersection of a public street, unless there is no reasonable alternative (the same sentence in 18.45 C-2, 18.54 LI, 18.55 M-1, 18.70 CR and 18.75 GMU)
           quote: or/washington/cornelius/cmc.18.35.a-2.txt#L302
+    # The code measures to the driveway itself, so a frontage is read for the
+    # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
+    # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
+    # same distances afterwards (quadfit's drive_spot_checked).
+    drive:
+      width_ft: 12
+      cite: Cornelius Public Works Standards 2.c.1, driveways on local streets back from the right-of-way of the intersecting street
+      quote: or/washington/cornelius/pws.2.streets.txt#L3-L5
+      words: "Driveways on local streets shall be a minimum 100-feet back"
+      width_cite: >-
+        Cornelius CMC 18.20.060 (C)(2), all driveways minimum pavement width of 12 feet
+      width_quote: or/washington/cornelius/18.20/18.20.060.txt#L53-L54
     street_end:
       cite: PWS 2 driveways 1, driveways on local streets back from the right-of-way of an arterial, collector, or industrial street
       quote: or/washington/cornelius/pws.2.streets.txt#L3-L4
@@ -759,6 +787,15 @@ jurisdictions:
         driveway_point: centre
         driveway_quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
         driveway_words: "Driveway Centerline to Curb Return"
+    # Read for the plan's own drive anywhere on the frontage (FOLLOWUPS 616,
+    # 2026-12-30): the table measures to its centreline.
+    drive:
+      width_ft: 12
+      cite: Gresham PWS Table 6.03, minimum distance from driveway centerline to curb return
+      quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
+      words: "Driveway Centerline to Curb Return"
+      width_cite: >-
+        the plan's own 12 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft, "elsewhere the plan's 12 ft stands")
     street_end:
       cite: PWS 6.04 Table, minimum distance from driveway centerline to curb return; PWS curb return radii between intersecting streets
       quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
@@ -837,6 +874,17 @@ jurisdictions:
         cite: OCMC Table 16.12.035.A, Local Streets, minimum distance from a street corner to a driveway 25 feet; 16.12.035.B
         quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L18
         quote_also: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
+    # The code measures to the driveway itself, so a frontage is read for the
+    # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
+    # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
+    # same distances afterwards (quadfit's drive_spot_checked).
+    drive:
+      width_ft: 12
+      cite: OCMC 16.12.035 A.3, the distance from a street corner to a driveway is measured to the nearest portion of the driveway
+      quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L21
+      words: "to the nearest portion of the driveway"
+      width_cite: >-
+        the plan's own 12 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft, "elsewhere the plan's 12 ft stands")
     street_end:
       cite: OCMC 16.12.035 A.3, the distance from a street corner to a driveway is measured along the right-of-way from the edge of the intersection right-of-way
       quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
@@ -2117,6 +2165,17 @@ jurisdictions:
         basis: curb_return
         cite: Hillsboro Design and Construction Standards Figure 230.6 note 3, the edge of driveway no less than 10 feet from the point of curvature of the curb (Point B) adjacent to any intersection
         quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L35-L37
+    # The code measures to the driveway itself, so a frontage is read for the
+    # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
+    # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
+    # same distances afterwards (quadfit's drive_spot_checked).
+    drive:
+      width_ft: 12
+      cite: Hillsboro Design and Construction Standards Figure 230.6 notes 1 to 3, the edge of driveway (Point C) from the point of intersection of right-of-way lines, or the curb
+      quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L37
+      words: "The edge of driveway (Point C)"
+      width_cite: >-
+        the plan's own 12 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft, "elsewhere the plan's 12 ft stands")
     street_end:
       cite: DCS 230.6, the edge of driveway no less than the figure from the point of intersection of right-of-way lines at an intersection, or from the point of curvature of the curb adjacent to any intersection
       quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L37
@@ -2215,8 +2274,15 @@ jurisdictions:
     #
     # THE MAP: the TSP's Traffic Classes layer (pipeline.yaml
     # street_class_portland), coded. It draws the local streets too. A
-    # Regional Trafficway (RT, RTMCT) is not in Table 1 and is left unnamed:
-    # unread. N/A (paths, railroads), UNK and a blank rank nothing: unread.
+    # Regional Trafficway (RT) is not in Table 1 and is left unnamed: unread.
+    # One that is also a Major City Traffic Street (RTMCT: N Columbia Blvd, NE
+    # Lombard St) holds that class too, and takes its Table 1 rows: the TSP
+    # has it "retain the operational characteristics of a Major City Traffic
+    # Street" (tsp-traffic-classifications.txt#L29-L31; FOLLOWUPS 616,
+    # 2026-12-30). It has its own word so that D.6 still ranks it above a
+    # Major City Traffic Street alone. Where the state owns the street, the
+    # drive drawn is still held for ODOT (2026-12-23-state-highway-drive-
+    # yellow). N/A (paths, railroads), UNK and a blank rank nothing: unread.
     # A street the layer leaves out is Local Service by the TSP's own words
     # (`unlisted_default`; tsp-traffic-classifications.txt#L175-L177,
     # "Streets that allow motor vehicles and are not classified as Regional
@@ -2240,6 +2306,7 @@ jurisdictions:
       NC: traffic_access_neighborhood_collector
       DC: district_collector
       MCT: major_city_traffic
+      RTMCT: major_city_traffic_regional
     unlisted_default:
       rank: 0
       cite: Portland 2035 Transportation System Plan (March 2020) Chapter 3, Local Service Traffic Streets, Classification, streets that allow motor vehicles and are not classified as Regional Trafficways, Major City Traffic Streets, Traffic Access Streets, District Collectors, or Neighborhood Collectors are classified as Local Service Traffic Streets
@@ -2268,25 +2335,26 @@ jurisdictions:
         traffic_access_neighborhood_collector: 1
         district_collector: 2
         major_city_traffic: 3
+        major_city_traffic_regional: 4
       cite: PBOT TRN-10.40 D.6, for any site with more than one frontage driveway access is allowed only from the street with the lowest traffic classification per the adopted Transportation System Plan
       quote: or/multnomah/portland/trn-10.40.txt#L78
     from_intersections:
       - driveway_on: [local_service]
-        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic, major_city_traffic_regional]
         figure_ft: 25
         basis: right_of_way_line
         cite: PBOT TRN-10.40 D.1 and Table 1, any portion of a driveway separated from the corner of a lot where two streets intersect; Local Service Traffic subject street, all intersecting streets, 25 feet
         quote: or/multnomah/portland/trn-10.40.txt#L55
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
       - driveway_on: [traffic_access_neighborhood_collector]
-        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic, major_city_traffic_regional]
         figure_ft: 50
         basis: right_of_way_line
         cite: PBOT TRN-10.40 D.1 and Table 1, Traffic Access or Neighborhood Collector subject street, all intersecting streets, 50 feet
         quote: or/multnomah/portland/trn-10.40.txt#L56
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
       - driveway_on: [district_collector]
-        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic, major_city_traffic_regional]
         figure_ft: 75
         fail_figure_ft: 50
         basis: right_of_way_line
@@ -2294,8 +2362,8 @@ jurisdictions:
         quote: or/multnomah/portland/trn-10.40.txt#L58
         fail_quote: or/multnomah/portland/trn-10.40.txt#L57
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
-      - driveway_on: [major_city_traffic]
-        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic]
+      - driveway_on: [major_city_traffic, major_city_traffic_regional]
+        cross: [local_service, traffic_access_neighborhood_collector, district_collector, major_city_traffic, major_city_traffic_regional]
         figure_ft: 150
         fail_figure_ft: 75
         basis: right_of_way_line
@@ -2303,6 +2371,31 @@ jurisdictions:
         quote: or/multnomah/portland/trn-10.40.txt#L60
         fail_quote: or/multnomah/portland/trn-10.40.txt#L59
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+    # D.1 measures from "the corner of a lot where two streets intersect",
+    # one distance for a subject street whatever street crosses it (Table 1).
+    # Where no station of a crossing street can be placed (a bend, a knuckle,
+    # a street's end, two street names meeting end to end), the corner is
+    # read off the block's own outline (flats/geom/block_corner.py, FOLLOWUPS
+    # 616, 2026-12-30): every outward turn of it is a corner, both ends of a
+    # rounded one ("must not be placed within the curve", #L48). The outside
+    # of a bend turns inward and has none, as the top of a "T" has none.
+    block_corner:
+      cite: PBOT TRN-10.40 D.1, any portion of a driveway separated from the corner of a lot where two streets intersect; not within the curve of a large radius property corner
+      quote: or/multnomah/portland/trn-10.40.txt#L44,L48
+      words: "corner of a lot where two streets intersect"
+      ruling: 2026-12-09-pdx-t-across-let-through
+    # The code measures to the driveway itself, so a frontage is read for the
+    # plan's own drive anywhere on it (FOLLOWUPS 616, 2026-12-30), not for a
+    # 20 ft apron 5 ft in from each end; the drive as drawn is held to the
+    # same distances afterwards (quadfit's drive_spot_checked).
+    drive:
+      width_ft: 9
+      cite: PBOT TRN-10.40 D.1, any portion of a driveway, excluding wings if required, separated from the corner of a lot where two streets intersect
+      quote: or/multnomah/portland/trn-10.40.txt#L44
+      words: "Any portion of a driveway, excluding wings"
+      width_cite: >-
+        PCC 33.266.120.D.2, minimum driveway width on private property 9 feet (rulings.yaml 2026-11-10-portland-driveway-9ft)
+      width_quote: or/multnomah/portland/33.266/33.266.120.txt#L37-L39
     street_end:
       cite: TRN-10.40 1, any portion of a driveway must be separated from the corner of a lot where two streets intersect
       quote: or/multnomah/portland/trn-10.40.txt#L44

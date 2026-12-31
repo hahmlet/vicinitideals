@@ -279,3 +279,50 @@ def test_a_map_green_lot_whose_triage_is_not_green_is_measured(ended) -> None:
     for x in (got.screening, got.signed):
         assert any(f.code == PLAN_PARKING for f in x.flags)
         assert x.colour is not Colour.green
+
+
+# --- East Corridor: parking squarely behind the building (FOLLOWUPS 605) ----
+# 33.521.290.C.2.a and Figure 521-2, ``33.521/33.521.290.txt#L20``; rulings.yaml
+# ``2026-12-30-east-corridor-parking-behind-building-coordinator-call``.
+
+#: The street, along the south; an end-on building 25 ft across, 10 to 90 ft
+#: back; the lane down its side; the rail 40 ft out in that street.
+STREET = ((0.0, 0.0, 64.0, 0.0),)
+END_ON = box(15.5, 10, 40.5, 90)
+SIDE_LANE = box(0, 0, 12, 101)
+IN_STREET = LineString([(-3000, -40), (3000, -40)])
+WHOLE_LOT = box(0, 0, 64, 160)
+
+
+def _rail_misses(court, *, lines=STREET, lane=SIDE_LANE, rail=IN_STREET, district=pp.EAST_CORRIDOR, **more):
+    asked = {"only_street": True, **more}
+    parts = [("court", court), ("lane", lane)]
+    return [m for m in pp.misses(district, WHOLE_LOT, END_ON, parts, lines, rail, **asked) if "MAX" in m]
+
+
+def test_a_court_inside_the_buildings_shadow_is_behind_it_from_the_rail() -> None:
+    assert pp.rail_clear(END_ON, box(15.5, 90, 40.5, 140), STREET, IN_STREET)
+    # Beside that ground it is parking 100 ft from the street or none: the
+    # figure's own words there are "not allowed".
+    for back, clear in ((90, False), (99, False), (101, True), (110, True)):
+        assert pp.rail_clear(END_ON, box(0, back, 40.5, back + 40), STREET, IN_STREET) is clear
+        assert (not _rail_misses(box(0, back, 40.5, back + 40))) is clear
+
+
+def test_the_ground_kept_clear_behind_the_wall_is_not_parking() -> None:
+    drawn = box(0, 90, 40.5, 141)
+    assert _rail_misses(drawn)
+    assert not _rail_misses(drawn, parked=box(0, 101, 40.5, 141))
+
+
+def test_only_a_lot_with_one_way_to_the_rail_is_read_so() -> None:
+    far = box(0, 102, 40.5, 142)
+    assert not _rail_misses(far)
+    # An alley or a private road, a second street, a drive that bends, rail
+    # anywhere but across the street, or a district that prints no exception.
+    assert _rail_misses(far, only_street=False)
+    assert _rail_misses(far, lines=(*STREET, (64.0, 0.0, 64.0, 160.0)))
+    bent = shapely.union_all([box(0, 0, 12, 50), box(0, 38, 60, 50), box(48, 38, 60, 110)])
+    assert _rail_misses(far, lane=bent)
+    assert _rail_misses(far, rail=LineString([(104, -3000), (104, 3000)]))
+    assert _rail_misses(far, district=pp.GATEWAY)

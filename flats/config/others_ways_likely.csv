@@ -41,6 +41,7 @@ tlid,status,kind,serves,source,seen,note
 11E26DD00102,likely,private_road,CAMBRIDGE,RLIS streets,2026-11-14,its centre line runs inside the lot
 11E26DD00301,likely,private_road,Southeast Cambridge Lane,OSM roads,2026-11-14,its centre line runs inside the lot
 11E35AA03502,likely,private_road,RIVERWAY,RLIS streets,2026-11-14,its centre line runs inside the lot
+11E35DD05501,likely,neighbour_drive,11E35DD05600,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 11E36AB05300,likely,private_road,Southeast Myrtle Street,OSM roads,2026-11-14,its centre line runs inside the lot
 11E36BB01800,likely,private_road,21ST,RLIS streets,2026-11-14,its centre line runs inside the lot
 11E36BB60000,likely,neighbour_drive,11E36BB02310,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -243,6 +244,8 @@ tlid,status,kind,serves,source,seen,note
 12E29AD05000,likely,private_road,MACKIE,RLIS streets,2026-11-14,its centre line runs inside the lot
 12E29AD05100,likely,private_road,MACKIE,RLIS streets,2026-11-14,its centre line runs inside the lot
 12E29BA90000,likely,neighbour_drive,12E29BA90005,RLIS taxlots,2026-11-14,the only lot between it and a street
+12E29BC00901,likely,neighbour_drive,12E29BC01200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+12E29BC01300,likely,neighbour_drive,12E29BC01200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 12E29CA01503,likely,neighbour_drive,12E29CA01502,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 12E29CA01504,likely,neighbour_drive,12E29CA01502,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 12E29CA01505,likely,neighbour_drive,12E29CA01502,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -497,6 +500,8 @@ tlid,status,kind,serves,source,seen,note
 1N118AD34500,likely,private_road,Northwest Viola Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1N118AD34900,likely,private_road,Northwest Viola Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1N119AB03200,likely,private_road,174TH,RLIS streets,2026-11-14,its centre line runs inside the lot
+1N119BA00200,likely,neighbour_drive,1N119BA06100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1N119BA06200,likely,neighbour_drive,1N119BA06100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N1200002200,likely,private_road,ATHENS,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N120BC12000,likely,private_road,SPARTAN,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N120CB12200,likely,neighbour_drive,1N120CB12100,RLIS taxlots,2026-11-14,the only lot between it and a street
@@ -511,6 +516,8 @@ tlid,status,kind,serves,source,seen,note
 1N121AB00300,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 1N121AD03100,likely,private_road,Northwest Red Cedar Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1N122CD00400,likely,private_road,BEECH,RLIS streets,2026-11-14,its centre line runs inside the lot
+1N122CD02300,likely,neighbour_drive,1N122CD01800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1N127AA00400,likely,neighbour_drive,1N127AA10500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N127AA00500,likely,neighbour_drive,1N127AA01000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N127AA10100,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 1N127AA10200,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -581,6 +588,7 @@ tlid,status,kind,serves,source,seen,note
 1N131BB00103,likely,private_road,179TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N131BB90000,likely,private_road,TANASBROOK,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N131CD06000,likely,private_road,SHADYFIR,RLIS streets,2026-11-14,its centre line runs inside the lot
+1N132A001000,likely,neighbour_drive,1N132AD00900,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N132AA90000,likely,neighbour_drive,1N132AA90342,RLIS taxlots,2026-11-14,the only lot between it and a street
 1N132CB13700,likely,private_road,ISLAND,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N132CB13800,likely,private_road,ISLAND,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -601,14 +609,18 @@ tlid,status,kind,serves,source,seen,note
 1N134AC08700,likely,private_road,Northwest 114th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1N134BA00191,likely,neighbour_drive,1N134AB04100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N134BA00194,likely,neighbour_drive,1N134AB04100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1N134BA08600,likely,neighbour_drive,1N134BA08500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N134BB04600,likely,private_road,121ST,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N134BC03500,likely,private_road,120TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N134DA00201,likely,neighbour_drive,1N134DA00202,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N134DA00202,likely,neighbour_drive,1N134AD01100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1N134DC08700,likely,neighbour_drive,1N134DC08800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N134DC10400,likely,private_road,Northwest Pumpkin Court,OSM roads,2026-11-14,its centre line runs inside the lot
+1N134DC11800,likely,neighbour_drive,1N134DC11700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N134DD05101,likely,private_road,Northwest Leahy Road,OSM roads,2026-11-14,its centre line runs inside the lot
 1N135AB04200,likely,private_road,Miles Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1N135AB05300,likely,neighbour_drive,1N135AB05800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1N135AC00211,likely,neighbour_drive,1N135AC00210,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N135AC00901,likely,private_road,Northwest 93rd Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1N135AD03900,likely,neighbour_drive,1N135AD08200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N135AD04000,likely,neighbour_drive,1N135AD08200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -659,6 +671,7 @@ tlid,status,kind,serves,source,seen,note
 1N1E08CC  -06300,likely,neighbour_drive,1N1E08CB -09700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N1E09BB  -08202,likely,private_road,North Trenton Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1N1E09BD  -00902,likely,neighbour_drive,1N1E09BD -00901,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1N1E10CB  -01600,likely,neighbour_drive,1N1E10CB -01701,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N1E10DC  -09600,likely,private_road,North Farragut Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1N1E13CA  -08800,likely,private_road,29TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N1E13CA  -09500,likely,private_road,29TH,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -748,6 +761,7 @@ tlid,status,kind,serves,source,seen,note
 1N1E34AB  -01300,likely,private_road,DREXLER,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N1E34BD  -80000,likely,neighbour_drive,1N1E34BD -80001,RLIS taxlots,2026-11-14,the only lot between it and a street
 1N1E34CA  -00200,likely,private_road,Northwest Flanders Street,OSM roads,2026-11-14,its centre line runs inside the lot
+1N1E35AA  -10600,likely,neighbour_drive,1N1E35AA -12300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N1E35BB  -02400,likely,private_road,6TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N1E35BB  -02603,likely,private_road,HASSALO,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N1E35BB  -02604,likely,private_road,HASSALO,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -762,6 +776,7 @@ tlid,status,kind,serves,source,seen,note
 1N1W01AB  -00900,likely,neighbour_drive,1N1W01AB -00800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N1W01AD  -04500,likely,neighbour_drive,1N1W01AD -04311,RLIS taxlots,2026-11-14,the only lot between it and a street
 1N1W01BD  -02100,likely,private_road,RENO,RLIS streets,2026-11-14,its centre line runs inside the lot
+1N1W01CC  -90000,likely,neighbour_drive,1N1W01CC -00704,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N1W01DB  -07200,likely,neighbour_drive,1N1W01DB -07800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N1W01DB  -07500,likely,neighbour_drive,1N1W01DB -07200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N1W03AD  -06400,likely,private_road,Northwest 1st Street,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -903,6 +918,7 @@ tlid,status,kind,serves,source,seen,note
 1N229CC18600,likely,neighbour_drive,1N229CC18800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N229CC18700,likely,neighbour_drive,1N229CC18800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N229CC19300,likely,neighbour_drive,1N229CC19000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1N230AA01400,likely,neighbour_drive,1N230AA01600,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N230AC07500,likely,private_road,Northeast Cambrey Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1N230AC07600,likely,private_road,Northeast Cambrey Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1N230CB08300,likely,private_road,AUTUMN ROSE,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -911,6 +927,7 @@ tlid,status,kind,serves,source,seen,note
 1N230CD00102,likely,neighbour_drive,1N230CD00204,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N230CD00204,likely,neighbour_drive,1N230CD00202,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N231DA07401,likely,neighbour_drive,1N231DA06500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1N231DD06700,likely,neighbour_drive,1N231DD06501,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N232BA01123,likely,neighbour_drive,1N232BA01127,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N232BA01124,likely,neighbour_drive,1N232BA01127,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N232BA01125,likely,neighbour_drive,1N232BA01127,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -938,6 +955,7 @@ tlid,status,kind,serves,source,seen,note
 1N234AD08900,likely,private_road,LEAPWOOD,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N234AD09000,likely,private_road,LEAPWOOD,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N234AD09100,likely,private_road,LEAPWOOD,RLIS streets,2026-11-14,its centre line runs inside the lot
+1N234CD19400,likely,neighbour_drive,1N234CD19300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N234DA01001,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 1N234DA04100,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 1N234DA04200,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -987,6 +1005,7 @@ tlid,status,kind,serves,source,seen,note
 1N2E18CC  -10000,likely,private_road,Northeast 45th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1N2E18CC  -10100,likely,private_road,Northeast 45th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1N2E18CC  -10200,likely,private_road,Northeast 45th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
+1N2E18CD  -90000,likely,neighbour_drive,1N2E18CD -07700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N2E18DD  -10700,likely,neighbour_drive,1N2E18DD -10600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N2E19AB  -00400,likely,neighbour_drive,1N2E19AB -01200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N2E19AB  -02400,likely,neighbour_drive,1N2E19AB -02500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1024,6 +1043,8 @@ tlid,status,kind,serves,source,seen,note
 1N2E25BC  -00100,likely,neighbour_drive,1N2E25BC -00800,RLIS taxlots,2026-11-14,the only lot between it and a street
 1N2E25BC  -02200,likely,neighbour_drive,1N2E25BC -02600,RLIS taxlots,2026-11-14,the only lot between it and a street
 1N2E25BD  -02900,likely,neighbour_drive,1N2E25BD -03400,RLIS taxlots,2026-11-14,the only lot between it and a street
+1N2E25DA  -00506,likely,neighbour_drive,1N2E25DA -00505,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1N2E25DA  -00508,likely,neighbour_drive,1N2E25DA -00505,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N2E26CB  -00400,likely,neighbour_drive,1N2E26CB -00500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N2E26CB  -01800,likely,neighbour_drive,1N2E26CB -02000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N2E27BA  -03700,likely,neighbour_drive,1N2E27BA -03600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1034,6 +1055,7 @@ tlid,status,kind,serves,source,seen,note
 1N2E27CC  -03100,likely,neighbour_drive,1N2E27CC -03200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N2E27CC  -03500,likely,private_road,Northeast 104th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1N2E28BD  -12201,likely,private_road,88TH,RLIS streets,2026-11-14,its centre line runs inside the lot
+1N2E28BD  -12202,likely,neighbour_drive,1N2E28BD -12500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N2E28BD  -12300,likely,private_road,88TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N2E28BD  -12400,likely,private_road,88TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N2E28BD  -12500,likely,private_road,88TH,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -1060,11 +1082,17 @@ tlid,status,kind,serves,source,seen,note
 1N2E34BA  -06900,likely,neighbour_drive,1N2E34BA -07300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N2E34BB  -50000,likely,neighbour_drive,1N2E34BB -50003,RLIS taxlots,2026-11-14,the only lot between it and a street
 1N2E34CB  -90000,likely,neighbour_drive,1N2E34CB -90001,RLIS taxlots,2026-11-14,the only lot between it and a street
+1N2E34CD  -02000,likely,neighbour_drive,1N2E34CD -01700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N2E34DB  -05600,likely,private_road,117TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N2E35BD  -09301,likely,neighbour_drive,1N2E35BD -09200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N2E35CC  -06500,likely,private_road,122ND AVE TC,RLIS streets,2026-11-14,its centre line runs inside the lot
 1N2E35DA  -04400,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
+1N2E36AB  -01000,likely,neighbour_drive,1N2E36AB -01100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1N2E36AB  -02202,likely,neighbour_drive,1N2E36AB -02203,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1N2E36AB  -03200,likely,neighbour_drive,1N2E36AB -03300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1N2E36AB  -04600,likely,neighbour_drive,1N2E36AB -04700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N2E36AB  -05400,likely,neighbour_drive,1N2E36AB -05300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1N2E36AD  -00607,likely,neighbour_drive,1N2E36AD -00600,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1N2E36CC  -01200,likely,neighbour_drive,1N2E36CC -01100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1N2E36CD  -04500,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 1N2E36DA  -00301,likely,neighbour_drive,1N2E36DA -00300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1290,6 +1318,8 @@ tlid,status,kind,serves,source,seen,note
 1S101AA80000,likely,neighbour_drive,1S101AA80610,RLIS taxlots,2026-11-14,the only lot between it and a street
 1S101AB00500,likely,private_road,TEUFEL,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S101AB00700,likely,private_road,TEUFEL,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S101AD00200,likely,neighbour_drive,1S101AD05700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S101AD00300,likely,neighbour_drive,1S101AD05700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S101B000800,likely,neighbour_drive,1S101B000802,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S101B000890,likely,neighbour_drive,1S101B000800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S101B000901,likely,private_road,CATLIN CREST,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -1316,6 +1346,8 @@ tlid,status,kind,serves,source,seen,note
 1S101DA01401,likely,neighbour_drive,1S101DA01402,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S102AC20300,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 1S102AC20400,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
+1S102AD00501,likely,neighbour_drive,1S102AD00500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S102AD00502,likely,neighbour_drive,1S102AD00500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S102CA00200,likely,neighbour_drive,1S102CA00201,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S102CA00300,likely,neighbour_drive,1S102CA00100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S102CA00400,likely,neighbour_drive,1S102CA00100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1323,11 +1355,16 @@ tlid,status,kind,serves,source,seen,note
 1S102CA00600,likely,private_road,SUNSET TC,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S102CB00100,likely,private_road,SUNSET TC,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S102CB00200,likely,private_road,SUNSET TC,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S102CC00600,likely,neighbour_drive,1S102CC00500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S102CC01200,likely,neighbour_drive,1S102CC00800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S102CC03000,likely,neighbour_drive,1S102CC03100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S103BB00500,likely,private_road,West Stark Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1S103BB01100,likely,private_road,West Stark Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1S103BC01400,likely,neighbour_drive,1S103BC01500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S103DC08101,likely,neighbour_drive,1S103DC08102,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S103DC08103,likely,neighbour_drive,1S103DC08102,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S104BD03900,likely,neighbour_drive,1S104BD04100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S104BD04000,likely,neighbour_drive,1S104BD04100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S104CC01500,likely,private_road,FURLONG,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S104CC12000,likely,private_road,FURLONG,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S104DB12100,likely,private_road,Southwest Commonwealth Lane,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -1381,6 +1418,8 @@ tlid,status,kind,serves,source,seen,note
 1S110BA12000,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 1S110BD18000,likely,private_road,Southwest 120th Place,OSM roads,2026-11-14,its centre line runs inside the lot
 1S110CC01400,likely,private_road,BEAVERTON TC,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S110DA05600,likely,neighbour_drive,1S110DA05200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S110DC00100,likely,neighbour_drive,1S110DC00303,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S110DC01601,likely,private_road,113TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S110DC03000,likely,private_road,113TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S111AA04800,likely,private_road,KATHERINE,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -1419,6 +1458,7 @@ tlid,status,kind,serves,source,seen,note
 1S112AA06900,likely,neighbour_drive,1S112AA06300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S112AC00200,likely,private_road,MAPLE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S112AC00300,likely,private_road,MAPLE,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S112AC02400,likely,neighbour_drive,1S112AC02500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S112AD00200,likely,neighbour_drive,1S112AD00703,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S112AD00204,likely,neighbour_drive,1S112AD00203,RLIS taxlots,2026-11-14,the only lot between it and a street
 1S112AD00400,likely,neighbour_drive,1S112AD00202,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1462,6 +1502,7 @@ tlid,status,kind,serves,source,seen,note
 1S113DD03301,likely,private_road,IVY,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S113DD03500,likely,private_road,VERMONT,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S113DD03503,likely,neighbour_drive,1S113DD03301,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S114AB04604,likely,neighbour_drive,1S114AB04606,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S114AB05700,likely,neighbour_drive,1S114AB05502,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S114AB05800,likely,neighbour_drive,1S114AB05503,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S114AB05901,likely,private_road,MEADOW,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -1475,6 +1516,7 @@ tlid,status,kind,serves,source,seen,note
 1S114BA09100,likely,neighbour_drive,1S114BA09000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S114BD02700,likely,neighbour_drive,1S114BD02801,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S114BD02900,likely,neighbour_drive,1S114BD02801,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S114BD03900,likely,neighbour_drive,1S114BD03500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S114BD04900,likely,neighbour_drive,1S114BD04700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S114DB04400,likely,neighbour_drive,1S114DB04300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S114DD00107,likely,neighbour_drive,1S114DD00108,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1522,6 +1564,7 @@ tlid,status,kind,serves,source,seen,note
 1S118DB07800,likely,private_road,GOLDEN GATE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S118DB07900,likely,private_road,GOLDEN GATE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S118DD02501,likely,private_road,Southwest 167th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
+1S119AA01606,likely,neighbour_drive,1S119AA02300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S119AC14700,likely,neighbour_drive,1S119AC14702,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S119DC17200,likely,private_road,175TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1200006700,likely,neighbour_drive,1S120BC09700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1530,6 +1573,8 @@ tlid,status,kind,serves,source,seen,note
 1S120CA14900,likely,neighbour_drive,1S120CA14200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S121AA02000,likely,neighbour_drive,1S121AA02003,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S121AA02120,likely,neighbour_drive,1S121AA02121,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S121AB19100,likely,neighbour_drive,1S121AB19300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S121AB19400,likely,neighbour_drive,1S121AB19300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S121BA01100,likely,private_road,Southwest Menlo Drive,OSM roads,2026-11-14,its centre line runs inside the lot
 1S122AD01900,likely,neighbour_drive,1S122AA00900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S122BB01100,likely,neighbour_drive,1S122BB01300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1600,6 +1645,7 @@ tlid,status,kind,serves,source,seen,note
 1S126AD08300,likely,private_road,TERRETON,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S126AD09600,likely,private_road,RUSTLING LEAVES,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S126AD09700,likely,private_road,RUSTLING LEAVES,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S126BB00113,likely,neighbour_drive,1S126BB00114,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S126BC00900,likely,neighbour_drive,1S126BC01700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S126BC01500,likely,private_road,WASHINGTON SQUARE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S126CA00800,likely,private_road,WASHINGTON SQUARE TC,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -1690,7 +1736,9 @@ tlid,status,kind,serves,source,seen,note
 1S136BB06000,likely,private_road,Southwest Landau Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1S136BB06100,likely,private_road,Southwest Landau Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1S136BD01200,likely,neighbour_drive,1S136BD01203,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S136CC00200,likely,neighbour_drive,1S136CC00301,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S136DA02300,likely,private_road,Southwest Atlanta Street,OSM roads,2026-11-14,its centre line runs inside the lot
+1S136DB00800,likely,neighbour_drive,1S136DB00900,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S136DB02500,likely,neighbour_drive,1S136DC00502,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S136DB02502,likely,neighbour_drive,1S136DC00502,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S136DB02503,likely,neighbour_drive,1S136DC00502,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1826,7 +1874,9 @@ tlid,status,kind,serves,source,seen,note
 1S1E08AC  -02500,likely,neighbour_drive,1S1E08AC -02700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E08BB  -01500,likely,neighbour_drive,1S1E07AA -00200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E08BB  -01600,likely,neighbour_drive,1S1E07AA -00200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E08BC  -04200,likely,neighbour_drive,1S1E08BD -09100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E08BC  -04300,likely,private_road,Southwest Hillside Drive,OSM roads,2026-11-14,its centre line runs inside the lot
+1S1E08BC  -07700,likely,neighbour_drive,1S1E08BC -08000,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E08CA  -08600,likely,neighbour_drive,1S1E08CA -08500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E08DB  -03900,likely,neighbour_drive,1S1E08DB -04500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E08DB  -04100,likely,neighbour_drive,1S1E08DB -04500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1840,6 +1890,7 @@ tlid,status,kind,serves,source,seen,note
 1S1E09AA  -01200,likely,private_road,Southwest Commonwealth Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E09AB  -01100,likely,neighbour_drive,1S1E09AB -01300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E09AB  -06100,likely,private_road,Southwest Marquam Street,OSM roads,2026-11-14,its centre line runs inside the lot
+1S1E09AB  -06300,likely,neighbour_drive,1S1E09BA -03900,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E09AC  -02200,likely,private_road,Southwest 11th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E09AC  -03500,likely,private_road,RESEARCH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E09AC  -03700,likely,private_road,RESEARCH,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -1873,6 +1924,7 @@ tlid,status,kind,serves,source,seen,note
 1S1E10DC  -00900,likely,private_road,MOODY,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E13    -00100,likely,neighbour_drive,1S1E13DA -11400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E13AD  -08100,likely,private_road,Southeast Mitchell Street,OSM roads,2026-11-14,its centre line runs inside the lot
+1S1E13AD  -15500,likely,neighbour_drive,1S1E13AD -16300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E13DA  -10200,likely,neighbour_drive,1S1E13DA -11900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E13DA  -10400,likely,neighbour_drive,1S1E13DA -11900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E13DA  -11900,likely,private_road,KNIGHT,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -1894,19 +1946,26 @@ tlid,status,kind,serves,source,seen,note
 1S1E15BD  -00400,likely,private_road,BOUNDARY,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E15BD  -00403,likely,private_road,LANDING SQUARE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E15BD  -01200,likely,neighbour_drive,1S1E15BD -01100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E15BD  -01300,likely,neighbour_drive,1S1E15BD -01100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S1E15CB  -04200,likely,neighbour_drive,1S1E15CB -04300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S1E16AB  -02000,likely,neighbour_drive,1S1E16AB -01800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S1E16BA  -02500,likely,neighbour_drive,1S1E16BA -02900,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E16BA  -03600,likely,private_road,Southwest Council Crest Drive,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E16BB  -00500,likely,private_road,BERNARD,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E16BD  -03200,likely,neighbour_drive,1S1E16BD -04200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E16BD  -04300,likely,neighbour_drive,1S1E16BD -04400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E16CA  -07401,likely,neighbour_drive,1S1E16CA -07408,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E16CC  -06600,likely,private_road,Southwest 21st Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E16DA  -04500,likely,private_road,Southwest Menefee Lane,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E16DC  -04700,likely,neighbour_drive,1S1E16DC -05300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E16DC  -05300,likely,neighbour_drive,1S1E16DC -05100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E17AA  -03200,likely,neighbour_drive,1S1E17AA -03400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E17AA  -03300,likely,neighbour_drive,1S1E17AA -03400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E17AA  -08500,likely,neighbour_drive,1S1E17AA -07800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E17AD  -07200,likely,neighbour_drive,1S1E17AD -06700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E17BB  -06400,likely,private_road,Southwest 43rd Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E17BD  -02400,likely,private_road,Southwest Cullen Boulevard,OSM roads,2026-11-14,its centre line runs inside the lot
+1S1E17CA  -02300,likely,neighbour_drive,1S1E17CA -02000,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E17DA  -00700,likely,private_road,27TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E17DA  -00800,likely,private_road,27TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E17DB  -01700,likely,neighbour_drive,1S1E17DB -01600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1920,6 +1979,7 @@ tlid,status,kind,serves,source,seen,note
 1S1E18AB  -02600,likely,neighbour_drive,1S1E18AB -02900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E18AB  -02700,likely,neighbour_drive,1S1E18AB -02900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E18AB  -04900,likely,neighbour_drive,1S1E18AB -05000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E18BA  -01600,likely,neighbour_drive,1S1E18BA -01500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E18BA  -02600,likely,neighbour_drive,1S1E18BA -01600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E18BA  -02700,likely,neighbour_drive,1S1E18BA -01600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E18BA  -02800,likely,neighbour_drive,1S1E18BA -01600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -1929,6 +1989,7 @@ tlid,status,kind,serves,source,seen,note
 1S1E18BD  -03400,likely,neighbour_drive,1S1E18BD -03500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E18BD  -03600,likely,neighbour_drive,1S1E18BD -03800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E18BD  -06600,likely,neighbour_drive,1S1E18BD -06500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E18CA  -08700,likely,neighbour_drive,1S1E18CA -08600,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E18DA  -07900,likely,private_road,48TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E18DA  -08300,likely,private_road,48TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E18DA  -08400,likely,private_road,Southwest 48th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -1954,6 +2015,7 @@ tlid,status,kind,serves,source,seen,note
 1S1E20BD  -07306,likely,neighbour_drive,1S1E20BD -07305,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E20BD  -07307,likely,neighbour_drive,1S1E20BD -07306,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E20BD  -07308,likely,neighbour_drive,1S1E20BD -07306,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E20BD  -90000,likely,neighbour_drive,1S1E20BD -09000,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E20CB  -03500,likely,neighbour_drive,1S1E20CB -03800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E20CC  -07400,likely,private_road,FREEMAN,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E20DA  -06600,likely,neighbour_drive,1S1E20DA -06500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2003,6 +2065,7 @@ tlid,status,kind,serves,source,seen,note
 1S1E28BD  -00706,likely,private_road,Southwest 13th Drive,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E28BD  -00707,likely,private_road,Southwest 13th Drive,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E28BD  -00708,likely,private_road,Southwest 13th Drive,OSM roads,2026-11-14,its centre line runs inside the lot
+1S1E28BD  -04300,likely,neighbour_drive,1S1E28BD -04400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E28CB  -09302,likely,neighbour_drive,1S1E28CB -07000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E28CC  -03700,likely,neighbour_drive,1S1E28CC -03600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E28CD  -05900,likely,neighbour_drive,1S1E28CD -06100,RLIS taxlots,2026-11-14,the only lot between it and a street
@@ -2022,6 +2085,7 @@ tlid,status,kind,serves,source,seen,note
 1S1E29AD  -02100,likely,neighbour_drive,1S1E29AD -02200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E29AD  -13400,likely,neighbour_drive,1S1E29AD -06200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E29BA  -00300,likely,neighbour_drive,1S1E29AB -01400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E29BA  -08401,likely,neighbour_drive,1S1E29BA -08402,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E29BC  -07100,likely,neighbour_drive,1S1E29BC -07000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E29BC  -07101,likely,neighbour_drive,1S1E29BC -07000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E29BC  -07102,likely,neighbour_drive,1S1E29BC -07000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2042,13 +2106,17 @@ tlid,status,kind,serves,source,seen,note
 1S1E29DC  -03500,likely,neighbour_drive,1S1E29DC -03300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E29DC  -03600,likely,neighbour_drive,1S1E29DC -03300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E30CA  -07800,likely,private_road,Southwest 57th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
+1S1E30DA  -00600,likely,neighbour_drive,1S1E30DA -00500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E30DA  -01601,likely,neighbour_drive,1S1E30DA -01500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E30DC  -00800,likely,private_road,Southwest 52nd Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E30DC  -00900,likely,private_road,Southwest 52nd Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
+1S1E30DC  -02201,likely,neighbour_drive,1S1E30DC -02300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E31AA  -06401,likely,neighbour_drive,1S1E31AA -06404,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E31AA  -11000,likely,private_road,Southwest Arnold Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E31AB  -00200,likely,private_road,DICKINSON,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E31AB  -01600,likely,private_road,Southwest Arnold Street,OSM roads,2026-11-14,its centre line runs inside the lot
+1S1E31AB  -06300,likely,neighbour_drive,1S1E31AB -06200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S1E31AB  -06400,likely,neighbour_drive,1S1E31AB -06200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E31AC  -02500,likely,private_road,G,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E31BB  -16100,likely,private_road,62ND,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S1E31BC  -00300,likely,private_road,62ND,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -2069,6 +2137,7 @@ tlid,status,kind,serves,source,seen,note
 1S1E32DB  -13300,likely,private_road,Walking Woods Drive,OSM roads,2026-11-14,its centre line runs inside the lot
 1S1E33AA  -02300,likely,neighbour_drive,1S1E33AA -01700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E33AD  -00300,likely,neighbour_drive,1S1E33AD -00400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S1E33BA  -01200,likely,neighbour_drive,1S1E28CD -08100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S1E33BA  -02000,likely,neighbour_drive,1S1E33BA -01800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E33CB  -02700,likely,neighbour_drive,1S1E33CB -03700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S1E33CB  -03100,likely,neighbour_drive,1S1E33CB -03700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2154,6 +2223,7 @@ tlid,status,kind,serves,source,seen,note
 1S201DD03800,likely,neighbour_drive,1S201DD03600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S202AC01400,likely,private_road,Southwest Eaton Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1S202BC00800,likely,private_road,OAK GLEN,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S202CC00700,likely,neighbour_drive,1S202CC00900,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S202CC19400,likely,private_road,72ND,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S203AA01900,likely,private_road,Southeast Patricia Lane,OSM roads,2026-11-14,its centre line runs inside the lot
 1S203AD21800,likely,private_road,66TH,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -2167,11 +2237,13 @@ tlid,status,kind,serves,source,seen,note
 1S203BB00800,likely,private_road,54TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S203BB00900,likely,private_road,Southeast 54th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S203BB01000,likely,private_road,Southeast 54th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
+1S203BC10100,likely,neighbour_drive,1S203BC10400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S203BD10200,likely,neighbour_drive,1S203BD00900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S204AA06200,likely,private_road,Southeast 49th Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1S204AB20200,likely,private_road,Southeast Maya Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1S204CD00100,likely,neighbour_drive,1S204CD00300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S204DA03400,likely,private_road,MARLA,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S204DB03300,likely,neighbour_drive,1S204DB03200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S204DB04900,likely,private_road,Southeast Pine Way,OSM roads,2026-11-14,its centre line runs inside the lot
 1S204DB05000,likely,private_road,PINE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S204DB05100,likely,private_road,Southeast Pine Way,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -2191,6 +2263,7 @@ tlid,status,kind,serves,source,seen,note
 1S206AC05000,likely,private_road,ALDER,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S206AC06200,likely,private_road,Southeast Shega Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1S206AD08001,likely,neighbour_drive,1S206AD08002,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S206BD02501,likely,neighbour_drive,1S206BD02500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S206BD03300,likely,private_road,Southeast Heathcliff Lane,OSM roads,2026-11-14,its centre line runs inside the lot
 1S206DA02202,likely,neighbour_drive,1S206DA02201,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S206DA03803,likely,private_road,Southeast 11th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -2209,6 +2282,7 @@ tlid,status,kind,serves,source,seen,note
 1S209AD02100,likely,neighbour_drive,1S209AD03001,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S209AD04700,likely,private_road,Southeast Brookwood Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S209BB01600,likely,private_road,Southeast 32nd Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
+1S209BB02000,likely,neighbour_drive,1S209BB00100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S210AA16600,likely,private_road,Southeast Decade Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1S210AA16700,likely,private_road,DECADE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S210AD17900,likely,neighbour_drive,1S210AD17800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2226,11 +2300,13 @@ tlid,status,kind,serves,source,seen,note
 1S212AD02800,likely,private_road,MAPLEOAK,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S212AD06900,likely,private_road,Southwest Sammy Drive,OSM roads,2026-11-14,its centre line runs inside the lot
 1S212AD13800,likely,private_road,STUBBLEFIELD,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S212BA17900,likely,neighbour_drive,1S212BA17800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S212BC20100,likely,private_road,Southwest Farrin Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1S212DA00801,likely,neighbour_drive,1S212DA00800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S212DA02800,likely,private_road,MAPLEOAK,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S212DA04301,likely,private_road,DOYLE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S212DB00100,likely,private_road,DOYLE,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S212DC00700,likely,neighbour_drive,1S212DC09200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S213CC17100,likely,private_road,Southwest Deepwell Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1S213DD08500,likely,private_road,TARA MEADOWS,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S213DD08600,likely,private_road,TARA MEADOWS,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -2255,6 +2331,9 @@ tlid,status,kind,serves,source,seen,note
 1S224CA01600,likely,neighbour_drive,1S224CA05000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S224CA01602,likely,neighbour_drive,1S224CA05000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S224CA12400,likely,private_road,Southwest Keena Court,OSM roads,2026-11-14,its centre line runs inside the lot
+1S224CD00600,likely,neighbour_drive,1S224CD00800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S224CD00700,likely,neighbour_drive,1S224CD00800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S224CD01500,likely,neighbour_drive,1S224CD01400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S224CD02000,likely,neighbour_drive,1S224CD02100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S224CD05500,likely,private_road,Southwest Boulder Lane,OSM roads,2026-11-14,its centre line runs inside the lot
 1S224CD05600,likely,private_road,BOULDER,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -2271,6 +2350,7 @@ tlid,status,kind,serves,source,seen,note
 1S224DA07700,likely,neighbour_drive,1S224DA07600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S224DA07800,likely,neighbour_drive,1S224DA08100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S224DA07900,likely,neighbour_drive,1S224DA08100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S224DA08400,likely,neighbour_drive,1S224DA08700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S224DD00200,likely,private_road,RIGERT,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S224DD13400,likely,private_road,Southwest Mandy Court,OSM roads,2026-11-14,its centre line runs inside the lot
 1S225AA06000,likely,private_road,RIGERT,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -2282,12 +2362,19 @@ tlid,status,kind,serves,source,seen,note
 1S2E01BC  -04700,likely,private_road,Southeast 144th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S2E01CA  -06200,likely,neighbour_drive,1S2E01CA -06100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E01CC  -11200,likely,neighbour_drive,1S2E01CC -11300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E02AA  -05600,likely,neighbour_drive,1S2E02AA -05500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E02AA  -08202,likely,neighbour_drive,1S2E02AA -08500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E02AA  -09000,likely,neighbour_drive,1S2E02AA -09300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E02AA  -12700,likely,neighbour_drive,1S2E02AA -12600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E02BB  -00900,likely,neighbour_drive,1S2E02BB -00800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E02BB  -01000,likely,neighbour_drive,1S2E02BB -00800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E02BC  -70000,likely,neighbour_drive,1S2E02BC -70022,RLIS taxlots,2026-11-14,the only lot between it and a street
 1S2E02BC  -80000,likely,neighbour_drive,1S2E02BC -80012,RLIS taxlots,2026-11-14,the only lot between it and a street
 1S2E02CA  -04400,likely,neighbour_drive,1S2E02CA -04300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E02CA  -09200,likely,neighbour_drive,1S2E02CA -09100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E02CA  -09300,likely,neighbour_drive,1S2E02CA -09100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E02CA  -10202,likely,neighbour_drive,1S2E02CA -10203,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E02CA  -10402,likely,neighbour_drive,1S2E02CA -10403,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E02CA  -11302,likely,private_road,STEPHENS,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E02CA  -11702,likely,private_road,STEPHENS,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E02CC  -10700,likely,neighbour_drive,1S2E02CC -11900,RLIS taxlots,2026-11-14,the only lot between it and a street
@@ -2295,6 +2382,7 @@ tlid,status,kind,serves,source,seen,note
 1S2E02DD  -10000,likely,neighbour_drive,1S2E02DD -09800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E03BB  -01901,likely,private_road,102ND,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E03CD  -01900,likely,neighbour_drive,1S2E03CD -01800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E03CD  -04200,likely,neighbour_drive,1S2E03CD -03900,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E03DA  -00203,likely,neighbour_drive,1S2E03DA -00208,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E03DA  -00204,likely,neighbour_drive,1S2E03DA -00208,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E03DA  -00205,likely,neighbour_drive,1S2E03DA -00208,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2330,11 +2418,13 @@ tlid,status,kind,serves,source,seen,note
 1S2E08BD  -03303,likely,neighbour_drive,1S2E08BD -03306,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E08BD  -03304,likely,neighbour_drive,1S2E08BD -03306,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E08BD  -03305,likely,neighbour_drive,1S2E08BD -03306,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E08DD  -90000,likely,neighbour_drive,1S2E08DD -11100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E09AA  -00900,likely,neighbour_drive,1S2E09AA -01105,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E09AA  -06800,likely,neighbour_drive,1S2E09AA -07100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E09AA  -06900,likely,neighbour_drive,1S2E09AA -07100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E09AA  -07000,likely,neighbour_drive,1S2E09AA -07100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E09AA  -07100,likely,neighbour_drive,1S2E09AA -07200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E09BB  -08802,likely,neighbour_drive,1S2E09BB -08702,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E09BC  -13000,likely,private_road,Southeast Franklin Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1S2E09CA  -00102,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 1S2E09CC  -00101,likely,private_road,84TH,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -2361,9 +2451,14 @@ tlid,status,kind,serves,source,seen,note
 1S2E11BD  -03100,likely,private_road,131ST,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E11CB  -00100,likely,neighbour_drive,1S2E11CB -01900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E11CB  -01500,likely,private_road,Southeast 125th Place,OSM roads,2026-11-14,its centre line runs inside the lot
+1S2E11CB  -90000,likely,neighbour_drive,1S2E11CB -02803,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E11CC  -70000,likely,neighbour_drive,1S2E11CC -00200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E11CD  -04300,likely,neighbour_drive,1S2E11CD -05600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E11DA  -01900,likely,neighbour_drive,1S2E11DA -01800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E11DA  -02702,likely,neighbour_drive,1S2E11DA -02701,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E11DA  -02703,likely,neighbour_drive,1S2E11DA -02701,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E11DA  -07000,likely,neighbour_drive,1S2E11DA -06800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E11DA  -11600,likely,neighbour_drive,1S2E11DA -11700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E11DC  -05700,likely,private_road,Southeast Gladstone Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1S2E12CB  -00600,likely,neighbour_drive,1S2E12CB -00700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E12CB  -07902,likely,neighbour_drive,1S2E12CB -07800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2384,7 +2479,10 @@ tlid,status,kind,serves,source,seen,note
 1S2E14DD  -07000,likely,private_road,141ST,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E14DD  -07100,likely,private_road,Southeast 141st Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S2E15AA  -05701,likely,neighbour_drive,1S2E15AA -05708,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E15AB  -11100,likely,neighbour_drive,1S2E15AB -11200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E15AC  -01000,likely,neighbour_drive,1S2E15AC -00900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E15AC  -10500,likely,neighbour_drive,1S2E15AC -10300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E15AC  -10600,likely,neighbour_drive,1S2E15AC -10300,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E15BB  -07900,likely,neighbour_drive,1S2E15BB -08400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E15BB  -08000,likely,neighbour_drive,1S2E15BB -08400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E15BB  -08200,likely,private_road,LIEBE,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -2394,6 +2492,8 @@ tlid,status,kind,serves,source,seen,note
 1S2E15BB  -09400,likely,private_road,Southeast Liebe Street,OSM roads,2026-11-14,its centre line runs inside the lot
 1S2E15BB  -09500,likely,private_road,LIEBE,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E15BB  -11500,likely,neighbour_drive,1S2E15BB -10300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E15BD  -00200,likely,neighbour_drive,1S2E15BD -00100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E15BD  -03300,likely,neighbour_drive,1S2E15BD -03600,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E15CA  -00303,likely,neighbour_drive,1S2E15CA -00501,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E15DA  -00100,likely,private_road,Southeast 120th Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 1S2E15DD  -02200,likely,neighbour_drive,1S2E15DD -02301,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2415,10 +2515,14 @@ tlid,status,kind,serves,source,seen,note
 1S2E19BB  -14402,likely,neighbour_drive,1S2E19BA -08400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E19CB  -01900,likely,neighbour_drive,1S2E19CB -02007,RLIS taxlots,2026-11-14,the only lot between it and a street
 1S2E19CB  -02100,likely,neighbour_drive,1S2E19CB -02003,RLIS taxlots,2026-11-14,the only lot between it and a street
+1S2E19CC  -08900,likely,neighbour_drive,1S2E19CC -08400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E19DD  -00202,likely,neighbour_drive,1S2E19DA -08100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E20AB  -09500,likely,private_road,74TH,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E20AB  -09600,likely,neighbour_drive,1S2E20AB -09500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E20AB  -09700,likely,neighbour_drive,1S2E20AB -09600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E20BB  -10906,likely,neighbour_drive,1S2E20BB -10905,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E20BB  -10907,likely,neighbour_drive,1S2E20BB -10906,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+1S2E20BB  -10908,likely,neighbour_drive,1S2E20BB -10907,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E20CA  -00400,likely,neighbour_drive,1S2E20CA -02100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E20CA  -00500,likely,neighbour_drive,1S2E20CA -00600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E20CA  -02000,likely,neighbour_drive,1S2E20CA -01700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2432,6 +2536,7 @@ tlid,status,kind,serves,source,seen,note
 1S2E20DB  -03800,likely,neighbour_drive,1S2E20DB -03700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E20DB  -05100,likely,neighbour_drive,1S2E20DB -05200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S2E21CD  -02100,likely,neighbour_drive,1S2E21CD -02300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+1S2E21CD  -02600,likely,neighbour_drive,1S2E21CD -02500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S2E21DA  -04300,likely,private_road,REX,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E21DC  -03900,likely,private_road,HARNEY,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S2E22AC  -08600,likely,neighbour_drive,1S2E22AC -12200,RLIS taxlots,2026-11-14,the only lot between it and a street
@@ -2526,6 +2631,7 @@ tlid,status,kind,serves,source,seen,note
 1S3E06DC  -04602,likely,neighbour_drive,1S3E06DC -04603,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S3E07AA  -02700,likely,private_road,BROOKLYN,RLIS streets,2026-11-14,its centre line runs inside the lot
 1S3E07AA  -02900,likely,private_road,BROOKLYN,RLIS streets,2026-11-14,its centre line runs inside the lot
+1S3E07BA  -02000,likely,neighbour_drive,1S3E07BA -02202,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 1S3E07DA  -04200,likely,neighbour_drive,1S3E07DA -04100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S3E07DC  -01300,likely,neighbour_drive,1S3E07DC -01200,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 1S3E07DD  -00900,likely,private_road,Village Retirement Center,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -2728,6 +2834,7 @@ tlid,status,kind,serves,source,seen,note
 21E01CC12300,likely,neighbour_drive,21E01CC02400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E01CC14400,likely,neighbour_drive,21E01CC14700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E01CD01007,likely,neighbour_drive,21E01CD01005,RLIS taxlots,2026-11-14,the only lot between it and a street
+21E01DA00400,likely,neighbour_drive,21E01DA00500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E01DA04401,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 21E01DA05003,likely,neighbour_drive,21E01DA05005,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E01DB02301,likely,neighbour_drive,21E01DB02300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2778,6 +2885,9 @@ tlid,status,kind,serves,source,seen,note
 21E02BA03300,likely,private_road,Elk Rock Road,OSM roads,2026-11-14,its centre line runs inside the lot
 21E02BA03800,likely,private_road,Elk Rock Road,OSM roads,2026-11-14,its centre line runs inside the lot
 21E02BB02900,likely,neighbour_drive,21E02BB03000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+21E02BC00300,likely,neighbour_drive,21E02BC00400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E02BC00302,likely,neighbour_drive,21E02BC00400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E02CA00500,likely,neighbour_drive,21E02CA00400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E02CA00900,likely,private_road,Southeast Renton Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 21E02CA01100,likely,private_road,Southeast Renton Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 21E02CA01200,likely,private_road,Southeast Renton Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -2787,6 +2897,7 @@ tlid,status,kind,serves,source,seen,note
 21E02CD00100,likely,private_road,Southeast Fairoaks Way,OSM roads,2026-11-14,its centre line runs inside the lot
 21E02CD02800,likely,private_road,FAIROAKS,RLIS streets,2026-11-14,its centre line runs inside the lot
 21E02CD03100,likely,private_road,FAIROAKS,RLIS streets,2026-11-14,its centre line runs inside the lot
+21E02CD03200,likely,neighbour_drive,21E02CD03100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E02CD04103,likely,private_road,Southeast Rimrock Lane,OSM roads,2026-11-14,its centre line runs inside the lot
 21E02CD04104,likely,private_road,Southeast Rimrock Lane,OSM roads,2026-11-14,its centre line runs inside the lot
 21E02CD04105,likely,private_road,Southeast Rimrock Lane,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -2835,6 +2946,7 @@ tlid,status,kind,serves,source,seen,note
 21E04BC02100,likely,private_road,Southwest Johnson Terrace,OSM roads,2026-11-14,its centre line runs inside the lot
 21E07BA01502,likely,neighbour_drive,21E07BA01500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E07BA02000,likely,neighbour_drive,21E07BA02001,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+21E07BC05404,likely,neighbour_drive,21E07BC05402,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E07BD00708,likely,neighbour_drive,21E07BD00707,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E07CA02500,likely,neighbour_drive,21E07CA02600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E07CA05800U1,likely,private_road,Southwest Rockwood Court,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -2974,7 +3086,13 @@ tlid,status,kind,serves,source,seen,note
 21E13BA02200,likely,neighbour_drive,21E13BA02202,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E13BA02201,likely,neighbour_drive,21E13BA02202,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E13BA02202,likely,private_road,RUTH,RLIS streets,2026-11-14,its centre line runs inside the lot
+21E13BC01600,likely,neighbour_drive,21E13BC01700,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E13BC03000,likely,private_road,Southeast Cooke Road,OSM roads,2026-11-14,its centre line runs inside the lot
+21E13BD03300,likely,neighbour_drive,21E13BD03400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E13BD03500,likely,neighbour_drive,21E13BD03400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E13BD03600,likely,neighbour_drive,21E13BD03400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E13CB04000,likely,neighbour_drive,21E13CB04100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E13CB04200,likely,neighbour_drive,21E13CB04100,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E13CD02101,likely,neighbour_drive,21E13CD02201,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E13CD02200,likely,neighbour_drive,21E13CD02201,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E13DD00800,likely,neighbour_drive,21E13DD00802,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -2982,6 +3100,7 @@ tlid,status,kind,serves,source,seen,note
 21E14AD00405,likely,private_road,OLD RIVER,RLIS streets,2026-11-14,its centre line runs inside the lot
 21E14AD00500,likely,private_road,OLD RIVER,RLIS streets,2026-11-14,its centre line runs inside the lot
 21E14AD00600,likely,private_road,OLD RIVER,RLIS streets,2026-11-14,its centre line runs inside the lot
+21E14AD00700,likely,neighbour_drive,21E14AD00701,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E14BC00900,likely,neighbour_drive,21E14CB00600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E14CA01000,likely,neighbour_drive,21E14CA01001,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E14CB00600,likely,private_road,SKYLAND,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -2991,6 +3110,8 @@ tlid,status,kind,serves,source,seen,note
 21E14CC03407,likely,neighbour_drive,21E14CC03405,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E14DA00200,likely,neighbour_drive,21E14DA00202,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E14DA00201,likely,private_road,Arbor Court,OSM roads,2026-11-14,its centre line runs inside the lot
+21E14DA03700,likely,neighbour_drive,21E14DA03800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E14DB02100,likely,neighbour_drive,21E14DB01900,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E14DD00401,likely,neighbour_drive,21E14DD00402,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E14DD00402,likely,neighbour_drive,21E14DD00404,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E14DD00403,likely,neighbour_drive,21E14DD00404,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -3078,6 +3199,7 @@ tlid,status,kind,serves,source,seen,note
 21E24CD08901,likely,private_road,MAGONE,RLIS streets,2026-11-14,its centre line runs inside the lot
 21E24DC07701,likely,neighbour_drive,21E24DC07601,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E24DD00210,likely,private_road,Windham Oaks Court,OSM roads,2026-11-14,its centre line runs inside the lot
+21E24DD00421,likely,neighbour_drive,21E24DD00313,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E25AA02600,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 21E25AA02800,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
 21E25AA02900,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -3103,6 +3225,7 @@ tlid,status,kind,serves,source,seen,note
 21E25CB03309,likely,private_road,,RLIS streets,2026-11-14,its centre line runs inside the lot
 21E25CC00516,likely,neighbour_drive,21E25CC00518,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E25CC00518,likely,neighbour_drive,21E25CC00517,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+21E25CC00528,likely,neighbour_drive,21E25CC00529,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E25CD03701,likely,neighbour_drive,21E25CD03702,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E25CD03703,likely,neighbour_drive,21E25CD03702,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E25CD03903,likely,neighbour_drive,21E25CD03904,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -3112,6 +3235,8 @@ tlid,status,kind,serves,source,seen,note
 21E25CD09100,likely,neighbour_drive,21E25CD09000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E25CD09400,likely,neighbour_drive,21E25CD09100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E25CD09500,likely,neighbour_drive,21E25CD09100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+21E26AA04203,likely,neighbour_drive,21E26AA04204,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E26AA04204,likely,neighbour_drive,21E26AA04205,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E26AA12500,likely,private_road,Ashwood Court,OSM roads,2026-11-14,its centre line runs inside the lot
 21E26AA12600,likely,private_road,ASHWOOD,RLIS streets,2026-11-14,its centre line runs inside the lot
 21E26AA13100,likely,private_road,EAGLE CREST,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -3173,11 +3298,15 @@ tlid,status,kind,serves,source,seen,note
 21E35DA04433,likely,neighbour_drive,21E35DA04410,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E35DD01500,likely,neighbour_drive,21E35DD01600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E36AA05000,likely,private_road,Long Street,OSM roads,2026-11-14,its centre line runs inside the lot
+21E36AA09100,likely,neighbour_drive,21E36AA09000,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E36AB00100,likely,private_road,,RLIS streets,2026-11-14,its centre line runs inside the lot
 21E36AB09300,likely,neighbour_drive,21E36AB09400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E36AB09301,likely,neighbour_drive,21E36AB09300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E36AB09302,likely,neighbour_drive,21E36AB09300,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E36BB04100,likely,neighbour_drive,21E36BB01100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+21E36BB04404,likely,neighbour_drive,21E36BB04406,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E36BB04406,likely,neighbour_drive,21E36BB04405,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+21E36BB04407,likely,neighbour_drive,21E36BB04406,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 21E36BB04410,likely,neighbour_drive,21E36BB04411,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E36BC08400,likely,neighbour_drive,21E36BC08012,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 21E36BC08500,likely,neighbour_drive,21E36BC08012,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -3288,6 +3417,8 @@ tlid,status,kind,serves,source,seen,note
 22E04B 05300,likely,neighbour_drive,22E04B 04000,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 22E04B 05900,likely,private_road,Southeast 93rd Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 22E04BB04503,likely,neighbour_drive,22E04BB04504,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+22E04CC00100,likely,neighbour_drive,22E04CC00202,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+22E04CC00201,likely,neighbour_drive,22E04CC00202,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 22E05  00100,likely,private_road,AQUATIC CENTER,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E05A 00200,likely,private_road,AQUATIC CENTER,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E05CA01100,likely,private_road,Southeast Johnson Road,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -3710,6 +3841,7 @@ tlid,status,kind,serves,source,seen,note
 22E18CB01000,likely,neighbour_drive,22E18CB06100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 22E18CC00708,likely,neighbour_drive,22E18CC00703,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 22E18CD03402,likely,private_road,Southeast Hull Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
+22E18CD03500,likely,neighbour_drive,22E18CD03501,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 22E18CD03702,likely,private_road,ELSTON,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E18CD03703,likely,private_road,Southeast Elston Court,OSM roads,2026-11-14,its centre line runs inside the lot
 22E18DA00400,likely,neighbour_drive,22E18DA00401,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -3760,6 +3892,7 @@ tlid,status,kind,serves,source,seen,note
 22E19BC00901,likely,private_road,WATER EDGE,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E19BC00902,likely,private_road,WATER EDGE,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E19BC01003,likely,private_road,RIVER DRIVE,RLIS streets,2026-11-14,its centre line runs inside the lot
+22E19BC01601,likely,neighbour_drive,22E19BC01500,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 22E19BC01602,likely,neighbour_drive,22E19BC01800,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 22E19BC02304,likely,neighbour_drive,22E19BC02302,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 22E19BC03100,likely,neighbour_drive,22E19BC03001,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -3835,7 +3968,10 @@ tlid,status,kind,serves,source,seen,note
 22E21C 02500,likely,private_road,Harley Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 22E21C 02501,likely,private_road,Harley Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
 22E21C 02700,likely,private_road,TAYLOR,RLIS streets,2026-11-14,its centre line runs inside the lot
+22E21C 06300,likely,neighbour_drive,22E21C 01800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+22E21C 06302,likely,neighbour_drive,22E21C 01800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 22E21C 06500,likely,private_road,Railroad Avenue,OSM roads,2026-11-14,its centre line runs inside the lot
+22E21CB01700,likely,neighbour_drive,22E21C 01800,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 22E21CC00200,likely,private_road,Thurman Street,OSM roads,2026-11-14,its centre line runs inside the lot
 22E21CC00800,likely,neighbour_drive,22E21CC00700,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 22E21CD03200,likely,private_road,Ames Street,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -3849,6 +3985,7 @@ tlid,status,kind,serves,source,seen,note
 22E28D 00303,likely,private_road,LIVESAY,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E28D 00400,likely,private_road,LIVESAY,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E28D 00502,likely,private_road,LIVESAY,RLIS streets,2026-11-14,its centre line runs inside the lot
+22E29  01403,likely,neighbour_drive,22E29CA00601,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 22E29  01504,likely,private_road,AGNES,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E29  01510,likely,private_road,AGNES,RLIS streets,2026-11-14,its centre line runs inside the lot
 22E29  01700,likely,private_road,MAIN,RLIS streets,2026-11-14,its centre line runs inside the lot
@@ -4057,12 +4194,15 @@ tlid,status,kind,serves,source,seen,note
 2S104DA01700,likely,private_road,CAFIELD,RLIS streets,2026-11-14,its centre line runs inside the lot
 2S105AA03500,likely,neighbour_drive,2S105AA03400,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 2S105BC07200,likely,private_road,BLUE GOOSE,RLIS streets,2026-11-14,its centre line runs inside the lot
+2S105CD15700,likely,neighbour_drive,2S105CD15600,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 2S105DD02101,likely,private_road,SUNRISE,RLIS streets,2026-11-14,its centre line runs inside the lot
+2S105DD02300,likely,neighbour_drive,2S105DD02400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 2S106B002800,likely,private_road,Southwest Higgins Street,OSM roads,2026-11-14,its centre line runs inside the lot
 2S106B002900,likely,private_road,Southwest Higgins Street,OSM roads,2026-11-14,its centre line runs inside the lot
 2S107AD13900,likely,neighbour_drive,2S107AD14100,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 2S108AA00801,likely,private_road,Southwest Kildeer Court,OSM roads,2026-11-14,its centre line runs inside the lot
 2S108AA01000,likely,private_road,KILDEER,RLIS streets,2026-11-14,its centre line runs inside the lot
+2S108AA03900,likely,neighbour_drive,2S105DD02400,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 2S108AC05900,likely,private_road,NEMARNIK,RLIS streets,2026-11-14,its centre line runs inside the lot
 2S108AC06000,likely,neighbour_drive,2S108AC05900,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 2S108BD01000,likely,private_road,Southwest Bull Mountain Road,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -4091,6 +4231,8 @@ tlid,status,kind,serves,source,seen,note
 2S109AB00500,likely,private_road,ALPINE CREST,RLIS streets,2026-11-14,its centre line runs inside the lot
 2S109AB00600,likely,private_road,ALPINE CREST,RLIS streets,2026-11-14,its centre line runs inside the lot
 2S109AD00500,likely,private_road,125TH,RLIS streets,2026-11-14,its centre line runs inside the lot
+2S109BC05700,likely,neighbour_drive,2S109CB03200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
+2S109BC05800,likely,neighbour_drive,2S109CB03200,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 2S109CD02800,likely,private_road,CHINN,RLIS streets,2026-11-14,its centre line runs inside the lot
 2S109DA13000,likely,private_road,Southwest Birch Hill Lane,OSM roads,2026-11-14,its centre line runs inside the lot
 2S109DC01600,likely,neighbour_drive,2S109DC01500,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
@@ -4185,6 +4327,7 @@ tlid,status,kind,serves,source,seen,note
 2S116BA00100,likely,private_road,CHINN,RLIS streets,2026-11-14,its centre line runs inside the lot
 2S116D000200,likely,private_road,ELDORADO,RLIS streets,2026-11-14,its centre line runs inside the lot
 2S123AB00100,likely,private_road,TANOAK,RLIS streets,2026-11-14,its centre line runs inside the lot
+2S124A003100,likely,neighbour_drive,2S124A002508,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 2S124CD00100,likely,private_road,Southwest Warm Springs Street,OSM roads,2026-11-14,its centre line runs inside the lot
 2S124DC90000,likely,neighbour_drive,2S124DC90159,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 2S124DD01700,likely,private_road,,OSM roads,2026-11-14,its centre line runs inside the lot
@@ -4241,6 +4384,7 @@ tlid,status,kind,serves,source,seen,note
 31E01DB00513,likely,neighbour_drive,31E01DB00511,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 31E02  00500,likely,private_road,VOLPP,RLIS streets,2026-11-14,its centre line runs inside the lot
 31E02AB04200,likely,neighbour_drive,31E02AB04201,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
+31E02AB06901,likely,neighbour_drive,31E02AB06900,RLIS streets + OSM service ways,2026-10-01,a mapped way crosses the lot to it
 31E02AB08100,likely,neighbour_drive,31E02AB08201,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 31E02AB08200,likely,neighbour_drive,31E02AB08201,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it
 31E02AB08500,likely,neighbour_drive,31E02AB08600,RLIS streets + OSM service ways,2026-11-14,a mapped way crosses the lot to it

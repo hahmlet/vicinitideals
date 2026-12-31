@@ -53,9 +53,30 @@ for each lot it cannot colour, why:
   or the building is mainly homes; a **car park** an office, church or homes next
   door use, and an office or church on the lot, are notes (``CAR_PARK_IN_USE``,
   ``BUILDING_IN_USE``);
+* a GREEN the county codes as a **car trade**, or the state lists for **underground
+  tanks**, is held (``GROUND_CLEANUP``, :mod:`flats.ingest.car_trade`, FOLLOWUPS 621)
+  until a person has looked at it;
 * a lot whose only way in is a **mapped alley no car can get through** is RED
   (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``); one whose alley is only
   grass, or could not be seen, carries a note (``ALLEY_SURFACE``);
+* a **Portland lot whose only street nobody's crews keep up**, by the city's own
+  map, is held YELLOW (:mod:`flats.ingest.maintained_street`, FOLLOWUPS 608,
+  ``STREET_NOT_MAINTAINED``), and so is one whose street that map does not answer
+  for (``STREET_UPKEEP_UNREAD``);
+* a GREEN lot that works **only as four townhouses, each on its own new lot**, in a
+  Portland business zone is asked the street line each new lot must have, off its drawn
+  plan (:mod:`flats.ingest.unit_lots`, FOLLOWUPS 615): held YELLOW where one of the four
+  has none (``NEW_LOT_NO_STREET_LINE``) or nothing measured it;
+* a lot whose only street, or whose drive as drawn, is a **private road on a public
+  body's, a school's or a utility's own land** (a park's entrance road) is held YELLOW
+  (:mod:`flats.ingest.public_road`, FOLLOWUPS 619, ``ROAD_ON_PUBLIC_LAND``): the right
+  to use it is not assumed there;
+* a GREEN lot with a street of its own whose drive as drawn opens onto **another plat's
+  private road** is held YELLOW (:mod:`flats.ingest.plat_road`, FOLLOWUPS 619,
+  ``ROAD_OF_ANOTHER_PLAT``);
+* a GREEN lot with a **building over the line** to a lot of the same owner is held YELLOW
+  until a person has looked (:mod:`flats.ingest.building_across`, FOLLOWUPS 632,
+  ``BUILDING_ACROSS_UNREAD``); one home on two lots is a note;
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -613,6 +634,7 @@ def assign(
     cemeteries: Path | None = None,
     retail_land: Path | None = None,
     shop_marks_dir: Path | None = None,
+    car_trade: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -634,7 +656,7 @@ def assign(
     ``cemeteries`` is :mod:`flats.ingest.cemetery`'s layer; the committed one
     ``flats/config/cemetery.yaml`` names is read when none is given.
     ``retail_land`` is :mod:`flats.ingest.retail_land`'s layer, on the same terms, and
-    ``shop_marks_dir`` its marks'.
+    ``shop_marks_dir`` its marks'. ``car_trade`` is :mod:`flats.ingest.car_trade`'s, too.
     """
     import pandas as pd
 
@@ -650,6 +672,13 @@ def assign(
     measured = {str(t).rstrip() for t in frame["TLID"]}
     say(f"bridge: {len(frame):,} rows, {len(measured):,} lots, designs {designs}")
 
+    # First: every later step reads these lots as the YELLOWs they are.
+    from flats.ingest import frontage_neighbours
+    from flats.ingest.holds import unsettled
+
+    frame, frontage_open = unsettled(frame, frontage_neighbours.records(), frontage_neighbours.FACT)
+    say(f"Portland's 90 ft of street: {len(frontage_open):,} lots RED on it put back to YELLOW, its exceptions are being checked")
+
     from flats.geom.roll import built_lots
     from flats.geom.roll import load_rules as roll_rules
     from flats.geom.roll import read as roll_read
@@ -660,6 +689,8 @@ def assign(
     columns = ["county", "tlid", "juris_city", "jurisdiction", "zone", "zone_raw", "area_sqft", "gate", "rules_layer", "inside_ugb"]
     columns += [c for c in ROLL_COLUMNS if c not in columns]
     columns.append("STATECLASS")  # retail_land: a house, or an apartment building with a shop in it
+    # car_trade: the state's tank list goes by address.
+    columns += [c for c in ("site_address", "site_city", "site_zip") if c not in columns]
     import pyarrow.parquet as pq
 
     present = set(pq.read_schema(normalized / "lots.parquet").names)
@@ -880,9 +911,12 @@ def assign(
         + ", ".join(f"{reason} {len(t):,}" for reason, t in owner_held.items()))
 
     # Before the shops' hold: this one asks only the GREENs, and a lot can need both.
-    ground = recorded_area.plan(both, recorded_area.records(), recorded_area.load(), recorded_area.outlines_of(normalized))
+    ground = recorded_area.plan(
+        both, recorded_area.records(), recorded_area.load(), recorded_area.outlines_of(normalized),
+        recorded_area.printed_areas(),
+    )
     both, ground_held = recorded_area.held(both, ground)
-    say(f"recorded area: {len(ground_held):,} GREEN lots held YELLOW, the plan needs ground the county does not record")
+    say(f"recorded area: {len(ground_held):,} GREEN lots held YELLOW, the plan needs ground the county does not record or print")
 
     from flats.ingest import retail_land as shops
 
@@ -893,6 +927,34 @@ def assign(
 
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
+
+    from flats.ingest import maintained_street
+    from flats.ingest.window_check import LOTS as LOT_LINES
+
+    lined = quadfit_dir is not None and (quadfit_dir / LOT_LINES).is_file()
+    both, unkept = maintained_street.run(both, quadfit_dir if lined else None)
+    say("street upkeep: " + ", ".join(f"{k} {len(v):,}" for k, v in unkept.items()) + " Portland lots held YELLOW"
+        + ("" if lined else " -- NO QUADFIT LOT TABLE, so every GREEN there is"))
+
+    from flats.ingest import public_road
+
+    both, public_road_held, plat_road_held, road_read = public_road.run(both, quadfit_dir)
+    say(f"roads on public land: {len(public_road_held):,} lots held YELLOW, their way in is a public body's or an institution's own road"
+        + ("" if road_read else " -- NO STREET MAP OR TAX LOTS TO READ, so every lot on an assumed right is"))
+    say(f"roads of another plat: {len(plat_road_held):,} GREEN lots held YELLOW, their drive as drawn opens onto a private road made for other homes")
+
+    # After every hold above: it asks only what is still GREEN.
+    from flats.ingest import car_trade as cars
+
+    car_rules = cars.load_rules()
+    both, cars_held = cars.held(both, lot_rows, cars.load(car_trade, car_rules), car_rules)
+    say(f"car trades and fuel tanks: {len(cars_held):,} GREEN lots held YELLOW")
+
+    from flats.ingest import building_across
+
+    both, across_held, one_home_lots = building_across.run(both, building_across.load())
+    say(f"a building over the line: {len(across_held):,} GREEN lots held YELLOW until somebody has looked; "
+        f"{len(one_home_lots):,} say one home stands on two lots (a note)")
 
     from flats.ingest import blocked_alley
 
@@ -914,6 +976,19 @@ def assign(
 
     law_day = date.fromisoformat(meta["law_on"]) if meta.get("law_on") else law_on()
     places, waiver_rules = state_waiver.places_of(lot_rows), state_waiver.load_rules()
+
+    # A plan GREEN only as four townhouses needs a street line for each new lot. Without
+    # quadfit's lot table nothing measures it, and it is held (FOLLOWUPS 615).
+    from flats.ingest import unit_lots
+
+    lot_rules = unit_lots.load_rules()
+    lot_lines = (window_check.street_table(quadfit_dir, need)
+                 if (need := unit_lots.lots(both, lot_rules)) and quadfit_dir is not None and (quadfit_dir / window_check.LOTS).is_file()
+                 else {})
+    both, new_lots = unit_lots.run(both, lot_lines, lot_rules)
+    say(f"new lots' street line: {len(new_lots[unit_lots.NO_LINE]):,} lots held YELLOW, their four townhouses would not each touch a street; "
+        f"{len(new_lots[unit_lots.UNREAD]):,} more not measured; {len(new_lots['passed']):,} pass; "
+        f"{len(new_lots['not_as_townhomes']):,} GREEN as an apartment building alone (no color changes)")
 
     # After every hold: it asks only what is still GREEN (FOLLOWUPS 187).
     windows: dict[str, Any] | None = None
@@ -993,14 +1068,22 @@ def assign(
             "owner_held_lots": owner_held,
             "retail_held_lots": shop_lots[shops.RETAIL_LAND],
             "shop_lots": {k: v for k, v in shop_lots.items() if k != shops.RETAIL_LAND},
+            "frontage_90_unsettled_lots": frontage_open,
             "blocked_alley_lots": alley_red,
             "alley_noted_lots": alley_noted,
             "alley_unread_lots": alley_unread,
             "county_drive_lots": drive_notes,
             "reader_held_lots": reader_held,
+            "car_trade_held_lots": cars_held,
             "recorded_area_held_lots": ground_held,
+            "street_upkeep_lots": unkept,
+            "public_road_held_lots": public_road_held,
+            "plat_road_held_lots": plat_road_held,
+            "building_across_held_lots": across_held,
+            "one_home_two_lots": one_home_lots,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
+            "new_lot_lines": new_lots,
             "windows": windows,
             "state_waiver": waivers,
             "church_lots": church_lots,
@@ -1062,7 +1145,10 @@ def describe(meta: dict[str, Any]) -> list[str]:
         if lots:
             out.append(f"  - {reason} (held YELLOW, by the owner of record): {len(lots):,}")
     if a.get("recorded_area_held_lots"):
-        out.append(f"  - PLAN_NEEDS_UNPROVEN_GROUND (held YELLOW, drawn larger than recorded): {len(a['recorded_area_held_lots']):,}")
+        out.append(f"  - PLAN_NEEDS_UNPROVEN_GROUND (held YELLOW, drawn larger than the county records or prints): {len(a['recorded_area_held_lots']):,}")
+    for reason in ("NEW_LOT_NO_STREET_LINE", "NEW_LOT_STREET_LINE_UNREAD"):
+        if held_ := (a.get("new_lot_lines") or {}).get(reason):
+            out.append(f"  - {reason} (held YELLOW, works only as townhouses on their own lots): {len(held_):,}")
     if a.get("retail_held_lots"):
         out.append(f"  - RETAIL_LAND (held YELLOW, on ground the map draws as shops): {len(a['retail_held_lots']):,}")
     for reason, lots in (a.get("shop_lots") or {}).items():
@@ -1079,6 +1165,18 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
     if a.get("reader_held_lots"):
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
+    for reason, lots in (a.get("street_upkeep_lots") or {}).items():
+        out.append(f"  - {reason} (held YELLOW, Portland allows a fourplex only on a maintained street): {len(lots):,}")
+    if a.get("public_road_held_lots"):
+        out.append(f"  - ROAD_ON_PUBLIC_LAND (held YELLOW, the way in is a public body's or an institution's own road): {len(a['public_road_held_lots']):,}")
+    if a.get("plat_road_held_lots"):
+        out.append(f"  - ROAD_OF_ANOTHER_PLAT (held YELLOW, the drive as drawn opens onto a private road made for other homes): {len(a['plat_road_held_lots']):,}")
+    if a.get("building_across_held_lots"):
+        out.append(f"  - BUILDING_ACROSS_UNREAD (held YELLOW, a building over the line to a lot of the same owner, nobody has looked): {len(a['building_across_held_lots']):,}")
+    if a.get("one_home_two_lots"):
+        out.append(f"  - ONE_HOME_TWO_LOTS (a note, one home stands on two lots): {len(a['one_home_two_lots']):,}")
+    if a.get("car_trade_held_lots"):
+        out.append(f"  - GROUND_CLEANUP (held YELLOW, a car trade or fuel tank on a county or state list, or seen): {len(a['car_trade_held_lots']):,}")
     if a.get("state_waiver"):
         out.append(
             "- RED only on a roof, porch or wall-offset rule the city must waive on request (a note, still RED): "
