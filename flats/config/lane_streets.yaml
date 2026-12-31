@@ -145,6 +145,14 @@ counted:
   - {tlid: "32E07BB03300", osm: "795477015", lots: 2, saw: "the paved lane serves 19183 and 19195 Central Point Rd"}
   - {tlid: "32E07DA13800", osm: "739573184", lots: 2, saw: "the gravel lane serves 19409 Meyers Rd and, by the track off it, 19407"}
   - {tlid: "32E08AB02700", osm: "strip:32E08AB02601", lots: 1, saw: "the strip beside 13596 Gaffney Ln is fenced trees, no lane"}
+  - {tlid: "32E08AC13100", osm: "762775689", lots: 1, saw: "the care home's own way, on its own lot"}
+  - {tlid: "21E23AA00500", osm: "99653638", lots: 1, saw: "the parking aisle of the one complex next door"}
+  - {tlid: "21E24BD00900", osm: "99492458", lots: 1, saw: "two separate drives side by side, one to 4101 and one to 4079 Mapleton Dr, each alone"}
+  - {tlid: "21E34DC01300", osm: "764120149", lots: 1, saw: "serves 1025 Dollar St alone"}
+  - {tlid: "1N2E31AC  -00400", osm: "918677609", lots: 1, saw: "the one complex's own drive"}
+  - {tlid: "1S2E11BA  -00600", osm: "462842301", lots: 1, saw: "a church's own drive on its own lot"}
+  - {tlid: "1S111CC04800", osm: "317995040", lots: 1, saw: "the car park of the one office next door"}
+  - {tlid: "1S123CC02700", osm: "460650709", lots: 1, saw: "the car park of the one complex next door"}
   # Not settled from the photo: counted, the cautious way.
   - {tlid: "21E12BD01900", osm: "761169716", lots: 2, saw: "the lot behind, and perhaps the house across at 15111 SE East Ave"}
   - {tlid: "1N134DB00200", osm: "747736664", lots: 2, saw: "a house behind, and a paved court on the open lot across it"}
