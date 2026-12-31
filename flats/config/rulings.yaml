@@ -14271,7 +14271,9 @@
   effect: >-
     GROUND_CLEANUP on lots a person has looked at, by name in retail_land.yaml, kind
     old_cars: about 225 lots, mostly in Portland. If Steph rules old car ground GREEN, the kind's
-    answer changes and they all come off together.
+    answer changes and they all come off together. Where the records only mention car
+    work, with no yard, parts or oil, the lot keeps its colour and says to test the soil
+    (PAST_CAR_WORK, car_cases.csv).
   source: coordinator call 2026-12-30 (lane rel42, read by Cheap-C, FOLLOWUPS 638)
   encoded_in:
     - flats/config/retail_land.yaml
