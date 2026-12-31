@@ -946,6 +946,8 @@ def assign(
 
     both, reader_held = reader_holds.held(both, reader_holds.load())
     say(f"held by a reader: {len(reader_held):,} lots YELLOW until the item each names is settled")
+    both, plans_held = reader_holds.held_plans(both, reader_holds.load_plans())
+    say(f"a kind of plan held as a whole (reader_holds.yaml, plans): {len(plans_held):,} lots YELLOW")
 
     from flats.ingest import maintained_street
     from flats.ingest.window_check import LOTS as LOT_LINES

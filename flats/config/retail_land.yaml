@@ -776,3 +776,7 @@ looked:
   - {county: multnomah, tlid: "1S2E11BA  -09000", kind: old_cars, saw: "2732 SE 129TH AVE; city cases: 2024-084003 stored vehicles, dismantling or parts; about 8 vehicles 2024, 2 in summer 2025"}
   - {county: multnomah, tlid: "1S2E19AD  -07800", kind: old_cars, saw: "5708 SE KNAPP ST; city cases: 2019 repair, dismantling or parts; 2020 repair, dismantling or parts; vehicles and parts at the drive in 2024"}
   - {county: multnomah, tlid: "1N3E32CB  -11000", kind: cars_unclear, saw: "18540 NE EVERETT CT; about 15 to 20 vehicles on the lot on every photo from 2022 to 2025"}
+  - {county: multnomah, tlid: "1S3E06CA  -08800", kind: old_cars, saw: "16910 SE STEPHENS ST; city cases: 2016 and 2018 car repair; 2023 a car dealer storing vehicles"}
+  - {county: multnomah, tlid: "1S2E02CC  -00300", kind: old_cars, saw: "2160 SE 126TH PL; city cases: 2001 8 to 9 vehicles stored and stripped for parts; 2003 to 2010 engine work, fluids leaking into the soil"}
+  - {county: multnomah, tlid: "1S2E02CC  -00100", kind: old_cars, saw: "2130 SE 126TH PL; city cases: 2010 to 2012 car repair, engines taken out"}
+  - {county: multnomah, tlid: "1S2E06BA  -08700", kind: cars_unclear, saw: "626 SE 46TH AVE; a company named Mikata Garage LLC registered here in 2019, and nothing says what it does; no city case"}

@@ -12,6 +12,9 @@ Holds of one kind too many to type there stand in a file of their own beside it,
 ``lists`` names (:func:`_listed`): one row a lot, in groups that are lifted as one. A lot
 held for two things gives both.
 
+A whole kind of plan, named by the note it carries (``plans``), is held at every GREEN on such a
+plan while its ``hold`` is true (:func:`held_plans`): a question that is open for all of them.
+
 A hold taken off because the screen has learned the answer is safe only once the
 new screen has read that lot: until then its stored answer is the old GREEN.
 :func:`unscreened` names the lots that would slip out that way, and the command
@@ -31,6 +34,8 @@ from typing import Any
 import yaml
 
 from flats.ingest.holds import held as hold_rows
+from flats.ingest.holds import hold
+from flats.ingest.lot_map import HOLD_COLUMNS
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "reader_holds.yaml"
 READER_HOLD = "READER_HOLD"
@@ -87,6 +92,37 @@ def held(frame: Any, holds: Mapping[str, str]) -> tuple[Any, list[str]]:
     """The assign ``frame`` with every listed lot that is not RED held, and
     those lots."""
     return hold_rows(frame, holds, FLAG, READER_HOLD)
+
+
+def load_plans(path: Path = CONFIG) -> dict[str, str]:
+    """The notes (reason codes) whose every plan is held now -> the flag's words."""
+    out: dict[str, str] = {}
+    for code, said in (yaml.safe_load(path.read_text(encoding="utf-8")).get("plans") or {}).items():
+        why = str(said.get("why") or "").strip()
+        if not why or not isinstance(said.get("item"), int) or not isinstance(said.get("hold"), bool):
+            raise ValueError(f"{path.name}: {code} needs a why, an item and whether it holds")
+        if said["hold"]:
+            out[code] = f"{why} (FOLLOWUPS {said['item']})"
+    return out
+
+
+def held_plans(frame: Any, plans: Mapping[str, str]) -> tuple[Any, list[str]]:
+    """The assign ``frame`` with every GREEN row held whose plan carries a note of ``plans``, and
+    those lots. By the row, so a lot GREEN on another plan too keeps that one."""
+    lots: set[str] = set()
+    if not len(frame) or not plans:
+        return frame, []
+    frame = frame.copy()
+    said = frame["reasons"].fillna("").astype(str).str.split(",")
+    for i in frame.index[frame["colour"] == "green"]:
+        why = [plans[c] for c in plans if c in said[i]]
+        if why:
+            row = hold({c: frame.at[i, c] for c in HOLD_COLUMNS}, FLAG, READER_HOLD, ". Also: ".join(why))
+            for c in HOLD_COLUMNS[1:]:
+                frame[c] = frame[c].astype(object)
+                frame.at[i, c] = row[c]
+            lots.add(str(frame.at[i, "TLID"]).rstrip())
+    return frame, sorted(lots)
 
 
 def unscreened(before: Iterable[str], after: Iterable[str], screened: Iterable[str]) -> list[str]:

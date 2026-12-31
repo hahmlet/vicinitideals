@@ -14510,7 +14510,7 @@
 - id: 2026-12-31-church-car-park-in-its-approved-site-yellow-coordinator-call
   kind: ruling
   date: 2026-12-31
-  scope: {county: multnomah, city: portland}
+  scope: {}
   question: >-
     A lot is the car park of the church next door, inside the site the city approved for the
     church. Does the lot stay GREEN?
@@ -14518,11 +14518,14 @@
     COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. No: YELLOW. Taking
     the parking out of the church's approved site needs a city review (33.815.040.B). The
     church's own building, or land of it without its parking, is not held for this.
+    Read outside Portland the same day, YELLOW in all nine places read: unincorporated Clackamas
+    and Washington County, Oregon City, Beaverton, Hillsboro, Milwaukie, Forest Grove, West Linn
+    and Tigard. Each must review losing the stalls of an approved church. No other place was read.
   effect: >-
-    26 lots held by name in institution_holds.csv, group church_parking: 25 car parks and
+    27 lots held by name in institution_holds.csv, group church_parking: 26 car parks and
     11225 NE Prescott St, whose two approvals cannot be read. The group church of case_sites
     stays off. FOLLOWUPS 614.
-  source: coordinator call 2026-12-31 (church-614-read.md, FOLLOWUPS 614)
+  source: coordinator call 2026-12-31 (church-614-read.md, church-park-read.md, FOLLOWUPS 614)
   encoded_in:
     - flats/config/institution_holds.csv
     - flats/config/reader_holds.yaml
@@ -14680,8 +14683,12 @@
   effect: >-
     far_end_ab may be offered off a true corner too, a private road included, and only where
     nothing else tried works. It widens 2026-12-27-more-end-windows, whose other parts hold.
-    Until window_check.py stops asking for a true corner the lots stay YELLOW. FOLLOWUPS 629.
+    A lot that also needs the side-door building waits YELLOW until the factory has that version. FOLLOWUPS 629.
   source: 'Steph 2026-12-31, a comment on the start-here page (FOLLOWUPS 629)'
+  encoded_in:
+    - flats/ingest/window_check.py
+    - flats/config/window_rules.yaml
+    - flats/config/building_glass.yaml
 - id: 2026-12-31-window-trim-is-fibre-cement
   kind: ruling
   date: 2026-12-31
@@ -14799,10 +14806,11 @@
     found to use, in and out, in four moves). The strip along the wall is 5 ft, then 4 ft
     6 in, then 3 ft with the walk, where each door on it is three steps up or fewer. No
     corner lot, no alley-fed lot, and no place but Portland, the one whose parking text
-    was read for it. FOLLOWUPS 660.
+    was read for it. Each of the three can be held YELLOW as a whole in reader_holds.yaml, `plans`, with no scan. FOLLOWUPS 660.
   source: coordinator call 2026-12-31 (lane drive-660, FOLLOWUPS 660)
   encoded_in:
     - flats/ingest/drive_parking.py
     - flats/score/drive_parking.py
     - flats/fit/drive_court.py
     - flats/config/drive_courts.json
+    - flats/config/reader_holds.yaml

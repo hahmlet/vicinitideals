@@ -186,3 +186,24 @@ def test_a_list_row_with_no_group_or_reason_or_twice_is_refused(tmp_path: Path, 
 def test_a_list_file_that_is_missing_stops_the_load(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         reader_holds.load(_list(tmp_path, LISTS % "true"))
+
+
+def test_a_kind_of_plan_is_held_as_a_whole_and_only_where_it_is_the_green(tmp_path: Path) -> None:
+    """FOLLOWUPS 660: the parking along the drive waits on Steph; a no must reach every such lot, with no scan."""
+    frame = _frame()
+    frame["reasons"] = ["RULE_UNVERIFIED,CARS_ALONG_DRIVE,RAISED_WALK_DRIVE", "CARS_ALONG_DRIVE", "RULE_UNVERIFIED,RAISED_WALK"]
+    text = 'plans:\n  CARS_ALONG_DRIVE: {item: 660, hold: %s, why: "cars in line"}\n  RAISED_WALK_DRIVE: {item: 660, hold: %s, why: "one walk"}\nlots: {}\n'
+    for along, walk, colours in (("false", "false", "green red green"), ("true", "false", "yellow red green"), ("false", "true", "yellow red green")):
+        got, held = reader_holds.held_plans(frame, reader_holds.load_plans(_list(tmp_path, text % (along, walk))))
+        assert " ".join(got["colour"]) == colours and held == (["1N1E01AA  -00100"] if "yellow" in colours else [])
+    assert reader_holds.READER_HOLD in got.loc[0, "reasons"] and "one walk" in got.loc[0, "flags"] and "cars in line" not in got.loc[0, "flags"]
+
+
+def test_the_committed_kinds_of_plan_are_notes_the_screen_writes() -> None:
+    import yaml
+
+    from flats.ingest import drive_parking
+
+    plans = yaml.safe_load(reader_holds.CONFIG.read_text(encoding="utf-8"))["plans"]
+    assert set(plans) == {code for _flag, code, _word in drive_parking.NOTES.values()}
+    assert isinstance(reader_holds.load_plans(), dict)

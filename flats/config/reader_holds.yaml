@@ -57,11 +57,12 @@ lists:
       not_agreed: {says: "Not settled", hold: true}
       # Still over the line when the shift is taken out: stays held whatever a survey says of the shift.
       still_over: {says: "Not settled", hold: true}
-  # The side-door building with the five far-end windows. Lifts when the factory has it.
-  design_holds.csv:
-    item: 629
-    groups:
-      side_door_far_end: {says: "", hold: true}
+# A whole kind of plan, by the note it carries: `hold: true` turns every GREEN on such a plan YELLOW at the next
+# assign, with no scan (rulings.yaml 2026-12-31-parking-along-the-drive, asked of Steph 2026-12-31; FOLLOWUPS 660).
+plans:
+  CARS_ALONG_DRIVE: {item: 660, hold: false, why: "The four cars park in line along the drive beside the building. Whether that parking is good enough to sell has not been decided"}
+  CARS_AT_DRIVE_END: {item: 660, hold: false, why: "The four cars park side by side at the back end of the drive. Whether that parking is good enough to sell has not been decided"}
+  RAISED_WALK_DRIVE: {item: 660, hold: false, why: "The back doors share one raised walk, 3 feet wide, along the drive. Whether that is good enough has not been decided"}
 lots:
   # Left after rel32 (its lanes settle the other 568): nothing merged answers these.
   "1S101DD01500": {item: 336, why: "a paved driveway that serves other homes crosses the lot under the drawn parking"}
@@ -841,8 +842,12 @@ lots:
   "1N1E07AC  -03500": {item: 642, why: "The side driveway of 8970 N Fortune Ave runs 4 to 5 feet inside the south line of this lot, with cars on it, where our parking is drawn. The county's map of this block is also off by about 12 to 16 feet. A survey settles the line"}
   "1S2E20AC  -14000": {item: 546, why: "The front doors face SE 74th Ave, which beside this lot is only a footpath and dirt track through trees on three photos. The doors need a street that a car can pass"}
   "1S3E07DC  -00300": {item: 621, why: "About 6 large trucks stood on this lot in summer 2025, a working truck yard on the ground our plan uses. A building permit of December 2026 with a fuel system also carries this address. Find out what is being built and test the soil first"}
-  "22E09CB01100": {item: 614, why: "The whole lot is the marked car park of the church next door, 15655 SE Johnson Rd, same owner. Whether the county's approval of the church lets this parking go has not been read"}
+  "22E09CB01100": {item: 614, why: "The whole lot is the marked car park of the church next door, 15655 SE Johnson Rd, same owner. A change to an approved plan needs a review by the county's staff, and the church's own file was not found"}
   "1S2E15AA  -00700": {item: 632, why: "Two apartment wings stand under one roof across the line to 12012 SE Holgate Blvd, same owner, so this lot cannot be cleared or sold alone"}
   "1S2E15AA  -00800": {item: 632, why: "Two apartment wings stand under one roof across the line to 12014 to 12016 SE Holgate Blvd, same owner, so this lot cannot be cleared or sold alone"}
   "1S2E14CA  -05300": {item: 632, why: "A building the size of a garage, about 20 by 23 feet, stands about 6 feet over the west line, half of it on 13016 SE Ramona St, which has another owner. A survey settles the line"}
   "1S208BC00500": {item: 639, why: "The nursery's service lane stands on the shared line and its buildings on both lots open on it, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
+  "21E01DB02613": {item: 642, why: "The carport of the home next door, 13625 SE Maple Ln, stands about 4 feet over the south line, and it has another owner. Our plan is clear of it by 0.5 to 2 feet, but the strip under it may be lost. A survey, or the neighbour's agreement, settles it"}
+  "1N2E18CC  -06500": {item: 642, why: "An outbuilding at the north-west corner is joined to the garage of 4360 NE Simpson St, which has another owner, and stands about 15 feet onto this lot. The yard is full of boats, trailers, trucks and heaps, with city complaints of stored vehicles in 2008 and 2021. Find out whose building it is and what the yard is used for"}
+  "1S124DB00400": {item: 632, why: "The building of 7160 SW Oleson Rd, another owner, stands over the east line, by up to 30 feet on the county's map, and its roof is on both sides of the line on photos. The lot cannot be cleared alone. A survey settles it"}
+  "22E32BD07100": {item: 545, why: "The parking opens on the alley behind, and four photos show a shed or trailer across it at the lot's north-east corner and a structure to the south. Find out whether the alley can be cleared"}
