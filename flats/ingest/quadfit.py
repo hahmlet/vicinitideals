@@ -24197,7 +24197,8 @@ def run(
     piped = utility_ground.with_utility(rows, sources, log, _layer_id)
     log(
         f"bridge: ground a building must keep off: {piped['main']:,} lots by a public pipe, {piped['easement']:,} "
-        f"by a sewer easement, {piped['power']:,} by a transmission line, {piped['tower']:,} by a tower; "
+        f"by a sewer easement, {piped['power']:,} by a transmission line, {piped['tower']:,} by a tower, "
+        f"{piped['recorded']:,} by an easement a city draws from its records; "
         f"{piped.get('unmapped', 0):,} with a water, storm or sewer map missing by them"
     )
     classed_ground = foundation_cap.with_classes(rows, foundation_classes)

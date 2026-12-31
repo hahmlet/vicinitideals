@@ -24,6 +24,13 @@ whose does says so (:func:`noted`). Under Bonneville Power's it may not without
 Bonneville's own approval, so there the paving is moved off as the building is,
 and the lot is YELLOW where it cannot be (Steph 2026-12-24, rulings.yaml
 ``2026-12-24-parking-under-power-lines``).
+
+An easement a city draws from its recorded papers is ground of the same sort
+(FOLLOWUPS 646, rulings.yaml ``2026-12-30-building-in-a-recorded-easement-
+coordinator-call``): the building moves off it, or the lot is YELLOW until it is
+read. Paving may cross most of them, and a GREEN whose does says so
+(:func:`noted_recorded`); not one that keeps trees or ground as they are, or
+that gives a neighbour the way across, where it is moved off as Bonneville's is.
 """
 
 from __future__ import annotations
@@ -32,7 +39,7 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from flats.geom.utility_maps import APPROVAL
+from flats.geom.utility_maps import APPROVAL, HOLD, RECORDED
 from flats.ingest import held_plan
 from flats.score import flags as flag_plan
 
@@ -48,6 +55,12 @@ POWER_REASON = "POWER_LINE_AT_BUILDING"
 APPROVAL_FLAG = "POWER-LINE-APPROVAL"
 APPROVAL_REASON = "POWER_LINE_APPROVAL"
 NOTE_FLAG = "POWER-LINE-OVER-PAVING"
+#: An easement drawn from a recorded paper (FOLLOWUPS 646).
+RECORDED_FLAG = "RECORDED-EASEMENT-AT-BUILDING"
+RECORDED_REASON = "RECORDED_EASEMENT_AT_BUILDING"
+RECORDED_PAVING_FLAG = "RECORDED-EASEMENT-AT-PAVING"
+RECORDED_PAVING_REASON = "RECORDED_EASEMENT_AT_PAVING"
+RECORDED_NOTE_FLAG = "RECORDED-EASEMENT-CROSSED"
 #: A GREEN with no water, storm or sewer map by it (FOLLOWUPS 533): a note.
 UNMAPPED_FLAG = "PIPE-MAP-NOT-HELD"
 RULING = (
@@ -55,10 +68,13 @@ RULING = (
     "yellow where no other plan clears it, never red for this alone"
 )
 PAVING_RULING = "rulings.yaml 2026-12-24-parking-under-power-lines (Steph)"
+RECORDED_RULING = "rulings.yaml 2026-12-30-building-in-a-recorded-easement-coordinator-call"
 _HELD = (
     (PIPE_FLAG, PIPE_REASON, ("main", "easement"), RULING),
     (POWER_FLAG, POWER_REASON, ("power", "tower"), RULING),
     (APPROVAL_FLAG, APPROVAL_REASON, (APPROVAL,), PAVING_RULING),
+    (RECORDED_FLAG, RECORDED_REASON, (RECORDED,), RECORDED_RULING),
+    (RECORDED_PAVING_FLAG, RECORDED_PAVING_REASON, (HOLD,), RECORDED_RULING),
 )
 
 
@@ -137,6 +153,23 @@ def noted(s: Any, on: Sequence[str]) -> Any:
     return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
 
 
+def noted_recorded(s: Any, on: Sequence[str]) -> Any:
+    """``s`` with a note of the recorded easements its paving crosses, ``on``,
+    where it is GREEN (FOLLOWUPS 646). The colour does not move."""
+    from flats.score.screen import RECORDED_EASEMENT_NOTED
+
+    if not on or held_plan.rank(s) != held_plan.GREEN:
+        return s
+    flag = flag_plan.Flag(
+        RECORDED_NOTE_FLAG, flag_plan.LOT, RECORDED_EASEMENT_NOTED, source=f"{'; '.join(on)} -- {RECORDED_RULING}"
+    )
+
+    def add(x: Any) -> Any:
+        return dataclasses.replace(x, flags=(*x.flags, flag))
+
+    return dataclasses.replace(s, screening=add(s.screening), signed=add(s.signed))
+
+
 def unmapped(s: Any, maps: Sequence[str]) -> Any:
     """``s`` with a note of the pipe ``maps`` (water, storm, sewer) that
     measured nothing by the lot, where it is GREEN (FOLLOWUPS 533). The colour
@@ -192,7 +225,11 @@ def checked(
                 return found
         return held(s, on)
 
-    return [unmapped(noted(x, ground.over_paving(shown(x.drawing))), gaps) for x in map(one, got)]
+    def said(s: Any) -> Any:
+        plan = shown(s.drawing)
+        return unmapped(noted_recorded(noted(s, ground.over_paving(plan)), ground.over_recorded(plan)), gaps)
+
+    return [said(x) for x in map(one, got)]
 
 
 __all__ = [
@@ -204,6 +241,11 @@ __all__ = [
     "PIPE_REASON",
     "POWER_FLAG",
     "POWER_REASON",
+    "RECORDED_FLAG",
+    "RECORDED_NOTE_FLAG",
+    "RECORDED_PAVING_FLAG",
+    "RECORDED_PAVING_REASON",
+    "RECORDED_REASON",
     "ROOM",
     "UNMAPPED_FLAG",
     "WAYS",
@@ -212,6 +254,7 @@ __all__ = [
     "closed",
     "held",
     "noted",
+    "noted_recorded",
     "room",
     "unmapped",
 ]

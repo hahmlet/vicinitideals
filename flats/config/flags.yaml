@@ -2746,6 +2746,51 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [POWER_OVER_PAVING_NOTED]
+  RECORDED-EASEMENT-AT-BUILDING:
+    description: "The building stands on an easement its city draws from the recorded papers, and no other plan that fits the lot stands clear of it. Held for Oregon City, West Linn, Wilsonville, Troutdale and Portland's parks. Coordinator call 2026-12-30 (rulings.yaml 2026-12-30-building-in-a-recorded-easement-coordinator-call, FOLLOWUPS 646), not a Steph ruling: yellow until the paper is read, never green and never red on this alone"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the recorded paper (its number is in the flag) for where the strip lies, how wide it is and what it lets stand there; one that bars the only building spot ends the lot for this building"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [RECORDED_EASEMENT_AT_BUILDING]
+  RECORDED-EASEMENT-AT-PAVING:
+    description: "The drive or the parking stands on a recorded easement that keeps trees or natural ground as they are, that gives a neighbour or the public the way across, or whose kind the city's map does not say, and no other plan that fits the lot stands clear of it. Coordinator call 2026-12-30 (rulings.yaml 2026-12-30-building-in-a-recorded-easement-coordinator-call, FOLLOWUPS 646), not a Steph ruling: yellow until the paper is read, never green and never red on this alone"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the recorded paper (its number is in the flag) for whether a driveway or parked cars may stand on the strip"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [RECORDED_EASEMENT_AT_PAVING]
+  RECORDED-EASEMENT-CROSSED:
+    description: "The drive or the parking of a GREEN's drawn plan crosses a recorded easement of a kind paving may cross (a pipe, a wire, a slope, a sidewalk), or an agreement about upkeep covers the whole lot and names no strip. A note only: the colour does not move (rulings.yaml 2026-12-30-building-in-a-recorded-easement-coordinator-call, FOLLOWUPS 646)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the recorded paper before the site plan is drawn"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [RECORDED_EASEMENT_NOTED]
   PIPE-MAP-NOT-HELD:
     description: "No water, storm or sewer pipe map measured a GREEN's drawn building: none is held for the lot's place, or the lot lies past the edge of the one that is (too far from any pipe on it for the map to say). A note only: the colour does not move (FOLLOWUPS 533)"
     kind: categorical

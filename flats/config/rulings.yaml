@@ -14326,6 +14326,35 @@
   encoded_in:
     - flats/config/reader_holds.yaml
     - flats/config/wire_holds.csv
+- id: 2026-12-30-building-in-a-recorded-easement-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A city's own map shows a recorded easement (a water, sewer, storm or gas
+    strip, a power line corridor, a tree conservation area) where our building
+    is drawn. The easement paper is not read. Is the lot still GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No: the
+    building is moved off the easement first, and where no other spot on the lot
+    holds the plan it is YELLOW until the easement is read, never RED for the
+    easement alone. The drive and the parking may cross one, and the plan says
+    so, except a Bonneville strip (2026-12-24-parking-under-power-lines), a tree
+    or conservation easement, a strip that gives a neighbour or the public the
+    way across, or one whose kind the map does not say: YELLOW there too. An
+    upkeep agreement drawn as the whole site names no strip and is only noted.
+  effect: >-
+    The five city maps in utility_ground.yaml, kind `recorded`: Oregon City, West
+    Linn, Wilsonville, Troutdale and Portland's parks. Flags
+    RECORDED-EASEMENT-AT-BUILDING and RECORDED-EASEMENT-AT-PAVING, and the note
+    RECORDED-EASEMENT-CROSSED. Set off by 32E18AB11000, 32E16AA02000 and
+    21E36CB00700. No such map was found for other places, so their GREENs are not
+    checked for this. FOLLOWUPS 637 and 646.
+  source: coordinator call 2026-12-30 (lane easements-646, FOLLOWUPS 646)
+  encoded_in:
+    - flats/config/utility_ground.yaml
+    - flats/geom/utility_maps.py
+    - flats/ingest/clear_of_utility.py
 - id: 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call
   kind: ruling
   date: 2026-12-31

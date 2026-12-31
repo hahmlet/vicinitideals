@@ -2522,6 +2522,84 @@ datasets:
       asked for EPSG:2913 the server put them (+3.6, -2.2) ft off the mains they
       are drawn along (measured 2026-12-24); after it they are centred on them.
 
+  # Six places publish a map of recorded easements of every kind (FOLLOWUPS
+  # 646); five are here. None states a licence or terms on the service. Lake
+  # Oswego's (its own server, 1,778 shapes, some marked Vacation or Retired) did
+  # not answer on 2026-12-30 and the city is switched off in FLATS, so it is not
+  # listed: a layer listed here must be in every release's snapshot.
+  # Each city traced its shapes from the papers; the papers are not read.
+  util_easement_oregon_city:
+    kind: arcgis
+    label: Oregon City recorded easements
+    provides: utility
+    geometry: polygon
+    url: https://maps.orcity.org/arcgis/rest/services/LandUseAndPlanning_PUBLIC/MapServer/39
+    fields: [OBJECTID, Name, Type, EasementType, Notes, Source, PlatNum, CCDocNum]
+    serves: [or/clackamas/oregon-city]
+    notes: >-
+      The City of Oregon City's, 1,502 shapes, the newest entered 2026-12-21,
+      read 2026-12-30. In its true place against the lots (within 0.1 ft). A
+      plat's easements are one shape of one kind ("PUE/Sewer/Storm/Access"),
+      the 10 ft strip along each street with the rest; the Notes name a power
+      corridor (PGE, BPA). Two shapes say in Notes that they were vacated
+      whole; others say a part was, and are kept. Some cover a whole site.
+
+  util_easement_west_linn:
+    kind: arcgis
+    label: West Linn recorded easements
+    provides: utility
+    geometry: polygon
+    url: https://geo.westlinnoregon.gov/server/rest/services/Operational/Easements_Maintenance_New/MapServer/0
+    fields: [OBJECTID, STATUS, DOCNUM, TYPE, EASNOTES]
+    serves: [or/clackamas/west-linn]
+    notes: >-
+      The City of West Linn's, 2,555 shapes, the newest 2026-10-28, read
+      2026-12-30. In its true place (within 0.1 ft). Every STATUS is Active.
+      The easements given back are the next layer of the same service (1, 136
+      shapes): most overlap one that replaced them, so none is taken out of
+      this one. The kind is often only in EASNOTES (TYPE "SEE DOC").
+
+  util_easement_wilsonville:
+    kind: arcgis
+    label: Wilsonville recorded easements
+    provides: utility
+    geometry: polygon
+    url: https://gis.wilsonvillemaps.com/server/rest/services/PropertyDataset/easements/MapServer/2
+    fields: [OBJECTID, EASEMENT_TYPE, RECORDED_NUMBER, STATUS]
+    serves: [or/clackamas/wilsonville]
+    notes: >-
+      The City of Wilsonville's, 2,500 shapes, the newest 2026-12-05, read
+      2026-12-30. In its true place (within 0.1 ft). STATUS 0 is no longer in
+      force, and papers that give an easement back are shapes of their own
+      beside the rest.
+
+  util_easement_troutdale:
+    kind: arcgis
+    label: Troutdale recorded easements
+    provides: utility
+    geometry: polygon
+    url: https://maps.troutdaleoregon.gov/server/rest/services/Features_Layers/Easements/MapServer/0
+    fields: [objectid, plat_sub_name, type, width, comments]
+    serves: [or/multnomah/troutdale]
+    notes: >-
+      The City of Troutdale's (its copyright line), 472 shapes, the newest
+      2024-06-21, read 2026-12-30. In its true place (within 0.1 ft).
+
+  util_easement_portland_parks:
+    kind: arcgis
+    label: Portland Parks easements
+    provides: utility
+    geometry: polygon
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Parks_Easements/MapServer/0
+    fields: [OBJECTID, NAME, TYPE, GRANT_TYPE, Recorded_Doc, Notes]
+    serves: [or/multnomah/portland]
+    notes: >-
+      Portland Parks & Recreation's, 370 shapes, the newest 2026-11-10, read
+      2026-12-30: trails, access and conservation by its parks, no other
+      easement of the city. In its true place as asked for in the lots' own
+      coordinates (within 0.2 ft); asked for in feet of the state plane it
+      comes 4 ft off, as the city's other layers do.
+
   util_storm_portland:
     kind: arcgis
     label: Portland storm drains

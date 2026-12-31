@@ -1,6 +1,6 @@
 # Ground a building may not stand on because of what runs under or over it: a
 # public sewer main or its easement, a transmission line or tower, a Portland
-# storm or water main (FOLLOWUPS 514; rulings.yaml
+# storm or water main, a recorded easement (FOLLOWUPS 514 and 646; rulings.yaml
 # 2026-12-24-building-clear-of-pipes-and-power-lines, a coordinator call).
 #
 # The ground is taken from the BUILDING only: a drive or a parking court may
@@ -96,6 +96,106 @@ layers:
     basis: the mapped easement itself
     quote: ["or/multnomah/portland/17.32.030.txt#L5,L9"]
 
+  # Easements of every kind, as the city that holds the papers draws them
+  # (FOLLOWUPS 646; rulings.yaml
+  # 2026-12-30-building-in-a-recorded-easement-coordinator-call). The building
+  # keeps off the shape itself. `read` is what tells an easement's kind and names
+  # it, `record` its number. `terms`: the first whose `words` the record says
+  # sets what a drive or a court on it does: `note` (it may cross, and the plan
+  # says so), `approval` (Bonneville's strips) or `hold` (moved off it, or
+  # YELLOW). An easement no term fits is a `note`.
+  #
+  # `wide_ft`: a plat's easements are one shape of one mixed kind, with the 10 ft
+  # strip along every street in it, which each drive crosses. On such a record
+  # (`mixed_with`) only the ground that wide holds paving; where none is, all of
+  # it does. 12 ft is a working figure: past the 10 ft strip and as wide as the
+  # narrowest drive. 40 ft is one too: under the narrowest power corridor drawn.
+  # `paper`: an upkeep agreement the city draws as the whole site it is about.
+  # Over three quarters of a lot or more it names no strip, and is a note.
+  util_easement_oregon_city:
+    kind: recorded
+    what: a recorded easement
+    off_ft: 0
+    paving: note
+    read: [EasementType, Notes]
+    record: [CCDocNum, PlatNum]
+    exclude: {Notes: ["Vacated by 2017-005123", "Vacated with Resolution 06-24 doc#2006-057159"]}
+    basis: &mapped the mapped easement itself; the paper is not read
+    terms: &terms
+      - {words: [BPA, B.P.A, BONNEVILLE], paving: approval, wide_ft: 40, mixed_with: [PUE, SEWER, WATER, STORM, UTILIT, ACCESS]}
+      - words:
+          [TREE, CONSERV, NATURAL AREA, NATURAL RESOURCE, NATURAL DRAIN, WETLAND, MITIGAT, HABITAT, NO BUILD, NO-BUILD,
+           OPEN SPACE, BUFFER, GREENWAY, SCENIC, PRESERV]
+        paving: hold
+      - words:
+          [MAINTENANCE/ACCESS, MAINTENANCE COVENANT, MAINTENANCE REQUIREMENT, STORMWATER MAINTENANCE, PRIVATE STORMWATER FACILITY,
+           PRIVATELY OWNED STORMWATER]
+        paving: note
+        paper: true
+      - words:
+          [ACCESS, INGRESS, EGRESS, DRIVEWAY, ROADWAY, ROAD, LANE, SHARED, PARKING, PEDESTRIAN, TRAIL, PATH, BIKE, BICYCLE,
+           WALKWAY, RIGHT OF WAY, RIGHT-OF-WAY, TURNAROUND, CUL DE SAC]
+        paving: hold
+        wide_ft: 12
+        mixed_with: [PUE, SEWER, WATER, STORM, UTILIT, SANITARY, PIPELINE, DRAINAGE]
+      # The map does not say what it is for.
+      - {whole: ["", OTHER, SEE DOC, UNKNOWN EASEMENT, UNKNOWN], paving: hold}
+  util_easement_west_linn:
+    kind: recorded
+    what: a recorded easement
+    off_ft: 0
+    paving: note
+    read: [TYPE, EASNOTES]
+    record: [DOCNUM]
+    basis: *mapped
+    terms: *terms
+  util_easement_wilsonville:
+    kind: recorded
+    what: a recorded easement
+    off_ft: 0
+    paving: note
+    read: [EASEMENT_TYPE]
+    record: [RECORDED_NUMBER]
+    # STATUS 0 is no longer in force; the rest are papers that give one back.
+    exclude:
+      STATUS: ["0"]
+      EASEMENT_TYPE:
+        ["Eliminated Storm Water and Access Easement", "Elimination of easement per note 3",
+         "Quitclaim", "Quitclaim Deed", "Quitclaim of Easement", "Quitclaim of Pipeline Easement",
+         "Quitclaim of Well Easement", "Reconveyance and Quitclaim of Easement", "Release of
+         Easement", "Release of Easement and Quitclaim Deed", "Release of Interest in Public Utility
+         Easement", "Release of Interest in a Sewer Pipeline Easement", "Relinquished Pipeline
+         Easement", "Reversion and Quitclaim of Easement", "Termination of Access & Utility
+         Easement", "Termination of Access Easement", "Termination of Easement", "Termination of
+         PUE", "Termination of Pipeline Easement", "Termination of Sanitary Sewer Pipeline
+         Easement", "Termination of Stormwater Maintenance Covenant and Access Easement",
+         "Termination of Stormwater Maintenance and Access Easement", "Termination of Utility
+         Easement", "Vacated Storm Sewer Easement", "Vacated Waterline Easement", "Vacation of
+         Portions of Easement", "Vacation of Public Sanitary Sewer Easement", "Vacation of Public
+         Utility Easement", "Vacation of Storm Sewer Treatment Easement", "Vacation of Utility
+         Easement", "Vacation of a Portion of Well Site Easement"]
+    basis: *mapped
+    terms: *terms
+  util_easement_troutdale:
+    kind: recorded
+    what: a recorded easement
+    off_ft: 0
+    paving: note
+    read: [type, comments]
+    record: [plat_sub_name]
+    basis: *mapped
+    terms: *terms
+  util_easement_portland_parks:
+    kind: recorded
+    what: a recorded easement
+    off_ft: 0
+    paving: note
+    read: [TYPE, Notes]
+    record: [Recorded_Doc]
+    exclude: {GRANT_TYPE: [Quitclaim, Disposition]}
+    basis: *mapped
+    terms: *terms
+
   # Portland's other public pipes: only the pipe's own line. Easements for them
   # are not mapped, and the city's rule for water mains was not read.
   util_storm_portland:
@@ -120,7 +220,10 @@ layers:
     basis: "working figure: the pipe itself, half its size each side of the line drawn, and 1 ft"
 
   # Transmission lines and what carries them. Neither utility prints a distance
-  # we found, and the national code's table is behind a paywall.
+  # we found, and the national code's table is behind a paywall. Where a city
+  # draws the line's recorded strip (Oregon City's "PGE" and "BPA" plats, above)
+  # the building keeps off the whole strip, up to about 125 ft where two tower
+  # lines run side by side; the 10 ft is what is left where no strip is mapped.
   util_power_pge:
     kind: power
     what: a PGE high-voltage line
