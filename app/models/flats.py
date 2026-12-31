@@ -655,6 +655,45 @@ class FlatsLotChurch(Base):
     religion: Mapped[str | None] = mapped_column(String(60), nullable=True)
 
 
+class FlatsLotNewHomes(Base):
+    """New homes the city's permits show on the lot: built, going up or applied
+    for (FOLLOWUPS 635, :mod:`flats.ingest.new_homes`).
+
+    A NOTE and a filter, never a colour (ruling
+    2026-10-14-existing-buildings-stay-green). Homes built or going up also mean
+    the lot is not ``vacant``, whatever :class:`FlatsLotOccupancy` or
+    :class:`FlatsLotVacant` say: the permits are newer than both. Filled by
+    ``scripts/flats_new_home_permits.py load``; a lot with no row has no permit
+    we found, which outside Portland and Oregon City says nothing.
+    """
+
+    __tablename__ = "lot_new_homes"
+    __table_args__ = (
+        Index("ix_flats_lot_new_homes_snapshot_stage", "snapshot_id", "stage"),
+        {"schema": SCHEMA},
+    )
+
+    lot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.lots.id", ondelete="CASCADE"), primary_key=True
+    )
+    snapshot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.snapshots.id", ondelete="CASCADE"), nullable=False
+    )
+    #: The furthest along of the lot's permits: ``built`` / ``going_up`` / ``applied``.
+    stage: Mapped[str] = mapped_column(String(10), nullable=False)
+    #: ``homes`` (a new main building), ``backyard`` or ``other`` (no homes in it).
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    #: Homes at that stage; NULL where the permits do not say.
+    homes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    #: The day of the stage's newest permit: finished, issued or applied for.
+    stage_on: Mapped[date] = mapped_column(Date, nullable=False)
+    #: One entry per stage and kind; ``flats.ingest.new_homes.note`` words them.
+    parts: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    source: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    #: The day the permit maps were copied.
+    as_of: Mapped[date] = mapped_column(Date, nullable=False)
+
+
 class FlatsSoilMapUnit(Base):
     """One USDA NRCS SSURGO map unit, keyed by its ``mukey`` (FOLLOWUPS 196,
     :mod:`flats.ingest.soil`). A NOTE, never a colour: nothing that screens

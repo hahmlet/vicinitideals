@@ -389,6 +389,7 @@ looked:
   - {county: multnomah, tlid: "1S2E09CA  -07600", kind: car_business, saw: "8906 SE Lafayette St, a car repair shop run from the property by a 2025 city complaint, and a motor company registered here in 2025"}
   - {county: multnomah, tlid: "1S3E07BB  -07100", kind: car_business, saw: "2633 SE 165th Ave, a motor company registered at the house since 2012 and still active, the back yard full of parts and vehicles"}
   - {county: multnomah, tlid: "1N2E25CC  -10100", kind: car_business, saw: "14234 NE San Rafael St, a car body shop run from the yard by city complaints of 2018, 2019 and 2024, about a dozen cars and two shop sheds on the photos"}
+  - {county: multnomah, tlid: "1N2E26BC  -05000", kind: cars_unclear, saw: "12333 NE Stanton St, closed city complaints of 2014 and 2021, a business registered here in December 2026 and vehicles on the 2024 photos"}
   # Batch 7 part Q, 2026-12-30.
   - {county: washington, tlid: "1S116DB11000", kind: unclear, saw: "5175 SW ERICKSON AVE, a working business building with roll-up doors and a paved yard, not named anywhere; worth more than its land"}
   - {county: multnomah, tlid: "1N2E27CA  -02100", kind: office, saw: "11134 NE SACRAMENTO ST, a 1964 church in use, with its own car park"}

@@ -4,21 +4,21 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Where things stand
 
-- **Live now (December 30):** 14,918 green lots, 30,033 yellow, 542,864 red.
-- **This release:** 197 greens turned yellow and 5 lots turned green. 171 of the 197 are the Portland lots on streets nobody public maintains. 20 sit beside a shared private road where our wall may need more window, 5 belong to a college, and 1 has an unconfirmed driveway spacing.
-- **How sure are we?** In the last check of 100 live greens, 97 were right, 1 was wrong (15765 SE Ruby Dr) and 2 could not be settled. All 5 new greens were read and are right.
-- **Next release:** about 180 greens found doubtful since will turn yellow, about 20 of them at $100,000 a home or less. The main reasons are private roads beside the building, more unmaintained Portland streets, and neighbours' driveways on the lot. It also carries a second look at about 7,000 lots, mostly red ones that may deserve yellow or green.
-- **Release after that:** work meant to win greens back, mostly in Portland and Oregon City.
-- **New rules on January 1:** the state law change opens no new lots for us. The new Portland and Washington County area codes are read and nothing in them is stricter for four homes. Unincorporated Clackamas County now wants front doors to face the nearest street: up to 55 greens may turn yellow. Estacada stops allowing four homes in two zones on January 13: 8 of its 10 greens are lost.
-- **Price per home:** 176 Portland lots have room for two buildings, so they are priced over 8 homes. Every other green is priced over 4.
-- **Plain wording:** the banner and the notes on lot pages no longer show technical map names.
+- **Live now (December 30, second release):** 14,568 green lots, 30,383 yellow, 542,864 red.
+- **Second release today:** 350 greens we had found doubtful turned yellow, and nothing else moved. The main reasons: a private road beside the building (116), car businesses and old gas stations (about 90), more unmaintained Portland streets (41), a neighbour's driveway on the lot (35), new January rules in Clackamas County and Estacada (29), a drive drawn onto someone else's road (19), and lots drawn too large (19).
+- **First release today:** 197 greens turned yellow, 171 of them Portland lots on streets nobody public maintains. 5 lots turned green.
+- **Best-priced lots:** all 175 greens at $100,000 a home or less on empty or teardown ground were read one by one. 136 are right, 30 are right but unlikely to be for sale.
+- **Prices:** recent sales now count, and parking lots show the county value when it is higher. 1,436 greens were at $100,000 a home or less before today's second release.
+- **Next release, around New Year:** the big one, meant to win back roughly 350 to 450 greens, about 70 of them at $100,000 a home or less. Every new green is read first.
+- **After that:** the rest of the second look at about 7,000 lots, mostly red ones that may deserve yellow or green, and about 150 more greens expected, from a new parking layout for narrow Portland lots and from driveway facts we had not read. About 36 of them at $100,000 a home or less.
+- **New rules on January 1:** the state law change opens no new lots for us. City and county codes adopted this fall are read, except one from Oregon City (see below).
 
 ## Waiting on your answer
 
 - **Gresham:** allow a Gresham-only version with more glass in the back wall and a window in the far end wall, if the price is reasonable? Glass is all that holds back 407 lots there, and Gresham has no greens today. Pick: yes.
-- **Gresham permits:** your test permit's 119 files hold no parking study. From the 29 housing design reviews since 2021, download only the files that could be a parking study, or everything (about 3 GB, one night)? Pick: only the likely ones.
 - **Selling the homes one by one in Portland:** from January 1, fourplexes on commercial and mixed-use land can no longer use the simple route to split into four for-sale lots. They can still be built, and sold as condos. 569 greens are on such land. Add a note and a filter for it? Pick: yes, no colour change.
-- **A driveway to one house beside our building:** does it count as a street, so that our wall facing it needs windows? 166 greens depend on it, such as 6511 SE Queen Rd and 7872 SE Southgate St, Milwaukie. Pick: no, they stay green.
+- **Five windows in the far end wall:** you approved this for true street corners only. Allow it wherever that wall needs windows, such as beside a private road? About 58 lots beside private roads would pass on windows (9 at $100,000 a home or less), and about 66 more that face a second public street without being a true corner (3 at $100,000 or less). Some have other problems, so fewer would turn green. Pick: yes to both, only where nothing else works.
+- **Getting to three of the front doors:** on about 1,370 green lots, nearly all in Portland (197 at $100,000 a home or less), three homes open onto a narrow side yard and our front steps leave less than 3 ft to walk past, often under 2 ft. Examples: 3207 SE 112th Ave and 10416 NE Sacramento St. One raised concrete walk along that wall, with all three doors opening onto it, fits on every one. Keep them green with a note that they need the raised walk, or turn them yellow until it is designed? Pick: green with the note.
 - **Trim material:** wood or fibre cement? Other kinds, such as PVC, foam or pressed wood, run into limits in some cities. Pick: wood, because the codes name it outright.
 - **Lots inside a church's approved site in Portland:** 60 greens, such as 5431 NE 20th Ave and 3728 SE 34th Ave; about 16 cost $100,000 a home or less. Four homes there need either a city review or the lot formally separated from the church's site, and nobody has read the church's approvals. Turn them yellow? Pick: yes. Church land stays in the screen either way.
 - **One owner has both lots, and the house next door parks or drives across ours:** about 11 lots, such as 4832 SE 80th Ave and 5545 SE 122nd Ave. Yellow, or green with a note? Pick: yellow, because the seller would have to give up that access or move it.
@@ -38,6 +38,8 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 
 ## Decided 2026-12-30
 
+- A private driveway that serves one home isn't a street, so our wall facing it needs no windows: 166 greens stay green. Five lots in unincorporated Clackamas County stay yellow, because the county's own code calls a drive to even one home a road when it crosses someone else's land.
+- Gresham permits: every file from the 29 housing design reviews is being downloaded (about 1,100 files, 3 GB). Receipts and papers of no future use are then deleted; plans, drawings, decisions, applications and reports are kept.
 - Portland lots whose only street isn't maintained by the city, county or state: yellow (171 lots). The city bans fourplexes there and has renewed the ban for 2027; state law may overrule it.
 - Every building gets 4-inch trim on all windows, in every city (about $210 to $260 a building). Window grids only where a city's rules ask for them, like Oregon City, on the street side only (about $350 to $550 more on a side-door building with one street).
 
