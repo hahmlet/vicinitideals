@@ -591,6 +591,19 @@ def test_a_door_on_the_end_needs_the_ground_there(monkeypatch: pytest.MonkeyPatc
     assert sb._end_door_misses((glazed, own), (sb.Windows(), clear), box(45, 0, 55, 8))
 
 
+def test_a_building_not_designed_yet_saves_no_second_one(monkeypatch: pytest.MonkeyPatch) -> None:
+    """FOLLOWUPS 629: streets at both ends need the side door and the five far-end windows."""
+    from flats.ingest import window_check as wc
+
+    row = {"edges_json": json.dumps([[*e[:4], "F" if i in (1, 3) else e[4]] for i, e in enumerate(STREET_LINES)])}
+    along = box(40, 10, 120, 35)
+    got = _glazed(monkeypatch, along, row=row, swap=lambda *_: "")
+    assert "that version of the building is not designed yet" in got.short
+    designed = dataclasses.replace(wc.load_rules(), undesigned=())
+    monkeypatch.setattr(wc, "load_rules", lambda: designed)
+    assert _glazed(monkeypatch, along, row=row, swap=lambda *_: "").short is None
+
+
 @dataclasses.dataclass(frozen=True)
 class _Value:
     value: str

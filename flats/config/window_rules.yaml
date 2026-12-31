@@ -37,6 +37,15 @@ side_door_only: hold
 # counts as a street (rulings.yaml 2026-12-31-far-end-windows-wherever-the-wall-needs-them;
 # until then, true corners only).
 approved: [side_door, front_70, stair_end_4, far_end_ab]
+# THE NOT-DESIGNED SWITCH. Options agreed to one by one that no building has together yet: a
+# lot that needs all of one row is held YELLOW, or never saved by it, and says that version of
+# the building is not designed yet. When the factory has it, take the row out (`[]` when none
+# is left) and assign again: nothing else changes, and no lot is screened again for it.
+not_designed:
+  - options: [side_door, far_end_ab]
+    why: >-
+      The factory has the five far-end windows on the standard building only; the side-door
+      building cannot have them yet (Factory, 2026-12-31, FOLLOWUPS 629).
 
 # Lots whose two streets meet although the tax-lot map leaves a gap between the lines,
 # each read by hand: the ground in the gap is the same platted lot. A gap that is a

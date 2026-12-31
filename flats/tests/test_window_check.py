@@ -461,6 +461,67 @@ def test_a_lot_whose_two_streets_never_meet_opens_with_far_end_windows_and_not_w
     assert "two upstairs and three downstairs windows in the far end wall" in words
 
 
+def _both_ends(switch=None):
+    """A standard plan with streets at its front and both ends: only the side-door building
+    with the five far-end windows has enough. ``switch`` stands in for ``not_designed``."""
+    rules = w.load_rules()
+    rules = rules if switch is None else dataclasses.replace(rules, undesigned=switch)
+    lot = _lot(SOUTH, WEST, EAST)
+    got, said = w.run(pd.DataFrame([_row()]), {"A  -1": lot}, rules, DESIGNS, _flat(), _stands)
+    return w.check(_row(), lot, rules, DESIGNS, _flat(), _stands), got, said
+
+
+def test_a_building_nobody_has_designed_yet_saves_no_lot_until_the_switch_is_turned():
+    a, got, said = _both_ends()
+    assert a.clears[0] == "side_door+far_end_ab" and a.waits and a.by == w.WINDOWS_NOT_DESIGNED
+    assert w.WINDOWS_NOT_DESIGNED in _reasons()
+    assert list(got["colour"]) == ["yellow"] and said["held"] == ["A  -1"] and said["fixes"] == {w.WINDOWS_NOT_DESIGNED: 1}
+    flag = json.loads(got["flags"][0])[0]
+    assert (flag["code"], flag["by"]) == (w.HELD_FLAG, w.WINDOWS_NOT_DESIGNED)
+    assert (
+        "The side-door building with two upstairs and three downstairs windows in the far end wall fixes it, "
+        "but that version of the building is not designed yet"
+    ) in flag["source"]
+    # The switch: the factory has it, and the row is out of window_rules.yaml.
+    a, got, said = _both_ends(())
+    assert not a.waits and a.cleared_by(w.load_rules().approved)
+    assert list(got["colour"]) == ["green"] and said["held"] == []
+
+
+def test_the_standard_building_has_the_five_far_end_windows_today():
+    rules = w.load_rules()
+    got, said = w.run(pd.DataFrame([_row()]), {"A  -1": _lot(SOUTH, EAST)}, rules, DESIGNS, _flat(), _stands)
+    assert list(got["colour"]) == ["green"] and said["held"] == []
+    assert json.loads(got["flags"][0])[0]["by"] == w.WINDOWS_FAR_END
+
+
+def test_a_plan_drawn_with_the_side_door_waits_for_the_design_too():
+    a = w.check(_row(end_door=STREET_END), _lot(SOUTH, EAST), w.load_rules(), DESIGNS, _flat())
+    assert a.drawn == w.SIDE_DOOR and a.waits and not a.cleared_by(w.load_rules().approved)
+
+
+def test_a_lot_that_fails_for_more_than_the_design_does_not_say_it_waits_for_it():
+    # Nobody showed the side door's steps to stand here: the design alone would not open the lot.
+    a = w.check(_row(), _lot(SOUTH, WEST, EAST), w.load_rules(), DESIGNS, _flat())
+    assert a.swap and not a.waits and a.by == w.WINDOWS_FAR_END
+    assert "is not designed yet, and it was not shown to work here" in w.said(a)
+
+
+@pytest.mark.parametrize("row", [
+    "{options: [side_door], why: x}", "{options: [far_end_a, far_end_ab], why: x}",
+    "{options: [side_door, far_end_abc], why: x}", "{options: [side_door, far_end_ab]}",
+])
+def test_the_not_designed_switch_refuses_what_is_no_building(tmp_path, row):
+    text = w.RULES.read_text(encoding="utf-8")
+    start, end = text.index("not_designed:"), text.index("# Lots whose two streets meet although")
+    path = tmp_path / "window_rules.yaml"
+    path.write_text(text[:start] + "not_designed: []\n" + text[end:], encoding="utf-8")
+    assert w.load_rules(path).undesigned == ()
+    path.write_text(text[:start] + f"not_designed: [{row}]\n" + text[end:], encoding="utf-8")
+    with pytest.raises(ValueError, match="not_designed"):
+        w.load_rules(path)
+
+
 def test_far_end_windows_are_used_only_where_nothing_else_works():
     every = dataclasses.replace(HELD, approved=w.load_rules().approved)
     # Home 1's end on the street: the side-door building does it. A bigger front window does the next.

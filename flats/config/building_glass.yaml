@@ -85,6 +85,9 @@ designs:
     #                 (the same ruling), and on 2026-12-31 wherever the code asks
     #                 windows of that wall (FOLLOWUPS 629). Only where nothing else
     #                 tried works.
+    #                 The factory has them on the standard building only: the
+    #                 side-door building is not designed with them yet (Factory,
+    #                 2026-12-31; window_rules.yaml `not_designed`).
     options:
       front_70:
         standard:

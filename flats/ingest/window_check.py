@@ -81,6 +81,8 @@ WINDOWS_SHORT, WINDOWS_SIDE_DOOR = "WINDOWS_SHORT", "WINDOWS_SIDE_DOOR"
 WINDOWS_HOME1_END, WINDOWS_FAR_END = "WINDOWS_HOME1_END", "WINDOWS_FAR_END"
 WINDOWS_FRONT, WINDOWS_SEVERAL = "WINDOWS_FRONT", "WINDOWS_SEVERAL"
 WINDOWS_BARE_BASE = "WINDOWS_BARE_BASE"
+#: Only options agreed to one by one, on a building nobody has designed with them together.
+WINDOWS_NOT_DESIGNED = "WINDOWS_NOT_DESIGNED"
 #: A wall within ``glass_estimate_within`` of what it owes, pass or miss.
 WINDOWS_ESTIMATE = "WINDOWS_ESTIMATE"
 WINDOWS_UNCHECKED = "WINDOWS_UNCHECKED"
@@ -353,6 +355,8 @@ class Rules:
     #: The building options Steph has approved: a miss one of them clears is
     #: never held.
     approved: frozenset[str] = frozenset()
+    #: Options no building has together yet (:attr:`Answer.undesigned`).
+    undesigned: tuple[frozenset[str], ...] = ()
     #: NOTE or HOLD, for a lot GREEN only through the side-door building.
     side_door_only: str = HOLD
     #: How near what it owes a wall counted by glass rests on the glass estimate.
@@ -420,6 +424,11 @@ def load_rules(path: Path = RULES) -> Rules:
         raise ValueError(f"{path.name}: an id is used twice")
     if bad := set(doc["approved"]) - {SIDE_DOOR, *OPTIONS}:
         raise ValueError(f"{path.name}: {sorted(bad)} is no building option")
+    undesigned = tuple(frozenset(row["options"]) for row in doc["not_designed"] or ())
+    if bad := [sorted(x) for x in undesigned if len(x) < 2 or not any(x <= asks for asks in NEEDS.values())]:
+        raise ValueError(f"{path.name}: not_designed names options that are not two or more of one building: {bad}")
+    if any(not str(row.get("why") or "").strip() for row in doc["not_designed"] or ()):
+        raise ValueError(f"{path.name}: not_designed says who said so of each")
     if any(not str(why or "").strip() for why in doc["corner_read"].values()):
         raise ValueError(f"{path.name}: corner_read says why each lot is a corner")
     lanes = {str(layer): _lane(layer, row) for layer, row in doc["lanes"].items()}
@@ -427,7 +436,7 @@ def load_rules(path: Path = RULES) -> Rules:
         raise ValueError(f"{path.name}: lanes says of each place with a window share, and no other, what is a street: {bad}")
     return Rules(
         doc["colour"], float(doc["facing_deg"]), float(doc["facing_min_ft"]), frozenset(doc["not_a_street"]), rules,
-        frozenset(doc["approved"]), doc["side_door_only"], float(doc["glass_estimate_within"]),
+        frozenset(doc["approved"]), undesigned, doc["side_door_only"], float(doc["glass_estimate_within"]),
         lanes, _no_street(doc["no_street"], lanes),
     )
 
@@ -671,11 +680,30 @@ class Answer:
     #: The lanes counted as streets in this reading (:func:`readings`), and why there.
     lanes: tuple[Mapping[str, Any], ...] = ()
     lane_cite: str = ""
+    #: The sets of options no building has together yet (window_rules.yaml ``not_designed``).
+    undesigned: tuple[frozenset[str], ...] = ()
+    #: The change named first would clear the plan today were it designed: all else holds.
+    waits: bool = False
 
     def cleared_by(self, approved: Iterable[str]) -> bool:
-        """Whether a building that asks for no more than ``approved``, and is measured
-        where this plan stands, clears it."""
-        return any(_asks(c) <= frozenset(approved) and self.measured(c) for c in self.clears)
+        """Whether a building that asks for no more than ``approved``, is designed, and is
+        measured where this plan stands, clears it."""
+        return any(self._can(c, approved) == 0 for c in self.clears)
+
+    def designed(self, change: str) -> bool:
+        """Whether a building with all that ``change`` asks for has been designed."""
+        return not any(both <= _asks(change) for both in self.undesigned)
+
+    def _can(self, change: str, approved: Iterable[str]) -> int:
+        """0 where the lot can have ``change`` today, 1 where only its design is missing, 2
+        where more is."""
+        if not (_asks(change) <= frozenset(approved) and self.measured(change)):
+            return 2
+        return 0 if self.designed(change) else 1
+
+    def first(self, clears: Iterable[str], approved: Iterable[str]) -> tuple[str, ...]:
+        """``clears`` with what the lot can have first, then what only waits for a design."""
+        return tuple(sorted(clears, key=lambda c: self._can(c, approved)))
 
     def measured(self, change: str) -> bool:
         """Whether ``change`` puts every door where its steps were measured: not the
@@ -692,6 +720,8 @@ class Answer:
         """The flag's reason: what would fix it."""
         if self.state != "misses":
             return WINDOWS_UNCHECKED
+        if self.waits:
+            return WINDOWS_NOT_DESIGNED
         if self.unless_bare:
             return WINDOWS_BARE_BASE
         for c in (self.clears or self.clears_unless_bare)[:1]:
@@ -937,6 +967,7 @@ def by_side_door(row: Mapping[str, Any]) -> bool:
 #: How much of a city's window share state law makes it give up on request: at most
 #: this part of it, and never under this share of the wall (``state_waiver.yaml``).
 Cut = tuple[float, float]
+NOT_DESIGNED = "that version of the building is not designed yet"
 YES, ONLY_DOORS = "yes", "if its doors count"
 
 
@@ -997,18 +1028,19 @@ def check(
     # shown to stand too, before the law is named.
     less = cut(rule, waiver) if waiver is not None else None
     asked = clears + (fixes(at, less) if less is not None else ())
-    got = Answer("misses", "", rule, at, tuple(short), clears, near=near, guessed=not read, drawn=drawn)
+    got = Answer("misses", "", rule, at, tuple(short), clears, near=near, guessed=not read, drawn=drawn,
+                 undesigned=rules.undesigned)
     if drawn == STANDARD and not got.cleared_by(rules.approved) and any(
         SIDE_DOOR in _asks(c) and not c.endswith("_turned") for c in asked
     ):
         got = replace(got, swap=_swapped(fr, at, row, lot, rules, swap, to_street))
     # What the lot can have is named first.
-    clears = tuple(sorted(clears, key=lambda c: not (_asks(c) <= rules.approved and got.measured(c))))
+    clears = got.first(clears, rules.approved)
     unless, more = False, ()
     if rule.base in (UNSAID, DRAWN):
         left_out = replace(at, bare={})
         unless = not misses(rule, glass[drawn], left_out)
-        more = fixes(left_out)
+        more = got.first(fixes(left_out), rules.approved)
     fix_near = bool(clears) and bool(nearly(
         rule, glass[STANDARD if clears[0] == TURNED else clears[0].removesuffix("_turned")],
         at.turned() if clears[0].endswith(TURNED) else at, rules.near,
@@ -1016,7 +1048,7 @@ def check(
     waived = waived_on = ""
     if waiver is not None and less is not None:
         floor = waiver[1]
-        for name in [drawn, *(n for n in NEEDS if NEEDS[n] <= rules.approved and got.measured(n))]:
+        for name in [drawn, *(n for n in NEEDS if NEEDS[n] <= rules.approved and got.designed(n) and got.measured(n))]:
             if NEEDS[name] & set(FAR_ENDS) and not far_end_owes(less, glass[name], at):
                 continue
             wall = glass[name].area
@@ -1027,8 +1059,8 @@ def check(
             if waived != YES and (window or not waived) and not misses(less, glass[name], at):
                 waived, waived_on = YES if window else ONLY_DOORS, _named(name, drawn)
     return replace(
-        got, clears=clears, unless_bare=unless, clears_unless_bare=more, fix_near=fix_near, waived=waived,
-        waived_on=waived_on)
+        got, clears=clears, waits=bool(clears) and got._can(clears[0], rules.approved) == 1, unless_bare=unless,
+        clears_unless_bare=more, fix_near=fix_near, waived=waived, waived_on=waived_on)
 
 
 def _swapped(
@@ -1119,12 +1151,16 @@ def said(a: Answer, approved: Iterable[str] = ()) -> str:
         words += f". {_fix(a.clears).capitalize()}"
         if a.fix_near:
             words += ", by a margin that rests on the factory's glass estimate"
+        built = a.designed(a.clears[0])
+        if not built:
+            words += f", but {NOT_DESIGNED}"
         if not a.measured(a.clears[0]):
             why = a.swap if a.drawn == STANDARD and SIDE_DOOR in _asks(a.clears[0]) and a.swap else ""
-            words += f", but that was not shown to work here: {why or 'the ground at its doors was not read'}"
+            words += f", {'but that' if built else 'and it'} was not shown to work here: {why or 'the ground at its doors was not read'}"
     less = a.clears_unless_bare[:1] if not a.unless_bare else ()
     if less and not fixed and (not a.clears or len(_asks(less[0])) < len(_asks(a.clears[0]))):
         words += f". {_fix(a.clears_unless_bare).capitalize()} if {bare}"
+        words += "" if a.designed(less[0]) else f", but {NOT_DESIGNED}"
     elif not a.clears and not a.unless_bare:
         words += (
             ". Nothing tried fixes it: not the side-door building, and not more glass in the front, "
