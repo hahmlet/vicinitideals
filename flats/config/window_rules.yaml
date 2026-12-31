@@ -51,9 +51,12 @@ corner_read:
 # "Street-facing facade"); Milwaukie, Hillsboro and Gresham print 45 for doors.
 # Places that print none are read the same way.
 facing_deg: 45
-# Street line that must face the wall, in all (ft): a shorter piece is a corner
-# cut or a survey jog, not a street the wall faces. Ours, no code prints it.
-facing_min_ft: 5
+# Street line that must face the wall, in all (ft): less is the tax map's own error. No code
+# prints a least length (Portland: "a lot line, or segment of a lot line, that abuts a
+# street", multnomah/portland/33.910/33.910.030.txt#L554), so the ground beside a short piece is
+# asked instead: one that lies on the lot next door is no street line, and any other is
+# (flats/ingest/short_lines.py, flats/config/short_lines.jsonl; FOLLOWUPS 650).
+facing_min_ft: 1
 # A wall whose rule counts GLASS and that has within this share of what it owes, over
 # or under, rests on the factory's estimate of the glass: the lot says so and can be
 # found by it (WINDOWS-NEAR). No colour comes from it.

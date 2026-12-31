@@ -65,7 +65,7 @@ from typing import Any
 import yaml
 
 from flats.foundation.frame import Frame, frame
-from flats.ingest import drive_off, missed_streets, side_lanes
+from flats.ingest import drive_off, missed_streets, short_lines, side_lanes
 from flats.ingest.end_door_swap import UNREAD, Swap
 from flats.ingest.true_corner import meets
 from flats.rules import street_features
@@ -522,10 +522,16 @@ class Stand:
         return tuple(w for w in self.street if w != "front")
 
 
+#: Less street line than this facing a wall is a jog or a corner cut, no frontage, ft.
+JOG_FT = 5.0
+
+
 def stand(fr: Frame, lines: Sequence[StreetLine], rules: Rules) -> Stand:
     """Which walls of the building at ``fr`` face a street, and which face the
     front street: the narrowest frontage, each line given to the wall it faces
-    most squarely."""
+    most squarely. A wall that only a jog faces (:data:`JOG_FT`) owes a street's windows
+    (FOLLOWUPS 650) and makes no jog the lot's front street, for which the other walls
+    would owe less."""
     look = looks(fr)
     street = tuple(w for w in WALLS if _facing(look[w], lines, rules.facing_deg) >= rules.facing_min_ft)
     if not street:
@@ -533,7 +539,8 @@ def stand(fr: Frame, lines: Sequence[StreetLine], rules: Rules) -> Stand:
     width = dict.fromkeys(street, 0.0)
     for ln in lines:
         width[max(street, key=lambda w: look[w][0] * ln.out[0] + look[w][1] * ln.out[1])] += ln.ft
-    narrow = min(street, key=lambda w: width[w])
+    wide = [w for w in street if _facing(look[w], lines, rules.facing_deg) >= JOG_FT]
+    narrow = min(wide or street, key=lambda w: width[w])
     return Stand(street, tuple(w for w in street if w in (narrow, OPPOSITE[narrow])))
 
 
@@ -904,6 +911,17 @@ def without_drives(lot: Mapping[str, Any], tlid: str, layer: str | None, rules: 
     if not any(rules.is_street(e[4], kind) for e, kind in zip(edges, kinds, strict=True)):
         return lot
     return {**lot, "street_kind_json": json.dumps(kinds)}
+
+
+def without_short(lot: Mapping[str, Any], tlid: str) -> Mapping[str, Any]:
+    """``lot`` with its short lines that lie on the lot next door no street's
+    (:mod:`flats.ingest.short_lines`, FOLLOWUPS 650), all but where no street would be left."""
+    if not lot.get("edges_json"):
+        return lot
+    edges = json.loads(lot["edges_json"])
+    if not (gone := set(short_lines.off(tlid, edges))) or all(k in gone for k, e in enumerate(edges) if e[4] == "F"):
+        return lot
+    return {**lot, "edges_json": json.dumps([[*e[:4], "S"] if k in gone else e for k, e in enumerate(edges)])}
 
 
 def true_corner(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -> bool:
@@ -1296,10 +1314,10 @@ def judged(
     None is every one the lot's place counts, and none where its lines have moved since."""
     if lot is None:
         return check(row, lot, rules, designs, ground, swap, waiver)
-    lot = {
-        **without_drives(lot, str(row["TLID"]), row["layer_id"], rules),
-        **({AGAIN: without_drives(lot[AGAIN], str(row["TLID"]), row["layer_id"], rules)} if lot.get(AGAIN) else {}),
-    }
+    def told(x: Mapping[str, Any]) -> Mapping[str, Any]:
+        return without_drives(without_short(x, str(row["TLID"])), str(row["TLID"]), row["layer_id"], rules)
+
+    lot = {**told(lot), **({AGAIN: told(lot[AGAIN])} if lot.get(AGAIN) else {})}
     if lanes is None:
         try:
             return judged(row, lot, rules, designs, ground, swap, waiver, streets_beside(str(row["TLID"]), row["layer_id"], rules))
