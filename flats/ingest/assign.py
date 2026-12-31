@@ -1038,11 +1038,13 @@ def assign(
 
     # After every hold: it asks only what is still GREEN (FOLLOWUPS 187).
     windows: dict[str, Any] | None = None
+    walks: dict[str, list[str]] | None = None
     if quadfit_dir is not None and (quadfit_dir / window_check.LOTS).is_file():
         green = {str(t).rstrip() for t in both.loc[both["colour"] == "green", "TLID"]}
         window_rules = window_check.load_rules()
+        green_lines = window_check.street_table(quadfit_dir, green)
         both, windows = window_check.run(
-            both, window_check.street_table(quadfit_dir, green), window_rules, window_check.load_glass(),
+            both, green_lines, window_rules, window_check.load_glass(),
             window_check.ground_at(meta.get("dem")), window_check.swap_at(meta.get("dem")), waiver_rules.windows,
             lambda row, doors, on: state_waiver.window_words(
                 row, places.get(str(row["TLID"]).rstrip()), waiver_rules, law_day, doors, on),
@@ -1052,6 +1054,17 @@ def assign(
             f"({', '.join(f'{k} {v:,}' for k, v in windows['held_by_place'].items()) or 'none'})")
         for why, lots_ in windows["not_judged"].items():
             say(f"windows: {len(lots_):,} not judged, {why}")
+
+        # After the windows: a note on what is still GREEN (FOLLOWUPS 630).
+        from flats.ingest import shared_walk
+
+        if (steps := shared_walk.reader_at(meta.get("dem"))) is not None:
+            both, walks = shared_walk.run(both, green_lines, steps, window_rules)
+            say(f"raised walk: {len(walks['lots']):,} GREEN lots say their front doors share a narrow side yard (a note); "
+                f"{len(walks['unread']):,} plans' steps were not read"
+                + (f"; UNDER 3 FT FROM WALL TO LOT LINE, look before it goes live: {', '.join(walks['narrow'])}" if walks["narrow"] else ""))
+        else:
+            say("raised walk: NOT CHECKED -- no elevation models to read the steps from")
     else:
         # A street-end GREEN rests on this check alone, so one cannot go unasked.
         if "drawing" in both and (unasked := window_check.side_door_greens(both)):
@@ -1119,6 +1132,7 @@ def assign(
             "alley_noted_lots": alley_noted,
             "alley_unread_lots": alley_unread,
             "county_drive_lots": drive_notes,
+            "raised_walk": walks,
             "reader_held_lots": reader_held,
             "car_trade_held_lots": cars_held,
             "recorded_area_held_lots": ground_held,
@@ -1215,6 +1229,9 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - ALLEY NOT READ (GREEN, look before it goes live; all are in alley_unread_lots): {len(a['alley_unread_lots']):,}")
     if a.get("county_drive_lots"):
         out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
+    if walks := a.get("raised_walk"):
+        out.append(f"  - RAISED_WALK (a note, front doors on a narrow side yard): {len(walks['lots']):,}; steps not read: {len(walks['unread']):,}"
+                   + (f"; YARD UNDER 3 FT, look before it goes live: {len(walks['narrow']):,}" if walks["narrow"] else ""))
     if a.get("reader_held_lots"):
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
     for reason, lots in (a.get("street_upkeep_lots") or {}).items():
