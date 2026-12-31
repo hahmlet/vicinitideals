@@ -37,7 +37,7 @@ class Term:
 
     #: Words of the record, each matched from its first letter ("TREE" is in
     #: "tree conservation" and not in "street"); or, ``whole``, the whole record.
-    words: tuple[str, ...]
+    any_of: tuple[str, ...]
     whole: tuple[str, ...]
     paving: str
     #: On a record that names one of ``mixed_with`` too, only its ground this
@@ -51,7 +51,7 @@ class Term:
     paper: bool = False
 
     def fits(self, text: str) -> bool:
-        return text in self.whole or _says(self.words, text)
+        return text in self.whole or _says(self.any_of, text)
 
 
 def _says(words: tuple[str, ...], text: str) -> bool:
@@ -152,7 +152,7 @@ def _term(key: str, t: Mapping[str, Any]) -> Term:
         upper("words"), upper("whole"), str(t.get("paving")), float(t.get("wide_ft") or 0.0), upper("mixed_with"),
         bool(t.get("paper")),
     )
-    if not (got.words or got.whole) or got.paving not in (APPROVAL, NOTE, HOLD):
+    if not (got.any_of or got.whole) or got.paving not in (APPROVAL, NOTE, HOLD):
         raise ValueError(f"utility_ground.yaml {key}: a term needs its words and what paving on it does: {dict(t)}")
     if bool(got.wide_ft) != bool(got.mixed_with):
         raise ValueError(f"utility_ground.yaml {key}: wide_ft and mixed_with go together: {dict(t)}")
