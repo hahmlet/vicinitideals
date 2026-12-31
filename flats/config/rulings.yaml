@@ -14335,12 +14335,13 @@
     COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. No: YELLOW until
     the width is known. A city record under 20 ft holds it too. It never changes a RED lot.
   effect: >-
-    Held by name in reader_holds.yaml, read lot by lot, in two groups by their first words:
-    "Street looks under 20 ft" and "Street width not settled" (these wait for a second
-    reading). FOLLOWUPS 648.
+    Held by name in street_width_holds.csv, read lot by lot, in two groups: narrow, and
+    not_settled (these wait for a second reading). reader_holds.yaml lifts a group as one.
+    FOLLOWUPS 648.
   source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 648)
   encoded_in:
     - flats/config/reader_holds.yaml
+    - flats/config/street_width_holds.csv
 - id: 2026-12-31-neighbours-way-clear-of-the-plan-note-coordinator-call
   kind: ruling
   date: 2026-12-31

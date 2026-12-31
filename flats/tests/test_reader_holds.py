@@ -145,3 +145,41 @@ def test_the_six_lots_held_for_steps_on_a_private_road_are_the_screens_to_answer
     # Three are held again since 2026-12-28 for other faults (587, 589), never for the steps.
     assert not [tlid for tlid, why in held.items() if "FOLLOWUPS 578" in why or "step" in why]
     assert "others" in inspect.signature(foundation_cap.stair_room_of).parameters
+
+
+LISTS = """lists:
+  widths.csv:
+    item: 648
+    cite: ["or/a.txt#L1"]
+    groups: {narrow: {says: "Street looks narrow", hold: true}, unsure: {says: "Not settled", hold: %s}}
+lots:
+  "1N1E01AA  -00300": {item: 503, why: "the drive misses the parking"}
+"""
+
+
+def _with_list(tmp_path: Path, unsure: str, rows: str) -> dict[str, str]:
+    (tmp_path / "widths.csv").write_text("# why\ntlid,group,why,read\n" + rows, encoding="utf-8")
+    return reader_holds.load(_list(tmp_path, LISTS % unsure))
+
+
+def test_a_list_file_holds_its_lots_and_a_group_is_lifted_as_one(tmp_path: Path) -> None:
+    """648: hundreds of lots of one kind, one row each, lifted by the lot or by the group."""
+    rows = "1N1E01AA  -00100,narrow,it looks 17 feet wide,\n1N1E01AA  -00200,unsure,in shade,\n1N1E01AA  -00300,narrow,\"16, or 18\",\n"
+    got = _with_list(tmp_path, "true", rows)
+    assert got["1N1E01AA  -00100"] == "a person read this lot's plan: Street looks narrow: it looks 17 feet wide (FOLLOWUPS 648; or/a.txt#L1)"
+    # Held already: both reasons, in one closing bracket.
+    assert got["1N1E01AA  -00300"].endswith("misses the parking. Also: Street looks narrow: 16, or 18 (FOLLOWUPS 503; FOLLOWUPS 648; or/a.txt#L1)")
+    assert set(got) - set(_with_list(tmp_path, "false", rows)) == {"1N1E01AA  -00200"}
+    frame, held = reader_holds.held(_frame(), got)
+    assert held == ["1N1E01AA  -00100", "1N1E01AA  -00300"] and list(frame["colour"]) == ["yellow", "red", "yellow"]
+
+
+@pytest.mark.parametrize("rows", ["A,nobody,x,\n", "A,narrow,,\n", "A,narrow,x,\nA,unsure,y,\n"])
+def test_a_list_row_with_no_group_or_reason_or_twice_is_refused(tmp_path: Path, rows: str) -> None:
+    with pytest.raises(ValueError, match="widths.csv"):
+        _with_list(tmp_path, "false", rows)
+
+
+def test_a_list_file_that_is_missing_stops_the_load(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        reader_holds.load(_list(tmp_path, LISTS % "true"))
