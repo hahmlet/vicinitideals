@@ -68,10 +68,11 @@ def held(frame: Any, holds: Mapping[str, str], flag_code: str, reason: str) -> t
     return frame, sorted(lots)
 
 
-def red(frame: Any, lots: Mapping[str, str], check: str, reason: str, *, moves_only: bool = False) -> tuple[Any, list[str]]:
-    """The assign ``frame`` with every row of a lot in ``lots`` (TLID -> why) RED on one more
-    miss, ``check``, and the lots whose colour that moved. A row already RED says this as well
-    and keeps its own misses; with ``moves_only`` it is left alone."""
+def red(frame: Any, lots: Mapping[str, Any], reason: str, *, moves_only: bool = False) -> tuple[Any, list[str]]:
+    """The assign ``frame`` with every row of a lot in ``lots`` (TLID -> the miss, a
+    :class:`flats.score.flags.Bind`) RED on one more miss, and the lots whose colour that
+    moved. A row already RED says this as well and keeps its own misses; with ``moves_only``
+    it is left alone."""
     from flats.score import cites
     from flats.score import flags as flag_plan
 
@@ -87,7 +88,6 @@ def red(frame: Any, lots: Mapping[str, str], check: str, reason: str, *, moves_o
             frame[c] = frame[c].astype(object)
     for i in here:
         tlid = str(frame.at[i, "TLID"]).rstrip()
-        bind = flag_plan.Bind(check, None, None, None, source=lots[tlid])
         if frame.at[i, "colour"] != "red":
             moved.add(tlid)
         for c in ("reasons", "if_signed_reasons"):
@@ -95,7 +95,7 @@ def red(frame: Any, lots: Mapping[str, str], check: str, reason: str, *, moves_o
             frame.at[i, c] = ",".join(dict.fromkeys([*(r for r in said.split(",") if r), reason]))
         held = frame.at[i, "binds"] if "binds" in frame else None
         binds = json.loads(held) if isinstance(held, str) and held else []
-        frame.at[i, "binds"] = json.dumps(binds + json.loads(flag_plan.dumps(cites.cited([bind]))), separators=(",", ":"))
+        frame.at[i, "binds"] = json.dumps(binds + json.loads(flag_plan.dumps(cites.cited([lots[tlid]]))), separators=(",", ":"))
         frame.at[i, "colour"] = flag_plan.Colour.red.value
         frame.at[i, "triage"] = frame.at[i, "if_signed"] = "red"
         if "forms" in frame:

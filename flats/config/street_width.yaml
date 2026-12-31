@@ -1,5 +1,6 @@
 # Is the street the fire truck comes by wide enough? (FOLLOWUPS 648; rulings.yaml
-# 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call.) Asked of every GREEN lot at
+# 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call and, for the RED,
+# 2026-12-31-street-surely-under-20-ft-red.) Asked of every GREEN lot at
 # the assign step by flats/ingest/street_width.py, whose docstring says how; it needs no scan.
 #
 # hold: false switches the whole item off, the lots held by name with it.

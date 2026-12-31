@@ -63,7 +63,8 @@ from flats.ingest.holds import held as hold_rows
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "street_width.yaml"
 REASON, FLAG = "STREET_WIDTH_NOT_PROVEN", "FIRE-STREET-WIDTH"
 #: The reason and the miss of a lot turned RED (:func:`no_way_in`).
-RED_REASON, RED_CHECK = "STREET_UNDER_20", "fire_street_ft"
+RED_REASON = "STREET_UNDER_20"
+RED_CHECK = "fire_street_ft"
 #: ``under``: narrow, and sure of it (:func:`sure_ft`). It holds a GREEN as ``narrow`` does.
 CLEAR, UNREAD, UNSURE, NARROW, UNDER = KINDS = ("clear", "unread", "unsure", "narrow", "under")
 #: The kinds that hold a GREEN YELLOW, and the lots turned RED, as :func:`run` lists them.
@@ -768,6 +769,7 @@ def run(frame: Any, quadfit_dir: Path | None, roads: Path | None, curbs_dir: Pat
     from flats.fit import fire_roads as network
     from flats.ingest.holds import red as turn_red
     from flats.ingest.window_check import LOTS, street_table
+    from flats.score import flags as flag_plan
 
     rules = rules or load_rules()
     if not rules.hold:
@@ -793,8 +795,8 @@ def run(frame: Any, quadfit_dir: Path | None, roads: Path | None, curbs_dir: Pat
     net = network.Network(network.load_all(fire_roads), network.rules(), edges)
     table, outlines = street_table(quadfit_dir, want), shapes(quadfit_dir, want)
     reds = shut_in(asked, table, outlines, net, streets, widths, rules) if rules.red.turn else {}
-    frame, _moved = turn_red(frame, reds, RED_CHECK, RED_REASON, moves_only=True)
-    said = plan(green[~green["TLID"].map(lambda t: str(t).rstrip() in reds)], table, outlines, net, streets, widths, rules)
+    frame, _moved = turn_red(frame, {t: flag_plan.Bind(RED_CHECK, None, None, None, source=w) for t, w in reds.items()}, RED_REASON, moves_only=True)
+    said = plan(green.loc[[str(t).rstrip() not in reds for t in green["TLID"]]], table, outlines, net, streets, widths, rules)
     frame, _lots = hold_rows(frame, {t: w for t, (_k, w) in said.items()}, FLAG, REASON)
     return frame, {**{k: sorted(t for t, (kind, _w) in said.items() if kind == k) for k in HOLDS}, RED: sorted(reds)}, streets.unmatched
 

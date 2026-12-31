@@ -89,5 +89,6 @@ def red(frame: Any, lots: Mapping[str, str]) -> tuple[Any, list[str]]:
     """The assign ``frame`` with every row of a listed lot RED, and the lots whose
     colour that moved. A row already RED says this as well and keeps its own misses."""
     from flats.ingest.holds import red as turn
+    from flats.score import flags as flag_plan
 
-    return turn(frame, {t: f"no car can get through its alley: {saw}" for t, saw in lots.items()}, "alley_open", ALLEY_BLOCKED)
+    return turn(frame, {t: flag_plan.Bind("alley_open", None, None, None, source=f"no car can get through its alley: {saw}") for t, saw in lots.items()}, ALLEY_BLOCKED)
