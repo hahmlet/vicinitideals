@@ -596,13 +596,12 @@ lots:
   "1S2E01CC  -06700": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E02CB  -07000": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E15BB  -01200": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
-  "1S2E10AD  -07400": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E15AD  -19200": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E25CB  -10900": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E04DD  -03500": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E14DB  -05700": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E24DC  -12600": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
-  "1N1E24AD  -00900": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1N1E24AD  -00900": {item: 632, why: "The roof of the neighbour's rear garage stands about 2 feet over the line of this lot, and the neighbour drives over the edge of it too. A survey, or the neighbour's agreement, is needed before buying"}
   "1N1E24DA  -17000": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N2E30DD  -12500": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E08DD  -07100": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
@@ -613,7 +612,6 @@ lots:
   "1N2E19DB  -08100": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S213AC02200": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E07AB  -00800": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
-  "1S2E19DC  -04200": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N129AC10900": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E22AD  -05100": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E14BC  -07500": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
@@ -797,7 +795,7 @@ lots:
   "1N2E34BD  -04400": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
   "1S2E02BA  -05100": {item: 642, why: "A gravel lane to the back garages of other homes runs along the north side of this lot, about 5 feet of it on this lot. Find out what right they have before buying"}
   "1S2E02BA  -05200": {item: 642, why: "A gravel lane to the back garages of other homes runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
-  "1S304AA03500": {item: 632, why: "Not settled: the house next door may stand over the west line of this lot: the building map shows it about 7 feet in, the photos from 0 to 6. A survey settles it"}
+  "1S304AA03500": {item: 632, why: "Not settled: the house next door stands about 3 to 6 feet over the west line of this lot on two photos and about 7 feet on the building map. A third photo shows it at the line. Our plan stands about 6 feet clear. A survey settles it"}
   # An institution, care home or business at work on the lot, or approved for it, from the city's cases and the state's list (Permit-Uses, 2026-12-30).
   "1S1E23AB  -01500": {item: 651, why: "A church here rents rooms to a working preschool. Find out whether the lot can be bought and its use ended before counting on it"}
   "1N2E22AD  -04500": {item: 651, why: "The city is reviewing this whole building as a preschool (26-008612). It is not shown open yet. Find out whether the lot can be bought and its use ended before counting on it"}
@@ -835,3 +833,59 @@ lots:
   "22E17DD00900": {item: 651, why: "Tukwila Springs, 48 senior apartments the county housing authority sponsors, stands here. Find out whether the lot can be bought and its use ended before counting on it"}
   "1S2E07DB  -14300": {item: 651, why: "The Dougy Center works here, in its own approved building (city case LU 11-145076). Find out whether the lot can be bought and its use ended before counting on it"}
   "32E06CB01502": {item: 651, why: "A 30-bed memory care home was approved (CU-20-00002, 2021) and built here. We could not show that it is open. Find out whether the lot can be bought and its use ended before counting on it"}
+  # 2026-12-31 (FOLLOWUPS 623): the assign step let the parking slide to the neighbour's line where it also stands on an alley line. Off when that check measures each side by itself.
+  "1N1E24BC  -19600": {item: 623, why: "The lot is drawn 82.0 and 81.5 ft wide and the map prints 80 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
+  "1S2E08CD  -06300": {item: 623, why: "The lot is drawn 80.9 ft wide and the map prints 80 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
+  "1S2E16CB  -07800": {item: 623, why: "The lot is drawn 80.6 and 81.0 ft wide and the map prints 80 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
+  "1N2E35BD  -00900": {item: 623, why: "The lot is drawn 79.1 and 79.6 ft wide and the map prints 78 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
+  # 2026-12-31 (FOLLOWUPS 542, 623): new GREENs whose area the county tax map did not confirm by scripts/flats_printed_area.py. Off when somebody has read the map by eye.
+  "1S122BD02900": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E17A 00508": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E17A 00507": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E06BC03300": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1N435AA04500": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "22E18DD00600": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "22E29AA03002": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E06BC03200": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S103CA08200": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "31E01DB01100": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S113DA06200": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S111DA08000": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S113DA05600": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E08DB01600": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E08CA00400": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S107BB16300": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S203BD01700": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S116DB01800": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S122BD04000": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E06BC01300": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E17A 00505": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "2S105CD00900": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E07BB00116": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E06AC02600": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S113DA01800": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E05CA02000": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E17A 00506": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "32E08CA00300": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1S116DB03400": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
+  "1N2E34DC  -04600": {item: 623, why: "The lot is drawn at 10,156 sq ft and the county records 9,910. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S2E10CC  -01900": {item: 623, why: "The lot is drawn at 8,484 sq ft and the county records 8,400. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1N2E35BC  -01700": {item: 623, why: "The lot is drawn at 8,947 sq ft and the county records 8,820. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1N2E19CB  -13400": {item: 623, why: "The lot is drawn at 9,558 sq ft and the county records 9,380. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1N1E25CB  -01500": {item: 623, why: "The lot is drawn at 8,802 sq ft and the county records 8,428. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S2E10BD  -00900": {item: 623, why: "The lot is drawn at 8,767 sq ft and the county records 8,448. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S112AB04800": {item: 623, why: "The lot is drawn at 11,947 sq ft and the county records 11,326. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S101CB03700": {item: 623, why: "The lot is drawn at 158,777 sq ft and the county records 151,589. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "31E12AA05601": {item: 623, why: "The lot is drawn at 11,871 sq ft and the county records 11,761. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S2E08AC  -06000": {item: 623, why: "The lot is drawn at 8,316 sq ft and the county records 8,200. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S2E01CA  -03400": {item: 623, why: "The lot is drawn at 9,226 sq ft and the county records 9,000. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S2E10CC  -04000": {item: 623, why: "The lot is drawn at 8,485 sq ft and the county records 8,370. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1N1E13DA  -01700": {item: 623, why: "The lot is drawn at 8,513 sq ft and the county records 8,442. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1N2E23DC  -11500": {item: 623, why: "The lot is drawn at 14,925 sq ft and the county records 13,900. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S2E10CC  -00500": {item: 623, why: "The lot is drawn at 8,495 sq ft and the county records 8,415. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  "1S2E10BD  -00800": {item: 623, why: "The lot is drawn at 8,729 sq ft and the county records 8,448. Without the difference the plan may not fit, and nobody has read which is right on the county tax map yet"}
+  # 2026-12-31 (FOLLOWUPS 576, 642): GREENs beside a mapped driveway, read on the city's winter 2024 photos with our plan drawn on.
+  "1S2E06AA  -07702": {item: 576, why: "the driveway from SE 60th to the homes behind this lot, at 723 SE 60th, crosses it, and the building's lane and parking cover about half its width; another way to those homes also crosses this lot, and nobody has settled what they need"}
+  "1N2E36DB  -08000": {item: 623, why: "The county tax map prints this lot at 9,428 sq ft and it is drawn at 9,516. Without the difference the parking comes closer to the neighbour's line than it may, and nobody has read which is right"}
+  "1S2E02CB  -08700": {item: 632, why: "An outbuilding of about 300 square feet stands across the south line, about 3 to 4 feet of it on this lot, and this lot's fence runs about 14 feet beyond the line. A survey settles where the line is"}
+  "1S2E15AA  -00300": {item: 632, why: "The apartment building put up next door in 2022 stands about 4 to 7 feet over the south line of this lot. The map's line may be old. A survey settles it"}
