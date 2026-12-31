@@ -2717,7 +2717,7 @@ types:
     approved_on: null
     raised_from: [POWER_LINE_AT_BUILDING]
   MAIN-LINE-AT-BUILDING:
-    description: "The building stands within 9.5 ft of a mapped PGE or Pacific Power overhead main line, as drawn or straight from pole to pole, and no other spot on the lot, with the drive on either side, holds the plan clear of it. The figure is a working one: 7.5 ft sideways from the wire is the national electrical code's, the rest is for how the wires hang and the map's own error; a building that is moved must clear 11.5 ft. Coordinator call 2026-12-31 (rulings.yaml 2026-12-31-building-clear-of-main-power-lines-coordinator-call, FOLLOWUPS 637), not a Steph ruling: yellow, never green and never red on this alone. A drive or a parking court under the wires is not held. A named reader who found the wires elsewhere outranks the map (wire_readings.csv)."
+    description: "The building stands within 9.5 ft of a mapped PGE or Pacific Power overhead main line, as drawn or straight from pole to pole, and no other spot on the lot, with the drive on either side, holds the plan clear of it. The figure is a working one: 7.5 ft sideways from the wire is the national electrical code's, the rest is for how the wires hang and the map's own error; a building that is moved must clear 11.5 ft. Coordinator call 2026-12-31 (rulings.yaml 2026-12-31-building-clear-of-main-power-lines-coordinator-call, FOLLOWUPS 637), not a Steph ruling: yellow, never green and never red on this alone. A drive or a parking court under the wires is not held. A named reader who found the wires elsewhere outranks the map."
     kind: categorical
     risk: possible
     severity: 4
@@ -6395,6 +6395,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [ONE_HOME_TWO_LOTS]
+  # FOLLOWUPS 637, 651: raised by flats.ingest.reader_notes at assign. A note, never a colour.
+  READER-NOTE:
+    description: "A person read the plan before release and passed it, with something to know before buying; the flag's own words say what"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Do what the note says before buying"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [READER_NOTE]
   # FOLLOWUPS 632: raised by flats.ingest.map_shift at assign. A note, never a colour.
   MAP-SHIFT:
     description: "The county's map of this block looks shifted, so the house next door seems to stand over the line of this lot"

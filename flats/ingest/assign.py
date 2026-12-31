@@ -970,6 +970,11 @@ def assign(
     both, past_cars = car_cases.run(both, car_cases.load())
     say(f"past car work in the city's records: {len(past_cars):,} lots carry a note, no colour")
 
+    from flats.ingest import reader_notes
+
+    both, reader_noted = reader_notes.run(both, reader_notes.load())
+    say(f"a reader's note: {len(reader_noted):,} lots, no colour")
+
     from flats.ingest import map_shift
 
     both, map_shifted = map_shift.run(both, map_shift.load())
@@ -1122,6 +1127,7 @@ def assign(
             "plat_road_held_lots": plat_road_held,
             "past_car_work_lots": past_cars,
             "map_shift_lots": map_shifted,
+            "reader_note_lots": reader_noted,
             "building_across_held_lots": across_held,
             "one_home_two_lots": one_home_lots,
             "way_beside_held_lots": way_held,

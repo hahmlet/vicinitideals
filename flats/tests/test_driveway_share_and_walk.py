@@ -17,6 +17,7 @@ or above it, and the two-way minimum is not read beside it.
 
 from __future__ import annotations
 
+import dataclasses
 from datetime import date
 
 import pytest
@@ -31,8 +32,9 @@ from flats.rules.resolver import Resolved, ZoneResolution  # noqa: E402
 from flats.rules.resolver import Verdict as RuleVerdict  # noqa: E402
 from flats.score.paper import court_across, drive_at_street, side_court  # noqa: E402
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier as GeometryTier  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.flags import Colour  # noqa: E402
-from flats.score.screen import CHECK_FIELD, LotFacts, Triage, _driveway_cap_frontages, screen  # noqa: E402
+from flats.score.screen import CHECK_FIELD, LotFacts, Screening, Triage, _driveway_cap_frontages, screen  # noqa: E402
 from flats.score.slack import SlackPolicy, Verdict  # noqa: E402
 
 pytestmark = pytest.mark.unit
@@ -468,14 +470,16 @@ def test_drive_lines_never_reach_a_city_outside_the_three() -> None:
 
 
 def side(street_min: float | None, street_max: float | None = None, *, corner: bool = True,
-         access: str = "side", ruled: bool | None = True, **over: object):
+         access: str = "side", ruled: bool | None = True, facts: dict[str, object] | None = None,
+         **over: object):
     zone = rules(parking_side_street_yard_max_pct=20, corner_access_street=access, **over)
     lane = court_across(DESIGN, zone, corner=corner).lane_ft
     result = screen(
         zone,
         LotFacts(lot_sqft=12000, frontage_ft=100.0, lot_width_ft=100.0, corner=corner,
                  corner_ruled=ruled, street_line_min_ft=street_min,
-                 street_line_max_ft=street_max if street_max is not None else street_min),
+                 street_line_max_ft=street_max if street_max is not None else street_min,
+                 **(facts or {})),
         DESIGN, fit(lane), policy=POLICY,
     )
     return (
@@ -504,6 +508,72 @@ def test_a_drive_that_fits_only_the_longer_street_is_a_question() -> None:
     got, result = side(drive / 0.2 - 3, drive / 0.2 + 10)
     assert got is None
     assert "side_street_yard_vehicle_share" in result.unchecked
+
+
+NAMED = {"front_lot_line_corner": "shortest", "parking_front_yard_max_pct": 40}
+
+
+@pytest.mark.parametrize(
+    ("short", "long", "over", "lines", "paved", "answered"),
+    [
+        # 1655 SE 130th Ave: the shorter street is the front (33.910), and the
+        # drive is within 20 percent of the side street and 40 of the front.
+        (52.8, 186.2, NAMED, 2, None, True),
+        (52.8, 186.2, NAMED, 2, 6.4, True),
+        # The code does not name the front by length: a question.
+        (52.8, 186.2, {**NAMED, "front_lot_line_corner": "entrance"}, 2, None, False),
+        # 2430 NE 117th Ave: too short a piece for the front's 40 percent, and
+        # three lines: left to the kept plan.
+        (15.4, 139.5, NAMED, 3, 9.1, False),
+        (15.4, 139.5, NAMED, 2, None, False),
+        # The plan itself paves over the share.
+        (52.8, 186.2, NAMED, 2, 20.5, False),
+    ],
+)
+def test_the_side_street_share_between_two_streets(short, long, over, lines, paved, answered) -> None:
+    facts = {
+        "street_lines_ft": (short, long) if lines == 2 else (short, 40.0, long),
+        "side_yard_paved_most_pct": paved, "side_yard_paved_pct": paved,
+    }
+    got, result = side(short, long, facts=facts, **over)
+    if answered:
+        assert got is not None and got.verdict is Verdict.passes
+        assert "side_street_yard_vehicle_share" not in result.unchecked
+    else:
+        assert got is None and "side_street_yard_vehicle_share" in result.unchecked
+
+
+def test_a_side_street_share_left_unanswered_holds_a_green(monkeypatch) -> None:
+    # FOLLOWUPS 654: 38 live lots were GREEN with it unanswered.
+    from flats.ingest import quadfit
+
+    @dataclasses.dataclass(frozen=True)
+    class Plan:
+        screening: Screening
+        signed: Screening
+        design: object = DESIGN
+        drawing: object = None
+        screened_on: object = None
+
+    def asked(result: Screening, drawing: object = None) -> Screening:
+        return quadfit.side_share_checked(Plan(result, result, drawing=drawing), None).signed  # type: ignore[arg-type]
+
+    short, long = 52.8, 186.2
+    _, unanswered = side(short, long)
+    _, answered = side(short, long, facts={"street_lines_ft": (short, long)}, **NAMED)
+    for result, held in ((unanswered, True), (answered, False)):
+        green = dataclasses.replace(result, triage=Triage.green, reasons=(), flags=(), binds=())
+        got = asked(green)
+        assert ("MEASURE-DRIVE-STREET" in {f.code for f in got.flags}) is held
+        flag_plan.validate(got.flags)
+        assert (got.triage is Triage.green) is not held
+    # 626 NE Brazee St: three streets, the drive drawn and measured within the
+    # front's share. Over it, unmeasured or with no drive drawn, it is held.
+    green = dataclasses.replace(unanswered, triage=Triage.green, reasons=(), flags=(), binds=())
+    drive = {"drive": [[0, 0], [12, 0], [12, 10], [0, 10]]}
+    for clear, drawing, held in ((True, drive, False), (False, drive, True), (None, drive, True), (True, {}, True)):
+        monkeypatch.setattr(quadfit, "_paving_clear", lambda *a, clear=clear: clear)
+        assert (asked(green, drawing).triage is Triage.green) is not held
 
 
 def test_a_drive_off_the_front_or_an_interior_lot_is_not_asked() -> None:

@@ -57,6 +57,21 @@ def test_every_held_lot_says_why_in_words_and_names_nobody_of_ours() -> None:
 
 
 @pytest.mark.unit
+def test_every_note_says_what_it_is_about_and_names_nobody_of_ours() -> None:
+    from flats.ingest import car_cases, map_shift, reader_notes
+
+    said = [(reader_notes.FLAG, w) for w in reader_notes.load().values()] + [(map_shift.FLAG, w) for w in map_shift.load().values()]
+    said += [(car_cases.FLAG, car_cases._words(w)) for w in car_cases.load().values()]
+    bad = {}
+    for code, source in said:
+        what = plain(ui._flag_rows({"flags": [{"code": code, "key": "lot", "by": code.replace("-", "_"), "source": source}]})[0]["what"])
+        assert source.split(": ", 1)[-1][:20] in what, (what, source)
+        if left := [*leftover_codes(what), *_OURS.findall(what)]:
+            bad[source] = (left, what)
+    assert bad == {}
+
+
+@pytest.mark.unit
 def test_the_code_a_hold_cites_is_linked_and_never_printed() -> None:
     from flats.score import cites
 
