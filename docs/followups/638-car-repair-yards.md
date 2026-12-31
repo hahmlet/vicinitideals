@@ -23,3 +23,13 @@ Complaint words to add (w5-A): "PAINT BOOTH", "PAINTING CARS", "AUTO PAINT"; som
 **Still loose (12-30):** some rows marked "old case or office only, no yard seen" may name real scrapping (11739 SE Main did, 2000 and 2001), so re-sort them once Steph answers 621. Contractor yards need their own words: "PAVING", "BACKHOE", "STEAM ROLLER", "SCRAPPING".
 
 **Missed by the search (12-30):** cases typed "Business in Wrong Zone" whose text tells of cars worked on or sold (2165 SE 141st, 2006). List every such case on a live GREEN with car, vehicle, detail, engine, "for sale" or plates in its text, and read the ones not yet in the file.
+
+**Second pass, 12-30** (same file, 578 rows): "Business in Wrong Zone" cases read (31 lots, 7 to hold), and the 234 "old case or office only" rows re-sorted by their full text. 121 new holds proposed; coordinator call: 91 go into rel43 (90 former car ground, 1 working yard at 9221 N Smith), and the 30 whose case only says "a repair business" with no company, oil or parts stay GREEN with a soil note. With rel42's, about 230 lots now wait on Steph's answer (621).
+
+**Last search, 12-30** (recycling, metal, scrap, motorhome, disrepair; same file, 624 rows): 265 more greens read, 8 new holds for rel43 (4 working yards, 4 former or doubtful). Reading is closed. Limit: a yard nobody complained about is seen only on photos, so the one-by-one readings stay the only catch for those. Add these words to the standing check.
+
+**12-31 UTC:** the search missed the words "selling autos". 732 city cases use car-sales wording; every cheap green among them is now read (one new hold, 3450 SE 128th). Greens over $100k a home are being matched the same way (script: worktrees folder `car-sales-638/`). Add the words to the standing check.
+
+**12-31 UTC, car-sales wording over all greens:** 55 live greens match, 41 already settled, 14 read, 4 new holds sent for rel43 (7410 NE MLK, 533 NE 114th, 3640 SE 130th, 4929 SE 108th; old cases, `old_cars` kind). Table: worktrees folder `car-sales-638/read.csv`.
+
+**Commercial county class in a home zone, 12-31 UTC:** 109 greens read (`commercial-class-638.csv`), 7 held for rel43: shelter homes under our plan at 16001 NE Glisan and 621 WI/ NE 76th (the 634 church reading missed both; the city's shelter permits are now checked against all greens), warehouses and workshops at 2131 NW Kearney, 1930 NE Oregon, 7632 SW 34th, 1133 SE Umatilla, and the plant car park at 111 WI/ NE 28th. Construction and material yards (5910 NE Ainsworth, 3405 SE 87th, and four in commercial zones) stay GREEN with a soil note until Steph answers 621. Watch: 3825 SE 80th (nursing home or senior apartments).
