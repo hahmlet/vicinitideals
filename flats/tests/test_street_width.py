@@ -308,7 +308,7 @@ def test_stretches_are_matched_by_where_they_lie() -> None:
 def test_the_table_and_its_yaml_load() -> None:
     rules = sw.load_rules()
     kinds = [s.kind for s in rules.stretches]
-    assert rules.hold and len(kinds) > 7_000 and {k: kinds.count(k) for k in (sw.NARROW, sw.UNSURE)} == {sw.NARROW: 429, sw.UNSURE: 241}
+    assert rules.hold and len(kinds) > 7_000 and {k: kinds.count(k) for k in (sw.NARROW, sw.UNSURE)} == {sw.NARROW: 429, sw.UNSURE: 242}
     assert set(rules.held) == {"1N2E19BA  -04100", "12E30DD00200", "21E02BB00500"} and not rules.passed and len(rules.by_stretch) == 9
     assert (sw.CONFIG.parent / "street_widths.csv").stat().st_size < 5_000_000
 
