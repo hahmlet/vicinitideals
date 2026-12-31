@@ -761,3 +761,5 @@ looked:
   - {county: multnomah, tlid: "1N2E34AC  -09900", kind: old_cars, saw: "533 NE 114TH AVE; city case of 2000: cars for sale at the site"}
   - {county: multnomah, tlid: "1S2E11CA  -01700", kind: old_cars, saw: "3640 SE 130TH AVE; city case of 2005: vehicles on an unpaved back yard, possibly auto sales"}
   - {county: multnomah, tlid: "1S2E15BD  -11400", kind: old_cars, saw: "4929 SE 108TH AVE; city case of 2003: an auto dealer business run from the site"}
+  - {county: multnomah, tlid: "1S2E11CA  -06300", kind: cars_unclear, saw: "13117 SE Center St, boats, trucks and trailers stored in rows behind the house on the 2022 and 2024 photos; city complaints of stored vehicles 2008 and 2021"}
+  - {county: multnomah, tlid: "1N1E03DA  -01301", kind: scrap_yard, saw: "10301 NE 6th Dr, a yard full of machinery, scrap and vehicles; city complaint of broken heavy equipment, boats, cars and trucks 2022; the house burnt and empty"}
