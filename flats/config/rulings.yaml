@@ -14519,7 +14519,7 @@
     the parking out of the church's approved site needs a city review (33.815.040.B). The
     church's own building, or land of it without its parking, is not held for this.
   effect: >-
-    17 lots held by name in institution_holds.csv, group church_parking: 16 car parks and
+    23 lots held by name in institution_holds.csv, group church_parking: 22 car parks and
     11225 NE Prescott St, whose two approvals cannot be read. The group church of case_sites
     stays off. FOLLOWUPS 614.
   source: coordinator call 2026-12-31 (church-614-read.md, FOLLOWUPS 614)

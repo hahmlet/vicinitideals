@@ -6429,7 +6429,7 @@ types:
     raised_from: [MAP_SHIFT]
   # FOLLOWUPS 638: raised by flats.ingest.car_cases at assign. A note, never a colour.
   PAST-CAR-WORK:
-    description: "City or state records mention car work here in the past, or a building or machine yard works here now; nobody tested the soil"
+    description: "City or state records mention car work, junk, a machine yard or a paint booth here, or a building or machine yard works here now; nobody tested the soil"
     kind: categorical
     risk: possible
     severity: 1
@@ -6443,6 +6443,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PAST_CAR_WORK]
+  # FOLLOWUPS 630: raised by flats.ingest.shared_walk at assign, on a GREEN lot. A note, never a colour.
+  RAISED-WALK:
+    description: "The front doors stand on a narrow side yard, and their steps leave under 3 ft to walk past; one raised concrete walk along the wall solves it"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Draw one raised walk along that wall with a landing at each door, and keep that side clear of railings, meters and heat pumps"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [RAISED_WALK]
   # FOLLOWUPS 350: raised by flats.ingest.county_drive at assign, on a GREEN lot. A note, never a colour.
   COUNTY-DRIVE-WIDTH:
     description: "The plan's drive is the width the county asks of a house (12 ft); a county drawing shows 20 ft for a private drive serving four homes or more. State law holds four homes to the house's standard"
