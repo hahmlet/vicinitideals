@@ -117,6 +117,9 @@ def test_flats_tables_are_in_their_own_schema() -> None:
         # What stands on each lot (0150, FOLLOWUPS 125): a label and a
         # filter from the footprint map and the roll, never a colour.
         "lot_occupancy",
+        # Every county account on a lot's ground, newest (0177, FOLLOWUPS 636): what the
+        # prices are filled from, never a colour.
+        "county_accounts",
         # Lots the map calls vacant, checked against newer records and priced
         # off nearby land sales (0172, FOLLOWUPS 550). A label, never a colour.
         "lot_vacant",

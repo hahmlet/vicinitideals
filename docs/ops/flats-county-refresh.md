@@ -331,6 +331,18 @@ and gives the Lots page its "New homes on permits" filter. No scan is needed.
 | N2 | Load (after N1, and after each new county copy) | 114 api container | `docker compose run --rm api python scripts/flats_new_home_permits.py load --snapshot <flats.snapshots id> [--dry-run] [--matches <file>]` (~1 min) | `written` equals `lots`; the filter answers |
 | N3 | Read what is new on GREEN lots | the `--matches` file | the permit's words and the city's newest aerials, then a row in `reads.csv` for one on the wrong lot or no new home | N2 again |
 
+### What each lot costs (FOLLOWUPS 636) -- never a colour
+
+The copy's roll holds one account a lot and lags the county, so the price per home is
+filled from the county's newest figures as well (`flats/ingest/county_accounts.py`).
+P3 comes last: it reads what O3 and N2 wrote.
+
+| # | Step | Where | Command | Done when |
+|---|---|---|---|---|
+| P1 | Fetch every county account (monthly, and after the October roll is out) | anywhere with the internet | `python scripts/flats_county_accounts.py fetch` (~5 min, 8 MB, into `data/flats/county_accounts/`, not committed) | about 283,000 lots in Multnomah, 164,000 in Clackamas, 201,000 in Washington |
+| P2 | Load | 114 api container | copy the file to `/root/stacks/vicinitideals/data/flats/county_accounts/`, then `docker compose run --rm api python scripts/flats_county_accounts.py load --file /app/data/flats/county_accounts/<date>.csv.gz [--dry-run]` (~15 s) | it stops by itself if a county came back short |
+| P3 | Work the prices out again | 114 api container | `docker compose run --rm api python scripts/flats_backfill_lot_prices.py --snapshot <flats.snapshots id> [--dry-run]` (~1 to 2 min) | `written` equals `lots`; the counts under `unknown` are near the last run's |
+
 ### Church land, sleeping reds and lots on hold (FOLLOWUPS 293) -- never a colour
 
 Church land is a tag read off OpenStreetMap's places of worship

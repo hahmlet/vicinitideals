@@ -482,6 +482,20 @@ class FlatsLotPrice(Base):
     recent_sale: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
     recent_sale_month: Mapped[str | None] = mapped_column(String(7), nullable=True)
     recent_sale_lots: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    #: The last sale where it is older than that: a dated note, never the price (636).
+    older_sale: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
+    older_sale_month: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    older_sale_lots: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    #: The county's newest value of the lot, every account on its ground added together
+    #: (:class:`FlatsCountyAccount`), its date, and how many accounts hold a value.
+    county_now: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
+    county_now_as_of: Mapped[date | None] = mapped_column(Date, nullable=True)
+    county_accounts: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    #: Set where the figures above are only part of the price: "price unknown, likely
+    #: higher", out of the filter. A key of ``flats.score.price.UNKNOWN_WORDS``.
+    unknown_why: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    #: A caution beside a price that stands: a key of ``flats.score.price.NOTE_WORDS``.
+    price_note: Mapped[str | None] = mapped_column(String(20), nullable=True)
     #: Copy of ``lots.area_sqft`` so the page never joins the wide lot row.
     area_sqft: Mapped[float | None] = mapped_column(Numeric(14, 2), nullable=True)
     #: The zone's unit and density limits; NULL where the zone states none.
@@ -493,6 +507,32 @@ class FlatsLotPrice(Base):
     )
     #: Optional top-level ``facts.net_area_sqft``; filter/sort never parse lot JSON.
     net_area_sqft: Mapped[float | None] = mapped_column(Numeric(14, 2), nullable=True)
+
+
+class FlatsCountyAccount(Base):
+    """Every county account on one lot's ground, added together, and its last sale
+    (FOLLOWUPS 636, :mod:`flats.ingest.county_accounts`). Keyed by lot number and not
+    by county copy: it is newer than any copy, and each copy's prices are filled from
+    it (:mod:`flats.ingest.lot_prices`). Holds no owner's name. Never moves a colour.
+    Filled by ``scripts/flats_county_accounts.py``.
+    """
+
+    __tablename__ = "county_accounts"
+    __table_args__ = ({"schema": SCHEMA},)
+
+    county: Mapped[str] = mapped_column(String(20), primary_key=True)
+    tlid: Mapped[str] = mapped_column(String(40), primary_key=True)
+    land_value: Mapped[float] = mapped_column(Numeric(16, 2), nullable=False)
+    building_value: Mapped[float] = mapped_column(Numeric(16, 2), nullable=False)
+    #: Accounts the county values at more than nothing.
+    accounts: Mapped[int] = mapped_column(Integer, nullable=False)
+    #: A numbered exemption from property tax (read for Multnomah County only).
+    exempt: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    sale_price: Mapped[float | None] = mapped_column(Numeric(16, 2), nullable=True)
+    sale_month: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    #: The sale's recording number, the same on every lot of one deal.
+    sale_deal: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    as_of: Mapped[date] = mapped_column(Date, nullable=False)
 
 
 class FlatsLotOccupancy(Base):
