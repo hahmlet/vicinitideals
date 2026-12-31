@@ -770,3 +770,4 @@ looked:
   - {county: multnomah, tlid: "1N2E35DD  -05100", kind: cars_unclear, saw: "122 SE 139TH AVE; two car businesses registered here (2015, 2018) and a large shop building at the back; no city case, 2 to 4 cars seen"}
   - {county: multnomah, tlid: "1S2E11DB  -06000", kind: cars_unclear, saw: "3529 SE 136TH AVE; 10 to 12 trucks, vans, trailers and motorhomes behind on both 2024 photos, with a shop; no city case, no business registered"}
   - {county: multnomah, tlid: "1S2E09BD  -07800", kind: old_cars, saw: "3234 SE 87TH AVE UNIT A; city case of 2005: cars towed onto the lot; clean and bare now"}
+  - {county: clackamas, tlid: "21E01DB02800", kind: cars_unclear, saw: "13714 SE BRIGGS ST; a car company registered here in 2022; 8 to 12 cars packed behind the house on the 2023 and 2024 photos"}
