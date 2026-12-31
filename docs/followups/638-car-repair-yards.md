@@ -21,3 +21,5 @@ Complaint words to add (w5-A): "PAINT BOOTH", "PAINTING CARS", "AUTO PAINT"; som
 **Check before buying, GREEN:** old industrial spray booths at 2729 SE Division, 2219 N Vancouver, 2220 NW Quimby (solvents).
 
 **Still loose (12-30):** some rows marked "old case or office only, no yard seen" may name real scrapping (11739 SE Main did, 2000 and 2001), so re-sort them once Steph answers 621. Contractor yards need their own words: "PAVING", "BACKHOE", "STEAM ROLLER", "SCRAPPING".
+
+**Missed by the search (12-30):** cases typed "Business in Wrong Zone" whose text tells of cars worked on or sold (2165 SE 141st, 2006). List every such case on a live GREEN with car, vehicle, detail, engine, "for sale" or plates in its text, and read the ones not yet in the file.
