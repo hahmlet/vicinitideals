@@ -1,0 +1,44 @@
+{
+ "courts": [
+  {
+   "court": {
+    "kind": "along",
+    "gap_ft": 5.0,
+    "strip_ft": 29.0,
+    "deep_ft": 80.0,
+    "long_ft": 100.0,
+    "drive_ft": 12.0,
+    "stall_ft": 24.0,
+    "stall_deep_ft": 9.0,
+    "start_ft": 1.0,
+    "behind_ft": 13.0,
+    "off_back_ft": 5.0
+   },
+   "usable": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "court": {
+    "kind": "end",
+    "gap_ft": 5.0,
+    "strip_ft": 36.0,
+    "deep_ft": 80.0,
+    "long_ft": 80.0,
+    "drive_ft": 12.0,
+    "stall_ft": 9.0,
+    "stall_deep_ft": 18.0,
+    "turn_ft": 32.0
+   },
+   "usable": [
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ ]
+}

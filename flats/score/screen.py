@@ -5596,6 +5596,12 @@ def fit_for(
         ):
             fit = dataclasses.replace(got, court_fix=court.fix if any(court.fix) else None)
             break
+        if got is not None and court.drive_court is not None:
+            # The one plan asked: its own miss is the answer (half a foot of
+            # it is the fit's tolerance), never the row behind's.
+            fit = got
+    if design.parking.drive_court is not None:
+        return dataclasses.replace(fit, stalls=courts[0].stalls if courts and fit.beside else 0)
     # THE L (FOLLOWUPS 4(a), Steph 2026-11-30): only where every arrangement
     # above misses outright, so a lot any of them passes keeps that plan.
     l_fit = (

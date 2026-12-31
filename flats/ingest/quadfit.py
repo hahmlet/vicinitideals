@@ -264,6 +264,7 @@ from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.geom import utility_ground
 from flats.ingest import door_transit
+from flats.ingest import drive_parking
 from flats.ingest import foundation_cap
 from flats.ingest import frontage_neighbours
 from flats.foundation import settings as foundation_settings
@@ -12973,7 +12974,8 @@ def _screen_lot_at(
         with doors_to_the_side():
             return closed(here, design)
 
-    return end_door.checked(lot, designs, got, again=end_on, leaves=yard_left)
+    got = end_door.checked(lot, designs, got, again=end_on, leaves=yard_left)
+    return drive_parking.checked(lot, designs, got, again=closed)
 
 
 def _finished(
@@ -21071,6 +21073,7 @@ def _beside_drawn(
         side_streets=_side_street_lines(here),
         beside_band_ft=beside.band_ft,
         beside_len_ft=beside.length_ft,
+        drive_court=beside.drive_court,
         flank_gap_ft=design.flank_gap_ft,
         yard_strip_ft=design.yard_strip_ft,
     )
@@ -21107,7 +21110,8 @@ def beside_reaches_street(
     if drawn is None or drawn.court is None:
         return False
     edge = max(env.geom.distance(f) for f in fronts)
-    return min(drawn.court.distance(f) for f in fronts) <= edge + BESIDE_REACH_TOL_FT
+    parts = [g for g in (drawn.court, drawn.lane) if g is not None]
+    return min(g.distance(f) for g in parts for f in fronts) <= edge + BESIDE_REACH_TOL_FT
 
 
 def outdoor_square(
@@ -21158,7 +21162,7 @@ def outdoor_square(
         drawn = _beside_drawn(here, design, got, fit, fitter, env)
         if drawn is None or drawn.court is None:
             return None
-        return _largest_left(here, got, side, street, front_ft, fit, [(drawn.building, drawn.court)])
+        return _largest_left(here, got, side, street, front_ft, fit, [(drawn.building, drawn.court, drawn.lane)])
     if side_drive and fit.column:
         return None
     # An end-on plan asked for on one spot (:mod:`flats.ingest.end_spot`) is
@@ -22788,6 +22792,7 @@ def _drawn_how(
             side_streets=_side_street_lines(s.lot),
             beside_band_ft=beside.band_ft,
             beside_len_ft=beside.length_ft,
+            drive_court=beside.drive_court,
             court_overlap_ft=side_yard_court_overlap_ft(
                 s.rules, beside.band_ft, corner=corner
             ),

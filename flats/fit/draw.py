@@ -43,6 +43,7 @@ from shapely import affinity
 from shapely.geometry.base import BaseGeometry
 
 from flats.designs.model import Orientation
+from flats.fit.drive_court import DriveCourt
 from flats.fit.nearest import Asked, box_distance, first_in_each
 from flats.fit.raster import Grid, cells_for
 from flats.fit.rectangle import Fit, Fitter
@@ -1964,6 +1965,7 @@ def draw(
     across_sweep: bool = False,
     swept_work: list[int] | None = None,
     yard_strip_ft: float = 0.0,
+    drive_court: DriveCourt | None = None,
 ) -> Drawing | None:
     """The fit drawn: room, building, lane and court, in world coordinates.
 
@@ -2237,7 +2239,22 @@ def draw(
     building = band(0.0, deep_b, bx0, bx0 + across_b)
     lane = band(0.0, deep_b, lx0, lx0 + lane_ft) if lane_ft > 0 and not beside_band_ft else None
     approach = band(-APPROACH_REACH_FT, 0.5, lx0, lx0 + lane_ft) if lane is not None else None
-    if beside_band_ft > 0:
+    if beside_band_ft > 0 and drive_court is not None:
+        # The car park along the drive (FOLLOWUPS 660) in its own shape, laid
+        # off the building's wall on the side it stands: the wall's clear
+        # strip goes with the paving beside it, as with every court beside.
+        wall = lx0 if placed.left else lx0 + beside_band_ft
+
+        def laid(g: BaseGeometry) -> BaseGeometry:
+            return affinity.affine_transform(g, [1.0 if placed.left else -1.0, 0, 0, sign, wall, face])
+
+        court, way = drive_court.drawn()
+        court = laid(court)
+        if way is not None:
+            lane = laid(way)
+            x_a, _, x_b, _ = lane.bounds
+            approach = band(-APPROACH_REACH_FT, 0.5, x_a, x_b)
+    elif beside_band_ft > 0:
         court = band(0.0, beside_len_ft, lx0, lx0 + beside_band_ft)
     elif court_depth_ft > 0 and l_cells is not None:
         cx0, cx1 = _l_span(x0, across, l_ft, court_overlap_ft, placed.left)
