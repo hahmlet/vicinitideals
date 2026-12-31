@@ -8,3 +8,5 @@ Found 2026-12-31 UTC by Read-43C, reading what rel43 took from GREEN (rel43.read
 3. **641's corner rule** turns 3725 N Gantenbein YELLOW for nothing, and perhaps 4837 NE Couch, 2715 SE 29th and 1705 N Ainsworth (Corner-Check's trial, `corner-parking-653.handoff.md`).
 
 For the release after rel44.
+
+**12-31, from rel44:** the 628 lane exception covers six named lots there. Up to 4,174 other lanes have the same shape and each needs a look at a photo before the same relief; start with lanes beside YELLOW lots. 18898 Central Point Rd stays held: two readers read its lane differently.
