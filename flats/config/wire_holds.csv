@@ -1,0 +1,75 @@
+# Lots with a power line too close to our building as drawn, or over it (FOLLOWUPS 637), held YELLOW by
+# flats/ingest/reader_holds.py; each group lifts as one in reader_holds.yaml, `lists`.
+tlid,group,why,read
+12E33BA01000,seen,"wires cross the north-east end of our building, which has no room to move",2026-12-30
+1N1E14DD  -11100,close_call,"moving our building 1.4 feet would put it about 10.3 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1N1E17AA  -12200,close_call,"moving our building 2.8 feet would put it about 11 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1N1E17AA  -14200,close_call,"moving our building 1.4 feet would put it about 10.6 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1N2E18DC  -06100,map_only,"the line is 0.5 feet from the wall. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1N2E20BD  -06000,map_only,"the line is 4.6 feet from the wall. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1N2E22CC  -11900,map_only,"the line runs through our building, and a pole was seen in a tree. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1N2E26BA  -01300,close_call,"moving our building 2.8 feet would put it about 9.9 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1N2E26BA  -01900,map_only,"the line is 1.7 feet from the wall. A white fence stands there, and no wire was seen apart from it. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1N2E27BC  -09700,seen,the nearest wire is about 4 feet away. The building can get only about 5 feet from it,2026-12-30
+1N2E34BD  -04900,seen,"the wire at the rear is 1 to 4 feet from a corner, and the building can move 1 foot",2026-12-30
+1N2E34BD  -09600,part_seen,"a line at the rear, about 6.5 feet from the wall, may be a wire or the fence. The building can move 1 foot",2026-12-30
+1N2E34BD  -09700,part_seen,a pole stands at the lot corner and a wire about 7 feet from the wall. The building can move 1 foot,2026-12-30
+1N2E34BD  -10000,seen,"the wire at the rear is 5.5 to 7 feet from the wall, and the building can move 1 foot",2026-12-30
+1N2E34BD  -10100,seen,"the wire at the rear is about 6 feet from the wall, and the building can move 1 foot",2026-12-30
+1N2E35BA  -00700,named,"Overhead wires from the electric substation next door run along or over the rear line of this lot, and our building is drawn 5 feet from that line. The lot is too shallow to move it clear, so where the wires hang must be known first",2026-12-30
+1N2E35BA  -00800,named,"Overhead wires from the electric substation next door run along or over the rear line of this lot, and our building is drawn 5 feet from that line. The lot is too shallow to move it clear, so where the wires hang must be known first. This lot was not itself looked at: it lies between two where the photos show them",2026-12-30
+1N2E35BA  -00900,named,"Overhead wires from the electric substation next door run along or over the rear line of this lot, and our building is drawn 5 feet from that line. The lot is too shallow to move it clear, so where the wires hang must be known first",2026-12-30
+1N2E35BA  -01500,named,"Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first",2026-12-30
+1N2E35BA  -01600,named,"Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot",2026-12-30
+1N2E35BA  -01700,named,"Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot",2026-12-30
+1N2E35BA  -02000,named,"Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot",2026-12-30
+1N2E35BA  -02100,named,"Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot",2026-12-30
+1N2E35BA  -02200,named,"Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot",2026-12-30
+1N2E35BA  -03700,named,"Overhead wires may run along the back line close to our building, as on the lots beside it. This lot is also held for past car work, and the two come off apart. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -07000,named,"The power company's map puts its main line about 5.6 feet from our building along the side of this lot, and there is no room to move. The photos do not show the wires. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -07900,named,"Overhead wires run along the back line of this lot, about 7.5 feet from our building on the power company's map; trees hide them in the photos. 4.5 feet of room to move may be enough. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -08000,named,"Overhead wires run along the back line of this lot, about 8 feet from our building on the power company's map; trees hide part of them in the photos. 3.5 feet of room to move may be enough. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -08100,named,"Overhead wires run along the back line of this lot, 1 to 4 feet from our building in the photos, and there are only 1.5 feet of room to move. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -08400,named,"Overhead wires run along the back line of this lot, 1 to 4 feet from our building in the photos, and there are only 1 to 2 feet of room to move. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -08500,named,"Overhead wires run along the back line of this lot, 1 to 2 feet from our building where the photos show them, and trees hide the rest. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -08600,named,"Overhead wires may run along the back line close to our building, as on the lots beside it. This lot is also held for past car work, and the two come off apart. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -09700,named,"Overhead wires run along the back line of this lot, 3 to 5 feet from our building in the winter photo, and there are only 1.5 to 2 feet of room to move. Where the wires hang must be measured first",2026-12-30
+1N2E35BA  -10000,named,"Overhead wires run along the back line of this lot, about 6.6 feet from our building on the power company's map, and there is only 1 foot of room to move. Where the wires hang must be measured first",2026-12-30
+1N2E35BB  -04500,named,"Overhead wires run along the back line of this lot, about 6 feet from our building on the power company's map, and there are only 2.5 feet of room to move. Trees hide them in the photos. Where the wires hang must be measured first",2026-12-30
+1N2E35BB  -04600,named,"Overhead wires run along the back line of this lot, 1 to 3 feet from our building in the photos, and there are only 2.5 feet of room to move. Where the wires hang must be measured first",2026-12-30
+1N2E35BB  -05100,named,"Overhead wires run along the back line of this lot, about 6.6 feet from our building on the power company's map. 5.5 feet of room to move may be enough. Where the wires hang must be measured first",2026-12-30
+1N2E35CB  -07300,map_only,"the line crosses the north corner of our building. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S123CD01400,seen,the wires are 1 to 4 feet from a corner. The building can get no further than 6.7 feet from them,2026-12-30
+1S1E10BD  -04000,named,"Several overhead wires from a 65-foot pole at the north end run over the middle of our building in both photos, and there are only 4 feet of room to move sideways. Where the wires hang must be measured first",2026-12-30
+1S1E13AC  -01500,map_only,"the line is 0.2 feet from the wall. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S1E13AC  -01600,map_only,"the line is 2.2 feet from the wall. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S1E13AC  -02200,close_call,"moving our building 1.4 feet would put it about 10.6 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1S1E13AC  -02300,close_call,"moving our building 2.2 feet would put it about 10.4 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1S1E13AC  -07500,map_only,"the line is 3.1 feet from the wall. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S1E19BD  -03600,seen,a wire is about 2 feet from a corner. Moving the building 8 feet would leave only about 1 foot to spare,2026-12-30
+1S2E01BD  -06000,mirror_untried,"a wire is 3 to 5 feet from the wall. Only a mirrored plan would clear it, and that was not tried",2026-12-30
+1S2E01CA  -11000,map_only,"the poles put the line through the east end of our building. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S2E01CA  -11100,map_only,"the poles put the line through the east end of our building. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S2E02BA  -03400,seen,the wires are 2 to 4 feet from the south wall. The building can get no further than 3.8 feet from them,2026-12-30
+1S2E02BA  -03500,seen,the wires are close to the south wall. The building can get no further than 4.5 feet from them,2026-12-30
+1S2E02BA  -03600,seen,the wires are close to the south wall. The building can get no further than 5 feet from them,2026-12-30
+1S2E02BD  -08200,mirror_untried,"the wires are 4 to 6 feet from the wall. Only a mirrored plan would clear them, and that was not tried",2026-12-30
+1S2E03BD  -04200,map_only,"the line runs along the east wall, and a pole stands 12 feet off the corner. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S2E04AC  -07500,seen,"a wire crosses our building as drawn, to a pole in the car park. No place on the lot is clear of it",2026-12-30
+1S2E11BB  -07100,close_call,"moving our building 45.1 feet would put it about 10.2 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1S2E12AA  -02400,map_only,"the line is 7 feet away, and the building can get only 8 feet from it. Wires hang up to 4 feet either side of it. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S2E12BC  -04900,seen,"a wire crosses one end of our building, which has no room to move",2026-12-30
+1S2E15AC  -04100,close_call,"moving our building 22 feet would put it about 10.3 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1S2E15BB  -00900,close_call,"overhead wires run across the back of this lot, about 7 feet from our building on the power company's map, and it can get only about 7.6 feet from them. Where the wires hang must be measured first",2026-12-31
+1S2E15BB  -01000,close_call,"the power company's map puts wires about 6.5 feet from our building, with 1 to 2 feet of room to move, and trees hide them in the photos. Where the wires hang must be measured first",2026-12-31
+1S2E15BB  -01100,close_call,"moving our building 2.2 feet would put it about 10.6 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1S2E21CD  -00300,map_only,"the line is about 0.8 feet from the south end. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S2E21CD  -00400,map_only,"the line is about 1.4 feet from the south end. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S3E06BC  -10600,close_call,"moving our building 5 feet would put it about 11.3 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1S3E06BC  -12500,close_call,"moving our building 2.8 feet would put it about 11 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
+1S3E06BD  -04400,map_only,"the line crosses the south end of our building. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+32E07CD05500,easement,"The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,267 of its 2,000 square feet). What the easement forbids must be read first",2026-12-30
+32E07DC01000,easement,"The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,012 of its 2,000 square feet). What the easement forbids must be read first",2026-12-30
+32E07DD05200,easement,"The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,194 of its 2,000 square feet). What the easement forbids must be read first",2026-12-30
+32E08BD03200,easement,"The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,133 of its 2,000 square feet). What the easement forbids must be read first",2026-12-30
+32E18AB11000,easement,"A power-line tower stands on this lot, about 13 feet from the building. The line has a 125-foot easement on the city's map, and the building stands inside it (896 of its 2,000 square feet). What the easement forbids must be read first",2026-12-30

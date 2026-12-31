@@ -1,0 +1,35 @@
+# Lots a care home, shelter or other institution works on, or is approved for (FOLLOWUPS 651), held
+# YELLOW by flats/ingest/reader_holds.py; the group lifts as one in reader_holds.yaml, `lists`.
+tlid,group,why,read
+1N1E07BB  -00101,care_sites,"A licensed care facility works here (Assumption Village, 84 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N1E07DA  -04700,care_sites,"A licensed care facility works here (Donham Place, 13 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N1E08CB  -05000,care_sites,"The St Andrew's village of small homes stands here, and our plan is drawn on it. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N1E35AB  -04900,care_sites,The Holladay Park Plaza retirement community works here (city case LU 15-237877). Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1N1W01AD  -03000,care_sites,The city approved an arts and community center here (LU 25-017288). Its permits are under review. Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1N1W12AB  -10900,care_sites,"The St Johns Village shelter stands here, and our plan is drawn on its homes. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N2E18CD  -04600,care_sites,A Cascadia residential treatment building stands here. Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1N2E19DB  -08000,care_sites,"A licensed care facility works here (Porthaven, 99 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N2E22BC  -08900,care_sites,"The Portland Rescue Mission's shelter, The Harbor, works here, with 38 residents. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N2E26DC  -09000,care_sites,"The Shepherd's Door shelter works here, with about 42 residents. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N2E27CD  -11100,care_sites,This lot is inside the approved site of the Parkview retirement community. Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1N2E31DC  -12900,care_sites,"A licensed care facility works here (Laurelhurst House, 38 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N2E32AC  -02900,care_sites,"Beacon Village, the shelter at the church next door, runs onto this lot: two of its small homes and its fence stand inside our line, and the fence touches our parking (city permit 2022-175929). Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N2E34AD  -00400,care_sites,"A licensed care facility works here (Firwood Gardens, 85 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N2E34AD  -00500,care_sites,"A licensed care facility works here (Menlo Park Post Acute, 83 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1N2E36AD  -02700,care_sites,"About ten small shelter homes stand in the rear yard, under our parking (city permit 2023-049714, a temporary outdoor shelter). Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S117CB02300,care_sites,"A licensed care facility works here (Serenity Hills, 71 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S1E01BA  -00103,care_sites,Bare land inside the approved plan of a care campus (city case LU 15-279171). Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1S1E02AC  -15400,care_sites,A city record says new building here needs a conditional use review (2014-174671). Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1S2E05CC  -08701,care_sites,"A licensed care facility works here (Courtyard at Mt Tabor, 104 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S2E05DC  -13400,care_sites,"A licensed care facility works here (Tabor Crest, 30 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S2E06BA  -14700,care_sites,The county lists this as a home for the elderly. We could not tell who uses it now. Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1S2E07DB  -14300,care_sites,"The Dougy Center works here, in its own approved building (city case LU 11-145076). Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S2E10CD  -07000,care_sites,"A licensed care facility works here (Crystal Springs, 66 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S2E11BC  -05100,care_sites,"A licensed care facility works here (Kellyville, 50 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S2E11CC  -06500,care_sites,A detox center works here (city case LU 25-062614). Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1S2E16DC  -09400,care_sites,The Path Home family shelter works here. Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1S2E20DA  -04400,care_sites,"A licensed care facility works here (Mt Scott residential care, 46 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S3E06DC  -08300,care_sites,"A licensed care facility works here (Whitewood Gardens, 41 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+31E01AD03100,care_sites,"A licensed care facility works here (River Terrace Memory Care, 54 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+32E06CB01502,care_sites,"A 30-bed memory care home was approved (CU-20-00002, 2021) and built here. We could not show that it is open. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+32E08AC13100,care_sites,"A licensed care facility works here (Heritage Heights, 75 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30

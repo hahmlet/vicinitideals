@@ -1,0 +1,11 @@
+# Lots a neighbour drives over on ground our drawn plan stays clear of (FOLLOWUPS 642;
+# rulings.yaml 2026-12-31-neighbours-way-clear-of-the-plan-note-coordinator-call). Written by hand,
+# read by flats/ingest/way_beside.py at the assign step: a note while the plan drawn keeps off the
+# strip, YELLOW when a plan stands on it. x1..y2 is the lot line the way lies along (EPSG:2913,
+# feet), depth_ft how far in it reaches, `side` and `use` the words of the note.
+tlid,x1,y1,x2,y2,depth_ft,side,use,seen
+1S2E02BA  -03400,7682157.7,681119.3,7682079.1,681120.2,6.5,back,reach their garages,2026-12-30
+1S2E02BA  -03500,7682079.1,681120.2,7682000.6,681121.1,6.5,back,reach their garages,2026-12-30
+1S2E02BA  -03600,7682000.6,681121.1,7681922.1,681122.0,6.5,back,reach their garages,2026-12-30
+1S2E10AD  -07400,7679033.3,674956.4,7678887.8,674961.9,4.5,north side,park,2026-12-30
+1S2E19DC  -04200,7661205.9,662233.4,7661351.2,662370.9,6,southeast side,reach the back of their lot,2026-12-30
