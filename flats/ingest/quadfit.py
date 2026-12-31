@@ -5342,6 +5342,8 @@ def _door_faces(
     lines, runs = _door_lines(lot), _door_runs(lot)
     if (lines or runs) and door_nearest.governs(s.rules, _law_day()) is not None:
         near = _nearest_street(s.lot.edges, ring)
+        if near is not None and s.lot.uncut is not None:
+            near = _nearest_on_the_map(s.lot, near, ring)
         if near is not None:
             at = _door_streets(lot.edges) if lot.edges is not None else ()
             return (
@@ -5379,6 +5381,25 @@ def _nearest_street(
     runs = [[lines[k] for k in run if k >= 0] for run in _bent_runs(lines)]
     got = door_nearest.nearest(edges, ring, runs)
     return None if got is None else frozenset((e.x1, e.y1, e.x2, e.y2) for e in got)
+
+
+def _nearest_on_the_map(
+    lot: "QuadfitLot", near: frozenset[tuple[float, float, float, float]], ring: Sequence[Sequence[float]] | None
+) -> frozenset[tuple[float, float, float, float]]:
+    """The lines of ``near`` on a lot whose line moved off somebody else's road that are
+    the nearest street's from the line the map draws, too. The code measures to the
+    street; the moved line stands some feet nearer the building, and a building nearer
+    another street passed on it (22E09CB05800, FOLLOWUPS 612)."""
+    drawn = lot.uncut.edges if lot.uncut is not None else None
+    true = _nearest_street(drawn, ring)
+    if true is None or drawn is None:
+        return near
+    streets = [(e.x1, e.y1, e.x2, e.y2) for e in drawn.edges if door_nearest.on_street(e)]
+
+    def apart(a: tuple[float, ...], b: tuple[float, ...]) -> float:
+        return math.dist(a[:2], b[:2]) + math.dist(a[2:], b[2:])
+
+    return frozenset(ln for ln in near if min(streets, key=lambda t: apart(ln, t)) in true)
 
 
 def drawn_doors_far(s: "Screened") -> bool:

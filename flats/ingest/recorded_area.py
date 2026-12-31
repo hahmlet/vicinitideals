@@ -15,7 +15,9 @@ away. The assign step asks whether the plan needs the unproven ground:
   ground as they were from the line (:data:`CLEAR_FT` at most);
 * a lot nobody read could lose its extra ground on any side. The record is weak
   evidence, so building and parking may move straight away from the loss, but
-  there must be room for them whichever of the four sides it is.
+  there must be room for them whichever of the four sides it is. They move together,
+  or, where the parking stands on an alley and no lane joins the two, each on its own,
+  as far apart as drawn or :data:`APART_FT` (FOLLOWUPS 647).
 
 Either way the lot's own sizes and shares must pass on the recorded area. A
 GREEN that fails is held YELLOW, as every reader's hold is
@@ -72,6 +74,9 @@ PRINTED_OVER = 1.005
 #: The most room the court and drive are asked to keep to the lost ground: the
 #: usual parking setback. A plan that stood nearer to the line may stay so.
 CLEAR_FT = 5.0
+#: The ground kept between a building and parking off an alley that move apart from each
+#: other: the 12 ft square Portland asks as outdoor area, and a 3 ft walk. Less where less was drawn.
+APART_FT = 15.0
 #: How far the drawing (hundredths of a foot, simplified) may be off.
 DRAWN_FT = 0.6
 #: A paved piece touching the lost side for no longer than this crosses it: the
@@ -98,6 +103,8 @@ class Reading:
     lost: tuple[tuple[str, float], ...] = field(default=())
     #: Building and parking may move away from the side lost; else the plan must stand as drawn.
     may_move: bool = False
+    #: The code text that asks no distance of parking from the side lost, or "".
+    parking_at_line: str = ""
 
 
 def load(path: Path = CONFIG) -> dict[str, Reading]:
@@ -117,7 +124,10 @@ def load(path: Path = CONFIG) -> dict[str, Reading]:
         move = said.get("may_move", False)
         if move not in (True, False) or (move and not lost):
             raise ValueError(f"{path.name}: {tlid!r} says may_move (true or false) of the sides it loses")
-        out[str(tlid).rstrip()] = Reading(cause, saw, lost, move)
+        at_line = str(said.get("parking_at_line") or "")
+        if at_line and not (move and "#L" in at_line):
+            raise ValueError(f"{path.name}: {tlid!r} says parking_at_line: the code's lines, on a plan that may_move")
+        out[str(tlid).rstrip()] = Reading(cause, saw, lost, move, at_line)
     return out
 
 
@@ -180,20 +190,31 @@ def _pieces(drawing: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _has_room(lot: Any, plan: Mapping[str, Any], n: tuple[float, float], ft: float) -> bool:
+def _has_room(
+    lot: Any, plan: Mapping[str, Any], n: tuple[float, float], ft: float, *, alone: bool = False, at_most: float = CLEAR_FT
+) -> bool:
     """Building and parking fit on what is left when side ``n`` is ``ft`` less,
-    moved straight away from it together, a foot at a time."""
+    moved straight away from it, a foot at a time: together, or with ``alone``
+    each by itself. ``at_most``: the most room the parking is asked to keep."""
     from shapely.affinity import translate
 
     room = _less(plan["room"], n, ft).buffer(DRAWN_FT)
     court = plan["court"].intersection(lot) if "court" in plan else None
-    clear = 0.0 if court is None else min(court.distance(lot.boundary), CLEAR_FT)
+    clear = 0.0 if court is None else min(court.distance(lot.boundary), at_most)
     ground = _less(lot, n, ft).buffer(DRAWN_FT / 2 - clear)
-    for by in range(math.ceil(ft) + 1):
-        at = (-n[0] * by, -n[1] * by)
-        if room.covers(translate(plan["building"], *at)) and (court is None or ground.covers(translate(court, *at))):
-            return True
-    return False
+    steps = [(-n[0] * by, -n[1] * by) for by in range(math.ceil(ft) + 1)]
+    built = {at for at in steps if room.covers(translate(plan["building"], *at))}
+    if court is None:
+        return bool(built)
+    parked = {at for at in steps if ground.covers(translate(court, *at))}
+    if built & parked:
+        return True
+    if not alone:
+        return False
+    gap = min(plan["building"].distance(court), APART_FT)
+    return gap > 0 and any(
+        translate(plan["building"], *b).distance(translate(court, *c)) >= gap for b in built for c in parked
+    )
 
 
 def _off_the_plan(lot: Any, plan: Mapping[str, Any], n: tuple[float, float], ft: float) -> str | None:
@@ -262,7 +283,11 @@ def needs(
     source = "the sides printed on the county tax map make" if by_map else "the county records"
     over = f"the map draws this lot at {lot.area:,.0f} sq ft and {source} {recorded:,.0f}"
     tail = "nobody has read which is right" if reading is None else reading.saw
-    drawn = _pieces(json.loads(row.get("drawing") or "{}"))
+    drawing = json.loads(row.get("drawing") or "{}")
+    drawn = _pieces(drawing)
+    # Parking off an alley with no lane to the building moves by itself.
+    alone = drawing.get("row_at_alley_ft") is not None and "lane" not in drawn and "drive" not in drawn
+    at_most = 0.0 if reading is not None and reading.parking_at_line else CLEAR_FT
     if "building" not in drawn or "room" not in drawn:
         return f"{over}: {tail}. The plan is not drawn, so it cannot be laid on the smaller lot"
     if reading is None:
@@ -272,7 +297,7 @@ def needs(
     for n, _far, ft in sides:
         sooner = f"If the lot ends {round(ft, 1):g} ft sooner on its {_word(n)} side"
         if reading is None or reading.may_move:
-            if not _has_room(lot, drawn, n, ft):
+            if not _has_room(lot, drawn, n, ft, alone=alone, at_most=at_most):
                 return f"{over}: {tail}. {sooner}, the building and parking may not fit"
         elif what := _off_the_plan(lot, drawn, n, ft):
             return f"{over}: {tail}. {sooner}, {what} does not fit as drawn"

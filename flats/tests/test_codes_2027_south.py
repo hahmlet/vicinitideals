@@ -150,6 +150,27 @@ def test_from_new_year_the_end_door_must_be_on_the_nearest_street(corpus, end_on
     assert end_door.wall_of(eve, far) and not q.drawn_door_turned(eve, far)
 
 
+def test_a_street_whose_line_was_moved_in_is_nearest_from_the_mapped_line_too(corpus, end_on, monkeypatch) -> None:  # noqa: F811
+    """22E09CB05800: the doors' lane was nearest only from its moved line, 3 ft into the lot."""
+    s = _clackamas(corpus, end_on, "west", monkeypatch)
+    xs, ys = zip(*s.drawing["building"][:4], strict=True)
+    low = min(e.y1 for e in s.lot.edges.edges)
+    south, west = min(ys) - low, min(xs) - min(e.x1 for e in s.lot.edges.edges)
+
+    def moved_in(ft: float):
+        out = tuple(
+            dataclasses.replace(e, y1=e.y1 - ft * (abs(e.y1 - low) < 0.01), y2=e.y2 - ft * (abs(e.y2 - low) < 0.01))
+            for e in s.lot.edges.edges
+        )
+        uncut = dataclasses.replace(s.lot, edges=dataclasses.replace(s.lot.edges, edges=out))
+        return dataclasses.replace(s, lot=dataclasses.replace(s.lot, uncut=uncut))
+
+    plan = _moved(s, dx=south + 1.0 - west)  # the west street 1 ft farther than the moved south line
+    assert end_door.wall_of(s, plan)
+    assert end_door.wall_of(moved_in(0.5), plan)
+    assert end_door.wall_of(moved_in(3.0), plan) is None and q.drawn_door_turned(moved_in(3.0), plan)
+
+
 def test_from_new_year_the_end_door_must_be_by_the_longest_street_wall(corpus, end_on, monkeypatch) -> None:  # noqa: F811
     """The end door is 7.6 ft from the building's back and some 17 ft from its
     front: with a street along the front, that wall is the longest."""

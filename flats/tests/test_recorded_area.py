@@ -4,6 +4,7 @@ county figure alone holds nothing (FOLLOWUPS 542)."""
 from __future__ import annotations
 
 import csv
+import dataclasses
 import json
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from shapely.geometry import Polygon, box
 
 from flats.ingest import recorded_area as ra
 from flats.ingest.lot_map import HOLD_COLUMNS
+from flats.provenance.store import ProvenanceStore
 
 LOT = "1N1E01AA  -00100"
 
@@ -181,3 +183,32 @@ def test_the_committed_lists_agree() -> None:
         assert (rows[t]["how"] == "county record") == (readings[t].cause == "no_print")
     assert all(int(rows[t]["drawn_sqft"]) > ra.PRINTED_OVER * int(rows[t]["printed_sqft"]) for t in doubted)
     assert {r["how"] for r in rows.values()} == {"every side", "every side but one", "the side in doubt", "by eye", "county record"}
+
+
+def test_parking_on_an_alley_moves_by_itself_and_keeps_its_distance() -> None:
+    """11E26AB02400: the parking stands on the alley line at one end of a deep lot and the
+    building at the other; together neither can move, each by itself can (647)."""
+
+    def row(lot: Polygon, building: list, court: list, **drawing: object) -> dict:
+        got = _row(lot, building, court)
+        return {**got, "drawing": json.dumps({**json.loads(got["drawing"]), "drive": None, **drawing})}
+
+    lot = box(0, 0, 60, 160)
+    building, court = _ring(12, 5, 37, 85), _ring(12, 137, 48, 160)
+    assert "may not fit" in _held(row(lot, building, court), lot, 8700)[LOT]
+    assert _held(row(lot, building, court, row_at_alley_ft=30.0), lot, 8700) == {}
+    lane = {"row_at_alley_ft": 30.0, "lane": _ring(40, 0, 52, 137)}
+    assert "may not fit" in _held(row(lot, building, court, **lane), lot, 8700)[LOT]
+    # 15 ft must stay between them.
+    assert "may not fit" in _held(row(lot, building, _ring(12, 104, 48, 160), row_at_alley_ft=30.0), lot, 8700)[LOT]
+
+
+def test_parking_stands_on_the_line_only_where_the_code_was_read_to_let_it() -> None:
+    lot = box(0, 0, 100, 76)
+    row = _row(lot, _ring(10, 5, 90, 30), _ring(10, 30, 38, 71))
+    short = ra.Reading("not_settled", "printed 75", (("N", 1.4), ("S", 1.4)), may_move=True)
+    assert "may not fit" in _held(row, lot, 6500, short)[LOT]
+    said = ra.load()["1N1E24BA  -12800"].parking_at_line
+    text = ProvenanceStore().quote(said)
+    assert "first 10 feet from a front lot line" in text and "side lot line" not in text
+    assert _held(row, lot, 6500, dataclasses.replace(short, parking_at_line=said)) == {}
