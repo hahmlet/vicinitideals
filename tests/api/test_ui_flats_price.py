@@ -26,6 +26,7 @@ from app.api.routers import ui_flats
 from app.models.flats import (
     FlatsCountyAccount,
     FlatsLot,
+    FlatsLotBest,
     FlatsLotHomes,
     FlatsLotMark,
     FlatsLotNewHomes,
@@ -37,6 +38,7 @@ from app.models.flats import (
 from app.services import flats_price
 from flats.ingest import lot_prices
 from flats.score import price as price_calc
+from tests.api.test_ui_flats_lot_best_table import _fill
 from tests.api.test_ui_flats_lots import _login, _seed, _today
 from tests.conftest import seed_org
 
@@ -346,6 +348,7 @@ async def test_the_page_limits_are_set_for_the_request_and_a_timeout_gives_a_too
     assert (await session.execute(text("SHOW work_mem"))).scalar_one() == "128MB"
     # Run 101 (2026-10-31): a spilling hash aggregate timed the green list out.
     assert (await session.execute(text("SHOW enable_hashagg"))).scalar_one() == "off"
+    assert (await session.execute(text("SHOW jit"))).scalar_one() == "off"
     await session.rollback()
 
     class Cancelled(Exception):
@@ -764,3 +767,56 @@ async def test_a_lot_valued_far_under_its_neighbours_land_is_unknown_and_leaves_
     await session.execute(text("DELETE FROM flats.lots WHERE tlid = '1S2E08BA  -00009'"))
     assert (await _why(session, lot))[0] is None
     await session.rollback()
+
+
+async def test_the_one_query_for_a_priced_list_answers_what_the_two_did(
+    client: AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+):
+    """FOLLOWUPS 626: the counts and the page's lots come off one query. The same
+    numbers and the same order as the two it replaces, for every colour, ceiling and page."""
+    await _login(client, session)
+    run = await _seed(session)
+    await _priced(session)
+    await _fill(session, run.id)
+    monkeypatch.setattr(ui_flats, "_LOTS_PAGE", 2)
+    snapshot_id = (await session.execute(select(FlatsLot.snapshot_id).limit(1))).scalar_one()
+    conditions = ui_flats._lot_conditions("", "", "", lot=FlatsLotBest)
+    pages = []
+    for ceiling in ("", "0", "30000", "150000"):
+        for snapshot in (None, snapshot_id):
+            price = {**ui_flats._price_params("1", ceiling), "as_of": "", "snapshot_id": snapshot}
+            counts = await ui_flats._lot_counts(
+                session, run.id, None, conditions, price, stored=True, conditions_on_best=True
+            )
+            for colour in ("", "green", "yellow", "red", "unknown"):
+                for page in (1, 2):
+                    for cheapest in (True, False):
+                        ids = await ui_flats._page_lots(
+                            session, run.id, None, conditions, colour, page, price, cheapest,
+                            stored=True, conditions_on_best=True,
+                        )
+                        one = await ui_flats._priced_list(session, run.id, conditions, colour, page, price, cheapest)
+                        assert one == (counts, ids), (ceiling, colour, page, cheapest)
+                        pages.append(tuple(ids))
+    assert {len(ids) for ids in pages} == {0, 1, 2}  # full, part and empty pages were all compared
+
+
+async def test_the_priced_page_reads_its_list_once(
+    client: AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+):
+    await _login(client, session)
+    run = await _seed(session)
+    await _priced(session)
+    await _fill(session, run.id)
+
+    async def not_asked(*args, **kwargs):
+        raise AssertionError("the list was priced a second time")
+
+    monkeypatch.setattr(ui_flats, "_lot_counts", not_asked)
+    monkeypatch.setattr(ui_flats, "_page_lots", not_asked)
+
+    page = await client.get("/flats/lots?ppu=1&ppu_max=200000&sort=ppu")
+    assert page.status_code == 200
+    assert page.text.index(B) < page.text.index(A) and C not in page.text  # cheapest first, unpriced left out
+    capped = await client.get("/flats/lots?ppu=1&ppu_max=100000")
+    assert B in capped.text and A not in capped.text

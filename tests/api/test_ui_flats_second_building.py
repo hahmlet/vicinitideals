@@ -17,7 +17,7 @@ from httpx import AsyncClient
 from sqlalchemy import inspect, literal, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.flats import FlatsLot, FlatsLotHomes, FlatsLotMark, FlatsLotPrice, FlatsLotResult
+from app.models.flats import FlatsLot, FlatsLotHomes, FlatsLotMark, FlatsLotPrice, FlatsLotResult, FlatsLotVacant
 from app.services import flats_price
 from flats.score import price as price_calc
 from scripts import flats_second_buildings as loader
@@ -71,9 +71,9 @@ async def test_eight_homes_shown_to_fit_halve_the_price_and_move_no_colour(clien
     assert "$75,000" in row[A] and "best estimate, over the 8 homes shown to fit" in row[A]
     # B is yellow: nothing is shown to fit there, so it stays at four.
     assert "$25,000" in row[B] and "if 4 homes work here" in row[B]
-    # The filter and the sort use the same price.
-    assert set(_rows((await client.get("/flats/lots?ppu=1&ppu_max=75000")).text)) == {A, B, C}
-    assert set(_rows((await client.get("/flats/lots?ppu=1&ppu_max=74999")).text)) == {B, C}
+    # The filter and the sort use the same price; C, with nothing on file, is left out (636).
+    assert set(_rows((await client.get("/flats/lots?ppu=1&ppu_max=75000")).text)) == {A, B}
+    assert set(_rows((await client.get("/flats/lots?ppu=1&ppu_max=74999")).text)) == {B}
 
     page = (await client.get(PAGE)).text.split('id="lot-price"', 1)[1]
     assert "Two buildings of four were placed here together" in page
@@ -162,6 +162,7 @@ async def test_sql_and_python_agree_on_a_proven_second_building(session: AsyncSe
             sql = (await session.execute(
                 select(column, flats_price.per_home_column(column)).select_from(FlatsLotPrice)
                 .outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == FlatsLotPrice.lot_id)
+                .outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == FlatsLotPrice.lot_id)
                 .where(FlatsLotPrice.lot_id == lot.id)
             )).one()
             want = price_calc.price_per_home(
