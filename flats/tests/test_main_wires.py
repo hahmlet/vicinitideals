@@ -32,8 +32,8 @@ from flats.tests.test_utility_ground import D, PLAN, W, _on, _part, _screen, cor
 LINE = "a PGE main power line"
 
 
-def _wire(geom, off=9.5, read_at=None) -> ug.Part:
-    return ug.Part("wire", LINE, off, None, geom, "", read_at)
+def _wire(geom, off=9.5, read_at=None, clear=11.5) -> ug.Part:
+    return ug.Part("wire", LINE, off, None, geom, "", read_at, clear)
 
 
 # --- drawn from pole to pole -------------------------------------------------
@@ -142,7 +142,7 @@ def test_both_utilities_lines_are_read_and_say_where_they_lie() -> None:
     assert set(wires) == {"util_wires_pge", "util_wires_pacificorp"}
     held = load_pipeline().datasets
     for layer in wires.values():
-        assert layer.off_ft == 9.5 and set(layer.datasets) <= set(held)
+        assert (layer.off_ft, layer.clear_ft) == (9.5, 11.5) and set(layer.datasets) <= set(held)
     assert wires["util_wires_pacificorp"].or_moved_ft == (3.5, 0.0)
     assert held["util_wires_pacificorp"].shift_ft == held["util_poles_pacificorp"].shift_ft == (0.0, -2.1)
 
@@ -198,6 +198,16 @@ def test_no_reading_and_no_hold_name_the_same_lot() -> None:
     assert not held & set(wire_readings.load())
 
 
+def test_a_building_that_has_to_move_goes_farther_than_one_left_alone(snap: Path, monkeypatch) -> None:
+    line = LineString([(-50, 35), (150, 35)])  # 10 ft off the building
+    assert _on(_wire(line)) == []
+    assert ug.Reading((_wire(line),)).building_off.intersects(shapely.Polygon(PLAN["building"]))
+    # The row carries it, for a lot the 9.5 ft alone does not reach.
+    got = _reading(snap, monkeypatch, _layers(clear_ft=11.5), 0, -100, 300, -10.5)
+    assert got is not None and got.parts[0].clear_ft == 11.5
+    assert _reading(snap, monkeypatch, _layers(), 0, -100, 300, -10.5) is None
+
+
 # --- the whole screen --------------------------------------------------------
 
 
@@ -226,7 +236,7 @@ def test_the_plan_is_turned_round_where_its_drives_side_is_the_only_clear_one(co
     assert shapely.Polygon(s.drawing["lane"]).bounds[0] >= body.bounds[2] - 0.1
     wire = LineString([(side, Y0 - 50), (side, Y0 + 160)])
     got, moved = _screen(corpus, across, _wire(wire))
-    assert wire.distance(moved) >= 9.4 and got.signed.colour is s.signed.colour
+    assert wire.distance(moved) >= 11.4 and got.signed.colour is s.signed.colour
     assert got.signed.reasons == s.signed.reasons
     # The drive now stands on the other flank, under the line, which it may.
     assert shapely.Polygon(got.drawing["lane"]).bounds[2] <= moved.bounds[0] + 0.1
@@ -241,13 +251,13 @@ def test_the_building_slides_back_from_a_line_along_the_street(corpus, across) -
     street = body.bounds[1] - 8
     wire = LineString([(X0 - 200, street), (X0 + 300, street)])
     got, moved = _screen(corpus, across, _wire(wire))
-    assert wire.distance(moved) >= 9.4 and got.signed.colour is s.signed.colour
+    assert wire.distance(moved) >= 11.4 and got.signed.colour is s.signed.colour
     assert got.signed.reasons == s.signed.reasons
 
 
 def test_with_no_clear_spot_it_is_yellow_and_never_red(corpus, lot, plain) -> None:  # noqa: F811
     s, body = plain
-    got, same = _screen(corpus, lot, _wire(shapely.box(X0 - 9, Y0 - 9, X0 + W, Y0 + D), 0.0))
+    got, same = _screen(corpus, lot, _wire(shapely.box(X0 - 9, Y0 - 9, X0 + W, Y0 + D), 0.0, clear=0.0))
     assert same.equals(body)
     for x in (got.screening, got.signed):
         assert x.colour is Colour.yellow and x.triage is not Triage.green

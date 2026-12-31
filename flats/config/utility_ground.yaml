@@ -285,6 +285,9 @@ layers:
     # wires that hang beside the poles and for the map: of 237 lots read on two
     # sets of photos, 9.5 ft caught all 21 whose building was too close, 8 ft 17.
     off_ft: 9.5
+    # A building that has to move is stood 7.5 ft off the farthest the readers saw
+    # a wire hang from its poles' line, 4 ft: their own test of a plan moved clear.
+    clear_ft: 11.5
     poles: &poles [util_poles_pge, util_power_pge_structures, util_poles_pacificorp]
     snap_ft: 15
     also: [util_power_pge]
@@ -296,6 +299,7 @@ layers:
     kind: wire
     what: a Pacific Power main power line
     off_ft: 9.5
+    clear_ft: 11.5
     poles: *poles
     snap_ft: 15
     also: [util_power_pacificorp]

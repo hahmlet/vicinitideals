@@ -162,6 +162,9 @@ class Part:
     #: The middle of the drawn building a named reader found no wire by, though
     #: the map draws one (:mod:`flats.geom.wire_readings`); None: nobody did.
     read_at: tuple[float, float] | None = None
+    #: How far off it a building that has to move is stood, feet, where that is
+    #: more than ``off_ft``.
+    clear_ft: float | None = None
 
     def read_clear(self, body: Any) -> bool:
         """Whether ``body`` stands where that reader looked."""
@@ -173,6 +176,11 @@ class Part:
         if self.kind == PAPER:
             return shapely.Polygon()
         return self.geom.buffer(self.off_ft) if self.off_ft else self.geom
+
+    @cached_property
+    def closed(self) -> Any:
+        """The ground a building that has to move is kept out of."""
+        return self.building_off if self.clear_ft is None else self.geom.buffer(self.clear_ft)
 
     @cached_property
     def paving_off(self) -> Any:
@@ -196,7 +204,8 @@ class Reading:
 
     @cached_property
     def building_off(self) -> Any:
-        return shapely.union_all([p.building_off for p in self.parts])
+        """What is closed to a building that has to move."""
+        return shapely.union_all([p.closed for p in self.parts])
 
     @cached_property
     def no_wall(self) -> tuple[tuple[str, Any], ...]:
@@ -353,7 +362,7 @@ def _parts(lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any]) 
         at, which = held.tree.query(lots, predicate="dwithin", distance=query_ft(layer, held))
         for i, j in sorted(zip(at.tolist(), which.tolist())):
             geom = held.tree.geometries[j]
-            reach = max(held.off_ft[j], layer.paving_off_ft or 0.0)
+            reach = max(held.off_ft[j], layer.paving_off_ft or 0.0, layer.clear_ft or 0.0)
             if geom.buffer(max(reach, 1e-6)).intersection(lots[i]).area < 0.01:
                 continue
             kind, paving, record = layer.kind, layer.paving, "city record "
@@ -371,6 +380,7 @@ def _parts(lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any]) 
                 "kind": kind, "what": f"{layer.what}{name}", "off": held.off_ft[j],
                 **({} if layer.paving_off_ft is None else {"paving_off": layer.paving_off_ft}),
                 **({"paving": paving} if paving else {}),
+                **({} if layer.clear_ft is None else {"clear": layer.clear_ft}),
                 "wkb": shapely.to_wkb(part, hex=True),
             })
     return out
@@ -384,6 +394,7 @@ def reading_of(row: Mapping[str, Any]) -> Reading | None:
         Part(
             p["kind"], p["what"], float(p["off"]), p.get("paving_off"), shapely.from_wkb(p["wkb"]), p.get("paving", ""),
             None if p.get("read_at") is None else (float(p["read_at"][0]), float(p["read_at"][1])),
+            p.get("clear"),
         )
         for p in json.loads(raw)
     ))

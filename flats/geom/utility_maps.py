@@ -98,6 +98,8 @@ class Layer:
     #: The step to the other place a line may stand, east and north, feet, where
     #: the map's own place cannot be settled: it is drawn in both.
     or_moved_ft: tuple[float, float] | None = None
+    #: How far off it a building that has to move is stood, feet.
+    clear_ft: float | None = None
 
     @property
     def datasets(self) -> tuple[str, ...]:
@@ -110,7 +112,7 @@ class Layer:
         says. A pipe bigger than ``by_size`` expects reaches farther, so the
         index is asked out to :func:`query_ft`, which reads the features."""
         return max(
-            self.off_ft, self.paving_off_ft or 0.0, self.wider[2] if self.wider else 0.0,
+            self.off_ft, self.paving_off_ft or 0.0, self.clear_ft or 0.0, self.wider[2] if self.wider else 0.0,
             self.by_size.unknown_ft if self.by_size else 0.0,
         )
 
@@ -205,6 +207,7 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
             terms=tuple(_term(str(key), t) for t in v.get("terms") or ()),
             poles=tuple(str(x) for x in v.get("poles") or ()), snap_ft=float(v.get("snap_ft") or 0.0),
             also=tuple(str(x) for x in v.get("also") or ()),
+            clear_ft=None if v.get("clear_ft") is None else float(v["clear_ft"]),
             or_moved_ft=(float(v["or_moved_ft"][0]), float(v["or_moved_ft"][1])) if v.get("or_moved_ft") else None,
         ))
     if not out:
