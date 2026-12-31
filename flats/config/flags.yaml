@@ -6335,6 +6335,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [ONE_HOME_TWO_LOTS]
+  # FOLLOWUPS 637, 651: raised by flats.ingest.reader_notes at assign. A note, never a colour.
+  READER-NOTE:
+    description: "A person read the plan before release and passed it, with something to know before buying; the flag's own words say what"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Do what the note says before buying"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [READER_NOTE]
   # FOLLOWUPS 632: raised by flats.ingest.map_shift at assign. A note, never a colour.
   MAP-SHIFT:
     description: "The county's map of this block looks shifted, so the house next door seems to stand over the line of this lot"

@@ -11,6 +11,7 @@ tlid,group,why,read
 12E27BD01900,narrow,"no record gives a width for Ridgeway, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 12E29AD06200,not_settled,"no record gives a width for Overland, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 12E29AD06300,not_settled,"no record gives a width for Overland, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
+12E29AD06400,not_settled,"no record gives a width for Overland, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 12E29AD06500,not_settled,"no record gives a width for Overland from 80th to its end, on the fire truck's way in, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 12E29AD06600,not_settled,"no record gives a width for Overland from 80th to its end, on the fire truck's way in, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 12E29BD05500,not_settled,"no record gives a width for 70th between Brehaut and Overland, on the fire truck's way in, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
@@ -187,6 +188,7 @@ tlid,group,why,read
 21E02AD05000,narrow,"no record gives a width for Wabash, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02AD05300,narrow,"no record gives a width for Wabash, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02AD05400,narrow,"no record gives a width for Wabash, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
+21E02AD05500,narrow,"no record gives a width for Wabash, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02BB00300,not_settled,"no record gives a width for Iron Mountain, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E02BB00800,narrow,"no record gives a width for Edgecliff, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02BB01700,not_settled,"no record gives a width for Edgecliff, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
@@ -207,6 +209,7 @@ tlid,group,why,read
 21E02DB03700,narrow,"no record gives a width for Laurie, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02DC01700,not_settled,"no record gives a width for Laurie, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 21E02DC03600,not_settled,"no record gives a width for Fairoaks, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
+21E02DC04300,not_settled,"no record gives a width for Fairoaks, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 21E02DC06100,not_settled,"no record gives a width for Laurie, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E02DC06200,not_settled,"no record gives a width for Laurie, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E02DC06300,not_settled,"no record gives a width for Laurie, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
@@ -229,6 +232,7 @@ tlid,group,why,read
 21E11AD04701,narrow,"no record gives a width for Lee, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E11BA00200,not_settled,"no record gives a width for Fairoaks, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 21E11BD00200,not_settled,"no record gives a width for Fairoaks, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
+21E11CA03201,not_settled,"no record gives a width for River Forest, the street the fire truck comes by, and trees hide its edge in the photos. A fire truck needs 20 feet",2026-12-31
 21E11DB01900,not_settled,"no record gives a width for Hanwood, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E11DB02200,not_settled,"no record gives a width for Dana, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E11DB02400,not_settled,"no record gives a width for Dana, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
@@ -248,6 +252,7 @@ tlid,group,why,read
 21E12AA08402,narrow,"no record gives a width for Risley, the street the fire truck comes by, and it looks 18 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12AB04400,narrow,"no record gives a width for the street in front (Kronberg), and it looks 16 to 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12AB04500,narrow,"no record gives a width for the street in front (Kronberg), and it looks 15 to 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
+21E12AB04600,narrow,"no record gives a width for Kronberg, the street the fire truck comes by, and it looks 15 to 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12AB05000,narrow,"no record gives a width for the street in front (Kronberg), and it looks about 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12AB05200,narrow,"no record gives a width for the street in front (Kronberg), and it looks 14.5 to 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12AC00600,narrow,"no record gives a width for Kronberg, the street the fire truck comes by, and it looks 15 to 16 feet wide in photos. A fire truck needs 20 feet",2026-12-31
@@ -260,6 +265,8 @@ tlid,group,why,read
 21E12AC01700,narrow,"no record gives a width for the street in front (Kronberg), and it looks 15 to 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12AC01800,narrow,"no record gives a width for the street in front (Kronberg), and it looks 17 to 18.5 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12AC01900,not_settled,"no record gives a width for the street in front (Kellogg), and one reading of the photos could not tell if it is 20 feet wide (seen: about 18, one edge under trees). A fire truck needs 20 feet",2026-12-31
+21E12AC02000,not_settled,"no record gives a width for Kellogg, on the fire truck's way in, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
+21E12AC02100,not_settled,"no record gives a width for Kellogg, on the fire truck's way in, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 21E12AC02200,not_settled,"no record gives a width for Kellogg, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 21E12AD00701,narrow,"no record gives a width for View Acres, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12AD00800,narrow,"no record gives a width for View Acres, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
@@ -355,6 +362,7 @@ tlid,group,why,read
 22E07BC04300,not_settled,"no record gives a width for Robin between Oatfield and Francis, on the fire truck's way in, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 22E07BC04800,narrow,"no record gives a width for Meadowlark, the street the fire truck comes by, and it looks 13 to 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E07BC04900,narrow,"no record gives a width for Francis, the street the fire truck comes by, and it looks 18 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
+22E07BC05000,narrow,"no record gives a width for Francis, the street the fire truck comes by, and it looks 18 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E07BC05400,not_settled,"no record gives a width for Robin, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 22E07BC06100,not_settled,"no record gives a width for Robin, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 22E07BC06200,not_settled,"no record gives a width for the street in front (Robin), and one reading of the photos could not tell if it is 20 feet wide (seen: both streets 17 to 21). A fire truck needs 20 feet",2026-12-31
@@ -413,6 +421,7 @@ tlid,group,why,read
 22E17DA00300,narrow,"no record gives a width for Kirkwood, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E18CB02800,not_settled,"no record gives a width for Blanton, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 22E18CB02900,not_settled,"no record gives a width for Blanton, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
+22E18DA01600,not_settled,"no record gives a width for Candy, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 22E18DC02100,not_settled,"no record gives a width for Hull, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 22E19AA06502,not_settled,"no record gives a width for Addie, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 22E19AB04300,not_settled,"no record gives a width for Addie, on the fire truck's way in, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
@@ -423,6 +432,7 @@ tlid,group,why,read
 22E19AB07800,narrow,"no record gives a width for Addie, the street the fire truck comes by, and it looks 18 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E19AB07900,narrow,"no record gives a width for Addie, the street the fire truck comes by, and it looks 18 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E19AC01500,not_settled,"no record gives a width for Glen Echo, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
+22E19AC03402,not_settled,"no record gives a width for Kay, on the fire truck's way in, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 22E19AC03500,not_settled,"no record gives a width for Kay between Britton and Glen Echo, on the fire truck's way in, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 22E19AC03600,not_settled,"no record gives a width for Kay between Britton and Glen Echo, on the fire truck's way in, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 22E19AC03800,not_settled,"no record gives a width for Rinearson, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
@@ -496,6 +506,7 @@ tlid,group,why,read
 22E28CB01000,narrow,"the city's record gives the street in front (Jacobs) 18 feet, and it looks 18 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E28CB01309,narrow,"no record gives a width for Beemer between Holcomb and Jacobs, on the fire truck's way in, and it looks 15 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E29AA00400,narrow,"the city's record gives the street in front (Harley) 14 feet, and the photos do not settle it. A fire truck needs 20 feet",2026-12-31
+22E29AA02001,narrow,the city's record gives the street the fire truck comes by (Cleveland) 18 feet. A fire truck needs 20 feet,2026-12-31
 22E29AA02400,narrow,"the city's record gives the street in front (Harley) 16 feet, and it looks about 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E29AA02901,narrow,"no record gives a width for Gain, the street the fire truck comes by, and it looks 18 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 22E30AC01900,narrow,"no record gives a width for Cascade, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
