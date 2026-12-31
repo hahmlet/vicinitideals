@@ -20,6 +20,7 @@ import shapely
 from flats.designs.model import load_catalog
 from flats.encode.load import load_trusted
 from flats.fit import finer
+from flats.fit.draw import draw
 from flats.fit.rectangle import Fitter
 from flats.ingest import quadfit as q
 from flats.score import relief, slack
@@ -80,6 +81,8 @@ def test_an_inch_short_beside_is_read_as_an_inch():
     assert got.signed.tight_fit
     assert got.signed.colour is not Colour.red
     assert got.drawing["fits"] and got.drawing["court"]
+    street = shapely.LineString([(X0, Y0), (X0 + 75.0, Y0)])
+    assert shapely.Polygon(got.drawing["court"]).distance(street) < 20.0
 
 
 def test_most_of_a_foot_short_beside_is_a_near_miss():
@@ -206,3 +209,20 @@ YELLOW = _Read(Colour.yellow, Colour.yellow, beside=False)
 )
 def test_the_pass_only_ever_betters_a_lot(got, beside, kept):
     assert q.beside_near_kept(got, beside) is (beside if kept else got)
+
+
+@pytest.mark.parametrize("street_above", [False, True])
+@pytest.mark.parametrize("deep", [80.5, 79.9, 79.4])
+def test_the_court_beside_starts_at_the_street_on_a_short_lot(deep, street_above):
+    """3810 SE 130th Ave: the building stood on its far end in a room an inch
+    short, so the car park beside it was drawn 45 ft back from the street line
+    in place of 15. The last depth is past the half foot, drawn as a miss."""
+    fitter = Fitter(shapely.box(0.0, 0.0, 68.0, deep), angles=(0.0,), res=0.125)
+    fit = fitter.fit_beside(80.0, 25.0, band_ft=43.0, beyond=lambda _deep: 0.0, angles=(0.0,))
+    y = deep + 15.0 if street_above else -15.0
+    got = draw(
+        fitter, fit, width_ft=80.0, depth_ft=25.0, lane_ft=0.0, court_depth_ft=0.0, court_beyond_ft=0.0,
+        street=((0.0, y, 68.0, y),), beside_band_ft=43.0, beside_len_ft=45.0, short_ft=0.5,
+    )
+    assert got.fits == (deep > 79.5)
+    assert got.court.distance(shapely.LineString([(0.0, y), (68.0, y)])) < 16.0

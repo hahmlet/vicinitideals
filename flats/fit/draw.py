@@ -2217,6 +2217,15 @@ def draw(
     y0 = grid.miny + placed.row * grid.res
     across = fit.across_ft
     room_deep = placed.d_cells * grid.res
+    if len(pts) and beside_band_ft > 0 and (tight or not fits):
+        # A court beside the building starts at the street end (FOLLOWUPS 659).
+        # A room an inch short lets the building past its far end, which reads
+        # nearer the street from the rear, and the court then stood at the back
+        # behind a long drive: the end the street is at is asked itself.
+        near = [
+            float(np.hypot(*(_local(pts, grid) - (x0 + across / 2, y)).T).min()) for y in (y0, y0 + room_deep)
+        ]
+        placed = replace(placed, low=near[0] <= near[1])
     # The street end, and the direction into the lot from it.
     face, sign = (y0, 1.0) if placed.low else (y0 + room_deep, -1.0)
     # The building's side of the room, and the lane beyond it.
