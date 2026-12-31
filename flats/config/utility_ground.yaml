@@ -265,6 +265,46 @@ layers:
     paving_off_ft: 2
     basis: "working figure: no printed distance was found"
 
+  # Main lines on ordinary poles (FOLLOWUPS 637; rulings.yaml
+  # 2026-12-31-building-clear-of-main-power-lines-coordinator-call). Each mapped
+  # stretch is read twice, as the utility drew it and laid on the `poles` within
+  # `snap_ft` of it, straight from pole to pole (flats/geom/pole_lines.py), and
+  # the building keeps off both, for neither is always right; `also` lays the high-voltage lines that way
+  # too, whose own 10 ft above is off the line as drawn alone. Only the building keeps
+  # off. A lot a person read and found the wires elsewhere: wire_readings.csv.
+  # House service wires and low-voltage wires are on no public map.
+  util_wires_pge:
+    kind: wire
+    what: a PGE main power line
+    # The national code's sideways distance from a wire of 750 volts to 22 kV to
+    # a building is 7.5 ft: OAR 860-024-0010 adopts the 2023 National Electrical
+    # Safety Code (https://oregon.public.law/rules/oar_860-024-0010); the figure
+    # is read in the 1997 edition's Table 234-1
+    # (https://law.resource.org/pub/us/cfr/ibr/004/ieee.c2.1997.pdf) and in a
+    # utility's guide to the 2023 one, neither stored. The other 2 ft are for
+    # wires that hang beside the poles and for the map: of 237 lots read on two
+    # sets of photos, 9.5 ft caught all 21 whose building was too close, 8 ft 17.
+    off_ft: 9.5
+    poles: &poles [util_poles_pge, util_power_pge_structures, util_poles_pacificorp]
+    snap_ft: 15
+    also: [util_power_pge]
+    exclude: &not_overhead {Line_Type: [UG, UNDERGROUND], CONSTRUCTIONSTATUS: ["0", "40", "45"]}
+    basis: &wire_basis >-
+      working figure: 7.5 ft, the national code's distance from the wire, and 2 ft
+      for how the wires hang and the map's own error
+  util_wires_pacificorp:
+    kind: wire
+    what: a Pacific Power main power line
+    off_ft: 9.5
+    poles: *poles
+    snap_ft: 15
+    also: [util_power_pacificorp]
+    # The map lies up to 3.5 ft west of the poles in some places and on them in
+    # others (pipeline.yaml util_poles_pacificorp), so each line is drawn in both.
+    or_moved_ft: [3.5, 0.0]
+    exclude: *not_overhead
+    basis: *wire_basis
+
 # Where no pipe map is held (FOLLOWUPS 533 part 3). A GREEN lot whose place no
 # water map, no storm map or no sewer main map serves (pipeline.yaml `serves:`),
 # or that lies past the edge of the one it has, says so in a note: nothing

@@ -712,6 +712,7 @@ def spot_checked(
     doors read clear first, else any (the steps' room search has its own turn
     after). Colours nothing: the drive is read on the plan finally kept, as
     always."""
+    from flats.ingest import clear_of_utility
     from flats.ingest.wall_openings import stood_elsewhere
 
     by = getattr(lot, "drive_try", None)
@@ -724,6 +725,7 @@ def spot_checked(
     if by.nearby:
         near = None if by.near is None else by.near(s, lot, fitter, terrain, keeping(lambda at, drawn: True, s, lot))
         return s if near is None else near
+    fitter = clear_of_utility.placing(lot, fitter)
 
     def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter, plan: Any = s) -> Any | None:
         # (:func:`keeping`, inside the search, asks the drive first.)

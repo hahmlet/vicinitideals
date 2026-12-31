@@ -21,7 +21,7 @@ from typing import Any
 import shapely
 import yaml
 
-from flats.geom import sewer
+from flats.geom import sewer, wire_readings
 from flats.geom.utility_maps import (
     APPROVAL,
     HOLD,
@@ -29,6 +29,7 @@ from flats.geom.utility_maps import (
     NOTE,
     PAPER,
     RECORDED,
+    WIRE,
     Layer,
     load_maps,
     parse,
@@ -45,6 +46,9 @@ TOUCH_SQFT = 1.0
 #: A recorded easement's overlap with the lot narrower than this, feet, is two
 #: maps drawn apart: the city's line and the county's are up to a foot off.
 SLIVER_FT = 1.0
+#: A plan whose building's middle is this near the one a reader looked at is
+#: that plan; one that has moved is held to the map again.
+SAME_SPOT_FT = 1.0
 #: Of the lot, the share past which an upkeep paper
 #: (:attr:`flats.geom.utility_maps.Term.paper`) is about the whole site.
 WHOLE_SITE = 0.75
@@ -155,6 +159,13 @@ class Part:
     #: What a drive or a parking court on its ground does
     #: (:data:`~flats.geom.utility_maps.APPROVAL`, ``HOLD``, ``NOTE`` or "").
     paving: str = ""
+    #: The middle of the drawn building a named reader found no wire by, though
+    #: the map draws one (:mod:`flats.geom.wire_readings`); None: nobody did.
+    read_at: tuple[float, float] | None = None
+
+    def read_clear(self, body: Any) -> bool:
+        """Whether ``body`` stands where that reader looked."""
+        return self.read_at is not None and body.centroid.distance(shapely.Point(self.read_at)) <= SAME_SPOT_FT
 
     @cached_property
     def building_off(self) -> Any:
@@ -195,7 +206,7 @@ class Reading:
         wall as over parking."""
         return tuple(
             (p.what, p.building_off) for p in self.parts
-            if p.kind != PAPER and (p.kind != "power" or p.paving == APPROVAL)
+            if p.kind not in (PAPER, WIRE) and (p.kind != "power" or p.paving == APPROVAL)
         )
 
     @cached_property
@@ -215,6 +226,8 @@ class Reading:
         paved = _paved(plan)
         out = []
         for p in self.parts:
+            if p.read_clear(body):
+                continue
             if p.building_off.intersection(body).area > TOUCH_SQFT:
                 out.append((p, p.words(body)))
             elif p.paving_off is not None and (
@@ -298,8 +311,11 @@ def with_utility(
         label="pipes and power lines",
         log=log,
     )
+    readings = wire_readings.load()
     for row, (parts, unmapped) in zip(shaped, found, strict=True):
         if parts:
+            if (seen := readings.get(str(row.get("TLID") or "").rstrip())) is not None:
+                parts = [{**p, "read_at": list(seen)} if p["kind"] == WIRE else p for p in parts]
             row[ROW_KEY] = json.dumps(parts, separators=(",", ":"))
             for kind in {RECORDED if p["kind"] == PAPER else p["kind"] for p in parts}:
                 counts[kind] += 1
@@ -365,7 +381,10 @@ def reading_of(row: Mapping[str, Any]) -> Reading | None:
     if not isinstance(raw, str) or not raw:
         return None
     return Reading(tuple(
-        Part(p["kind"], p["what"], float(p["off"]), p.get("paving_off"), shapely.from_wkb(p["wkb"]), p.get("paving", ""))
+        Part(
+            p["kind"], p["what"], float(p["off"]), p.get("paving_off"), shapely.from_wkb(p["wkb"]), p.get("paving", ""),
+            None if p.get("read_at") is None else (float(p["read_at"][0]), float(p["read_at"][1])),
+        )
         for p in json.loads(raw)
     ))
 

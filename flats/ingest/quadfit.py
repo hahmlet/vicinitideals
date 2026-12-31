@@ -12879,7 +12879,25 @@ def _screen_lot_at(
     got = door_end.checked(lot, designs, got, again=closed, roads=roads)
     got = edge_clear.checked(lot, designs, got, again=closed, shown=shown_drawing)
     got = home_windows.checked(lot, designs, got, again=closed, shown=shown_drawing)
-    got = clear_of_utility.checked(lot, designs, got, again=closed, shown=shown_drawing)
+
+    def off_the_wires(here: QuadfitLot, design: Design) -> Screened | None:
+        if here.utility_closed != clear_of_utility.MIRRORED:
+            return closed(here, design)
+        by = drive_elsewhere.DriveTry(
+            missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, own_room=True,
+            routed=lambda s, at: drive_needs_route(s, at) or clear_of_utility.on_ground(s, at, shown_drawing),
+            sight=lambda s, at: drive_sight_holds(s, at, roads),
+        )
+        found = closed(drive_elsewhere.asked(here, by), design)
+        if found is None:
+            return None
+        on = found.screened_on
+        return dataclasses.replace(
+            found, lot=drive_elsewhere.asked(found.lot, None),
+            screened_on=None if on is None else drive_elsewhere.asked(on, None),
+        )
+
+    got = clear_of_utility.checked(lot, designs, got, again=off_the_wires, shown=shown_drawing)
     got = front_walk.checked(lot, designs, got, again=closed, shown=shown_drawing, terrain=terrain)
 
     def end_on(here: QuadfitLot, design: Design) -> Screened | None:

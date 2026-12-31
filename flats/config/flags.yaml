@@ -2716,6 +2716,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [POWER_LINE_AT_BUILDING]
+  MAIN-LINE-AT-BUILDING:
+    description: "The building stands within 9.5 ft of a mapped PGE or Pacific Power overhead main line, as drawn or straight from pole to pole, and no other spot on the lot, with the drive on either side, holds the plan clear of it. The figure is a working one: 7.5 ft sideways from the wire is the national electrical code's, the rest is for how the wires hang and the map's own error. Coordinator call 2026-12-31 (rulings.yaml 2026-12-31-building-clear-of-main-power-lines-coordinator-call, FOLLOWUPS 637), not a Steph ruling: yellow, never green and never red on this alone. A drive or a parking court under the wires is not held. A named reader who found the wires elsewhere outranks the map (wire_readings.csv)."
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Look at the poles on the ground or in two photos, then ask PGE or Pacific Power where the wires hang and whether they would move them; a line across the only building spot ends the lot for this building"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [MAIN_LINE_AT_BUILDING]
   POWER-LINE-APPROVAL:
     description: "The drive or the parking stands under Bonneville Power's high-voltage line or on its mapped right-of-way, and no other plan that fits the lot stands clear of it. Bonneville's own guide wants its approval of any driveway or parking lot there. Steph 2026-12-24 (rulings.yaml 2026-12-24-parking-under-power-lines, FOLLOWUPS 514): yellow, never green and never red on this alone"
     kind: categorical

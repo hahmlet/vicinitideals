@@ -14354,6 +14354,31 @@
     - flats/geom/utility_maps.py
     - flats/ingest/clear_of_utility.py
     - flats/config/wire_holds.csv
+- id: 2026-12-31-building-clear-of-main-power-lines-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    PGE's or Pacific Power's own map runs an overhead main power line beside or over the
+    spot where our building is drawn. Is the lot still GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. The building keeps
+    9.5 ft off the line, both as the utility drew it and straight from pole to pole, along the street too: 7.5 ft
+    sideways is the electrical code's distance and the rest is for sagging wires and the
+    map's error. It is moved clear first, or the plan turned round. Where nothing fits the lot is YELLOW,
+    never RED for the wires alone. The drive and the parking may be under them. A named
+    reader who found the wires elsewhere outranks the map while the building stands there.
+  effect: >-
+    Kind `wire` in utility_ground.yaml, laid pole to pole by pole_lines.py too; the readers'
+    findings are wire_readings.csv, their holds stay in wire_holds.csv. House service and
+    low-voltage wires are on no map and are not found. FOLLOWUPS 637.
+  source: coordinator call 2026-12-31 (lane wires-637, FOLLOWUPS 637)
+  encoded_in:
+    - flats/config/utility_ground.yaml
+    - flats/config/wire_readings.csv
+    - flats/geom/pole_lines.py
+    - flats/geom/wire_readings.py
+    - flats/ingest/clear_of_utility.py
 - id: 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call
   kind: ruling
   date: 2026-12-31
