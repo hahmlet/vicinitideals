@@ -591,9 +591,12 @@ def _drive() -> float:
 
 
 def test_over_the_side_share_on_a_lot_not_settled_to_be_a_corner_is_a_question() -> None:
-    for ruled in (None, False):
+    for ruled, held in ((None, "FACT-CORNER-LOT"), (False, "MEASURE-DRIVE-STREET")):
         got, result = side(_drive() / 0.2 - 3, ruled=ruled)
         assert got is None and "side_street_yard_vehicle_share" in result.unchecked
+        # An unchecked limit alone would not keep the lot out of GREEN.
+        assert "FACT_UNOBSERVED" in result.reasons
+        assert held in {f.code for f in result.flags}
         assert result.colour is not Colour.green
     # Settled to be a corner, it misses as ever.
     got, _ = side(_drive() / 0.2 - 3)

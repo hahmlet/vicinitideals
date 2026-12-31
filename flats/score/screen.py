@@ -3510,7 +3510,10 @@ def _checks(
             or max(across_side, (lot.side_yard_paved_most_pct or 0.0) / 100.0 * least)
             > side_share / 100.0 * least
         ):
+            # Held, not only named: ``unchecked`` alone does not keep a lot
+            # out of GREEN.
             unchecked.append("side_street_yard_vehicle_share")
+            unmeasured.add("corner_lot" if lot.corner_ruled is None else DRIVE_STREET)
         elif least is not None and across_side <= side_share / 100.0 * least:
             # The larger of the drive's width and the kept plan's own paving
             # there, as the front yard's (FOLLOWUPS 319).
