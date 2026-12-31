@@ -18,7 +18,31 @@
 #                A sale of the lot this many months or fewer before the county copy's
 #                date sets the lowest price shown (FOLLOWUPS 620): the county's value
 #                lags what the lot just sold for.
+# unknown_* (FOLLOWUPS 636, 2026-12-30)
+#                When the county's figure is known to be only part of the price, so the
+#                lot reads "price unknown, likely higher" and is left out of the filter.
+#                unknown_land_share       every county account on the lot, land and building
+#                                         together, is under this share of what the county
+#                                         puts on the LAND of the middle house lot on the
+#                                         same tax map. Of 558 such lots that sold by
+#                                         themselves in two years, half sold for four times
+#                                         the county's figure or more. Mostly church land.
+#                unknown_land_area_share  asked only of a lot at least this share of that
+#                                         middle house lot's size, and
+#                unknown_land_min_lots    only where the map has this many house lots.
+#                unknown_roof_sqft        a building this big on the building map counts as
+#                                         one the county should have valued.
+#                unknown_big_roof_sqft, unknown_big_roof_value
+#                                         a roof this big or bigger, with no size and no year
+#                                         on file, valued under this many dollars a sq ft of
+#                                         roof (a sound house is $100 or more).
 homes_shown: 4
+unknown_land_share: 0.7
+unknown_land_area_share: 0.75
+unknown_land_min_lots: 10
+unknown_roof_sqft: 400
+unknown_big_roof_sqft: 2500
+unknown_big_roof_value: 25
 recent_sale_months: 24
 pod_sqft: 4500
 road_share_pct: 25

@@ -10,3 +10,5 @@ From Cheap-A, 2026-12-30 (../vicinitideals-worktrees/cheap-greens-633/w1-A.read.
 **Next:** find why the four recent sales are not counted; show a dated note with an older, dearer sale; mark the partial records "price unknown, likely higher" and keep them out of the $100k filter.
 
 3. **Building or land missing from the county account** (Cheap-B): flats.lot_best run 175 colour 0 joined to flats.lot_occupancy where disagreement is roll_vacant_footprint_stands, roll_improvements_only or roll_has_no_value: 156 live GREENs, 38 at $100k a home or less; suspects, to be read. Plus 9 with a building value, no year and a roof over 2,000 sq ft. Certain: 1N2E23CD  -01402 (shown $18,650, truly about $1.07M a home), 1S2E02CA  -06500, 1S2E15BA  -10100 and 1N2E22AC  -07100 (community land trust: house on another account), 1N1E24AD  -13000 (5-unit building on another account), 31E12AA04800.
+
+**A way to list stale county values (12-30, Cheap-A w6):** lots where the city's land plus building value is more than 10% above the county total, usually after a rebuild or an added home. Examples: 11814 NE Brazee ($511,510), 3024 SE 136th ($438,000), 5819 NE Alberta ($512,480).

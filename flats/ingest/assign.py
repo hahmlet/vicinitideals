@@ -956,6 +956,11 @@ def assign(
     both, cars_held = cars.held(both, lot_rows, cars.load(car_trade, car_rules), car_rules)
     say(f"car trades and fuel tanks: {len(cars_held):,} GREEN lots held YELLOW")
 
+    from flats.ingest import car_cases
+
+    both, past_cars = car_cases.run(both, car_cases.load())
+    say(f"past car work in the city's records: {len(past_cars):,} lots carry a note, no colour")
+
     from flats.ingest import building_across
 
     both, across_held, one_home_lots = building_across.run(both, building_across.load())
@@ -1085,6 +1090,7 @@ def assign(
             "street_upkeep_lots": unkept,
             "public_road_held_lots": public_road_held,
             "plat_road_held_lots": plat_road_held,
+            "past_car_work_lots": past_cars,
             "building_across_held_lots": across_held,
             "one_home_two_lots": one_home_lots,
             "hose_unread_lots": len(hose_held),

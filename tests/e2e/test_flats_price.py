@@ -2,7 +2,9 @@
 
 The price is a label, never a screen: nothing here changes a lot's colour.
 Nothing is recorded -- the pages are read-only. Where no run is loaded the
-tests skip.
+tests skip. A lot the test is about is looked up by its own number, never
+hoped for on page one; those skip until the county accounts are loaded
+(``scripts/flats_county_accounts.py``, then ``flats_backfill_lot_prices.py``).
 
 Run:
     $env:E2E_BASE_URL="https://viciniti.deals"
@@ -12,6 +14,7 @@ Run:
 from __future__ import annotations
 
 import re
+from urllib.parse import quote
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -49,10 +52,10 @@ def test_every_lot_row_carries_a_price_per_home_and_the_filter_defaults_to_10000
     assert cells.count() == page.locator("#lot-table tbody tr").count()
     for i in range(cells.count()):
         text = cells.nth(i).inner_text()
-        assert _per_home(text) is not None or "no price" in text or "fewer than 4 homes" in text
+        assert _per_home(text) is not None or "price unknown" in text or "fewer than 4 homes" in text
 
 
-def test_the_filter_keeps_only_lots_at_or_under_the_ceiling_and_never_hides_no_price(
+def test_the_filter_keeps_only_lots_known_to_be_at_or_under_the_ceiling(
     logged_in_page: Page, base_url: str
 ) -> None:
     page = logged_in_page
@@ -60,27 +63,27 @@ def test_the_filter_keeps_only_lots_at_or_under_the_ceiling_and_never_hides_no_p
     _skip_if_empty(page)
 
     page.locator("#ppu-on").check()
-    page.locator("#ppu-max").fill("30000")
+    page.locator("#ppu-max").fill("90000")
     page.get_by_role("button", name="Show").click()
-    expect(page).to_have_url(re.compile("ppu_max=30000"))
+    expect(page).to_have_url(re.compile("ppu_max=90000"))
 
     expect(page.locator("#ppu-on")).to_be_checked()
     _skip_if_empty(page)
     cells = page.locator("#lot-table tbody tr td.ppu-cell")
     for i in range(cells.count()):
         got = _per_home(cells.nth(i).inner_text())
-        assert got is None or got <= 30_000, cells.nth(i).inner_text()
+        assert got is not None and got <= 90_000, cells.nth(i).inner_text()
 
     # A lower ceiling can only narrow the answer; the colour filter is still green.
-    page.locator("#ppu-max").fill("15000")
+    page.locator("#ppu-max").fill("70000")
     page.get_by_role("button", name="Show").click()
-    expect(page).to_have_url(re.compile("ppu_max=15000"))
-    expect(page.locator("#ppu-max")).to_have_value("15000")
+    expect(page).to_have_url(re.compile("ppu_max=70000"))
+    expect(page.locator("#ppu-max")).to_have_value("70000")
     if not page.get_by_text("No lots match.").count():
         cells = page.locator("#lot-table tbody tr td.ppu-cell")
         for i in range(cells.count()):
             got = _per_home(cells.nth(i).inner_text())
-            assert got is None or got <= 15_000, cells.nth(i).inner_text()
+            assert got is not None and got <= 70_000, cells.nth(i).inner_text()
         badges = page.locator("#lot-table tbody tr td .badge-green")
         assert badges.count() >= 1
 
@@ -89,7 +92,7 @@ def test_a_priced_lot_opens_to_a_label_with_its_source_and_as_of(
     logged_in_page: Page, base_url: str
 ) -> None:
     page = logged_in_page
-    page.goto(f"{base_url}/flats/lots?colour=green&ppu=1&ppu_max=30000&sort=ppu")
+    page.goto(f"{base_url}/flats/lots?colour=green&ppu=1&ppu_max=90000&sort=ppu")
     _skip_if_empty(page)
 
     cells = page.locator("#lot-table tbody tr td.ppu-cell")
@@ -107,36 +110,90 @@ def test_a_priced_lot_opens_to_a_label_with_its_source_and_as_of(
     expect(block).to_be_visible()
     expect(page.locator("#lot-price-text")).to_contain_text(f"${shown:,}")
     source = page.locator("#lot-price-source").inner_text()
-    assert source in ("County real market value", "Nearby land sales", "Recent sale of this lot"), source
-    expect(page.locator("#lot-price-asof")).to_contain_text("RLIS" if source.startswith("County") else re.compile(r"\d{4}-\d\d"))
+    assert source in (
+        "County real market value", "County real market value, newest", "Nearby land sales", "Recent sale of this lot"
+    ), source
+    dated = "RLIS" if source == "County real market value" else re.compile(r"\d{4}-\d\d")
+    expect(page.locator("#lot-price-asof")).to_contain_text(dated)
     # The colour the lot has is still on the page, beside the verdict.
     expect(page.locator("#lot-verdict")).to_contain_text("green")
 
 
-def test_a_lot_is_never_shown_for_less_than_it_just_sold_for(logged_in_page: Page, base_url: str) -> None:
-    """FOLLOWUPS 620: a sale of the lot in the two years before the county copy is the lowest
-    price shown. A lot sold with others carries its share, so only a lone sale is compared."""
-    page = logged_in_page
-    page.goto(f"{base_url}/flats/lots?colour=green&ppu=1&ppu_max=100000")
-    _skip_if_empty(page)
-    rows = page.locator("#lot-table tbody tr").filter(has_text="Recent sale of this lot")
-    if not rows.count():
-        pytest.skip("no green lot on the first page is priced by its own recent sale")
-    shown = _per_home(rows.first.locator("td.ppu-cell").inner_text())
-    rows.first.locator("td a").first.click()
+def _open(page: Page, base_url: str, tlid: str, county: str = "multnomah") -> str:
+    """The lot's own page, by number; returns what it says about the price."""
+    page.goto(f"{base_url}/flats/lots/{county}/{quote(tlid)}")
+    if not page.locator("#lot-price").count():
+        pytest.skip("the lot is not on this instance")
+    return page.locator("#lot-price").inner_text()
 
-    expect(page.locator("#lot-price-source")).to_have_text("Recent sale of this lot")
-    said = page.locator("#lot-price-sale").inner_text()
-    assert "It sold for that lately" in said
-    how = page.locator("#lot-price-how").inner_text()
+
+def _listed(page: Page, base_url: str, tlid: str, more: str = "") -> bool:
+    """Whether the Lots page, asked for this one lot, lists it."""
+    page.goto(f"{base_url}/flats/lots?q={quote(tlid)}{more}")
+    expect(page.locator("#ppu-on")).to_be_visible()
+    return page.locator("#lot-table tbody tr", has_text=tlid[-5:]).count() == 1
+
+
+@pytest.mark.parametrize(("tlid", "sold"), [
+    ("1S2E20AD  -09900", 520_000),  # 7843 SE Henderson Ct, 2026-03
+    ("1S2E18DC  -11300", 550_000),  # 5215 SE Duke St, 2025-10
+    ("1S2E11CB  -04600", 500_000),  # 3726 SE 122nd Ave, 2025-05
+])
+def test_a_lot_is_never_shown_for_less_than_it_just_sold_for(
+    logged_in_page: Page, base_url: str, tlid: str, sold: int
+) -> None:
+    """FOLLOWUPS 620 and 636: a sale of the lot in the two years before the county copy is
+    the lowest price shown."""
+    page = logged_in_page
+    how = _open(page, base_url, tlid)
     used = re.search(r"Price \$([\d,]+) from", how)
-    county = re.search(r"more than the county's \$([\d,]+)", said)
-    assert used is not None and county is not None and shown is not None
-    price = int(used.group(1).replace(",", ""))
-    assert price > int(county.group(1).replace(",", ""))
-    if "its share" not in said:
-        assert f"Last sale ${price:,}" in how
-    expect(page.locator("#lot-verdict")).to_contain_text("green")
+    assert used is not None and int(used.group(1).replace(",", "")) >= sold, how
+    assert f"Last sale ${sold:,}" in how or int(used.group(1).replace(",", "")) > sold
+    assert not _listed(page, base_url, tlid, f"&ppu=1&ppu_max={sold // 4 - 1}")
+
+
+def test_a_house_on_a_second_county_account_is_in_the_price(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 636: 2465 SW Scenic Dr read $7,755 a home, its bare-land account alone."""
+    page = logged_in_page
+    how = _open(page, base_url, "1S111AB01401", "washington")
+    if "newest" not in how:
+        pytest.skip("the county accounts are not loaded on this instance")
+    shown = _per_home(page.locator("#lot-price-text").inner_text())
+    assert shown is not None and shown > 150_000
+    assert "county accounts on this lot added together" in how
+    assert not _listed(page, base_url, "1S111AB01401", "&ppu=1&ppu_max=100000")
+    assert _listed(page, base_url, "1S111AB01401")
+
+
+@pytest.mark.parametrize(("tlid", "why"), [
+    ("1N1E16BD  -09200", "low_land"),  # by 2823 N Rosa Parks Way: a church's ground
+    ("1N2E23CD  -01402", "no_land"),  # NE Shaver St: farm land
+])
+def test_a_lot_whose_price_the_county_does_not_hold_says_so_and_leaves_the_filter(
+    logged_in_page: Page, base_url: str, tlid: str, why: str
+) -> None:
+    page = logged_in_page
+    _open(page, base_url, tlid)
+    unknown = page.locator("#lot-price-unknown")
+    if not unknown.count():
+        pytest.skip("the county accounts are not loaded on this instance")
+    expect(unknown).to_have_attribute("data-why", why)
+    expect(page.locator("#lot-price-text")).to_have_text("price unknown, likely higher")
+    assert not _listed(page, base_url, tlid, "&ppu=1&ppu_max=100000")
+    assert _listed(page, base_url, tlid)
+    expect(page.locator("#lot-table tbody tr td.ppu-cell")).to_contain_text("price unknown, likely higher")
+
+
+def test_an_older_dearer_sale_is_a_dated_note_beside_the_price(logged_in_page: Page, base_url: str) -> None:
+    """3848 SE 99th Ave sold for $410,000 in 2021; the county's figure stays the price."""
+    page = logged_in_page
+    _open(page, base_url, "1S2E09DA  -07100")
+    note = page.locator("#lot-price-older-sale")
+    if not note.count():
+        pytest.skip("the sales are not filled on this instance, or the county has caught up")
+    expect(note).to_contain_text("It sold for $410,000 in 2021, about $102,500 a home")
+    shown = _per_home(page.locator("#lot-price-text").inner_text())
+    assert shown is not None and shown < 102_500
 
 
 def test_a_big_green_lot_is_priced_over_the_homes_shown_to_fit(logged_in_page: Page, base_url: str) -> None:

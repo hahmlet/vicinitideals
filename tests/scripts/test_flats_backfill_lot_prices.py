@@ -114,6 +114,8 @@ async def test_the_report_counts_the_recent_sales_and_those_over_the_county_valu
     got = (await backfill(settings.database_url, [snapshot_id]))["snapshots"][snapshot_id]
 
     assert (got["sold_lately"], got["sold_above_county_value"]) == (2, 1)
+    # FOLLOWUPS 636: how many carry no price, by reason.
+    assert got["unknown"] == {"no_value": 1} and got["county_newest_is_higher"] == got["sold_before_that"] == 0
 
 
 async def test_a_dry_run_leaves_the_table_unchanged_and_says_it_rolled_back(

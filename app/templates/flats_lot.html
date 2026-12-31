@@ -77,17 +77,25 @@
     <div id="lot-price">
       <span class="muted">Price per home</span>
       <span class="badge badge-gray" style="font-size:14px" id="lot-price-text">{{ pr.text }}</span>
-      {% if pr.homes_words %}<span id="lot-price-homes">{{ pr.homes_words }}</span>{% endif %}
+      {% if pr.homes_words and not pr.unknown %}<span id="lot-price-homes">{{ pr.homes_words }}</span>{% endif %}
       {% if pr.maximum %}
       <div id="lot-price-maximum" class="muted" style="font-size:12px"{% if pr.maximum.cite %} title="{{ pr.maximum.cite|plain }}"{% endif %}>Theoretical maximum: {% if pr.maximum.per_home is not none %}${{ "{:,.0f}".format(pr.maximum.per_home) }}, {% endif %}{{ pr.maximum.words }}.{% if pr.maximum.basis == "floor" %} The zone sets no limit on homes. How much of the lot buildings may cover was left out.{% endif %}</div>
       {% endif %}
       <span class="muted" style="font-size:12px" id="lot-price-how">
         {% if pr.homes %}<span id="lot-second-building">{{ pr.second_building.words }}</span>{% else %}The lot is too small, or its zone allows too few homes, for one building of four.{% endif %}
-        {% if pr.source %}Price ${{ "{:,.0f}".format(pr.amount) }} from <span id="lot-price-source">{{ pr.source }}</span> ({{ pr.basis }}), as of <span id="lot-price-asof">{{ pr.as_of or "unknown" }}</span>.
+        {% if pr.source %}{% if pr.unknown %}What is on file: {% else %}Price {% endif %}${{ "{:,.0f}".format(pr.amount) }} from <span id="lot-price-source">{{ pr.source }}</span> ({{ pr.basis }}), as of <span id="lot-price-asof">{{ pr.as_of or "unknown" }}</span>.
         {% if pr.sale_used %}<span id="lot-price-sale">It sold for that lately{% if pr.recent_sale.lots > 1 %} (its share of one sale of {{ pr.recent_sale.lots }} lots){% endif %}, more than the county's ${{ "{:,.0f}".format(pr.county_amount or 0) }}.</span> {% endif %}{% if pr.sale_price or pr.sale_date %}Last sale {% if pr.sale_price %}${{ "{:,.0f}".format(pr.sale_price) }}{% endif %}{% if pr.sale_date %} on {{ pr.sale_date }}{% endif %}{% if pr.sale_used %}.{% elif pr.recent_sale %} (not more than the price used).{% else %} (shown, not used).{% endif %}{% endif %}
         {% elif pr.homes %}No county value on file for this lot.{% endif %}
         Never changes the colour.
       </span>
+      {% if pr.unknown and pr.homes %}
+      <div id="lot-price-unknown" data-why="{{ pr.unknown.code }}" style="font-size:12px;margin-top:2px"><span class="badge badge-orange">price unknown</span> {{ pr.unknown.words }} The price filter leaves this lot out. Ask what it would sell for.</div>
+      {% elif pr.note and pr.homes %}
+      <div id="lot-price-note" style="font-size:12px;margin-top:2px"><span class="badge badge-gray">check the price</span> {{ pr.note }}</div>
+      {% endif %}
+      {% if pr.older_sale %}
+      <div id="lot-price-older-sale" style="font-size:12px;margin-top:2px">It sold for ${{ "{:,.0f}".format(pr.older_sale.amount) }}{% if pr.older_sale.lots > 1 %} (its share of one sale of {{ pr.older_sale.lots }} lots){% endif %} in {{ pr.older_sale.month[:4] }}{% if pr.older_sale.per_home %}, about ${{ "{:,.0f}".format(pr.older_sale.per_home) }} a home{% endif %}: more than the county says it is worth now.</div>
+      {% endif %}
       {% if pr.nearby %}
       <div id="lot-nearby" data-agrees="{{ pr.nearby.agrees|string|lower }}" style="font-size:12px;margin-top:2px">
         <span class="muted">Nearby land sales say</span> ${{ "{:,.0f}".format(pr.nearby.amount) }}{% if pr.nearby_per_home %} (${{ "{:,.0f}".format(pr.nearby_per_home) }} a home){% endif %}<span class="muted">, likely between ${{ "{:,.0f}".format(pr.nearby.low) }} and ${{ "{:,.0f}".format(pr.nearby.high) }}: {{ pr.nearby.count }} lots sold about {{ "%.1f"|format(pr.nearby.miles) }} miles away, the newest in {{ pr.nearby.as_of }}.</span>
