@@ -250,7 +250,9 @@ def test_no_screen_code_reads_a_ledger_field() -> None:
     assert seen.get("words", set()) <= {
         "foundation/cap.py", "foundation/report.py", "foundation/rows.py", "foundation/__main__.py",
         "geom/institutional.py", "geom/others_way.py", "geom/owner_record.py", "geom/pdx_overlays.py", "geom/pdx_transit.py", "geom/roll.py", "geom/utility_ground.py",
-        "ingest/assign.py", "ingest/batch.py", "ingest/door_transit.py", "ingest/institutional.py", "ingest/quadfit.py", "ingest/retail_land.py",
+        "ingest/assign.py", "ingest/batch.py", "ingest/door_transit.py", "ingest/institutional.py",
+        "ingest/owner_types.py",  # its own config: the words an owner type is told by, and the type in plain words (FOLLOWUPS 620)
+        "ingest/quadfit.py", "ingest/retail_land.py",
         "ingest/state_highway.py", "ingest/unscreened.py", "rules/end_door.py",
     }  # each a finding's or a category's own words, none a place's ledger
 
