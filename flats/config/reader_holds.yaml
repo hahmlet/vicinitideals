@@ -608,6 +608,17 @@ lots:
   "1S2E08DD  -07100": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E13DB  -13300": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S113CA01002": {item: 642, why: "The apartments next door reach their parking over this lot's drive. Find out what right they have before buying"}
+  "1S2E11CB  -04800": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S2E09BC  -05200": {item: 642, why: "One car park is paved across the line between this lot and the apartments next door, and their cars turn on our side of it. Find out what right they have before buying"}
+  "1N2E19DB  -08100": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S213AC02200": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S2E07AB  -00800": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S2E19DC  -04200": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1N129AC10900": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1N1E22AD  -05100": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S2E14BC  -07500": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1N2E32DB  -18100": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1N2E33DC  -09100": {item: 642, why: "Not settled: cars that may be the neighbour's stand on this lot against the wall of the apartments next door. Find out whose they are and what right they have before buying"}
   # Batch 8 part S, 2026-12-30 (FOLLOWUPS 644).
   "32E06BB03001": {item: 644, why: "A paved lane along the north line is the only way in to two homes, so it counts as a street and this is a corner lot. The building stands 8.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
   "32E07AB04500": {item: 644, why: "A lane beside this lot is shared by two or more homes, so it counts as a street and this is a corner lot. The building stands 5.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
