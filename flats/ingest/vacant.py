@@ -49,6 +49,7 @@ REASON_WORDS = {
     "records_agree": "the newest tax roll, permits and building map all show nothing useful on it",
     "roll_building": "the newest tax roll shows a building",
     "permit": "a permit for new homes was issued here",
+    "permit_other": "a permit for a new building was issued here",
     "playground": "a playground covers part of it",
     "building_over_line": "part of a building stands over the lot line",
     "old_building_on_roll": "the tax roll still describes an old building it values at nothing; it may be gone",

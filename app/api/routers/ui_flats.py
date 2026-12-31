@@ -73,6 +73,7 @@ from app.models.flats import (
     FlatsLotPrice,
     FlatsLotResult,
     FlatsLotHomes,
+    FlatsLotNewHomes,
     FlatsLotVacant,
     FlatsLotWorksAs,
     FlatsReadingRuling,
@@ -127,6 +128,7 @@ from flats.ingest.occupancy import DISAGREEMENT_WORDS as OCCUPANCY_DISAGREEMENT_
 from flats.ingest.occupancy import LABEL_SHORT as OCCUPANCY_SHORT
 from flats.ingest.occupancy import LABEL_WORDS as OCCUPANCY_WORDS
 from flats.ingest.occupancy import LABELS as OCCUPANCY_LABELS
+from flats.ingest import new_homes
 from flats.ingest import sleep as scan_sleep
 from flats.frost import describe as describe_frost
 from flats.ingest.soil import describe as describe_soil
@@ -3527,22 +3529,50 @@ def _occupancy_lots(choice: str) -> Any:
     """The ids of the lots one choice of the "what stands there" filter keeps."""
     label = "vacant" if choice in vacant_check.STATUSES else choice
     stmt = select(FlatsLotOccupancy.lot_id).where(FlatsLotOccupancy.label == label)
-    if choice in ("vacant", "not_vacant"):
-        return stmt.join(FlatsLotVacant, FlatsLotVacant.lot_id == FlatsLotOccupancy.lot_id).where(
-            FlatsLotVacant.status == choice
-        )
-    if choice == "vacant_unconfirmed":
-        # A vacant lot nobody checked yet is not confirmed either.
-        return stmt.outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == FlatsLotOccupancy.lot_id).where(
-            FlatsLotVacant.status.is_(None) | (FlatsLotVacant.status == choice)
-        )
+    if choice not in vacant_check.STATUSES:
+        return stmt
+    # A vacant lot nobody checked yet is not confirmed either. One with new homes
+    # built or going up is not vacant, whatever the check said (FOLLOWUPS 635).
+    stmt = stmt.outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == FlatsLotOccupancy.lot_id)
+    status = func.coalesce(FlatsLotVacant.status, "vacant_unconfirmed")
+    taken = FlatsLotOccupancy.lot_id.in_(
+        select(FlatsLotNewHomes.lot_id).where(FlatsLotNewHomes.stage.in_(new_homes.TAKES_THE_LAND))
+    )
+    if choice == "not_vacant":
+        return stmt.where((status == choice) | taken)
+    return stmt.where(status == choice, ~taken)
+
+
+def _new_home_lots(choice: str, snapshot_id: int) -> Any:
+    """The ids of the lots whose permits one choice of the new-homes filter asks about."""
+    stmt = select(FlatsLotNewHomes.lot_id).where(FlatsLotNewHomes.snapshot_id == snapshot_id)
+    if choice == "not_started":
+        return stmt.where(FlatsLotNewHomes.stage.in_(new_homes.TAKES_THE_LAND))
     return stmt
 
 
-def _vacancy(row: FlatsLotVacant | None) -> dict[str, Any]:
-    """The second look at a lot the building map calls vacant, in words."""
+def _new_homes(row: FlatsLotNewHomes | None) -> dict[str, Any] | None:
+    """What the city's permits show on the lot, in words (FOLLOWUPS 635); ``None``
+    where we found no permit. A note, never a colour."""
+    if row is None:
+        return None
+    return {
+        **new_homes.note(row.stage, row.kind, row.parts),
+        "homes": row.homes,
+        "on": row.stage_on.isoformat(),
+        "source": row.source or "",
+        "as_of": row.as_of.isoformat(),
+        "never_a_colour": True,
+    }
+
+
+def _vacancy(row: FlatsLotVacant | None, built: FlatsLotNewHomes | None = None) -> dict[str, Any]:
+    """The second look at a lot the building map calls vacant, in words. ``built``:
+    what the permits show there, newer than the look."""
     status = row.status if row is not None else "vacant_unconfirmed"
     reason = row.reason if row is not None else "not_checked"
+    if built is not None and new_homes.takes_the_land(built.stage):
+        status, reason = "not_vacant", "permit" if built.kind != "other" else "permit_other"
     return {
         "status": status,
         "short": vacant_check.STATUS_SHORT.get(status, status),
@@ -3582,7 +3612,11 @@ async def _lot_occupancy(session: DBSession, lot_id: int) -> dict[str, Any] | No
         return None if value is None else float(value)
 
     coverage = num(row.coverage)
-    vacancy = _vacancy(await session.get(FlatsLotVacant, lot_id)) if row.label == "vacant" else None
+    vacancy = (
+        _vacancy(await session.get(FlatsLotVacant, lot_id), await session.get(FlatsLotNewHomes, lot_id))
+        if row.label == "vacant"
+        else None
+    )
     # A lot newer records show is built on, or being built on, is never called
     # vacant (FOLLOWUPS 620): the second look's answer stands for the map's.
     label = "not_vacant" if vacancy and vacancy["status"] == "not_vacant" else row.label
@@ -3679,8 +3713,12 @@ def _hold_lots(snapshot_id: int) -> Any:
 async def _tag_rows(
     session: DBSession, rows: list[dict[str, Any]], snapshot_id: int, *, church_read: bool
 ) -> None:
-    """Mark the Lots page's rows with church land and the on-hold marker."""
+    """Mark the Lots page's rows with church land, the on-hold marker and new homes."""
     ids = [row["id"] for row in rows]
+    built = {
+        row.lot_id: row
+        for row in (await session.execute(select(FlatsLotNewHomes).where(FlatsLotNewHomes.lot_id.in_(ids)))).scalars()
+    } if ids else {}
     church_ids: set[int] = set()
     hold_ids: set[int] = set()
     if ids and church_read:
@@ -3691,6 +3729,9 @@ async def _tag_rows(
     for row in rows:
         row["church"] = row["id"] in church_ids
         row["on_hold"] = row["id"] in hold_ids
+        row["new_homes"] = _new_homes(built.get(row["id"]))
+        if row["vacancy"] and row["new_homes"] and new_homes.takes_the_land(row["new_homes"]["stage"]):
+            row["vacancy"] = None  # the new-homes tag says it
 
 
 async def _lot_soil(session: DBSession, lot_id: int) -> dict[str, Any] | None:
@@ -4998,6 +5039,7 @@ def _lots_ctx(
     nearby: bool = False,
     windows: str = "",
     waiver: str = "",
+    newhomes: str = "",
 ) -> dict[str, Any]:
     cities = sorted(
         ((layer_id, layer.label) for layer_id, layer in _layers().items()), key=lambda kv: kv[1]
@@ -5028,6 +5070,9 @@ def _lots_ctx(
         "windows_choices": [(key, words) for key, (words, _by) in _WINDOWS_CHOICES.items()],
         "waiver": waiver if waiver in _WAIVER_CHOICES else "",
         "waiver_choices": [(key, words) for key, (words, _flag) in _WAIVER_CHOICES.items()],
+        # New homes the city's permits show (FOLLOWUPS 635): a filter, never a colour.
+        "newhomes": newhomes if newhomes in new_homes.FILTERS else "",
+        "newhomes_choices": list(new_homes.FILTERS.items()),
         "hold_words": scan_sleep.HOLD_WORDS,
         "hold_why": scan_sleep.HOLD_WHY,
         "page": page,
@@ -5289,6 +5334,7 @@ async def flats_lots(
     nearby: str = Query(""),
     windows: str = Query(""),
     waiver: str = Query(""),
+    newhomes: str = Query(""),
     run: int | None = Query(None),
     page: int = Query(1, ge=1, le=100000),
 ) -> HTMLResponse:
@@ -5306,7 +5352,7 @@ async def flats_lots(
             runs, chosen, jurisdiction=jurisdiction, zone=zone, colour=colour, design=design, q=q,
             tight=tight_only, page=page, price=price, cheapest_first=cheapest, form=form,
             occupancy=occupancy, church=church == "1", hold=hold == "1", nearby=nearby == "1",
-            windows=windows, waiver=waiver,
+            windows=windows, waiver=waiver, newhomes=newhomes,
         ),
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
@@ -5353,6 +5399,9 @@ async def flats_lots(
     if occupancy in _OCCUPANCY_CHOICES:
         # A label filter only: the colours and counts of the lots it keeps are untouched.
         conditions.append(lot_id_col.in_(_occupancy_lots(occupancy)))
+    if newhomes in new_homes.FILTERS:
+        named = _new_home_lots(newhomes, chosen.snapshot_id)
+        conditions.append(lot_id_col.in_(named) if newhomes == "only" else lot_id_col.not_in(named))
     if nearby == "1":
         conditions.append(lot_id_col.in_(select(FlatsLotVacant.lot_id).where(FlatsLotVacant.agrees.is_(True))))
     church_read = await _church_read(session, chosen.snapshot_id)
@@ -5950,6 +5999,8 @@ async def flats_lot(
             # Church land and the on-hold marker (FOLLOWUPS 293): never a colour.
             "church": church,
             "on_hold": _lot_hold(lot.area_sqft, occupancy, church, church_read=church_read),
+            # New homes the city's permits show (FOLLOWUPS 635): never a colour.
+            "new_homes": _new_homes(await session.get(FlatsLotNewHomes, lot.id)),
             "soil": await _lot_soil(session, lot.id),
             "quadfit": _quadfit_words(facts.get("quadfit") or {}),
             "quadfit_jurisdiction": facts.get("quadfit_jurisdiction") or "",
