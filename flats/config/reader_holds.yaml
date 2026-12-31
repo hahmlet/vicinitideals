@@ -788,7 +788,7 @@ lots:
   "1S2E10BA  -08400": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
   "1N1E25AB  -00100": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N133CD10400": {item: 642, why: "The neighbour's rear building stands about 7 feet over the line of this lot, and its trailers and truck stand in a row on this side of it. Find out what right it has before buying"}
-  "1S2E02BA  -03500": {item: 642, why: "A gravel lane to the garages and yards of the lots behind runs along the side of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
+  "1S2E02BA  -03500": {item: 642, why: "A gravel lane to the garages and yards of the lots behind runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
   "1N1E24CC  -04100": {item: 642, why: "One garage stands across the line, and the neighbour reaches its half only by the drive on this lot. Find out what right it has before buying"}
   "1N1E17AA  -12200": {item: 642, why: "Not settled: the neighbour's only drive to its rear parking runs about 2 feet, and 5 at most, over the line of this lot. Find out what right it has before buying"}
   "1S111CC04800": {item: 642, why: "Not settled: a business's parking and building stand 15 to 18 feet inside this lot as the map draws it, and the map's line may be off. A survey settles it"}
@@ -796,3 +796,7 @@ lots:
   "1S2E19CB  -17200": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
   "1S2E21CC  -06900": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
   "1N2E34BD  -04400": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
+  "1S2E02BA  -03400": {item: 642, why: "A gravel lane to the back garages of other homes runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
+  "1S2E02BA  -03600": {item: 642, why: "A gravel lane to the back garages of other homes runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
+  "1S2E02BA  -05100": {item: 642, why: "A gravel lane to the back garages of other homes runs along the north side of this lot, about 5 feet of it on this lot. Find out what right they have before buying"}
+  "1S2E02BA  -05200": {item: 642, why: "A gravel lane to the back garages of other homes runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
