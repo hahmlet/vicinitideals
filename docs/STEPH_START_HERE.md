@@ -4,13 +4,14 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 
 ## Where things stand
 
-- **Live now (December 31, second release):** 13,570 green lots, 31,416 yellow, 542,829 red.
+- **Live now (December 31, third release):** 13,469 green lots, 32,016 yellow, 542,330 red. It also moved 486 lots from red to yellow.
+- **Third release today:** 178 lots turned green, 27 of them at $100,000 a home or less, all read one by one. 279 greens turned yellow, 39 of them at $100,000 or less, mostly power lines (144) and lots that need a building version not designed yet (70). 113 yellow lots turned red because their street is under 20 ft wide.
 - **Second release today:** 162 lots turned green, 31 of them at $100,000 a home or less, all read one by one. 1,010 greens turned yellow, 114 of them at $100,000 or less: streets too narrow for a fire truck or not measurable (518), power lines (115), ground that may need cleaning up or retail land (110), a building or drive over the lot line (95), care homes and shops (95), a neighbour driving across the lot (39), and others (38).
 - **First release today:** 412 lots turned green and 562 greens turned yellow or red.
 - **Best-priced lots:** all 175 greens at $100,000 a home or less on empty or teardown ground were read one by one. 136 are right, 30 are right but unlikely to be for sale.
 - **Prices:** recent sales now count, and parking lots show the county value when it is higher. About 1,200 greens are at $100,000 a home or less. Every one has been read. About 90% were right; the doubtful ones are yellow now.
-- **Next release, being put together now:** about 15,000 lots had a second look. I expect 170 to 570 new greens, each read first. Streets we are sure are under 20 ft wide turn red in it.
-- **After that:** a fix for how we judge the parking beside the building (200 to 250 likely greens, 35 to 45 at $100,000 a home or less), and two new parking layouts that could bring several hundred more. The second figure is an early estimate.
+- **Next release, being built now:** up to about 60 lots should come back to green because we were too careful with them, near power lines (55, of which 14 are at $100,000 a home or less) or where the county map is drawn in the wrong place (7). Two lots turn yellow for the map reason, and 26 more turn red on narrow streets.
+- **Also being built, for the same release or the one after:** a fix for how we judge the parking beside the building (200 to 250 likely greens, 35 to 45 at $100,000 a home or less), and two new parking layouts that could bring several hundred more. The second figure is an early estimate.
 - **New rules on January 1:** the state law change opens no new lots for us. City and county codes adopted this fall are read, except one from Oregon City (see below).
 
 ## Waiting on your answer
@@ -49,7 +50,7 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 - Five windows in the far end wall: allowed wherever that wall needs them, only where nothing else works.
 - Three front doors on a narrow side yard: green, with a note that they need one raised walk.
 - Trim: fibre cement.
-- A church agreeing to sell is just a sale, so it never decides the colour. Most of those lots stay green. My call: 17 turn yellow in the next release, because 16 are the church's own car park, which the city must review before it is sold, and one has approval papers we can't see online.
+- A church agreeing to sell is just a sale, so it never decides the colour. Most of those lots stay green. My call: 17 are yellow now, because 16 are the church's own car park, which the city must review before it is sold, and one has approval papers we can't see online.
 - One owner has both lots and the neighbour drives or parks across ours: green with a note.
 - The other 115 Gresham design reviews: downloading now.
 - Two filters: lots that sold lately for less than the county value, and leaving out churches, nonprofits and public owners. Both are live on the Lots page.
