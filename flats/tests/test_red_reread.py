@@ -71,8 +71,8 @@ def _never(*a, **k):
     pytest.fail("asked")
 
 
-def _ask(s, lot, again, *, first=None, held=_never):
-    return rr.checked(s, lot, s.design, first=first or again, again=again, silent_held=held)
+def _ask(s, lot, again, *, first=lambda here, design: None, held=_never):
+    return rr.checked(s, lot, s.design, first=first, again=again, silent_held=held)
 
 
 def _two(green):  # noqa: F811
@@ -119,6 +119,17 @@ def test_a_lot_red_on_both_readings_stays_red(green) -> None:  # noqa: F811
     asked = []
     out = _ask(red, lot, lambda here, design: asked.append(here) or red)
     assert out is red and len(asked) == 2
+
+
+def test_a_reading_that_misses_what_no_plan_answers_is_not_searched(green) -> None:  # noqa: F811
+    lot, other = _two(green)
+    red = _red(green)
+    small = dataclasses.replace(red, forms={}, signed=dataclasses.replace(
+        red.signed, binds=(dataclasses.replace(red.signed.binds[0], check="min_lot_area_sqft"),)))
+    asked = []
+    out = _ask(red, lot, lambda here, design: asked.append(here is other) or red,
+               first=lambda here, design: small if here is not other else red)
+    assert out is red and asked == [True]
 
 
 def test_a_reading_with_a_rule_of_its_own_is_not_asked(green) -> None:  # noqa: F811
@@ -169,20 +180,21 @@ def test_the_side_yard_behind_is_yellow_where_the_code_is_silent(green, short) -
     def held(found, s):
         return held_plan.held_over(found, s, "the side yard")
 
-    out = _ask(red, green.lot, again, held=held)
+    out = _ask(red, green.lot, again, first=again, held=held)
     assert out.signed.colour is Colour.yellow and seen == [True, True]
     assert out.foundation[rr.KEY]["look"] == "side yard behind"
     # A hold that leaves it GREEN is refused, and so is a plan in two side yards
     # or one whose yards cannot be told.
-    assert _ask(red, green.lot, again, held=lambda found, s: found) is red
+    assert _ask(red, green.lot, again, first=again, held=lambda found, s: found) is red
     for used in (2, None):
         short("none", used)
-        assert _ask(red, green.lot, again, held=held) is red
+        assert _ask(red, green.lot, again, first=again, held=held) is red
 
 
 def test_a_code_that_allows_it_outright_is_measured_as_written(green, short) -> None:  # noqa: F811
     short("lane_and_court", 2)
-    out = _ask(_red(green), green.lot, lambda here, design: _fits(green))
+    fits = lambda here, design: _fits(green)  # noqa: E731
+    out = _ask(_red(green), green.lot, fits, first=fits)
     assert out.signed.colour is Colour.green and out.foundation[rr.KEY]["look"] == "side yard behind"
 
 

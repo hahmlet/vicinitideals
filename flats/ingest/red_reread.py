@@ -77,6 +77,11 @@ def _live(s: Any, checks: frozenset[str]) -> bool:
     return any(m & checks and not m & FIXED for m in _missed(s))
 
 
+def _fixed(s: Any) -> bool:
+    """Whether ``s``, a first pass, is RED in every form on what no plan answers."""
+    return s is not None and not held_plan.rank(s) and all(m & FIXED for m in _missed(s))
+
+
 def side_yard_short(s: Any, lot: Any) -> bool:
     """Whether the side yard behind a sideways plan could be what ``s``, a RED,
     is short of: its zone lets the parking into one, the lot's lines are named,
@@ -185,7 +190,8 @@ def checked(
 ) -> Any:
     """``s``, the lot's finished answer, or where it is RED the plan one of the
     looks above finds (module docstring). ``again(lot, design)`` is every search
-    there is; ``first`` its first pass, which must fit before the rest is run.
+    there is; ``first`` its first pass, which must leave the rest something to
+    answer.
     ``silent_held(found, s)`` holds ``found`` YELLOW for the side yard its code
     is silent on."""
     if held_plan.rank(s) or s.rules is None:
@@ -217,6 +223,8 @@ def checked(
             if held_plan.rank(out):
                 return _noted(s, out, "bend joined")
     for reading in _alone(lot):
+        if _fixed(first(reading, design)):
+            continue
         found = again(reading, design)
         # s5o cut its envelope with the lane a street: a fit on it is no reading.
         if _stands(found) and (found.envelope is None or found.envelope.source != "quadfit"):
