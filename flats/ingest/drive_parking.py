@@ -90,7 +90,7 @@ def checked(s: Any, lot: Any, design: Any, *, again: Callable[[Any, Any], Any | 
         return s
     best = s
     for asked, court in drive_parking.asked(design):
-        if not drive_parking.worth(court, lot.facts.lot_width_ft) or drive_parking.court_for(asked, s.rules) is None:
+        if not drive_parking.worth(court, lot.facts.lot_width_ft, lot.facts.lot_depth_ft) or drive_parking.court_for(asked, s.rules) is None:
             continue
         alt = again(lot, asked)
         if alt is None or _rank(alt) <= _rank(best) or not stands(alt):

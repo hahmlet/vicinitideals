@@ -117,6 +117,8 @@ def test_a_width_is_asked_what_could_hold_it(width, kind, gap):
 def test_a_lot_too_narrow_or_too_wide_is_not_asked_the_narrow_strips():
     assert not any(courts.worth(c, 58.0) for c in courts.held())
     assert {c.gap_ft for c in courts.held() if c.kind == dc.ALONG and courts.worth(c, 75.0)} == {5.0}
+    assert not any(courts.worth(c, 65.0, 105.0) for c in courts.held() if c.kind == dc.ALONG)
+    assert any(courts.worth(c, 71.0, 99.0) for c in courts.held() if c.kind == dc.END)
 
 
 def test_no_place_but_portland_is_offered_one():

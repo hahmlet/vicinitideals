@@ -41,6 +41,12 @@ OVER_FT = 4.0
 #: And how much wider than the plan a lot of any strip may be: one wider still
 #: holds the court beside the building (75 ft), and was RED for its depth.
 WIDE_FT = 15.0
+#: The least front yard, and the least yard behind the building, of the zones
+#: read; and how much less deep than the plan with them a lot's average depth
+#: may be and be tried.
+FRONT_FT = 10.0
+REAR_FT = 5.0
+SHALLOW_FT = 4.0
 
 
 def asked(design: "Design") -> "Iterator[tuple[Design, DriveCourt]]":
@@ -53,8 +59,11 @@ def asked(design: "Design") -> "Iterator[tuple[Design, DriveCourt]]":
             yield design.model_copy(update={"parking": parking}), court
 
 
-def worth(court: DriveCourt, width_ft: float | None) -> bool:
-    """Whether a lot this wide on average could turn on ``court``."""
+def worth(court: DriveCourt, width_ft: float | None, depth_ft: float | None = None) -> bool:
+    """Whether a lot this wide and deep on average could turn on ``court``."""
+    needs = FRONT_FT + max(court.long_ft, court.deep_ft + REAR_FT)
+    if depth_ft is not None and depth_ft < needs - SHALLOW_FT:
+        return False
     if width_ft is None:
         return court.gap_ft == STRIPS[0][0]
     over = width_ft - BESIDE_STRIP_FT - court.across_ft
