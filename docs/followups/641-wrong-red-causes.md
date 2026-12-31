@@ -9,3 +9,5 @@ From Read-42R, 2026-12-30 (`../vicinitideals-worktrees/rel42.reading/sample592.r
 5. **A private lane read two ways keeps the worse reading.** Fix: YELLOW when the readings disagree. (11E26DB00500, Milwaukie MMC 19.201)
 
 Not fixed here: a narrower court standing in a yard is never tried (8123 SW Edgewater W, 6851 SW Glenwood Ct, 31735 SW Village Crest Ct).
+
+**Built 12-31 UTC, for the release after rel43:** flats/wrong-red-641 271649e8f. Parking in the side yard behind a sideways building (7,961 REDs asked, 784 at $100k a home or less): about 330 new GREENs expected (170 to 570), nearly all Portland corners, and about 370 YELLOW. Private lane read two ways (8,283), corner-only driveway rule (640), bend in one street (160): YELLOW only. The rear-yard cause was dropped (about 140 lots). Of the 11 named lots, 5 go YELLOW and 6 stay RED. Nine trial GREENs wait for a reader and for 653. 16,773 lots to scan, the likely ones first. Hand-off `wrong-red-641.handoff.md`; parts list `rel44.parts.md`.
