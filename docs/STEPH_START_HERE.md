@@ -22,6 +22,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 - **Trim material:** wood or fibre cement? Other kinds, such as PVC, foam or pressed wood, run into limits in some cities. Pick: wood, because the codes name it outright.
 - **Lots inside a church's approved site in Portland:** 60 greens, such as 5431 NE 20th Ave and 3728 SE 34th Ave; about 16 cost $100,000 a home or less. Four homes there need either a city review or the lot formally separated from the church's site, and nobody has read the church's approvals. Turn them yellow? Pick: yes. Church land stays in the screen either way.
 - **One owner has both lots, and the house next door parks or drives across ours:** about 11 lots, such as 4832 SE 80th Ave and 5545 SE 122nd Ave. Yellow, or green with a note? Pick: yellow, because the seller would have to give up that access or move it.
+- **More Gresham files:** download the other 115 design reviews too (about 1,740 files, 7 to 8 hours)? They are not mainly housing, and the 29 housing ones held only three real parked-car counts. Pick: no.
 - **Owner filter:** churches and nonprofits fill much of the cheap list and rarely sell. Add a filter to leave them out? Pick: yes, no colour change.
 - **Land that may be contaminated, beyond car businesses.** Pick: yellow for land that was once a car lot (7 lots, such as 1900 NE MLK Blvd) and land with old fuel tanks (4 lots, such as 13824 SE Steele St); green with a note to test the soil for construction and machine yards (16 lots, such as 5910 NE Ainsworth St). Also yellow where city records point to a past or possible car repair or sales business, even if the yard looks clean now: 136 lots, about 16 of them at $100,000 a home or less, such as 2640 SE 115th Ave. Those are being held yellow until you answer.
 
@@ -39,7 +40,7 @@ Kept short by the agent. Last updated 2026-12-30. Phone copy (update it with thi
 ## Decided 2026-12-30
 
 - A private driveway that serves one home isn't a street, so our wall facing it needs no windows: 166 greens stay green. Five lots in unincorporated Clackamas County stay yellow, because the county's own code calls a drive to even one home a road when it crosses someone else's land.
-- Gresham permits: every file from the 29 housing design reviews is being downloaded (about 1,100 files, 3 GB). Receipts and papers of no future use are then deleted; plans, drawings, decisions, applications and reports are kept.
+- Gresham permits: done. All 29 housing design reviews are downloaded, receipts and similar papers deleted, and 1,177 files kept and indexed on this PC.
 - Portland lots whose only street isn't maintained by the city, county or state: yellow (171 lots). The city bans fourplexes there and has renewed the ban for 2027; state law may overrule it.
 - Every building gets 4-inch trim on all windows, in every city (about $210 to $260 a building). Window grids only where a city's rules ask for them, like Oregon City, on the street side only (about $350 to $550 more on a side-door building with one street).
 

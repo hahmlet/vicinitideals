@@ -8,3 +8,5 @@ Found 2026-12-30. Oregon City's public map has an "Easements" layer (maps.orcity
 - Being done: which other cities or counties publish such a map, and how many greens it touches.
 - Lasting fix: load the easements as ground no building may stand on, for the release after rel43.
 - **New greens of rel42** (all 493 checked, 8 hits, holds asked): power-line strip 32E07DD01912, 32E07DD01913, 32E08BC06100, 32E08BC06200, 32E08BC06300, 32E08BC06400; gas strip 32E16AA03100, 32E16AA03000.
+
+**Every map found, checked 12-30** against all 14,568 live greens and 493 new ones: Oregon City (21 building hits), West Linn (2), Wilsonville, Lake Oswego, Portland parks, Troutdale (0 each). Two more holds in West Linn: 21E36CB00700 (20 ft water easement, deed read), 31E02BB00101 (tree conservation); and 32E08BC07700 for its parking. No map found for Gresham, Beaverton, Hillsboro, Tigard, Milwaukie, Forest Grove, Multnomah or Washington counties; Tualatin, Sherwood, Canby and Clackamas County not reached. Greens there stay unchecked. Map addresses and traps: ../vicinitideals-worktrees/new-homes-635.handoff.md.
