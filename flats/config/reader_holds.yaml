@@ -744,10 +744,6 @@ lots:
   "1S2E23AB  -02400": {item: 651, why: "The nursery next door uses this lot, and the city approved it for shop and warehouse use (LU 12-172004). Find out whether the lot can be bought and its use ended before counting on it"}
   "22E17DD00900": {item: 651, why: "Tukwila Springs, 48 senior apartments the county housing authority sponsors, stands here. Find out whether the lot can be bought and its use ended before counting on it"}
   # 2026-12-31 (FOLLOWUPS 623): the assign step let the parking slide to the neighbour's line where it also stands on an alley line. Off when that check measures each side by itself.
-  "1N1E24BC  -19600": {item: 623, why: "The lot is drawn 82.0 and 81.5 ft wide and the map prints 80 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
-  "1S2E08CD  -06300": {item: 623, why: "The lot is drawn 80.9 ft wide and the map prints 80 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
-  "1S2E16CB  -07800": {item: 623, why: "The lot is drawn 80.6 and 81.0 ft wide and the map prints 80 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
-  "1N2E35BD  -00900": {item: 623, why: "The lot is drawn 79.1 and 79.6 ft wide and the map prints 78 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
   # 2026-12-31 (FOLLOWUPS 542, 623): new GREENs whose area the county tax map did not confirm by scripts/flats_printed_area.py. Off when somebody has read the map by eye.
   "1S122BD02900": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
   "32E17A 00508": {item: 542, why: "The county records no area for this lot, and its size as drawn has not been checked against the county tax map yet"}
