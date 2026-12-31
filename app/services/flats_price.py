@@ -15,7 +15,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Numeric, and_, case, cast, func, literal, or_, select
+from sqlalchemy import Numeric, and_, case, cast, func, literal, not_, or_, select
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.models.flats import FlatsLotHomes, FlatsLotMark, FlatsLotPrice, FlatsLotVacant
@@ -77,18 +77,36 @@ def homes_column(cfg: PriceSettings, colour_rank: ColumnElement[Any]) -> ColumnE
     )
 
 
+def _near() -> ColumnElement[Any]:
+    """A vacant parking lot that land sales nearby put a price on; never NULL."""
+    return and_(FlatsLotVacant.parking.is_not_distinct_from(True), func.coalesce(FlatsLotVacant.near_amount, 0) > 0)
+
+
+def unknown_reason(row: FlatsLotPrice | None, *, near: bool) -> str | None:
+    """Why the lot's price is not known (a key of
+    :data:`flats.score.price.UNKNOWN_WORDS`), or None where it is. ``near``: a
+    vacant parking lot that land sales nearby put a price on, whatever the county's
+    figure is (ruling 2026-12-27-vacant-means-no-economic-value)."""
+    return None if row is None or near else row.unknown_why
+
+
+def unknown_column() -> ColumnElement[Any]:
+    """:func:`unknown_reason` as SQL: whether the price is not known. Never NULL."""
+    return and_(FlatsLotPrice.unknown_why.is_not(None), not_(_near()))
+
+
 def amount_column() -> ColumnElement[Any]:
-    """The price the page uses: the largest of the county's, a vacant parking
-    lot's nearby-sales figure (:data:`flats.score.price.NEARBY_LAND_SALES`) and
-    the lot's own recent sale (:data:`flats.score.price.RECENT_SALE`), as
+    """The price the page uses: the largest of the county's in this copy, the
+    county's newest with every account on the lot
+    (:data:`flats.score.price.COUNTY_NOW`), a vacant parking lot's nearby-sales
+    figure (:data:`flats.score.price.NEARBY_LAND_SALES`) and the lot's own recent
+    sale (:data:`flats.score.price.RECENT_SALE`), as
     :func:`flats.score.price.quote_for` has it. GREATEST ignores NULL.
     The caller outer-joins ``flats.lot_vacant``."""
     return func.greatest(
         FlatsLotPrice.amount,
-        case(
-            (and_(FlatsLotVacant.parking.is_(True), FlatsLotVacant.near_amount > 0), FlatsLotVacant.near_amount),
-            else_=None,
-        ),
+        FlatsLotPrice.county_now,
+        case((_near(), FlatsLotVacant.near_amount), else_=None),
         FlatsLotPrice.recent_sale,
     )
 
@@ -96,9 +114,9 @@ def amount_column() -> ColumnElement[Any]:
 def per_home_column(
     homes: ColumnElement[Any], amount: ColumnElement[Any] | None = None
 ) -> ColumnElement[Any]:
-    """Price per home; NULL when there is no price or no home count."""
+    """Price per home; NULL when the price is not known or there is no home count."""
     price = FlatsLotPrice.amount if amount is None else amount
-    return case((homes > 0, price / homes), else_=None)
+    return case((and_(homes > 0, not_(unknown_column())), price / homes), else_=None)
 
 
 def within(
@@ -107,7 +125,8 @@ def within(
     ceiling: Decimal,
     amount: ColumnElement[Any] | None = None,
 ) -> ColumnElement[Any]:
-    """The filter: at or under ``ceiling`` per home. A lot with no price is
-    kept (never hidden by the default); a lot with no home count is not."""
+    """The filter: at or under ``ceiling`` per home. A lot whose price is known to be
+    unknown is left out (FOLLOWUPS 636), and so is one with no home count; one whose
+    prices were never worked out (no ``lot_prices`` row) is kept."""
     price = FlatsLotPrice.amount if amount is None else amount
-    return or_(per_home <= ceiling, and_(price.is_(None), homes > 0))
+    return or_(per_home <= ceiling, and_(price.is_(None), homes > 0, not_(unknown_column())))

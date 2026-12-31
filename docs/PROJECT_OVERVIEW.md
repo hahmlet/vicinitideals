@@ -240,7 +240,7 @@ flats/                 # FLATS — parcel screening. Imports nothing from app/en
   normalize/condo.py   # Condo / air-parcel detector — recall-biased three verdicts
   ingest/              # County data into the screen: acquire (dated, checksummed source copies), normalize (every lot, pre-measure),
                        # assign (one answer per lot), splice (partial re-screen), delta (what lots did between copies),
-                       # quadfit (bridge read), lot_prices, probe/checks/status (county-copy health and promotion gate),
+                       # quadfit (bridge read), lot_prices, county_accounts, probe/checks/status (county-copy health and promotion gate),
                        # transit, overpass, institutional, flatter, batch, sources (data-source registry)
   geom/                # Lot geometry: name the edges, cut the buildable envelope (edges, envelope, corner, alley, street_*, ...)
   fit/                 # Geometric fitment: can the pod's rectangle sit in the buildable area; no zoning judgement
@@ -258,7 +258,7 @@ flats/                 # FLATS — parcel screening. Imports nothing from app/en
     sweep/             # Read a code document blind and ask what FLATS has no name for (chunk, ask, audit, journal)
   config/jurisdictions/or/<county>/<city>.yaml   # The encoded rules
   tests/               # flats/tests: runs in the CI light gate; no DB fixtures (also tests/services, tests/scripts for FLATS glue)
-  scripts/flats_*.py   # CLI: backfill_lot_prices, dlcd_watch, drain_* (crossref/flag_decisions/reading/signatures/word rulings),
+  scripts/flats_*.py   # CLI: backfill_lot_prices, county_accounts, dlcd_watch, drain_* (crossref/flag_decisions/reading/signatures/word rulings),
                        # flags, load_bridge, page_check_reopen/reply, probe, promote, snapshot, stage_quadfit_raw, tax_snapshot, weekly_chain
   app/services/flats_*.py  # flats_flags (flag history), flats_price (price per home as SQL), flats_refresh (county-copy ledger)
   app/tasks/flats_*.py     # flats_flags (nightly flag history), flats_probe (monthly county-source check)

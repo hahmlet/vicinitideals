@@ -67,6 +67,12 @@ class PriceSettings:
     pod_floor_sqft: Decimal
     default_per_home_max: Decimal
     recent_sale_months: int
+    unknown_land_share: Decimal
+    unknown_land_area_share: Decimal
+    unknown_land_min_lots: int
+    unknown_roof_sqft: Decimal
+    unknown_big_roof_sqft: Decimal
+    unknown_big_roof_value: Decimal
 
 
 @lru_cache(maxsize=1)
@@ -80,6 +86,12 @@ def settings() -> PriceSettings:
         pod_floor_sqft=Decimal(str(raw["pod_floor_sqft"])),
         default_per_home_max=Decimal(str(raw["default_per_home_max"])),
         recent_sale_months=int(raw["recent_sale_months"]),
+        unknown_land_share=Decimal(str(raw["unknown_land_share"])),
+        unknown_land_area_share=Decimal(str(raw["unknown_land_area_share"])),
+        unknown_land_min_lots=int(raw["unknown_land_min_lots"]),
+        unknown_roof_sqft=Decimal(str(raw["unknown_roof_sqft"])),
+        unknown_big_roof_sqft=Decimal(str(raw["unknown_big_roof_sqft"])),
+        unknown_big_roof_value=Decimal(str(raw["unknown_big_roof_value"])),
     )
 
 
@@ -121,6 +133,41 @@ NEARBY_LAND_SALES = PriceSource(
     as_of_path=("nearby_sales", "as_of"),
     basis="empty lots and teardowns sold near this parking lot",
 )
+
+#: The county's newest figures, every account on the lot added together (FOLLOWUPS
+#: 636, :mod:`flats.ingest.county_accounts`). The caller puts the stored figure under
+#: ``county_now`` and passes this as a floor.
+COUNTY_NOW = PriceSource(
+    name="County real market value, newest",
+    amount_path=("county_now", "amount"),
+    as_of_path=("county_now", "as_of"),
+    basis="land + building, the county's newest figures",
+)
+
+#: Why a lot's price is not known (FOLLOWUPS 636), by the code
+#: :mod:`flats.ingest.lot_prices` stores. The figure on file is a part of it at best.
+UNKNOWN_WORDS = {
+    "no_value": "The county has no value on file for this lot, and it has not sold lately.",
+    "no_land": "The county puts no value on the land (farm tax deferral, or land held on another account), "
+    "so its figure is not the price.",
+    "new_homes": "City permits show homes finished here that the county has not valued yet.",
+    "spread": "A building here stands across several lots, and the county keeps its value on another lot's account.",
+    "exempt": "The county lists the lot as free of property tax and puts no value on the building standing here.",
+    "low_land": "The county values this lot, building and all, at far less than the land alone under an ordinary "
+    "house lot next door. That is common on church land, and lots like it have sold for several times the figure.",
+    "no_details": "A large building stands here, but the county has no size or year for it and values it at next "
+    "to nothing.",
+}
+#: The one of those with no figure at all, so "likely higher" would say more than is known.
+NO_VALUE = "no_value"
+
+#: A caution beside a price that stands (FOLLOWUPS 636), by the stored code.
+NOTE_WORDS = {
+    "roof_unlisted": "The county lists no building here, but our building map shows one. If it is still standing, "
+    "the price is likely higher; if it is gone, this is the land's price.",
+    "no_details": "The county has no size or year for the building here. Lots like that have sold for about 15 "
+    "percent more than the county's figure.",
+}
 
 #: What the lot itself sold for lately (FOLLOWUPS 620). The caller puts the stored
 #: figure (:mod:`flats.ingest.lot_prices`) under ``recent_sale`` and passes this as a floor.

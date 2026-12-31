@@ -9,8 +9,10 @@ and each snapshot is one transaction, so a failure leaves the table as it was.
     python scripts/flats_backfill_lot_prices.py --snapshot 3 --snapshot 4 --dry-run
     python scripts/flats_backfill_lot_prices.py --snapshot 3 --snapshot 4
 
-Run it after migration 0145 to fill the cap and net-area columns, and after 0175
-to fill the recent sales. Safe to run again.
+Run it after migration 0145 to fill the cap and net-area columns, after 0175 to
+fill the recent sales, and after 0177 and each load of the county accounts, the
+occupancy labels or the new-home permits, which it reads (FOLLOWUPS 636). Safe to
+run again.
 """
 
 from __future__ import annotations
@@ -53,13 +55,23 @@ async def backfill(db_url: str, snapshot_ids: list[int], *, dry_run: bool = Fals
                         "count(*) FILTER (WHERE cap_du_per_acre_net)::int AS net_density_capped, "
                         "count(net_area_sqft)::int AS with_net_area, "
                         "count(recent_sale)::int AS sold_lately, "
-                        "count(*) FILTER (WHERE recent_sale > amount)::int AS sold_above_county_value "
+                        "count(*) FILTER (WHERE recent_sale > amount)::int AS sold_above_county_value, "
+                        "count(older_sale)::int AS sold_before_that, "
+                        "count(*) FILTER (WHERE county_now > COALESCE(amount, 0))::int AS county_newest_is_higher, "
+                        "count(price_note)::int AS with_a_caution "
                         "FROM flats.lot_prices WHERE snapshot_id = $1",
                         snapshot_id,
                     )
                     if stored["rows"] != lots:
                         raise SystemExit(f"VERIFY FAILED: snapshot {snapshot_id} has {lots} lots, {stored['rows']} price rows")
-                    report["snapshots"][snapshot_id] = {"lots": lots, "written": written, **dict(stored)}
+                    unknown = await conn.fetch(
+                        "SELECT unknown_why, count(*)::int FROM flats.lot_prices "
+                        "WHERE snapshot_id = $1 AND unknown_why IS NOT NULL GROUP BY 1 ORDER BY 1",
+                        snapshot_id,
+                    )
+                    report["snapshots"][snapshot_id] = {
+                        "lots": lots, "written": written, **dict(stored), "unknown": {r[0]: r[1] for r in unknown},
+                    }
                     if dry_run:
                         raise _DryRun
             except _DryRun:

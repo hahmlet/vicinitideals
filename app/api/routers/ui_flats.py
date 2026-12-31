@@ -43,6 +43,7 @@ import json
 import logging
 import math
 import re
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from functools import lru_cache
@@ -4681,6 +4682,23 @@ def _recent_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
     return {"amount": float(row.recent_sale), "month": row.recent_sale_month or "", "lots": row.recent_sale_lots or 1}
 
 
+def _older_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
+    """The lot's last sale where it is over two years before the county copy: a
+    dated note beside the price, never the price (FOLLOWUPS 636)."""
+    if row is None or row.older_sale is None:
+        return None
+    return {"amount": float(row.older_sale), "month": row.older_sale_month or "", "lots": row.older_sale_lots or 1}
+
+
+def _newest_sale(roll: Mapping[str, Any], *stored: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The last sale to show: the county copy's, or the county's newer one."""
+    shown = _last_sale(roll)
+    for sale in stored:
+        if sale and (shown is None or sale["month"] > shown["month"]):
+            shown = sale
+    return shown
+
+
 def _price_label(
     lot: FlatsLot,
     colour: int,
@@ -4693,7 +4711,9 @@ def _price_label(
     """The lot's price per home and how it was reached, for the page. Nearby land
     sales can raise a vacant parking lot's price, and the lot's own recent sale any
     lot's (FOLLOWUPS 620). ``second``: what was found when a second building was
-    looked for. ``stored``: the lot's price row, for that sale."""
+    looked for. ``stored``: the lot's price row, for that sale, for the county's
+    newest figure over every account on the lot, and for why the price is not known
+    where that figure is only part of it (FOLLOWUPS 636)."""
     facts = lot.facts or {}
     near = _nearby_sales(vacant)
     floors: list[price_calc.PriceSource] = []
@@ -4701,7 +4721,15 @@ def _price_label(
     if parking and near:
         facts = {**facts, "nearby_sales": near}
         floors.append(price_calc.NEARBY_LAND_SALES)
-    sold = _recent_sale(stored)
+    accounts = (stored.county_accounts or 1) if stored else 1
+    if stored is not None and stored.county_now is not None:
+        now = {"amount": float(stored.county_now), "as_of": f"{stored.county_now_as_of} county records"}
+        facts = {**facts, "county_now": now}
+        source = price_calc.COUNTY_NOW
+        if accounts > 1:
+            source = replace(source, basis=f"land + buildings, all {accounts} county accounts on this lot added together")
+        floors.append(source)
+    sold, older = _recent_sale(stored), _older_sale(stored)
     if sold:
         facts = {**facts, "recent_sale": sold}
         floors.append(price_calc.RECENT_SALE)
@@ -4712,19 +4740,29 @@ def _price_label(
         lot.area_sqft, facts, cfg, cap=_zone_caps().get(zone), placed=placed, proven=proven, county_as_of=as_of,
         floors=floors,
     )
-    if got.per_home is not None:
+    unknown = flats_price.unknown_reason(stored, near=bool(parking and near and near["amount"] > 0))
+    if unknown is not None:
+        got = replace(got, per_home=None)
+    if unknown is not None and got.homes:
+        text = "price unknown" if unknown == price_calc.NO_VALUE else "price unknown, likely higher"
+    elif got.per_home is not None:
         text = f"${got.per_home:,.0f}"
     elif got.homes == 0:
         text = f"fewer than {cfg.homes_shown} homes"
     else:
         text = "no price"
     roll = facts.get("assessor") or {}
+    newest, newer = _newest_sale(roll, sold, older), {}
+    if newest and newest != _last_sale(roll):
+        newer = {"sale_price": newest["amount"], "sale_date": newest["month"]}
     return {
         "text": text,
         "per_home": float(got.per_home) if got.per_home is not None else None,
         "homes": got.homes,
         # Only beside a building that was placed: a lot where none works has no maximum to offer.
-        "maximum": _theoretical_maximum(lot, facts, zone, cfg, got.quote.amount if got.quote else None, got.homes)
+        "maximum": _theoretical_maximum(
+            lot, facts, zone, cfg, got.quote.amount if got.quote and unknown is None else None, got.homes
+        )
         if placed
         else None,
         "second_building": _second_building(second, proven),
@@ -4734,14 +4772,28 @@ def _price_label(
         "as_of": got.quote.as_of if got.quote else "",
         "sale_price": roll.get("sale_price"),
         "sale_date": _roll_date(roll["sale_date"]) if roll.get("sale_date") else "",
-        "last_sale": _last_sale(roll),
+        **newer,
+        "last_sale": newest,
+        # Why there is no price per home though the county has a figure (FOLLOWUPS 636).
+        "unknown": {"code": unknown, "words": price_calc.UNKNOWN_WORDS[unknown]} if unknown else None,
+        # A caution beside a price that stands.
+        "note": price_calc.NOTE_WORDS.get(stored.price_note or "") if stored and unknown is None else None,
+        # County accounts on the lot that hold a value; the price is all of them together.
+        "accounts": accounts,
+        # Its last sale where that is older, and dearer than the price shown: a dated note.
+        "older_sale": {**older, "per_home": older["amount"] / got.homes if got.homes else None}
+        if older and (got.quote is None or Decimal(str(older["amount"])) > got.quote.amount)
+        else None,
         # A sale in the two years before the county copy: the lowest price shown.
         "recent_sale": sold,
         "sale_used": bool(got.quote and got.quote.source == price_calc.RECENT_SALE.name),
         # What nearby land sales say, beside the county's value (vacant lots only).
         "nearby": near,
         "nearby_per_home": near["amount"] / got.homes if near and got.homes else None,
-        "county_amount": float(county) if (county := price_calc.as_decimal(roll.get("total_value"))) else None,
+        "county_amount": max(
+            [float(v) for v in (price_calc.as_decimal(roll.get("total_value")), stored and stored.county_now) if v],
+            default=None,
+        ),
         # The two disagree: the asking price settles it.
         "check_asking": bool(near and near["agrees"] is False),
         # A parking lot is vacant only while its price holds (Steph 2026-12-27):

@@ -82,6 +82,9 @@ data/flats/plats/*/raw.parquet
 # (scripts/flats_lot_occupancy.py) -- hundreds of MB, refetched on demand.
 data/flats/footprints/
 data/flats/occupancy/
+# FOLLOWUPS 636: every county account on every lot (scripts/flats_county_accounts.py),
+# 8 MB a month, fetched again on demand.
+data/flats/county_accounts/
 
 # API-credit worker ledger, outputs and logs (FOLLOWUPS 217)
 data/flats/credit/
