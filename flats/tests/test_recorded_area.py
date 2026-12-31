@@ -212,3 +212,13 @@ def test_parking_stands_on_the_line_only_where_the_code_was_read_to_let_it() -> 
     text = ProvenanceStore().quote(said)
     assert "first 10 feet from a front lot line" in text and "side lot line" not in text
     assert _held(row, lot, 6500, dataclasses.replace(short, parking_at_line=said)) == {}
+
+
+def test_parking_on_an_alley_keeps_its_distance_from_the_two_lines_it_moves_between() -> None:
+    """1N2E35BD  -00900: the parking stands on the alley line, and that said nothing of the
+    side lines: it was let slide to the neighbour's (623)."""
+    lot, building = box(0, 0, 60, 140), _ring(12, 60, 42, 130)
+    short = ra.Reading("not_settled", "56 ft or 60", (("E", 4.0),), may_move=True)
+    for court, fits in ((_ring(5, 0, 55, 20), False), (_ring(9, 0, 55, 20), True), (_ring(0, 0, 55, 20), False)):
+        got = _held(_row(lot, building, court), lot, 7600, short)
+        assert (got == {}) is fits, court

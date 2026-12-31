@@ -86,6 +86,9 @@ kinds:
   old_cars: {answer: cleanup, words: "what may be former car ground, soil not checked"}
   # rulings.yaml 2026-12-30-shooting-range-yellow-coordinator-call.
   gun_range: {answer: cleanup, words: "a working shooting range, where lead in the ground is likely"}
+  garden_centre: {answer: hold, words: "a working garden center"}
+  # One kind of its own: it comes off when the yard is seen clear.
+  scrap_yard: {answer: cleanup, words: "a yard of scrap, machinery and trailers, last seen in 2024"}
   yard: {answer: hold, words: "a storage yard inside the outline of a shopping center"}
   not_a_shop: {answer: clear, words: "what stands here is not a shop"}
   vacant: {answer: clear, words: "empty land"}
@@ -745,3 +748,8 @@ looked:
   - {county: multnomah, tlid: "1S2E20AB  -08500", kind: old_cars, saw: "6916-6924 SE 72ND AVE; city cases: 2015-257933 scrap business with a forklift and scrap stored outside; 2008-123118 machinery parts (both matched by address); apartments, no scrap seen now"}
   - {county: multnomah, tlid: "1S2E21BA  -12500", kind: old_cars, saw: "6922 SE 87TH AVE UNIT #A; city cases: 2013-204408 recycling business, people coming to dump; tidy house now"}
   - {county: multnomah, tlid: "1S3E06DC  -07300", kind: old_cars, saw: "17309 W/ SE DIVISION ST; city cases: touches SE 174TH AVE, held for cars; 2026-059957 cars parked on the unpaved lot; vacant grass; 2 vehicles at the rear 2025; car yard next door"}
+  # FOLLOWUPS 633, read 2026-12-31 (coordinator's call): one garden center over three lots, and a scrap yard that may be cleared since its sale.
+  - {county: multnomah, tlid: "1S2E15BB  -14500", kind: garden_centre, saw: "10231 SE PARDEE ST; three large greenhouses at the rear; the city approved the nursery on this lot and the two beside it (LU 22-212612 CU)"}
+  - {county: multnomah, tlid: "1S2E15BB  -14600", kind: garden_centre, saw: "10225 SE PARDEE ST; the city approved the nursery on this lot and the two beside it (LU 22-212612 CU)"}
+  - {county: multnomah, tlid: "1S2E15BB  -14400", kind: garden_centre, saw: "10245 SE PARDEE ST; the city approved the nursery on this lot and the two beside it (LU 22-212612 CU)"}
+  - {county: clackamas, tlid: "12E32AC03400", kind: scrap_yard, saw: "7412 SE HARMONY DR; the rear yard packed with scrap, machinery and trailers in winter and summer 2024; a trucking company registered here in 2021; sold February 2025"}
