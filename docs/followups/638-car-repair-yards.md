@@ -23,3 +23,5 @@ Complaint words to add (w5-A): "PAINT BOOTH", "PAINTING CARS", "AUTO PAINT"; som
 **Still loose (12-30):** some rows marked "old case or office only, no yard seen" may name real scrapping (11739 SE Main did, 2000 and 2001), so re-sort them once Steph answers 621. Contractor yards need their own words: "PAVING", "BACKHOE", "STEAM ROLLER", "SCRAPPING".
 
 **Missed by the search (12-30):** cases typed "Business in Wrong Zone" whose text tells of cars worked on or sold (2165 SE 141st, 2006). List every such case on a live GREEN with car, vehicle, detail, engine, "for sale" or plates in its text, and read the ones not yet in the file.
+
+**Second pass, 12-30** (same file, 578 rows): "Business in Wrong Zone" cases read (31 lots, 7 to hold), and the 234 "old case or office only" rows re-sorted by their full text. 121 new holds proposed; coordinator call: 91 go into rel43 (90 former car ground, 1 working yard at 9221 N Smith), and the 30 whose case only says "a repair business" with no company, oil or parts stay GREEN with a soil note. With rel42's, about 230 lots now wait on Steph's answer (621).
