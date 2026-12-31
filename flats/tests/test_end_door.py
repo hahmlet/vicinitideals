@@ -582,6 +582,49 @@ def test_a_plan_shown_as_townhouses_is_asked_for_as_one_building_on_its_spot(bar
         assert out.signed.colour is Colour.yellow and len(asked) == 2
 
 
+def test_one_building_not_green_on_that_spot_is_screened_by_itself(bare) -> None:
+    """1S2E10BD  -01500: no steps' room where its townhouses stand, GREEN about 20 ft over."""
+    side = _held_for_its_doors(bare, end_door.SIDE_DOOR)
+    held, green = _as(bare, Colour.yellow, end_door=False), dataclasses.replace(_as(bare, Colour.green), forms=None)
+    lot = dataclasses.replace(bare.lot, facts=dataclasses.replace(bare.lot.facts, end_door=False, entrance_side_fit=None))
+
+    def ask(there):
+        asked = []
+
+        def alone(here, design):
+            asked.append((here.facts.end_door, design))
+            return there
+
+        out = end_door.checked(lot, [bare.design], [held], again=lambda here, design: side, alone=alone)[0]
+        # Anywhere it fits, with the end door on it.
+        assert asked == [(True, bare.design)]
+        return out
+
+    out = ask(green)
+    assert out.signed.colour is Colour.green and end_door.KEY in out.drawing
+    assert out.foundation[end_spot.KEY] == {"for": end_door.ONE_BUILDING, "tried": 2}
+    assert out.forms["works_as"] == out.forms["kept"] == "apartment"
+    assert out.forms["apartment"] == {"colour": "green"} and out.forms["townhomes"] == side.forms["townhomes"]
+    for no in (dataclasses.replace(green, foundation=None), None, side, _as(bare, Colour.red)):
+        assert ask(no).signed.colour is Colour.yellow
+
+
+def test_the_whole_screen_asks_the_one_building_without_its_townhouses(corpus, bare, monkeypatch) -> None:
+    from flats.ingest import quadfit
+    from flats.score import paper
+
+    gave, seen = {}, []
+    monkeypatch.setattr(end_door, "checked", lambda lot, designs, got, **ways: gave.update(ways) or got)
+    ways = {"rules": corpus, "policy": slack.load_policy(), "relief": relief.load_policy(), "step_deg": 30.0}
+    quadfit._screen_lot_at(bare.lot, [POD], **ways)
+    monkeypatch.setattr(quadfit, "_screen_lot_at", lambda *a, **k: seen.append(
+        (quadfit._BOTH_FORMS.get(), paper._DOORS_TO_THE_SIDE.get())) or [])
+    for name in ("again", "alone"):
+        gave[name](bare.lot, POD)
+    assert seen == [(True, True), (False, True)]
+    assert quadfit._BOTH_FORMS.get() and not paper._DOORS_TO_THE_SIDE.get()
+
+
 def test_a_plan_held_on_more_than_its_doors_is_not_asked_for_as_one_building(bare) -> None:
     door, green = _held_for_its_doors(bare, end_door.SIDE_DOOR), _as(bare, Colour.green)
     away = {**bare.drawing, "building": _ring(0.0)}

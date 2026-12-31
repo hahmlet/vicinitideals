@@ -12973,7 +12973,11 @@ def _screen_lot_at(
         with doors_to_the_side():
             return closed(here, design)
 
-    return end_door.checked(lot, designs, got, again=end_on, leaves=yard_left)
+    def one_building(here: QuadfitLot, design: Design) -> Screened | None:
+        with one_lot_alone():
+            return end_on(here, design)
+
+    return end_door.checked(lot, designs, got, again=end_on, leaves=yard_left, alone=one_building)
 
 
 def _finished(
