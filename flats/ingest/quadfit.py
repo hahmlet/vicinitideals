@@ -4121,10 +4121,9 @@ def lot_from_row(
         layer_id: str | None = layer_id_for(juris)
     except KeyError:
         layer_id = None
-    if frontage_neighbours.refused(layer_id, row.get("TLID")):
-        # A side neighbour the roll shows short of Portland's minimum homes
-        # takes the 90 ft frontage exception away (FOLLOWUPS 605).
-        observed[frontage_neighbours.FACT] = False
+    if frontage_neighbours.met(layer_id, row.get("TLID")):
+        # Read lot by lot: Portland's 90 ft of street is met or excepted (FOLLOWUPS 605).
+        observed[frontage_neighbours.FACT] = True
     corridor_off = _corridor_off(layer_id, row, observed, lot_geom, edges, layers)
     # The state's 100 ft from a stream is asked of the homes, not the lot: the
     # plan drawn settles it at the end (FOLLOWUPS 349).

@@ -1,21 +1,26 @@
-"""The side neighbour that takes away Portland's 90 ft frontage exception (FOLLOWUPS 605).
+"""Portland's 90 ft of street for a deep site, answered lot by lot (FOLLOWUPS 605).
 
 On Map 120-2 a site over 160 ft deep may take no new homes unless it has 90 ft
 of frontage on a street (PCC 33.120.206.C.1,
 ``or/multnomah/portland/33.120/33.120.206.txt#L10-L11``). C.2.b lets it through
 only when *all* of the lots that share a side lot line with it are zoned other
 than multi-dwelling, meet their zone's minimum density, or hold three homes
-(``#L15-L18``). So one side neighbour that does none of the three settles it:
-the site has no exception.
+(``#L15-L18``).
 
-``flats/config/pdx_frontage_neighbours.csv`` names that neighbour for each lot
-where the county roll shows one plainly: multi-dwelling land that is vacant, or
-that holds one house where the zone asks for three homes or more. Its zone,
-mapped area and home count are stored and the minimum is worked out here.
-Nothing is stored for a lot whose side neighbours are apartments, a duplex, or
-unread: that lot stays held YELLOW, and no lot is ever let through by this file.
+``flats/config/pdx_frontage_neighbours.csv`` holds each lot that rule was open on,
+read one by one on 2026-12-30 (homes counted from the county's and the city's
+building units, never addresses; every side neighbour asked):
 
-Written by ``scripts/flats_frontage_neighbours.py``.
+* ``met``: every side neighbour passes, or the lot has the 90 ft on one street by
+  itself. The rule asks nothing more of it, and the other checks set its colour;
+* ``open``: a side neighbour fails, taking the whole lot as the site, or nobody can
+  tell. The city has not settled what counts as the site, so the lot is YELLOW and
+  says so (:func:`flats.ingest.holds.unsettled`), never RED on this rule
+  (rulings.yaml ``2026-12-30-portland-90-ft-frontage-yellow-coordinator-call``).
+
+A lot not on the list is not answered: it is held YELLOW on the open fact.
+``scripts/flats_frontage_neighbours.py`` finds the plainest failing neighbour alone and
+does not write this file.
 """
 
 from __future__ import annotations
@@ -65,18 +70,34 @@ class Neighbour:
         return self.minimum >= (1 if self.homes == 0 else LEAST)
 
 
+MET, OPEN = ANSWERS = ("met", "open")
+
+
+@dataclass(frozen=True)
+class Lot:
+    answer: str
+    why: str
+
+
 @lru_cache(maxsize=1)
-def records(path: Path = RECORDS) -> Mapping[str, Neighbour]:
+def records(path: Path = RECORDS) -> Mapping[str, Lot]:
+    out: dict[str, Lot] = {}
     with path.open(encoding="utf-8", newline="") as fh:
-        return {
-            r["tlid"]: Neighbour(r["neighbour"], r["zone"], float(r["sqft"]), int(r["homes"]))
-            for r in csv.DictReader(fh)
-        }
+        for r in csv.DictReader(fh):
+            if r["answer"] not in ANSWERS or not r["why"] or r["tlid"] in out:
+                raise ValueError(f"{path.name}: {r['tlid']} stands twice, says no reason, or has the answer {r['answer']!r}")
+            out[r["tlid"]] = Lot(r["answer"], r["why"])
+    return out
 
 
-def refused(layer_id: str | None, tlid: Any) -> bool:
-    """Whether a side neighbour on the record takes the exception from this lot."""
+def still_open() -> frozenset[str]:
+    """The lots the rule may still stop."""
+    return frozenset(t for t, lot in records().items() if lot.answer == OPEN)
+
+
+def met(layer_id: str | None, tlid: Any) -> bool:
+    """Whether this lot was read and the 90 ft rule asks nothing more of it."""
     if layer_id != SERVES:
         return False
     got = records().get(str(tlid or "").rstrip())
-    return got is not None and got.fails
+    return got is not None and got.answer == MET

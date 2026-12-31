@@ -6180,7 +6180,7 @@ types:
     raised_from: [RETAIL_LAND]
   # FOLLOWUPS 605: raised by flats.ingest.holds.unsettled at assign.
   ACCESS-FRONTAGE-90-UNSETTLED:
-    description: "Portland asks 90 ft of street of a deep site on Map 120-2, and the list of side neighbours that answered its exception (PCC 33.120.206.C.2.b) was found faulty, so the lot is yellow and not red until the neighbours are read again"
+    description: "Portland asks 90 ft of street of a deep site on Map 120-2, unless every side neighbour passes one of three tests (PCC 33.120.206.C.2.b). A neighbour fails here or could not be told, but the city has not settled what counts as the site, so the lot is yellow and not red"
     kind: categorical
     risk: likely
     severity: 8
@@ -6188,7 +6188,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot]
-    path: "The neighbouring lots' zoning, home counts and areas read again against 33.120.206.C.2.b (FOLLOWUPS 605)"
+    path: "Whether a deep lot may be cut to a smaller site for this rule (FOLLOWUPS 605)"
     priority: later
     status: pending
     approved_by: null

@@ -373,8 +373,6 @@ lots:
   # 3021 SE 115th Ave (batch 3, 2026-12-30); its line is measured in others_ways.csv; the row goes when a reader has seen the new plan.
   "1S2E10AC  -08301": {item: 631, why: "A neighbour's paved driveway, 12 to 13 feet wide, runs along the whole north side of this lot to a home two lots back, and the drawn plan does not keep clear of it"}
   # Live GREENs with a building across the lot line (Read-Complex-2, 2026-12-30; ruling 2026-12-30-building-across-the-lot-line-yellow-coordinator-call).
-  "1S2E08AC  -05400": {item: 632, why: "One large building stands across the line between this lot and 3051 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
-  "1S2E08AC  -05401": {item: 632, why: "One large building stands across the line between this lot and 3041 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
   "1N130BC00700": {item: 632, why: "This lot is one corner of a large apartment complex. Five of its buildings stand over the lot's lines, and its parking opens only through the lot next door, so it cannot be cleared, sold or built on alone"}
   "1S104BC00400": {item: 632, why: "One apartment building stands across the line between this lot and 14245 SW Walker Rd, about 28 feet of it on this side, so this lot cannot be cleared or sold alone without cutting that building"}
   "1S104CB02100": {item: 632, why: "One apartment building stands across the line between this lot and 14045 SW Butner Rd, most of it on this side, so this lot cannot be cleared or sold alone without cutting that building"}
@@ -539,3 +537,14 @@ lots:
   "1S2E04AC  -08500": {item: 576, why: "About 10 parking stalls of the business next door, at 9204 SE Hawthorne Blvd, lie across the west line, about 9 feet of each on this lot. Our drive and parking are drawn on the ends of them"}
   "1N1E16BD  -09100": {item: 576, why: "The church car park next door runs about 5 to 6 feet over the south line for the full width, and our parking covers about 4.5 feet of that strip. The tax map may be off by about 5 feet; only a survey or the plat settles it"}
   "1S2E03DD  -09900": {item: 576, why: "The pool and fence of the home next door, 2356 SE 117th Ave, stand about 8.5 feet over the north line, where our building and parking start about 7 feet in. The tax map looks 10 to 12 feet off here; only a survey or the plat settles it"}
+  "1S118BD01400": {item: 632, why: "The apartment office stands about 15 feet over the lot line and the rear row of apartments about 11 feet, and one car park serves this lot and the one next door, so this lot cannot be cleared or sold alone"}
+  # Read 2026-12-30 (FOLLOWUPS 642; three sets of photos).
+  "1S2E14BD  -01800": {item: 642, why: "The only drive to the garages behind the home next door on the south runs through the gap on this lot, where our drive is drawn"}
+  # Batch 8 part S, 2026-12-30 (FOLLOWUPS 644).
+  "32E06BB03001": {item: 644, why: "A paved lane along the north line is the only way in to two homes, so it counts as a street and this is a corner lot. The building stands 8.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
+  "1S2E08AC  -05400": {item: 632, why: "One large building stands across the line between this lot and 3051 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
+  "1S2E08AC  -05401": {item: 632, why: "One large building stands across the line between this lot and 3041 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
+  # Read 2026-12-30 (FOLLOWUPS 645): public ground along the side with no road on it.
+  "12E31AC01400": {item: 645, why: "A 5-foot strip along the south side is public road land with no road built on it (county tax map). Read as a street, the end wall facing it needs windows, and it has none"}
+  "1S111CA02600": {item: 645, why: "A 5-foot public walkway on the plat runs along the side of this lot, and the county code does not settle whether it counts as a street. If it does, the back wall is 42 square feet of windows short"}
+  "1S111CA07700": {item: 645, why: "A 5-foot public walkway on the plat runs along the side of this lot, and the county code does not settle whether it counts as a street. If it does, the back wall is 42 square feet of windows short"}

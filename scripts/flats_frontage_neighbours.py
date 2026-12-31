@@ -1,13 +1,14 @@
 """List the side neighbour that takes away Portland's 90 ft frontage exception.
 
-:mod:`flats.ingest.frontage_neighbours` (FOLLOWUPS 605) reads the file this
-writes. Give it quadfit's stage 4 lots, which carry each lot's classed lines,
+**Not the list the screen reads**: that one was read lot by lot (:mod:`flats.ingest.
+frontage_neighbours`), and this script takes one-house lots for one home where they
+may hold more (FOLLOWUPS 605), so it will not write over it. Give it quadfit's stage 4 lots, which carry each lot's classed lines,
 its zone, its area and the county roll's land use, and the lots to ask: those
 whose screen left ``FACT-PDX-SITE-FRONTAGE-NEIGHBOUR-EXCEPTION`` open, one TLID
 a line. Run it whenever a new lot map or roll is taken in::
 
     python scripts/flats_frontage_neighbours.py --s4 s4_lots.parquet \\
-        --tlids open.txt --out flats/config/pdx_frontage_neighbours.csv
+        --tlids open.txt --out neighbours.csv
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from pathlib import Path
 import pyarrow.parquet as pq
 import shapely
 
-from flats.ingest.frontage_neighbours import SQFT_PER_HOME, Neighbour
+from flats.ingest.frontage_neighbours import RECORDS, SQFT_PER_HOME, Neighbour
 
 #: A neighbour lies on the lot's side line where it follows it this far, feet,
 #: within this distance of it: two mapped lines of one boundary part by inches.
@@ -63,6 +64,8 @@ def main() -> None:
     ap.add_argument("--tlids", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
+    if args.out.resolve() == RECORDS:
+        ap.error(f"{RECORDS.name} was read lot by lot; write somewhere else")
     lots = pq.read_table(
         args.s4, columns=COLUMNS,
         filters=[("jurisdiction", "==", "portland"), ("zone", "in", list(SQFT_PER_HOME))],

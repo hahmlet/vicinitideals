@@ -70,14 +70,14 @@ def held(frame: Any, holds: Mapping[str, str], flag_code: str, reason: str) -> t
 
 #: Portland's 90 ft of street for a deep site (PCC 33.120.206.C,
 #: ``or/multnomah/portland/33.120/33.120.206.txt#L10-L18``), asked at the scan with
-#: its exception answered from ``pdx_frontage_neighbours.csv``. That list took every
-#: lot of one house for one that fails the exception, and some of them pass it
-#: (FOLLOWUPS 605), so no lot stands RED on it until the list is read again.
+#: its exception answered from ``pdx_frontage_neighbours.csv``. The city has not settled
+#: what counts as the site, so no lot stands RED on it (FOLLOWUPS 605); a lot last
+#: scanned with the old list, which answered no, may still come in RED.
 FRONTAGE_CHECK = "min_frontage_ft"
 FRONTAGE_REASON, FRONTAGE_FLAG = "FRONTAGE_90_UNSETTLED", "ACCESS-FRONTAGE-90-UNSETTLED"
 FRONTAGE_WORDS = (
-    "The city's 90 ft street-width rule may stop four homes here; its exceptions are still being checked. Portland asks 90 ft "
-    "of street of a lot over 160 ft deep in this area, unless every lot beside it is built up enough or zoned for houses"
+    "The city's 90 ft street-width rule may stop four homes here: the city has not settled what counts as the site. Portland "
+    "asks 90 ft of street of a site over 160 ft deep in this area, unless every lot beside it is built up enough or zoned for houses"
 )
 #: Misses of the one plan drawn, not of the lot: with the 90 ft missed no plan could
 #: pass, so none was looked for that clears them.

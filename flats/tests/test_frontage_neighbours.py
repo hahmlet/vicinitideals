@@ -22,6 +22,7 @@ from scripts.flats_frontage_neighbours import found
 pytestmark = pytest.mark.unit
 
 LISTED = "1N2E35CD  -03700"  # one house beside it on 14,980 sq ft of RM1: six homes asked
+MET = "1N2E35CD  -05100"  # every side neighbour holds three homes or more
 
 
 @pytest.fixture(scope="module")
@@ -44,19 +45,26 @@ def test_the_minimum_is_the_tables_and_rounds_as_the_code_says() -> None:
     assert ".50 or above" in store.quote("or/multnomah/portland/33.930/33.930.020.txt#L9-L12")
 
 
-def test_every_lot_on_file_has_a_neighbour_that_fails() -> None:
+def test_every_lot_on_file_was_read() -> None:
     got = fn.records()
-    assert len(got) == 266
-    assert all(n.fails and n.tlid != t for t, n in got.items())
+    assert len(got) == 266 and len(fn.still_open()) == 205
 
 
-def test_only_a_listed_portland_lot_is_answered_and_only_no() -> None:
+def test_only_a_portland_lot_read_as_met_is_answered_and_only_yes() -> None:
     layers = load_trusted(strict=False).rules.layers
-    listed = lot_from_row(row(jurisdiction="portland", zone="RM1", TLID=LISTED), layers)
+    listed = lot_from_row(row(jurisdiction="portland", zone="RM1", TLID=MET), layers)
+    still = lot_from_row(row(jurisdiction="portland", zone="RM1", TLID=LISTED), layers)
     other = lot_from_row(row(jurisdiction="portland", zone="RM1", TLID="1N2E35CD  -99999"), layers)
-    assert listed.observed[fn.FACT] is False
-    assert fn.FACT not in other.observed
-    assert not fn.refused("or/multnomah/gresham", LISTED)
+    assert listed.observed[fn.FACT] is True
+    assert fn.FACT not in other.observed and fn.FACT not in still.observed
+    assert not fn.met("or/multnomah/gresham", MET)
+
+
+def test_a_lot_read_as_met_is_green_where_all_else_passes(corpus) -> None:
+    lot = _answered(_lot(corpus, "RM1", 60, 166), **{FRONTAGE: True, EASTERN: False})
+    told = dataclasses.replace(lot, observed={**lot.observed, fn.FACT: True})
+    got = _screen(corpus, told)
+    assert "min_frontage_ft" not in {b.check for b in got.binds} and fn.FACT.upper().replace("_", "-") not in str(got.flags)
 
 
 def test_a_deep_narrow_lot_beside_one_house_is_red_and_was_held(corpus) -> None:
@@ -108,7 +116,7 @@ def test_a_lot_red_only_on_the_90_ft_goes_out_yellow_and_says_why() -> None:
     assert got["unchecked"] == "stories,min_frontage_ft"
     assert got["reasons"].endswith(holds.FRONTAGE_REASON) and got["if_signed_reasons"].endswith(holds.FRONTAGE_REASON)
     [flag] = json.loads(got["flags"])
-    assert flag["code"] == holds.FRONTAGE_FLAG and "exceptions are still being checked" in flag["source"]
+    assert flag["code"] == holds.FRONTAGE_FLAG and "what counts as the site" in flag["source"]
     assert flag_plan.colour([], [flag_plan.Flag.from_json(flag)]) is flag_plan.Colour.yellow
     forms = json.loads(got["forms"])
     assert forms["works_as"] == "neither"
@@ -139,3 +147,9 @@ def test_a_miss_of_the_drawn_spot_is_no_other_reason_and_a_miss_of_the_lot_is() 
     assert holds.unsettled(other, fn.records(), fn.FACT)[1] == []
     said = ProvenanceStore().quote("or/multnomah/portland/33.120/33.120.206.txt#L10-L11")
     assert "at least 90 feet of frontage" in said and "160 feet deep" in said
+
+
+def test_a_lot_the_rule_may_still_stop_is_never_green() -> None:
+    frame = pd.DataFrame([_red([], colour="green"), {**_red([], colour="green"), "TLID": MET}])
+    out, lots = holds.held(frame, dict.fromkeys(fn.still_open(), holds.FRONTAGE_WORDS), holds.FRONTAGE_FLAG, holds.FRONTAGE_REASON)
+    assert lots == [LISTED] and list(out["colour"]) == ["yellow", "green"]
