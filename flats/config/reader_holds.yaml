@@ -466,13 +466,6 @@ lots:
   "1N2E19CC  -16300": {item: 632, why: "On the building map a building stands across the line between this lot and the lot next door, which belongs to someone else, so this lot cannot be cleared alone without cutting it"}
   "1S2E15AA  -03100": {item: 632, why: "On the building map a building stands across the line between this lot and the lot next door, which belongs to someone else, so this lot cannot be cleared alone without cutting it"}
   # A neighbour's way under our plan or close to it, measured in others_ways.csv since; a row goes when a reader has seen the new plan (Read-Complex, 2026-12-30; ruling 2026-12-23-others-way-off-the-lot).
-  "1N2E31AC  -00400": {item: 632, why: "One parking aisle and one street opening serve this lot and 825 NE 55th Ave, with the line down the middle. Our drive and part of our building take this lot's half, which leaves the neighbour about 16 feet"}
-  "1S2E04DC  -00700": {item: 632, why: "The only drive to the parking of the lot next door is on this lot, and our building takes most of it"}
-  "1S2E11BC  -10100": {item: 632, why: "The cars of 3335 SE 124th Ave, another owner's lot, leave over this lot's south drive, and our parking covers about 12 feet of that drive"}
-  "1S3E07BA  -13700": {item: 632, why: "This lot shares its street opening with 2572 SE 167th Ave next door, and our drive is drawn over it"}
-  "1S3E07BA  -13800": {item: 632, why: "The only way out for 2584 SE 167th Ave, and half the way out for 2560, runs across this lot under our plan"}
-  "1N2E21CC  -07200": {item: 632, why: "The apartment complex's rear drive crosses the back of this lot for the lots on both sides, and our parking starts only about 2 to 3 feet from it. The drive is measured now, but nobody has read a plan drawn clear of it yet"}
-  "1S1E21BD  -02400": {item: 632, why: "The drive and aisle on this lot are the way to the parking of 1420 SW Bertha Blvd, and our plan is only about 4 to 14 feet clear of them. They are measured now, but nobody has read a plan drawn clear of them yet"}
   # A building across the lot line, churches, shops and care homes (Read-Crossing, 2026-12-30; ruling 2026-12-30-building-across-the-lot-line-yellow-coordinator-call).
   "1S2E21CD  -04300": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
   "1N2E21AD  -13700": {item: 632, why: "A commercial building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
