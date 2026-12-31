@@ -597,9 +597,11 @@ def test_a_building_not_designed_yet_saves_no_second_one(monkeypatch: pytest.Mon
 
     row = {"edges_json": json.dumps([[*e[:4], "F" if i in (1, 3) else e[4]] for i, e in enumerate(STREET_LINES)])}
     along = box(40, 10, 120, 35)
+    waiting = dataclasses.replace(wc.load_rules(), undesigned=(frozenset({"side_door", "far_end_ab"}),))
+    monkeypatch.setattr(wc, "load_rules", lambda: waiting)
     got = _glazed(monkeypatch, along, row=row, swap=lambda *_: "")
     assert "that version of the building is not designed yet" in got.short
-    designed = dataclasses.replace(wc.load_rules(), undesigned=())
+    designed = dataclasses.replace(waiting, undesigned=())
     monkeypatch.setattr(wc, "load_rules", lambda: designed)
     assert _glazed(monkeypatch, along, row=row, swap=lambda *_: "").short is None
 

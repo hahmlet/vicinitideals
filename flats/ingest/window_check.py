@@ -355,6 +355,8 @@ class Rules:
     #: The building options Steph has approved: a miss one of them clears is
     #: never held.
     approved: frozenset[str] = frozenset()
+    #: What to say of a GREEN that needs all of some options (window_rules.yaml ``remarks``).
+    remarks: tuple[tuple[frozenset[str], str], ...] = field(default=(), kw_only=True)
     #: Options no building has together yet (:attr:`Answer.undesigned`).
     undesigned: tuple[frozenset[str], ...] = ()
     #: NOTE or HOLD, for a lot GREEN only through the side-door building.
@@ -429,6 +431,9 @@ def load_rules(path: Path = RULES) -> Rules:
         raise ValueError(f"{path.name}: not_designed names options that are not two or more of one building: {bad}")
     if any(not str(row.get("why") or "").strip() for row in doc["not_designed"] or ()):
         raise ValueError(f"{path.name}: not_designed says who said so of each")
+    remarks = tuple((frozenset(row["options"]), str(row.get("says") or "").strip()) for row in doc.get("remarks") or ())
+    if bad := [sorted(x) for x, words in remarks if not words or not any(x <= asks for asks in NEEDS.values())]:
+        raise ValueError(f"{path.name}: remarks need words and the options of one building: {bad}")
     if any(not str(why or "").strip() for why in doc["corner_read"].values()):
         raise ValueError(f"{path.name}: corner_read says why each lot is a corner")
     lanes = {str(layer): _lane(layer, row) for layer, row in doc["lanes"].items()}
@@ -437,7 +442,7 @@ def load_rules(path: Path = RULES) -> Rules:
     return Rules(
         doc["colour"], float(doc["facing_deg"]), float(doc["facing_min_ft"]), frozenset(doc["not_a_street"]), rules,
         frozenset(doc["approved"]), undesigned, doc["side_door_only"], float(doc["glass_estimate_within"]),
-        lanes, _no_street(doc["no_street"], lanes),
+        lanes, _no_street(doc["no_street"], lanes), remarks=remarks,
     )
 
 
@@ -682,6 +687,8 @@ class Answer:
     lane_cite: str = ""
     #: The sets of options no building has together yet (window_rules.yaml ``not_designed``).
     undesigned: tuple[frozenset[str], ...] = ()
+    #: What the owner must know of some options (window_rules.yaml ``remarks``).
+    remarks: tuple[tuple[frozenset[str], str], ...] = ()
     #: The change named first would clear the plan today were it designed: all else holds.
     waits: bool = False
 
@@ -1029,7 +1036,7 @@ def check(
     less = cut(rule, waiver) if waiver is not None else None
     asked = clears + (fixes(at, less) if less is not None else ())
     got = Answer("misses", "", rule, at, tuple(short), clears, near=near, guessed=not read, drawn=drawn,
-                 undesigned=rules.undesigned)
+                 undesigned=rules.undesigned, remarks=rules.remarks)
     if drawn == STANDARD and not got.cleared_by(rules.approved) and any(
         SIDE_DOOR in _asks(c) and not c.endswith("_turned") for c in asked
     ):
@@ -1141,6 +1148,7 @@ def said(a: Answer, approved: Iterable[str] = ()) -> str:
         words += f". The standard drawing alone is short on {short}"
         if a.drawn == SIDE_DOOR:
             words = words.replace("The standard drawing alone", "Without it this plan")
+        words += "".join(f". {says}" for options, says in a.remarks if options <= _asks(a.clears[0]))
     else:
         words = f"too little window for the code on {short}"
     if a.guessed:
