@@ -72,6 +72,7 @@ tlid,group,why,read
 12E30DA11900,not_settled,"no record gives a width for Wichita, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 12E30DA12000,not_settled,"no record gives a width for Wichita, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 12E30DB07100,not_settled,"no record gives a width for Logus, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
+12E30DD00200,narrow,"no record gives a width for Trona, a private road and the only street the fire hose reaches this lot from, and it is gravel, about 15 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 12E30DD03200,not_settled,"no record gives a width for Wichita, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 12E31AA03700,narrow,"no record gives a width for Harrison, the street the fire truck comes by, and it looks 17 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 12E31AA08900,narrow,"no record gives a width for 60th, the street the fire truck comes by, and it looks 18 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
@@ -127,6 +128,7 @@ tlid,group,why,read
 1N231DB07300,narrow,"no record gives a width for Birchwood, the street the fire truck comes by, and it looks 17 to 19 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 1N231DB08200,not_settled,"no record gives a width for Birchwood, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 1N231DB08300,not_settled,"no record gives a width for Birchwood, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
+1N2E19BA  -04100,narrow,"no record gives a width for this end of Roselawn, a private road and the only street the fire hose reaches this lot from, and it looks 16 to 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 1N333DD02600,not_settled,"no record gives a width for the street in front (15th), and one reading of the photos could not tell if it is 20 feet wide (seen: under trees). A fire truck needs 20 feet",2026-12-31
 1N336BA00900,narrow,"no record gives a width for 10th from Alma to its end, on the fire truck's way in, and it looks 16 to 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 1N435AA03100,not_settled,"no record gives a width for Meadow View, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
@@ -180,7 +182,6 @@ tlid,group,why,read
 21E01CD04500,narrow,"no record gives a width for Pine, the street the fire truck comes by, and it looks 17 to 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E01CD06500,not_settled,"no record gives a width for Woodland, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E01DB00200,not_settled,"no record gives a width for Snowberry, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
-21E01DB01401,not_settled,"no record gives a width for the street in front (Maple), and one reading of the photos could not tell if it is 20 feet wide (seen: under trees). A fire truck needs 20 feet",2026-12-31
 21E02AD03800,narrow,"no record gives a width for Silver Springs, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02AD04200,narrow,"no record gives a width for Silver Springs, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02AD04300,narrow,"no record gives a width for Silver Springs, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
