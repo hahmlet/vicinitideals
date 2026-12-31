@@ -2336,7 +2336,7 @@ types:
     status: pending
     approved_by: null
     approved_on: null
-    raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
+    raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_NOT_DESIGNED, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   WINDOWS-HELD:
     description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, and no building Steph has approved is shown to have enough there, so the lot is YELLOW, never RED for it (Steph, 2026-12-27, rulings.yaml 2026-12-27-window-miss-turns-yellow; FOLLOWUPS 187). A lot that works through the side-door building alone is held too where its windows could not be judged (coordinator call 2026-12-27). A private lane only OpenStreetMap shows counts as a street where the place's own words make it one (FOLLOWUPS 610)"
     kind: categorical
@@ -2351,7 +2351,7 @@ types:
     status: pending
     approved_by: null
     approved_on: null
-    raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
+    raised_from: [WINDOWS_SHORT, WINDOWS_SIDE_DOOR, WINDOWS_FRONT, WINDOWS_HOME1_END, WINDOWS_FAR_END, WINDOWS_SEVERAL, WINDOWS_NOT_DESIGNED, WINDOWS_BARE_BASE, WINDOWS_UNCHECKED]
   WINDOWS-NEAR:
     description: "A wall of our building that faces a street, counted by its glass, has within 5 percent of the window and door its place's code asks, over or under: the answer there rests on the factory's estimate of the glass, as no window maker is chosen. A note only, whether the lot has enough or not: no colour comes from it (FOLLOWUPS 187)"
     kind: categorical
