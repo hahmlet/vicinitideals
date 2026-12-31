@@ -49,8 +49,9 @@ PATH = ROOT / "flats" / "config" / "drive_off.jsonl"
 PLAT_LOT, COMMON, ONE_HOME = "lot", "common", "one_home"
 #: What :func:`says` calls ground that is, or may be, a tract, and ground it cannot read.
 TRACT, UNREAD = "tract", "unread"
-#: How near a way a tract still may be what it was meant to be drawn on, ft.
-NEAR_FT = 15.0
+#: How near a way a tract still may be what it was meant to be drawn on, ft. The nearest
+#: empty unplatted lot beside a drive read as lot ground is 10.4 ft off (1N2E33BD  -08300).
+NEAR_FT = 10.0
 #: Every lot this near a drive may be served by it, ft; and a scrap of land is no lot, sq ft.
 BESIDE_FT, SCRAP_SQFT = 25.0, 800.0
 #: An empty tax lot narrower than this along the way was cut for the way: whether it is a

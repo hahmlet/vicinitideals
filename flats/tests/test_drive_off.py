@@ -60,11 +60,11 @@ def test_a_drive_on_a_house_lot_is_no_street_and_its_mouth_is_not_asked():
 @pytest.mark.parametrize(("lots", "legal"), [
     # A tract, and a tract the way was drawn a few feet off.
     ([HOUSE], {"HOUSE": ["SOME PLAT, TRACT A"]}),
-    ([HOUSE, ("T", 0, 2_000, box(90, 0, 104, 200))], {"T": ["SOME PLAT, TRACT A"]}),
+    ([HOUSE, ("T", 0, 2_000, box(90, 0, 107, 200))], {"T": ["SOME PLAT, TRACT A"]}),
     # Ground the county describes by its acres, or not at all.
     ([HOUSE], {"HOUSE": ["SECTION 20 1S 2E, TL 7800 0.11 ACRES"]}),
     ([HOUSE], {"HOUSE": [None]}),
-    ([HOUSE, ("N", 0, 2_000, box(90, 0, 104, 200))], {"N": ["SECTION 20 1S 2E, TL 1"]}),
+    ([HOUSE, ("N", 0, 2_000, box(90, 0, 107, 200))], {"N": ["SECTION 20 1S 2E, TL 1"]}),
     # Part of it on no tax lot.
     ([("HOUSE", 200_000, 12_000, box(100, 0, 160, 120))], {}),
     # 8000 SE 62nd Ave and 1S2E10DA -04700: an empty strip cut for the drive.
