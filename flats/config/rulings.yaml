@@ -14270,7 +14270,7 @@
     former car ground, and the soil is not checked.
   effect: >-
     GROUND_CLEANUP on lots a person has looked at, by name in retail_land.yaml, kind
-    old_cars: 136 lots, mostly in Portland. If Steph rules old car ground GREEN, the kind's
+    old_cars: about 225 lots, mostly in Portland. If Steph rules old car ground GREEN, the kind's
     answer changes and they all come off together.
   source: coordinator call 2026-12-30 (lane rel42, read by Cheap-C, FOLLOWUPS 638)
   encoded_in:

@@ -642,3 +642,94 @@ looked:
   - {county: multnomah, tlid: "1N2E26CD  -11400", kind: cars_unclear, saw: "12835 NE Halsey St, about 9 cars and vans on the drive of a house, piles of goods behind on both 2024 photos"}
   - {county: multnomah, tlid: "1S2E11BC  -10700", kind: cars_unclear, saw: "3322 SE 122nd Ave, a fenced paved yard with 8 to 10 cars, vans and trailers beside a house-type building on both 2024 photos"}
   - {county: multnomah, tlid: "1S2E14DC  -02700", kind: cars_unclear, saw: "13463 SE Foster Rd, 10 to 12 cars packed behind a house with a very large garage on both 2024 photos"}
+  # FOLLOWUPS 638, the second list: 90 more read 2026-12-30 (coordinator's call), one of them a yard at work.
+  - {county: multnomah, tlid: "1S2E09DD  -12800", kind: old_cars, saw: "4401 SE 99TH AVE; city cases: 2015-252185 dismantling or parts; 2016-209940 dismantling or parts; 2016-223659 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E16AB  -00500", kind: old_cars, saw: "9640 SE HOLGATE BLVD; city cases: 2020-210412 scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E01DD  -07000", kind: old_cars, saw: "2419 SE 158TH AVE; city cases: 2023-091674 scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E10CC  -04100", kind: old_cars, saw: "10525 SE BOISE ST; city cases: 2007-185658 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E02CB  -09300", kind: old_cars, saw: "12310 SE MILL ST; city cases: 2011-114896 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E35BA  -03700", kind: old_cars, saw: "12829 NE HASSALO ST; city cases: 2020-185857 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E15AA  -03600", kind: old_cars, saw: "4711 SE 122ND AVE; city cases: 2022-209902 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E11DA  -05300", kind: old_cars, saw: "14115 SE BUSH ST; city cases: 2021-000700 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E27CC  -01300", kind: old_cars, saw: "1707 NE 106TH AVE; city cases: 2014-254130 dismantling or parts; 2014-254099 dismantling or parts (not closed); no yard seen"}
+  - {county: multnomah, tlid: "1S2E11CA  -12400", kind: old_cars, saw: "3511 SE 128TH AVE; city cases: 2002-118127 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E01BD  -09800", kind: old_cars, saw: "1531 SE 150TH AVE; city cases: 2008-144233 repair; 2008-144797 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N2E27DC  -05800", kind: old_cars, saw: "1625 NE 114TH AVE; city cases: 2007-128281 repair; 2007-130642 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S2E14AC  -00700", kind: old_cars, saw: "13611 SE MITCHELL ST; city cases: 2018-185632 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E10DB  -12100", kind: old_cars, saw: "11414 SE POWELL BLVD; city cases: 2023-068666 sales; no yard seen"}
+  - {county: multnomah, tlid: "1N2E35BA  -09500", kind: old_cars, saw: "12702 NE MULTNOMAH ST; city cases: 2001-150640 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N1E10CB  -10500", kind: old_cars, saw: "1310 N KILPATRICK ST; city cases: 2004-052438 dismantling or parts; 2005-152293 dismantling or parts, scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E10BB  -04500", kind: old_cars, saw: "10270 SE CLINTON ST; city cases: 2016-206081 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E35DA  -09100", kind: old_cars, saw: "106 NE 139TH AVE; city cases: 2016-209164 repair, dismantling or parts; 2016-209171 dismantling or parts; 2016-209178 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N2E34CA  -04100", kind: old_cars, saw: "10940 NE FLANDERS ST; city cases: 2021-021075 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E27BD  -00801", kind: old_cars, saw: "11000 NE SISKIYOU ST UNIT #A; city cases: 2008-153466 sales; no yard seen"}
+  - {county: multnomah, tlid: "1N2E34DC  -06900", kind: old_cars, saw: "11231 SE STARK ST; city cases: 2000-177552 repair; 2000-177924 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N2E27AC  -03000", kind: old_cars, saw: "11403 NE MORRIS ST; city cases: 2005-182754 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E10AD  -00500", kind: old_cars, saw: "12107 SE KELLY ST; city cases: 2009-176225 repair, sales; no yard seen"}
+  - {county: multnomah, tlid: "1S2E04BC  -06600", kind: old_cars, saw: "1212 SE 84TH AVE; city cases: 2003-154701 dismantling or parts, scrap metal; state register: company with a car or metal word in its name, 2024; no yard seen"}
+  - {county: multnomah, tlid: "1N2E34AB  -01200", kind: old_cars, saw: "1216 NE 116TH AVE; city cases: 2010-167734 repair, sales; 2010-182961 sales; 2010-182925 dealer registration; 2012-126612 dealer registration; no yard seen"}
+  - {county: multnomah, tlid: "1N2E36AB  -05800", kind: old_cars, saw: "1217 NE 155TH AVE; city cases: 2001-129240 dismantling or parts; 2001-129426 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E02CC  -04100", kind: old_cars, saw: "12310 SE LINCOLN ST UNIT #A; city cases: 2017-225133 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E14CB  -11800", kind: old_cars, saw: "12605 SE RAMONA ST; city cases: 2005-144308 dismantling or parts; 2019-184231 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E26DC  -03601", kind: old_cars, saw: "13601 NE HALSEY ST; city cases: 2019-254755 dealer registration; 2026-048203 dealer registration; state register: company with a car or metal word in its name, 2019; no yard seen"}
+  - {county: multnomah, tlid: "1S2E02AD  -02300", kind: old_cars, saw: "14053 SE MAIN ST; city cases: 2011-121217 dismantling or parts; 2011-121236 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S2E12BC  -09100", kind: old_cars, saw: "14639 SE RHINE ST; city cases: 2019-169481 repair, scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E12DC  -02600", kind: old_cars, saw: "15136 SE GLADSTONE DR; city cases: 2023-025568 scrap metal; 2023-025569 scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E01DC  -13200", kind: old_cars, saw: "15301-15353 SE DIVISION ST; city cases: 2009-159600 dismantling or parts, scrap metal; 2009-159601 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S3E06BD  -02500", kind: old_cars, saw: "17139 SE SALMON ST; city cases: 2016-110177 repair (not closed); no yard seen"}
+  - {county: multnomah, tlid: "1S3E07BB  -09100", kind: old_cars, saw: "2604 SE 164TH AVE; city cases: 2001-167415 dismantling or parts; 2003-173773 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S2E10AB  -01700", kind: old_cars, saw: "2844 SE 115TH AVE; city cases: 2000-161464 dismantling or parts; 2008-137256 scrap metal; 2008-140826 scrap metal; 2008-152789 dismantling or parts; 2008-152799 dismantling or parts; 2008-152801 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S2E12AC  -00300", kind: old_cars, saw: "3101 SE 157TH AVE; city cases: 2005-159934 repair; 2006-122005 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N1E22AB  -04800", kind: old_cars, saw: "315 N ALBERTA ST; city cases: 2026-073901 scrap metal (not closed); no yard seen"}
+  - {county: multnomah, tlid: "1S2E10AC  -03000", kind: old_cars, saw: "3201 SE 116TH AVE; city cases: 2001-166400 dismantling or parts; 2001-166509 repair, sales; no yard seen"}
+  - {county: multnomah, tlid: "1S2E08DB  -02000", kind: old_cars, saw: "3548 SE 76TH AVE; city cases: 2008-154470 repair, dismantling or parts; 2008-154499 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S2E12DB  -00700", kind: old_cars, saw: "3624 SE 157TH AVE; city cases: 2019-112994 scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E07DB  -14200", kind: old_cars, saw: "3823-3841 SE 52ND AVE; city cases: 2011-142638 scrap metal; 2012-141497 scrap metal; 2012-162430 scrap metal; 2014-187336 scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1N2E22CC  -11300", kind: old_cars, saw: "3934 NE 102ND AVE; city cases: 2003-118660 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E07CC  -09700", kind: old_cars, saw: "4111-4145 WI/ SE 42ND AVE; city cases: 2006-130088 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E19BC  -04700", kind: old_cars, saw: "4406 NE ALBERTA CT; city cases: 2011-204900 scrap metal, tow truck; no yard seen"}
+  - {county: multnomah, tlid: "1S2E11CD  -06300", kind: old_cars, saw: "4415 SE 130TH AVE; city cases: 2021-106171 repair, scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1N2E21AD  -14500", kind: old_cars, saw: "4545 NE 102ND AVE; city cases: 2017-217539 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S2E15BB  -07700", kind: old_cars, saw: "4917 SE 104TH AVE; city cases: 2003-168106 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S2E15AC  -00200", kind: old_cars, saw: "4930 SE 115TH AVE; city cases: 2000-128020 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E19CA  -03400", kind: old_cars, saw: "5031 NE SKIDMORE ST; city cases: 2014-202494 tow truck; no yard seen"}
+  - {county: multnomah, tlid: "1N2E20AB  -02200", kind: old_cars, saw: "5260 NE 74TH AVE; city cases: 2005-177307 repair, dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N2E34AD  -00600", kind: old_cars, saw: "555 NE 122ND AVE; city cases: 2005-126883 dealer registration; no yard seen"}
+  - {county: multnomah, tlid: "1N2E19AC  -06500", kind: old_cars, saw: "5555 NE PRESCOTT ST; city cases: 2002-150253 sales; 2005-106372 sales; 2006-172831 sales; 2013-104010 repair, sales; no yard seen"}
+  - {county: multnomah, tlid: "1S2E16CA  -05800", kind: old_cars, saw: "5615-5621 SE 92ND AVE; city cases: 2015-113597 repair, dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N2E18CD  -06900", kind: old_cars, saw: "5633 NE 48TH AVE; city cases: 2005-121691 scrap metal; 2007-108312 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E19DD  -07600", kind: old_cars, saw: "5723 NE MILTON ST; city cases: 2008-100796 dismantling or parts; 2008-113152 dismantling or parts; 2009-102751 scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1N2E19DD  -04500", kind: old_cars, saw: "5743 NE ALTON ST; city cases: 2005-151291 dismantling or parts; 2005-153715 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E14CC  -00100", kind: old_cars, saw: "5933 SE 128TH AVE; city cases: 2014-194358 scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E14DC  -01000", kind: old_cars, saw: "6138 SE 136TH AVE; city cases: 2001-102841 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20CB  -06000", kind: old_cars, saw: "6218 SE FLAVEL ST; city cases: 2022-178701 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E36AD  -08600", kind: old_cars, saw: "638 NE 157TH AVE UNIT #A; city cases: 2020-214062 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20BB  -09400", kind: old_cars, saw: "6631 SE 63RD AVE; city cases: 2010-187185 dealer registration; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20BB  -03300", kind: old_cars, saw: "6702 SE 65TH AVE; city cases: 2017-177052 sales, scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20AA  -03500", kind: old_cars, saw: "6719-6731 SE 82ND AVE; city cases: 2002-136378 repair; 2004-019230 sales; 2006-113004 sales; 2007-129816 repair; 2007-148718 dismantling or parts; 2009-138795 repair, scrap metal; state register: company with a car or metal word in its name, 2021; apartments; the truck yard is the lot next door"}
+  - {county: multnomah, tlid: "1S2E17CA  -07200", kind: old_cars, saw: "6826 SE REEDWAY ST; city cases: 2015-196602 stored vehicles; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20BA  -20200", kind: old_cars, saw: "6848 SE 71ST AVE; city cases: 2004-024174 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E32DC  -07600", kind: old_cars, saw: "7222 E BURNSIDE ST; no yard seen"}
+  - {county: multnomah, tlid: "1N1E15AB  -00700", kind: old_cars, saw: "7406 N VANCOUVER AVE; city cases: 2016-292121 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20BC  -15201", kind: old_cars, saw: "7425 SE 66TH AVE; city cases: 2005-162819 repair, tow truck; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20DC  -14100", kind: old_cars, saw: "7550 SE HARNEY ST; city cases: 2018-177967 repair; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20AC  -04300", kind: old_cars, saw: "7625 SE FLAVEL ST; city cases: 2007-146270 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N1E08CB  -05100", kind: old_cars, saw: "7716 N HEREFORD AVE; city cases: 2010-138036 repair; no yard seen"}
+  - {county: multnomah, tlid: "1N2E32AD  -13600", kind: old_cars, saw: "7901-7909 NE GLISAN ST; city cases: 2016-110078 repair, scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E20DA  -07800", kind: old_cars, saw: "7945 SE 79TH AVE; city cases: 2013-116631 repair, dismantling or parts; 2013-116633 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N1W01DA  -13900", kind: old_cars, saw: "8231 N FESSENDEN ST; city cases: 2014-191130 repair, dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S2E09BC  -06200", kind: old_cars, saw: "8302-8308 SE BROOKLYN ST; city cases: 2000-142653 dismantling or parts, scrap metal; 2000-144926 dismantling or parts; 2000-146904 dismantling or parts; 2000-147069 dismantling or parts; 2000-147095 dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N1E08DA  -09800", kind: old_cars, saw: "8307 N WABASH AVE; city cases: 2018-261989 repair, dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1S1E23CC  -13600", kind: old_cars, saw: "8404 SE 7TH AVE; city cases: 2026-033294 repair, scrap metal (not closed); no yard seen"}
+  - {county: multnomah, tlid: "1N1W01DB  -02300", kind: old_cars, saw: "9346 N PIER PARK PL; city cases: 2014-139408 repair, scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1N2E21AC  -03500", kind: old_cars, saw: "9528 NE WYGANT ST; city cases: 2016-220553 scrap metal; 2016-220555 scrap metal; no yard seen"}
+  - {county: multnomah, tlid: "1S2E09AA  -05800", kind: old_cars, saw: "9823-9909 SE CLINTON ST; city cases: 2021-068713 sales, dismantling or parts; no yard seen"}
+  - {county: multnomah, tlid: "1N2E27DD  -09800", kind: old_cars, saw: "1535 NE 119TH AVE; city cases: 2014-191879 repair, scrap metal; 2017-126567 dismantling or parts; household clutter or none"}
+  - {county: multnomah, tlid: "1N1E35CD  -10200", kind: old_cars, saw: "485 SE 14TH AVE; city cases: 2004-008672 repair; 2004-040122 repair; 2016-293498 repair; household clutter or none"}
+  - {county: multnomah, tlid: "1N2E20AB  -04900", kind: old_cars, saw: "7250 NE LOMBARD ST; city cases: 2005-156393 dismantling or parts, scrap metal; household clutter or none"}
+  - {county: multnomah, tlid: "1N1E13CD  -17500", kind: old_cars, saw: "5609 NE 32ND AVE; city cases of the kind 'Business in Wrong Zone' 2001-150962, 2005-115351, 2005-132071: 2001-150962, 2005-115351, 2005-132071 car wash business; tidy"}
+  - {county: multnomah, tlid: "1S2E09BC  -04200", kind: old_cars, saw: "3026 SE 85TH AVE; city cases of the kind 'Business in Wrong Zone' 2002-145548, 2013-230740: 2002-145548 and 2013-230740 large pump repair, big trucks, forklift; gravel yard and shop, 3 to 4 vehicles 2024"}
+  - {county: multnomah, tlid: "1N2E31DA  -15200", kind: old_cars, saw: "99-117 NE 60TH AVE; city cases of the kind 'Business in Wrong Zone' 2005-115496, 2018-271301, 2024-059997: 2018-271301 scrapping and dumping parts (matched by address only); apartments, clean"}
+  - {county: multnomah, tlid: "1N2E19AC  -03500", kind: old_cars, saw: "5512 NE WYGANT ST; city cases of the kind 'Business in Wrong Zone' 2010-203044: 2010-203044 converting RVs to food carts (not closed); cluttered yard, no RVs"}
+  - {county: multnomah, tlid: "1N1E24BC  -21300", kind: old_cars, saw: "2624 NE GOING ST; city cases of the kind 'Business in Wrong Zone' 2011-170318: 2011-170318 car cut up in the yard, oil and gas smells; 2011-178800 scrap metal operation; a car, a boat and sheds"}
+  - {county: multnomah, tlid: "1N1W01CA  -04100", kind: car_business, saw: "9221 N SMITH ST; city cases of the kind 'Business in Wrong Zone' 2020-124239: 2020-124239 dumpster haulage, big trucks parked, grinding, pressure washing; yard packed with vehicles, trailers and debris on both photos"}
