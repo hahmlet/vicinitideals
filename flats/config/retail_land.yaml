@@ -775,3 +775,4 @@ looked:
   - {county: multnomah, tlid: "1S2E11AA  -02000", kind: old_cars, saw: "2802 SE 141ST AVE; city cases: 2015 stored vehicles; 2016 repair; 2024 stored vehicles, twice; 8 to 10 cars along the drive on every photo"}
   - {county: multnomah, tlid: "1S2E11BA  -09000", kind: old_cars, saw: "2732 SE 129TH AVE; city cases: 2024-084003 stored vehicles, dismantling or parts; about 8 vehicles 2024, 2 in summer 2025"}
   - {county: multnomah, tlid: "1S2E19AD  -07800", kind: old_cars, saw: "5708 SE KNAPP ST; city cases: 2019 repair, dismantling or parts; 2020 repair, dismantling or parts; vehicles and parts at the drive in 2024"}
+  - {county: multnomah, tlid: "1N3E32CB  -11000", kind: cars_unclear, saw: "18540 NE EVERETT CT; about 15 to 20 vehicles on the lot on every photo from 2022 to 2025"}
