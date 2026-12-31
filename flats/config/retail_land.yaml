@@ -477,8 +477,8 @@ looked:
   - {county: multnomah, tlid: "1N1W01BD  -07100", kind: car_business, saw: "9808 N JAMES ST; city cases: 2016-126171 repair; yard, vehicles or shop seen"}
   - {county: multnomah, tlid: "1N2E21AD  -13200", kind: car_business, saw: "9928 NE WYGANT ST; city cases: 2009-155008 dismantling or parts; 2010-140221 repair; yard, vehicles or shop seen"}
   - {county: multnomah, tlid: "1N2E27BC  -04401", kind: car_business, saw: "10532 NE MORRIS ST; about 20 vehicles on the lot in 2022 and 2024; a city case of 2008 names a recycling business there"}
-  # The same list: past or doubtful car ground. Held until Steph rules on old car ground (FOLLOWUPS 621; rulings.yaml
-  # 2026-12-30-old-car-ground-yellow-coordinator-call); all the old_cars rows come off together if she says GREEN.
+  # The same list: past or doubtful car ground. YELLOW, as Steph ruled 2026-12-31 (FOLLOWUPS 621), which settles
+  # the coordinator's call 2026-12-30-old-car-ground-yellow-coordinator-call.
   - {county: multnomah, tlid: "1N2E19DB  -11500", kind: old_cars, saw: "5275 NE MASON ST; city cases: 2002-147456 repair, tow truck; 2010-200022 scrap metal (not closed); some signs or hidden, no clear working yard"}
   - {county: multnomah, tlid: "1S2E12AB  -08200", kind: old_cars, saw: "2608 SE 153RD AVE; city cases: 2024-046599 repair, sales, dismantling or parts; state register: company with a car or metal word in its name, 2026; 5 cars 2024"}
   - {county: multnomah, tlid: "1S2E14DB  -05600", kind: old_cars, saw: "13635 SE KNIGHT ST; city cases: 2026-039625 sales (not closed); some signs or hidden, no clear working yard"}
