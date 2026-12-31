@@ -177,7 +177,7 @@ def test_the_finding_reaches_the_lots_row(snap: Path, monkeypatch) -> None:
 
 def test_the_findings_say_who_and_what_and_a_doubled_lot_is_refused(tmp_path: Path) -> None:
     held = wire_readings.load()
-    assert len(held) == 28 and "1S2E02DC  -00100" in held
+    assert len(held) == 78 and "1S2E02DC  -00100" in held
     head = "tlid,address,x,y,found,by,read\n"
     row = "A1,1 Elm,1,2,No wire,a reader,2026-12-30\n"
     for text in (head + row + row, head + row.replace("a reader", "")):
@@ -189,15 +189,22 @@ def test_the_findings_say_who_and_what_and_a_doubled_lot_is_refused(tmp_path: Pa
     wire_readings.load.cache_clear()
 
 
+def test_a_finding_on_the_live_building_says_nothing_of_a_plan_that_has_moved() -> None:
+    """9211 SE Holgate Blvd: read where the building stands on the site, not where the last scan drew it."""
+    x, y = wire_readings.load()["1S2E09DC  -04900"]
+    part = _wire(LineString([(x - 60, y), (x + 60, y)]), read_at=(x, y))
+    at = shapely.box(x - 40, y - 12.5, x + 40, y + 12.5)
+    assert part.read_clear(at) and not part.read_clear(shapely.affinity.translate(at, ug.SAME_SPOT_FT + 1, 0))
+
+
 def test_no_reading_and_no_hold_name_the_same_lot() -> None:
     import csv
 
     path = wire_readings.CONFIG.with_name("wire_holds.csv")
     with path.open(encoding="utf-8", newline="") as src:
         held = {r["tlid"].rstrip() for r in csv.DictReader(x for x in src if not x.startswith("#"))}
-    # 6901 NE Prescott: read twice. The later look, for the high-voltage distance, could not settle
-    # it, and the hold outranks the first finding. Take its row out of wire_readings.csv at the next scan.
-    assert held & set(wire_readings.load()) == {"1N2E20BD  -05900"}
+    # 6901 NE Prescott was in both: the later look could not settle it, so its finding is taken out.
+    assert "1N2E20BD  -05900" in held and not held & set(wire_readings.load())
 
 
 def test_a_building_that_has_to_move_goes_farther_than_one_left_alone(snap: Path, monkeypatch) -> None:

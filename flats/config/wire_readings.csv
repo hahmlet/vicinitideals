@@ -21,7 +21,6 @@ tlid,address,x,y,found,by,read
 1S1E12DA  -07700,3930 SE FRANCIS ST,7658087.4,673566.1,Real pole is about 25 ft west of the drawn line.,wires reader (lane wires-637),2026-12-30
 1S2E07BC  -11000,3127 WI/ SE 43RD AVE,7658785.9,675575.4,Wires seen about 11 ft out.,wires reader (lane wires-637),2026-12-30
 1S2E17AA  -09600,4816-4824 SE 80TH AVE,7668600.0,670751.8,No wire at the mapped place.,wires reader (lane wires-637),2026-12-30
-1N2E20BD  -05900,6901-6923 NE PRESCOTT,7666333.8,695592.2,No wire at the mapped place; about 40 ft of open room.,wires reader (lane wires-637),2026-12-30
 1N2E33DB  -04700,9 NE 94TH AVE,7672388.0,683539.1,"Pole seen in the street, about 20 ft east of the mapped place.",wires reader (lane wires-637),2026-12-30
 1S2E10DB  -06700,3905 SE 115TH AVE,7677787.0,672785.2,Pole and line seen at the lot line about 13 ft out.,wires reader (lane wires-637),2026-12-30
 1N2E34BD  -11200,700 NE 109TH CT,7676756.1,685100.8,Real wire about 10.5 ft out.,wires reader (lane wires-637),2026-12-30
@@ -33,3 +32,54 @@ tlid,address,x,y,found,by,read
 1S2E01CD  -08700,2115 SE 148TH AVE,7686588.3,677527.9,No wire at the mapped place.,wires reader (lane wires-637),2026-12-30
 1S3E06BB  -00200,528 SE 166TH PL,7691680.0,681514.6,No wire seen. Read by photo only.,wires reader (lane wires-637),2026-12-30
 1S3E07AC  -06600,3242 SE 175TH PL,7693889.8,674199.0,Real pole about 19 ft east; trees.,wires reader (lane wires-637),2026-12-30
+1S2E14DD  -07400,6415 SE 142ND AVE,7684696.9,666409.3,"Map draws the line over the house; the real poles stand at the street edge, about 20 ft from the building, wires 13 ft or more.",wires reader (Read-44C),2026-12-31
+1S2E16AA  -11400,4831 SE 100TH AVE,7673551.6,670403.4,"The real poles stand on the far side of SE 100th, about 46 ft from the building; no pole or wire on this side.",wires reader (Read-44C),2026-12-31
+1N2E26BC  -10500,12347 NE RUSSELL ST,7680620.9,690076.2,"Real wires run on the rear lot line, about 16 ft from the building, not in the yard where the map draws them.",wires reader (Read-44C),2026-12-31
+1N2E26BC  -05100,12351 NE STANTON ST,7680642.7,690628.3,"Real wires run on the rear lot line, 13.5 to 17 ft from the building, not in the yard where the map draws them.",wires reader (Read-44C),2026-12-31
+1N2E26BC  -13300,12231 NE RUSSELL ST,7680266.1,690082.1,"Real wires run on or behind the rear lot line, about 16 ft from the building.",wires reader (Read-44C),2026-12-31
+1N2E34CD  -09800,341 SE 109TH AVE,7676290.8,682266.5,"Real pole stands at the street edge, 16 to 19 ft from the front wall; wire about 14 ft.",wires reader (Read-44C),2026-12-31
+1S2E16AA  -11500,4825 SE 100TH AVE,7673554.3,670454.2,"The real poles stand on the far side of SE 100th, about 45 ft from the building; no pole or wire on this side.",wires reader (Read-44C),2026-12-31
+1S2E20BC  -16100,7215 SE 66TH AVE,7664596.2,664692.1,"Real pole stands at the street edge, 18 to 23 ft from the front wall; nearest wire 10.5 ft or more.",wires reader (Read-44C),2026-12-31
+1S2E01BD  -10800,1416 SE 150TH AVE,7687322.9,679534.3,"Real wires run on the rear lot line, 15 to 19 ft from the building.",wires reader (Read-44C),2026-12-31
+1S2E14AC  -00900,13703 SE MITCHELL ST,7683462.9,669642.7,"Real pole stands at the street edge, 13.5 to 15.5 ft from the front wall.",wires reader (Read-44C),2026-12-31
+1S2E01BD  -10700,1400 SE 150TH AVE,7687324.9,679614.3,"Real pole and wires stand on the rear lot line, about 19 ft from the building.",wires reader (Read-44C),2026-12-31
+1S2E20BC  -15500,7345 SE 66TH AVE,7664587.0,664344.0,"Real poles stand at the street edge, about 17 ft from the front wall; wire about 14 ft.",wires reader (Read-44C),2026-12-31
+1S2E01BD  -11200,1530 SE 150TH AVE,7687315.7,679224.8,"Real poles stand on the rear lot line, 15 to 18 ft from the building; the wires between them run in the trees.",wires reader (Read-44C),2026-12-31
+1S2E01BD  -10900,1430 SE 150TH AVE,7687320.9,679454.3,"Real wires run behind the rear hedge, 17 to 20 ft from the building.",wires reader (Read-44C),2026-12-31
+1S2E02BC  -06500,12617 SE MARKET ST,7680885.9,679247.5,"Real pole base is at the curb, about 13.5 ft from the front wall.",wires reader (Read-44C),2026-12-31
+1N2E26BC  -01900,12231 NE STANTON ST,7680287.8,690634.1,"Real wire runs on the rear lot line, about 17 ft from the building.",wires reader (Read-44C),2026-12-31
+1N2E34AB  -04000,1333 NE 114TH AVE,7678144.3,686878.8,"Real pole stands at the street edge, about 22 ft from the front wall; wires about 26 ft.",wires reader (Read-44C),2026-12-31
+1N2E26BC  -05200,12413 NE STANTON ST,7680717.7,690627.0,"Map draws the line about 13 ft too near; the real wire runs on the rear line, about 14 to 20 ft from the building.",wires reader (Read-45W),2026-12-31
+1S2E03DC  -10001,2246 SE 113TH AVE,7677518.0,677295.2,"The recorded pole is too near; the real pole foot is 13.6 ft from the front wall, wires 9.5 ft or more.",wires reader (Read-45W),2026-12-31
+1S2E18DD  -07200,6434 SE 60TH AVE,7663003.9,666639.4,"The recorded pole is too near; the real pole stands at the street edge, about 17 ft from the building.",wires reader (Read-45W),2026-12-31
+1S3E07BC  -11300,3339 SE 166TH AVE,7691389.3,674015.8,"Map draws the line too near; the real wire is seen on the rear line on two photos, 16 to 19 ft from the building.",wires reader (Read-45W),2026-12-31
+1S2E02BC  -06600,12631 SE MARKET ST,7680959.5,679246.7,The recorded pole is too near; the real pole foot is 14.5 ft from the building.,wires reader (Read-45W),2026-12-31
+1S2E10CA  -02000,10715-10717 SE BUSH ST,7675743.9,673304.4,"The recorded pole is too near; the real pole stands at the curb about 17 ft away, wires 14 ft or more.",wires reader (Read-45W),2026-12-31
+1N2E34AC  -09400,11356 NE OREGON ST,7678091.2,685208.7,No wire over the lawn where the map draws it; the real pole is 22 ft off at the corner and the wires run about 18.7 ft away.,wires reader (Read-45W),2026-12-31
+1S2E10CA  -02101,10721-10725 SE BUSH ST,7675825.9,673302.7,"The recorded poles are too near; the real poles stand at the curb, 16 to 22 ft from the building.",wires reader (Read-45W),2026-12-31
+1S2E01BD  -11000,1442 SE 150TH AVE,7687319.4,679374.8,"Map draws the line about 8 ft too near; the real pole stands on the rear line, about 16 to 18 ft from the building.",wires reader (Read-45W),2026-12-31
+1S2E20AD  -06200,7913 SE HENDERSON ST,7668043.7,664417.8,The recorded pole is too near; the real pole foot is about 15.5 ft from the building.,wires reader (Read-45W),2026-12-31
+1N2E34AB  -04100,1319 NE 114TH AVE,7678141.5,686808.2,The real pole and wires are 25 to 26 ft from the building.,wires reader (Read-45W),2026-12-31
+1N2E21AD  -01400,4810 NE 101ST AVE,7674871.4,696281.0,"The real pole foot is about 21 ft from the building, the line 18 ft or more.",wires reader (Read-45W),2026-12-31
+1S3E07BB  -05000,2848 SE 166TH AVE,7691394.8,675273.4,Map draws the rear line too near; the real wires are about 20 to 22 ft from the building.,wires reader (Read-45W),2026-12-31
+1N2E26BC  -10600,12413 NE RUSSELL ST,7680695.9,690074.9,No wire over the light roof where the map draws it; the real rear wire is about 16 to 22 ft from the building.,wires reader (Read-45W),2026-12-31
+1N2E26DB  -02500,2136 NE 136TH AVE UNIT #A,7683813.5,688933.6,The real pole feet are 13.8 ft (west) and 15.7 ft (east) from the building.,wires reader (Read-45W),2026-12-31
+1S2E10CB  -08800,3830 SE 102ND AVE,7674433.0,673096.8,Map draws the line too near; the real pole is about 18 to 19 ft from the building.,wires reader (Read-45W),2026-12-31
+1S2E01BD  -11100,1514 SE 150TH AVE,7687317.5,679298.8,Map draws the rear line about 8 ft too near; the real poles at both ends of the straight run put it 15 to 18 ft from the building.,wires reader (Read-45W),2026-12-31
+1S2E10BD  -06000,3223 SE 111TH AVE,7676616.8,674610.8,Map draws the rear line about 13 ft too near; the real wires are about 15.5 ft from the building on both photos.,wires reader (Read-45W),2026-12-31
+1S2E19DC  -06501,5233-5237 SE HARNEY DR,7661012.1,662022.8,Map draws the line about 20 ft too near; the real poles are 18 to 25 ft and the wires about 26 ft from the building.,wires reader (Read-45W),2026-12-31
+1N2E27DD  -06900,1701-1715 NE 122ND AVE,7679961.0,687792.2,The recorded poles are too near; the real pole feet are 14.4 to 17 ft from the building.,wires reader (Read-45W),2026-12-31
+1N2E23CD  -02900,13130 NE BEECH ST,7682893.0,693021.2,"Map draws the line on the wrong side of the house; the real wires run on the east side, 17 to 22 ft from the building. The foundation reason stays.",wires reader (Read-45W),2026-12-31
+1N2E31AA  -12900,1037 NE 58TH AVE,7662886.1,686561.7,The real pole feet are 15.4 and 17 ft from the building.,wires reader (Read-45W),2026-12-31
+1S1E19DC  -04200,5428 SW GARDEN HOME RD,7629290.9,663319.6,"The real wire runs along the road, about 28 ft from the building.",wires reader (Read-45W),2026-12-31
+1S1E13AC  -01100,3603 SE STEELE ST,7656783.7,670082.5,The recorded pole is too near; the real pole is about 22 to 29 ft from the building.,wires reader (Read-45W),2026-12-31
+1S1E11BD  -16200,3019-3025 SE 11TH AVE,7649607.6,676075.2,No wire over the open lawn; the real pole is 18 to 20 ft from the building. The entrance grade reason stays.,wires reader (Read-45W),2026-12-31
+1N1E22AA  -14400,5102 NE RODNEY AVE,7647776.4,697663.3,The real alley poles and wires are about 14 to 20 ft from the building.,wires reader (Read-45W),2026-12-31
+1S1E19AD  -05200,7540 SW 51ST AVE,7630495.8,665286.2,The real pole and wires are 15 to 19.6 ft from the building.,wires reader (Read-45W),2026-12-31
+1S1E23DD  -11800,1939-1945 SE TENINO ST,7652042.3,662497.5,The recorded pole is too near; the real pole foot is about 21 ft from the building.,wires reader (Read-45W),2026-12-31
+1S1E01DC  -15300,2255 SE 35TH PL,7656622.1,677962.0,The recorded pole is too near; the real pole foot is 17.8 ft from the building.,wires reader (Read-45W),2026-12-31
+1S2E17DB  -12800,7333 SE ELLIS ST UNIT #A,7666820.6,668944.9,The real pole feet are 14 to 17 ft from the building.,wires reader (Read-45W),2026-12-31
+1N2E35DC  -02300,13505 SE STARK ST,7683246.8,681917.4,"Read on the building as it stands live: the real pole line is 19 ft away, the nearest wire 15.6 ft.",wires reader (Read-45W),2026-12-31
+1S2E15AB  -00400,11510 SE HOLGATE BLVD,7677932.1,671203.5,The recorded poles are too near; the real poles along Holgate are 14 ft or more (west) and 17 to 18 ft (east) from the front wall.,wires reader (Read-45W),2026-12-31
+1N2E22BC  -08100,4646 NE 102ND AVE,7675131.0,695872.6,"Read on the building as it stands live: no wire over the open paving, only signal and sign posts; the real pole line is across the street, about 32 ft away.",wires reader (Read-45W),2026-12-31
+1S2E09DC  -04900,9211 SE HOLGATE BLVD,7671825.7,671600.9,Read on the building as it stands live: the real pole feet are 14.5 and 14.8 ft from the building.,wires reader (Read-45W),2026-12-31
