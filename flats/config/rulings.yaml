@@ -14374,3 +14374,25 @@
   source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 648)
   encoded_in:
     - flats/config/reader_holds.yaml
+- id: 2026-12-30-short-street-line-owes-windows-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    Only a few feet of street line face a wall of ours: a step in the street's line, or a cut
+    corner. Does that wall owe a street's windows?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. Yes, at any length
+    from about 1 ft, where the street's own land or ground nobody owns lies along the piece:
+    no code prints a least length, and Portland counts a "segment of a lot line". No, where
+    the lot next door lies along it and the street only touches its end.
+  effect: >-
+    window_rules.yaml facing_min_ft is 1, and short_lines.jsonl lists the short lines that lie
+    on a built lot next door. A line along a private drive is not asked. One lot was read by hand
+    on the county's tax map (12916 NE Oregon St). FOLLOWUPS 650.
+  source: coordinator call 2026-12-30 (lane lane-streets-644, FOLLOWUPS 650)
+  encoded_in:
+    - flats/ingest/short_lines.py
+    - flats/ingest/window_check.py
+    - flats/config/window_rules.yaml
+    - flats/config/short_lines.jsonl
