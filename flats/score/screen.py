@@ -485,6 +485,14 @@ PARALLEL_COURT_READ = "PARALLEL_COURT_READ"
 #: facing rows on one aisle behind the building, the screen's last try
 #: (:func:`flats.ingest.quadfit.two_rows_checked`, FOLLOWUPS 282).
 TWO_ROW_COURT = "TWO_ROW_COURT"
+#: Records below the yellow line: the plan kept stands end-on and parks its
+#: cars in line along the drive beside it, or side by side across the drive's
+#: back end (:mod:`flats.ingest.drive_parking`, FOLLOWUPS 660).
+CARS_ALONG_DRIVE = "CARS_ALONG_DRIVE"
+CARS_AT_DRIVE_END = "CARS_AT_DRIVE_END"
+#: And, where the lot is too narrow for the doors on that side to have steps of
+#: their own, those doors open onto one raised walk along the wall.
+RAISED_WALK_DRIVE = "RAISED_WALK_DRIVE"
 #: Records beside the colour, below the yellow line, for a bound to name the
 #: lane a move came from (rel11 move read G1,
 #: :func:`flats.ingest.quadfit.marks_checked`): the lot's yard strips were

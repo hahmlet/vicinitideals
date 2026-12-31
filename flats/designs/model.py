@@ -234,6 +234,10 @@ class Parking(BaseModel):
     #: asked (FOLLOWUPS 660, :mod:`flats.fit.drive_court`): the screen's last
     #: try sets it, never the catalog.
     drive_court: Literal["along", "end"] | None = None
+    #: The doors on the drive side open onto one raised walk along the wall,
+    #: as wide as :attr:`building_gap_ft`, in place of steps of their own
+    #: (FOLLOWUPS 660, rulings.yaml ``2026-12-31-parking-along-the-drive``).
+    drive_walk: bool = False
 
     @field_validator("stalls_per_unit", mode="before")
     @classmethod

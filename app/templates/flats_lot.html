@@ -303,6 +303,8 @@
           {% if p.fits %}<span class="plan-fits">The dashed green box is room the screen found for all of it{% if p.tight %}, give or take half a foot -- a tight fit a survey settles{% endif %}.</span>{% else %}<span class="plan-short">The dashed red box is the most room the lot has at this width; the parking runs past it.</span>{% endif %}
           {% if p.parallel %}<span class="plan-parallel">The four parking stalls stand in a row along the back of the court, parked like street parking.</span>{% endif %}
           {% if p.two_rows %}<span class="plan-two-rows">The parking stalls stand in two rows facing each other across one driving aisle behind the building; the drawing shows the stalls and aisle as one paved block.</span>{% endif %}
+          {% if p.drive_along %}<span class="plan-drive-along">The four cars park in line along the drive beside the building, like street parking, and turn round in the space at the back; the drawing shows the stalls and the drive as one paved block.</span>{% endif %}
+          {% if p.drive_end %}<span class="plan-drive-end">The four stalls stand side by side at the back end of the drive beside the building, with room in front of them to turn round.</span>{% endif %}
           {% if p.by_wall %}<span class="plan-by-wall">The stalls stand against the building with the driving aisle outside them; the corner past the last stall is left clear for the back steps.</span>{% endif %}
           {% if r.way_in %}<span class="plan-way-in">{{ r.way_in }}</span>{% endif %}
           One way it could stand, not a site plan.

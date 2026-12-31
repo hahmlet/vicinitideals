@@ -3101,6 +3101,9 @@ _REASON_WORDS = {
     "CLOSER_LOOK_ROW_WIDTH_RANGE": "closer look: the code prints the street's right-of-way as a range of widths, and the building fits only if the city takes less than the widest; it fits at the narrowest, so whether it fits turns on the width the city engineer sets for this street",
     "CLOSER_LOOK_STREET_THROUGH_LOT": "closer look: a street's centre line runs through the lot near the drawn building, driveway or parking court, so the plan may stand on road land the lot does not own; check the deed and the county road records for the street's right-of-way",
     "CLOSER_LOOK_PARALLEL_UNREAD": "closer look: the building fits only with its four parking stalls lined up along the back of the lot like street parking, and this city's code has not been read for the size of a parallel stall or its aisle, so the parking was drawn to what a car needs and the city's own figures still have to be checked",
+    "CARS_ALONG_DRIVE": "a record, not a question: the building stands with its end to the street and the four cars park in line along the drive beside it, like street parking, with a space at the back to turn round in; each car can get in and out without any other car moving",
+    "RAISED_WALK_DRIVE": "a record, not a question: the strip between the building and the drive is 3 ft wide, too narrow for steps at each back door, so the doors on that side need one raised concrete walk along the wall, with a landing at each door and its steps down at the end",
+    "CARS_AT_DRIVE_END": "a record, not a question: the building stands with its end to the street and the four parking stalls stand side by side at the back end of a wide drive beside it, with room in front of them to turn round; each car can get in and out without any other car moving",
     "TWO_ROW_COURT": "a record, not a question: one long row of parking stalls did not fit, so the stalls stand in two rows facing each other across one driving aisle behind the building, at the city's stall and aisle sizes, and each car can get in and out without any other car moving",
     "PARALLEL_COURT_READ": "a record, not a question: the four parking stalls are lined up along the back of the lot like street parking, sized to the city's parallel stall and aisle, and each car can get in and out without any other car moving",
     "EDGE_SAG_READ": "a record, not a question: the lot's own line bows inside the traced outline, so its yards were measured from the true line and the building was placed on that slightly smaller area",
@@ -5697,6 +5700,9 @@ def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any]
         **({"parallel": True} if drawing.get("court_kind") == "parallel" else {}),
         # FOLLOWUPS 282: the stalls stand in two facing rows on one aisle.
         **({"two_rows": True} if drawing.get("court_kind") == "two_rows" else {}),
+        # FOLLOWUPS 660: the cars stand along the drive, or across its end.
+        **({"drive_along": True} if drawing.get("court_kind") == "drive_along" else {}),
+        **({"drive_end": True} if drawing.get("court_kind") == "drive_end" else {}),
         # FOLLOWUPS 585.
         **({"by_wall": True} if drawing.get("court_used") else {}),
         "width": round(width_px),

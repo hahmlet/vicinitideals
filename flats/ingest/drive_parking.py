@@ -17,17 +17,23 @@ from typing import Any, Callable, Sequence
 from flats.fit import drive_court
 from flats.score import drive_parking
 from flats.score import flags as flag_plan
+from flats.score.screen import CARS_ALONG_DRIVE, CARS_AT_DRIVE_END, RAISED_WALK_DRIVE
 
 ON = True
-FLAG = "PARKING-ALONG-DRIVE"
 KEY = "court_kind"
+#: The note that the doors on the drive side share one raised walk.
+WALK = "walk"
+#: By which car park: its flag, its reason, the word the drawing carries.
+NOTES: dict[str, tuple[str, str, str | None]] = {
+    drive_court.ALONG: ("PARKING-DRIVE-ALONG", CARS_ALONG_DRIVE, "drive_along"),
+    WALK: ("RAISED-WALK-DRIVE", RAISED_WALK_DRIVE, None),
+    drive_court.END: ("PARKING-DRIVE-END", CARS_AT_DRIVE_END, "drive_end"),
+}
+SOURCES = {WALK: "one raised walk 3 ft wide along the drive-side wall, a landing at each door, its steps down at the end"}
 #: Paving off the lot this small is the line's own error, as the fit's half foot.
 OFF_FT = 0.5
 #: A side line shorter than this says nothing about the way the lot runs.
 SIDE_FT = 20.0
-#: No lot narrower than this on average is tried: the building's end and the
-#: narrowest strip any of these asks, with some to spare for a bent lot.
-NARROWEST_FT = 25.0 + 32.0
 
 _RANK = {flag_plan.Colour.green: 2, flag_plan.Colour.yellow: 1}
 
@@ -46,7 +52,6 @@ def asks(lot: Any, s: Any) -> bool:
         and any(b.check in ("fit_ft", "fit_across_ft") for b in s.signed.binds)
         and not lot.facts.corner
         and not lot.facts.landlocked
-        and (lot.facts.lot_width_ft or math.inf) >= NARROWEST_FT
     )
 
 
@@ -86,14 +91,15 @@ def checked(lot: Any, designs: Sequence[Any], got: Sequence[Any], *, again: Call
         if design.parking.drive_court is not None or not asks(lot, s):
             continue
         best = s
-        for kind in drive_parking.KINDS:
-            asked = design.model_copy(update={"parking": design.parking.model_copy(update={"drive_court": kind})})
-            if drive_parking.court_for(asked, s.rules) is None:
+        for asked, court in drive_parking.asked(design):
+            if not drive_parking.worth(court, lot.facts.lot_width_ft) or drive_parking.court_for(asked, s.rules) is None:
                 continue
             alt = again(lot, asked)
             if alt is None or _rank(alt) <= _rank(best) or not stands(alt):
                 continue
-            best = _noted(alt, kind)
+            best = _noted(alt, court.kind)
+            if asked.parking.drive_walk:
+                best = _noted(best, WALK)
             if _rank(best) == 2:
                 break
         out[i] = best
@@ -101,8 +107,18 @@ def checked(lot: Any, designs: Sequence[Any], got: Sequence[Any], *, again: Call
 
 
 def _noted(s: Any, kind: str) -> Any:
-    drawing = {**s.drawing, KEY: "drive_along" if kind == drive_court.ALONG else "drive_end"}
-    return dataclasses.replace(s, drawing=drawing)
+    """``s`` with its note, below the yellow line: the colour does not move."""
+    code, reason, word = NOTES[kind]
+    flag = flag_plan.Flag(code, flag_plan.LOT, reason, source=SOURCES.get(kind, "every car searched in and out, every other stall taken"))
+
+    def ask(x: Any) -> Any:
+        return dataclasses.replace(
+            x,
+            reasons=x.reasons if reason in x.reasons else (*x.reasons, reason),
+            flags=x.flags if any(f.code == code for f in x.flags) else (*x.flags, flag),
+        )
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drawing={**s.drawing, KEY: word} if word else s.drawing)
 
 
-__all__ = ["FLAG", "KEY", "ON", "asks", "checked", "stands"]
+__all__ = ["KEY", "NOTES", "ON", "asks", "checked", "stands"]

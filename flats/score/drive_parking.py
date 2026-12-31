@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterator
 
 from flats.fit.drive_court import ALONG, END, DriveCourt
 
@@ -23,6 +23,39 @@ if TYPE_CHECKING:
     from flats.rules.resolver import ZoneResolution
 
 KINDS = (END, ALONG)
+
+#: Each try in turn: the clear strip kept along the drive-side wall, and whether
+#: the doors on it share one raised walk as wide as the strip. The design's own
+#: 5 ft first; half a foot less where the lot is that much too narrow (Steph
+#: 2026-12-14: an inch is not a failure; the steps are read against the strip
+#: that is left); then 3 ft with the walk (rulings.yaml
+#: ``2026-12-31-parking-along-the-drive``). The paving is the same in all.
+STRIPS: tuple[tuple[float, bool], ...] = ((5.0, False), (4.5, False), (3.0, True))
+#: The building's end and the 5 ft yard past it: the paving runs to the far line.
+BESIDE_STRIP_FT = 5.0 + 25.0
+#: How much narrower than the plan a lot's average width may be and be tried,
+#: and how much wider than the plan with the whole strip one is before a
+#: narrower strip is no help.
+UNDER_FT = 1.5
+OVER_FT = 4.0
+
+
+def asked(design: "Design") -> "Iterator[tuple[Design, DriveCourt]]":
+    """``design`` with each held court in turn, the best for the doors first."""
+    for gap_ft, walk in STRIPS:
+        for court in (c for kind in KINDS for c in held() if c.kind == kind and c.gap_ft == gap_ft):
+            parking = design.parking.model_copy(
+                update={"drive_court": court.kind, "building_gap_ft": gap_ft, "drive_walk": walk}
+            )
+            yield design.model_copy(update={"parking": parking}), court
+
+
+def worth(court: DriveCourt, width_ft: float | None) -> bool:
+    """Whether a lot this wide on average could turn on ``court``."""
+    if width_ft is None:
+        return court.gap_ft == STRIPS[0][0]
+    over = width_ft - BESIDE_STRIP_FT - court.across_ft
+    return over >= -UNDER_FT and (court.gap_ft == STRIPS[0][0] or over <= OVER_FT)
 LEDGER = Path(__file__).resolve().parents[1] / "config" / "drive_courts.json"
 
 #: The places whose parking text has been read for these two car parks. Portland:
@@ -80,4 +113,4 @@ def paved_sqft(court: DriveCourt, front_ft: float, *, stalls: bool = True) -> fl
     return court.paving().area - (0.0 if stalls else cells) + court.drive_ft * front_ft
 
 
-__all__ = ["ALONG", "END", "KINDS", "PLACES", "court_for", "held", "paved_sqft"]
+__all__ = ["ALONG", "END", "KINDS", "PLACES", "STRIPS", "asked", "court_for", "held", "paved_sqft", "worth"]

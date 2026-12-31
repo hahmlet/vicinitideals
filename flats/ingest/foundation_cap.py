@@ -359,6 +359,7 @@ def stair_room_of(
     paved_miss_ft: float = 0.0,
     low: low_wall.Low | None = None,
     others: Any = None,
+    walk_ft: float = 0.0,
 ) -> dict[str, Any]:
     """Where each door's precast unit lands on the drawing (FOLLOWUPS 213).
 
@@ -436,7 +437,12 @@ def stair_room_of(
     up from the dug ground at a door facing it are read as one more unit, as
     deep as its landing and risers need, and the low wall as :func:`flats.
     ingest.low_wall.landings` lays it. The drive to the street keeps off both.
-    A wall past the lot line is outside the half foot, always."""
+    A wall past the lot line is outside the half foot, always.
+
+    ``walk_ft`` is how wide the one raised walk along the drive side is
+    (:attr:`flats.designs.model.ParkingConfig`'s ``drive_walk``), 0 for none:
+    a door on a long wall :data:`WALK_RISERS` up or fewer then reaches that far
+    toward the paving and no further. One higher keeps its own steps."""
     import shapely
 
     from flats.rules.step_projections import faces_a_street
@@ -460,6 +466,7 @@ def stair_room_of(
         return max(off, STAIR_TOL_FT)
 
     units = _units(fr, r, s, low)
+    ends = {model.door_name(d, r.doors) for d in r.doors if d.face == measure.STREET_END}
     dug = low_wall.strip_of(fr, low, s) if low is not None else None
     drive_wide = 0.0
     drive_ring: Any = None
@@ -475,10 +482,15 @@ def stair_room_of(
         got: list[tuple[str, float]] = []
         facing = street_yards is not None and faces_a_street(
             (*map(float, wall[0]), *map(float, wall[1])), tuple(map(float, foot[2] - wall[2])), street_lines)
+        toward, out_lines = box, lines
+        if 0.0 < walk_ft < run_ft and not up and risers <= WALK_RISERS and name not in ends:
+            ends_at = [w + (f - w) * (walk_ft / run_ft) for w, f in zip(wall, foot)]
+            toward = shapely.Polygon([tuple(wall[0]), tuple(wall[1]), tuple(ends_at[1]), tuple(ends_at[0])])
+            out_lines = [shapely.LineString([tuple(w), tuple(e)]) for w, e in zip(wall, ends_at)]
         for kind, shape, allowed in paving:
-            if level or shape is None or not box.intersects(shape):
+            if level or shape is None or not toward.intersects(shape):
                 continue
-            into = max(float(line.intersection(shape).length) for line in lines)
+            into = max(float(line.intersection(shape).length) for line in out_lines)
             if into - allowed > STAIR_TOL_FT:
                 got.append((kind, into - allowed))
                 kept, wanted = room_wanted(kind, run_ft, beside=beside, standoff_ft=standoff_ft)
@@ -612,6 +624,12 @@ def _units(
     return units
 
 
+#: One raised walk along a long wall, a landing at each door and its steps down
+#: at its end, takes the place of the steps of doors this many risers up or
+#: fewer (22 in: under the 30 in a railing is asked at, ORSC R312.1.1).
+WALK_RISERS = 3
+
+
 #: The fact that holds each door's steps where they stand (:func:`steps_of`).
 STEPS = "steps"
 
@@ -713,6 +731,7 @@ def facts_for(
     steps: bool = False,
     others: Any = None,
     court_used: Any = None,
+    walk_ft: float = 0.0,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the
@@ -740,7 +759,8 @@ def facts_for(
     unit stands (:data:`STEPS`). ``others`` is :func:`stair_room_of`'s.
     ``court_used`` is the part of the drawn court its cars use, where that is
     not all of it (:func:`flats.ingest.side_drive.used_court`): the steps keep
-    off that, and the building is framed against the whole court."""
+    off that, and the building is framed against the whole court. ``walk_ft``
+    is :func:`stair_room_of`'s."""
     ring = _ring_of(drawing)
     if ring is None or terrain is None:
         return None
@@ -753,7 +773,7 @@ def facts_for(
            None if street_yards is None else tuple(street_lines),
            round(fit_miss_ft, 3), round(paved_miss_ft, 3),
            lower_in := lowered.ACTIVE.get(), None if wall_ground is None or not lower_in else wall_ground.key,
-           end, steps, None if others is None else others.wkb, json.dumps(court_used))
+           end, steps, None if others is None else others.wkb, json.dumps(court_used), walk_ft)
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load() if end is None else foundation_settings.end_door()
@@ -790,7 +810,7 @@ def facts_for(
         room = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court_used or court, lane=lane,
                              standoff_ft=standoff_ft, beside=beside, yards=yards, drive=drive, strict_yards=strict_yards,
                              street_yards=street_yards, street_lines=street_lines, fit_miss_ft=fit_miss_ft,
-                             paved_miss_ft=paved_miss_ft, low=low, others=others)
+                             paved_miss_ft=paved_miss_ft, low=low, others=others, walk_ft=walk_ft)
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}
@@ -1203,6 +1223,7 @@ def facts_of(
         steps=front_walk.asked(s),
         others=others,
         court_used=side_drive.used_court(s, s.drawing, quadfit._route_held(s.drawing)),
+        walk_ft=float(s.design.parking.building_gap_ft) if s.design.parking.drive_walk else 0.0,
     )
 
 
