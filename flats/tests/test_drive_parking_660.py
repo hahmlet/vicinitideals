@@ -21,6 +21,8 @@ import shapely
 from flats.designs.model import load_catalog
 from flats.encode.load import load_trusted
 from flats.fit import drive_court as dc
+from flats.fit.draw import draw
+from flats.fit.rectangle import Fitter
 from flats.foundation import settings as foundation_settings
 from flats.foundation.frame import frame
 from flats.ingest import drive_parking as dp
@@ -193,15 +195,36 @@ def test_paving_off_the_lot_is_not_kept():
     assert not dp.stands(dataclasses.replace(got, drawing={**got.drawing, "fits": False}))
 
 
-@pytest.mark.parametrize(("width", "depth"), [(69.2, 99.6), (71.5, 99.6), (69.2, 112.0)])
-def test_the_drive_comes_in_from_the_street(width, depth):
-    """1N2E24CC  -00800 and 1S2E03DB  -05900: a lot 0.25 ft short was drawn
-    end for end, its drive coming in from the lot behind."""
-    got = _screen(width, depth)
-    assert got.drawing[dp.KEY] == "drive_end" and got.signed.colour is not Colour.red
-    street = shapely.LineString([(X0, Y0), (X0 + width, Y0)])
-    lane, court = (shapely.Polygon(got.drawing[k]) for k in ("lane", "court"))
-    assert lane.distance(street) < 16.0 < court.distance(street)
+@pytest.mark.parametrize("street_above", [False, True])
+@pytest.mark.parametrize("deep", [80.5, 79.9, 79.625])
+def test_the_drive_comes_in_from_the_street(deep, street_above):
+    """1N2E24CC  -00800 and 1S2E03DB  -05900: an 80 ft building in a room an
+    inch short stood on its far end, so its drive came in from the lot behind."""
+    court = next(c for c in courts.held() if (c.kind, c.gap_ft) == (dc.END, 3.0))
+    fitter = Fitter(shapely.box(X0, Y0, X0 + 64.0, Y0 + deep), angles=(0.0,), res=0.125)
+    fit = fitter.fit_beside(80.0, 25.0, band_ft=court.across_ft, beyond=lambda _deep: 0.0, angles=(0.0,))
+    y = Y0 + deep + 15.0 if street_above else Y0 - 15.0
+    got = draw(
+        fitter, fit, width_ft=80.0, depth_ft=25.0, lane_ft=0.0, court_depth_ft=0.0, court_beyond_ft=0.0,
+        street=((X0, y, X0 + 64.0, y),), beside_band_ft=court.across_ft, beside_len_ft=court.long_ft,
+        drive_court=court, short_ft=0.5,
+    )
+    assert got.fits
+    street = shapely.LineString([(X0, y), (X0 + 64.0, y)])
+    assert got.lane.distance(street) < 16.0 < 40.0 < got.court.distance(street)
+
+
+def test_a_plain_court_beside_starts_at_the_street_too():
+    """The same turn on 659's near misses: the court stood 49.6 ft back."""
+    street = shapely.LineString([(X0, Y0 - 15.0), (X0 + 68.0, Y0 - 15.0)])
+    for deep in (80.5, 79.9):
+        fitter = Fitter(shapely.box(X0, Y0, X0 + 68.0, Y0 + deep), angles=(0.0,), res=0.125)
+        fit = fitter.fit_beside(80.0, 25.0, band_ft=43.0, beyond=lambda _deep: 0.0, angles=(0.0,))
+        got = draw(
+            fitter, fit, width_ft=80.0, depth_ft=25.0, lane_ft=0.0, court_depth_ft=0.0, court_beyond_ft=0.0,
+            street=((X0, Y0 - 15.0, X0 + 68.0, Y0 - 15.0),), beside_band_ft=43.0, beside_len_ft=45.0, short_ft=0.5,
+        )
+        assert got.fits and got.court.distance(street) < 16.0
 
 
 def test_a_plan_laid_end_for_end_is_not_kept():
