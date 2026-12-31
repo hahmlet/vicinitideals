@@ -14313,3 +14313,33 @@
   source: coordinator call 2026-12-30 (lane rel42, read by the cheap-lot readers, FOLLOWUPS 637)
   encoded_in:
     - flats/config/reader_holds.yaml
+- id: 2026-12-30-shared-lane-both-ways-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A private lane that two or more other homes use runs along a side of a lot, and the city's code
+    calls a private way a street. The lot map shows that side as an ordinary one. Does
+    the lot owe a street's yard there, and which line is its front?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. Read both
+    ways, with the lane a street and without it, and the worse answer kept: GREEN is GREEN on
+    both. YELLOW, never RED, where only the lane takes it out of GREEN: the map does not say
+    who has a right to the lane or how many homes use it. A drive to one home is no
+    street (2026-12-30-drive-to-one-home-is-no-street), and a condominium's own drive in
+    Portland, a way inside one site and a footpath are none either. In unincorporated Clackamas
+    County a line on a private road is the front only where the car comes in from it, so
+    no yard moves there.
+  effect: >-
+    flats/config/lane_streets.yaml names each place with its code line; side_lanes.jsonl
+    lists the lanes, two or more flag lots' strips side by side among them, and lane_streets.jsonl holds
+    each lot's lines with the lane a street. Flagged ACCESS-STREET-MISSED. FOLLOWUPS 644.
+  source: coordinator call 2026-12-30 (lane lane-streets-644, FOLLOWUPS 644)
+  encoded_in:
+    - flats/ingest/lane_streets.py
+    - flats/ingest/side_lanes.py
+    - flats/ingest/lane_mouths.py
+    - flats/ingest/quadfit.py
+    - flats/config/lane_streets.yaml
+    - flats/config/lane_streets.jsonl
+    - Lot Analysis/quadfit/s4_edges.py

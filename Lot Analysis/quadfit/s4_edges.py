@@ -3209,6 +3209,178 @@ def without_streets(r: dict, drop: set[int]) -> dict:
     return out
 
 
+#: `street_kinds`' word for a line only a private lane makes a street, laid on
+#: afterwards (`with_streets`; flats.ingest.lane_streets).
+LANE_KIND = "lane"
+
+
+def with_streets(r: dict, add: set[int], *, geom=None) -> dict:
+    """`classify_lot`'s record for the same lot with the ordinary lines at
+    ``add`` read as street lines: a private lane runs beside them that the
+    place's code calls a street and the street file does not hold (FOLLOWUPS 644).
+
+    `without_streets` the other way round: the lot's other ordinary lines
+    class again by the street directions there are now, alley lines keep
+    theirs, an irregular lot stays ``C``, and one the screen labelled is
+    labelled again by the same reading. A lot with no street line at all is
+    left as it is: a lane is no way in.
+    """
+    edges = r["edges"]
+    add = {i for i in add if edges and edges[i][4] not in ("F", "A")}
+    if not add or not any(e[4] == "F" for e in edges):
+        return r
+    front = [e[4] == "F" or i in add for i, e in enumerate(edges)]
+    lengths = [math.hypot(e[2] - e[0], e[3] - e[1]) for e in edges]
+    bearings = [bearing_deg(*e[:4]) for e in edges]
+    regular = r["tier"] != "C" and not r.get("lines_mode") and len(edges) <= MAX_EDGES_REGULAR
+    steps = joined_steps(edges, front) if regular else frozenset()
+    fronts = cluster_bearings(
+        [(b, ln) for i, (b, ln, f) in enumerate(zip(bearings, lengths, front)) if f and i not in steps]
+    )
+    classed = [
+        [*e[:4], "F" if f else "A" if e[4] == "A"
+         else "R" if any(bearing_delta(b, fb) <= PARALLEL_TOL_DEG for fb in fronts) else "S"]
+        for e, b, f in zip(edges, bearings, front)
+    ]
+    labelled = r.get("lines_mode")
+    tier = "C" if r["tier"] == "C" or labelled else ("B" if len(fronts) >= 2 else "A")
+    why = (r.get("irregular_why", "") if labelled else r.get("tier_why", "")) if tier == "C" else ""
+    if tier != "C" and len(classed) > MAX_EDGES_REGULAR:
+        reads, line_why, _lines = read_as_lines(classed, None, fronts)
+        if not reads:
+            tier, why = "C", f"{len(classed)} boundary segments: {line_why}"
+    out = {
+        **r,
+        "tier": tier,
+        "tier_why": why,
+        "lines_by": "",
+        "rear_lines": None,
+        "edges": classed,
+        "front_bearings": [round(b, 2) for b in fronts[:2]],
+        "frontage_ft": round(sum(ln for ln, f in zip(lengths, front) if f), 1),
+    }
+    out.pop("beside", None)
+    if labelled:
+        out = screen_labels(out, labelled, geom=geom)
+        if out["tier"] != "C" and r["tier"] == "C":
+            # Kept on the largest yard all round before (a flag lot): still.
+            out = {**out, "tier": "C", "tier_why": r.get("irregular_why", ""), "lines_by": r["lines_by"]}
+    return out
+
+
+def _stored(row: dict, alt: dict | None = None) -> dict:
+    """`classify_lot`'s record off a row of s4_lots, or off one of its
+    second readings (``alt``, of ``sans_drive_json``)."""
+    if alt is None:
+        alt = {
+            "tier": row["tier"], "tier_why": row["tier_why"], "lines_by": row["lines_by"],
+            "edges": json.loads(row["edges_json"] or "[]"),
+            "front_bearings": json.loads(row["front_bearings_json"] or "[]"), "lot_width_ft": row["lot_width_ft"],
+        }
+    mode, _, why = str(alt.get("lines_by") or "").partition(": ")
+    why = why.removesuffix(" (flag lot: the largest yard on every line)")
+    got = {k: alt.get(k) for k in ("tier", "edges", "front_bearings")}
+    return {**got, "tier_why": alt.get("tier_why") or "", "lines_by": alt.get("lines_by") or "",
+            # A labelled lot nobody measured is a flag lot by s4's own test (`measure_tier`).
+            **({"lines_mode": mode, "irregular_why": why,
+                "pole": alt["tier"] == "C" and not (alt.get("lot_width_ft") or 0) > 0} if mode else {})}
+
+
+def _dims(r: dict, geom, j, zone, area) -> tuple[float | None, float | None, str | None]:
+    """Lot width, depth and second widths of one reading, as `main` takes them."""
+    if r["tier"] == "D" or j is None or not (j.lot_width_measure or j.lot_depth_measure or j.extra_width_measures):
+        return None, None, None
+    terms = _dimension_terms(j, j.rule_for(zone), area)
+    tier, odd = measure_tier(r, geom, terms["min_width_ft"])
+    o = dimensions(geom, r["edges"], r["front_bearings"], tier, odd=odd, **terms)
+    every = None if o is not None else dimension_bounds(
+        geom, r["edges"], r["front_bearings"], tier, odd=odd, **terms)
+    return (None, None, _extra_json(o, j, every)) if o is None else (o.width_ft, o.depth_ft, _extra_json(o, j, every))
+
+
+def laned_row(row: dict, add: set[int], geom, j) -> dict:
+    """The street columns of a stored s4 row with its lines at ``add`` read as
+    a private lane's (`with_streets`), in every reading it holds. No street file and no
+    fabric is read: what lies across the lane is what lay across the line, and
+    whether the lot is on a cul-de-sac's bulb is what it was."""
+    area = None if row["area_sqft"] is None else float(row["area_sqft"])
+    r = with_streets(_stored(row), add, geom=geom)
+    turned = {i for i in add if r["edges"] and r["edges"][i][4] == "F"}
+    if not turned:
+        return {}
+
+    def parallel(raw, value=None):
+        """A column parallel to the edges, the lane's lines given ``value``."""
+        got = raw if isinstance(raw, list) else json.loads(raw or "null")
+        if not isinstance(got, list) or len(got) != len(r["edges"]):
+            return got
+        return [value(i) if callable(value) else value if i in turned else x for i, x in enumerate(got)]
+
+    was = json.loads(row["neighbour_zones_json"] or "[]")
+    far = json.loads(row["street_across_json"] or "[]")
+
+    def across(i):
+        if i not in turned:
+            return far[i]
+        z = was[i] if i < len(was) else None
+        if z is not None and z["split"] == 0 and z["none"] == 0:
+            return {"z": z["z"], "split": 0, "none": 0, "near": 0}
+        return {"z": [], "split": len(ALLEY_SAMPLES), "none": 0, "near": 0}
+
+    width, depth, more = _dims(r, geom, j, row["zone_raw"], area)
+    sans = json.loads(row["sans_drive_json"] or "null")
+    for key, alt in (sans or {}).items():
+        got = with_streets(_stored(row, alt), add, geom=geom)
+        if not got["edges"] or not any(got["edges"][i][4] == "F" for i in turned if i < len(got["edges"])):
+            continue
+        w, d, m = _dims(got, geom, j, row["zone_raw"], area)
+        sans[key] = {
+            **alt, "tier": got["tier"], "tier_why": got["tier_why"], "lines_by": got["lines_by"],
+            "rear_lines": got.get("rear_lines") or None, "edges": got["edges"], "front_bearings": got["front_bearings"],
+            "frontage_ft": got["frontage_ft"], "lot_width_ft": w, "lot_depth_ft": d, "lot_widths_json": m,
+            "neighbour_zones": parallel(alt.get("neighbour_zones")), "park_across": parallel(alt.get("park_across")),
+        }
+    kinds = parallel(row["street_kind_json"], LANE_KIND)
+    if kinds is None:
+        kinds = [LANE_KIND if i in turned else "street" if e[4] == "F" else None for i, e in enumerate(r["edges"])]
+    return {
+        "tier": r["tier"], "tier_why": r["tier_why"], "lines_by": r["lines_by"],
+        "rear_lines_json": json.dumps(r["rear_lines"]) if r.get("rear_lines") else None,
+        "frontage_ft": r["frontage_ft"], "lot_width_ft": width, "lot_depth_ft": depth, "lot_widths_json": more,
+        "edges_json": json.dumps(r["edges"]), "front_bearings_json": json.dumps(r["front_bearings"]),
+        "neighbour_zones_json": json.dumps(parallel(row["neighbour_zones_json"])),
+        "park_across_json": None if row["park_across_json"] is None else json.dumps(parallel(row["park_across_json"])),
+        "street_across_json": json.dumps(parallel(far, across)),
+        "street_kind_json": json.dumps(kinds), "sans_drive_json": None if sans is None else json.dumps(sans),
+    }
+
+
+def write_laned(s4: Path, lanes: Path, out: Path) -> int:
+    """`laned_row` of every lot ``lanes`` names (one ``{tlid, add}`` a line), off the
+    stage file ``s4`` alone, which is not touched."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    import shapely
+
+    rules = load_rules()
+    want = {x["tlid"]: set(x["add"]) for x in map(json.loads, lanes.read_text(encoding="utf-8").splitlines())}
+    names = pa.array(sorted(want))
+    frames = []
+    file = pq.ParquetFile(s4)
+    for batch in file.iter_batches(5000):
+        batch = batch.filter(pc.is_in(batch["TLID"], value_set=names))
+        rows = batch.to_pylist()
+        for row in rows:
+            row.update(laned_row(row, want[row["TLID"]], shapely.from_wkb(row["wkb"]), rules.jurisdictions.get(row["jurisdiction"])))
+            row.pop("wkb")
+        frames += rows
+    schema = pa.schema([f for f in file.schema_arrow if f.name != "wkb"])
+    pq.write_table(pa.Table.from_pylist(frames, schema=schema), out)
+    print(f"s4: {len(frames):,} of {len(want):,} lots read with a private lane a street, to {out}")
+    return len(frames)
+
+
 def with_way_kinds(kinds: list, results: list) -> list:
     """`street_kinds` with `classify_lot`'s ``way_kinds`` laid over it: a
     street edge `_drive_kind` calls ``street`` (a public way within reach,
@@ -3313,7 +3485,16 @@ def main() -> None:
     ap.add_argument("--unbuilt", action="store_true",
                     help="with --tlids: public ground with no built street on it is a street line too, for "
                          "flats.ingest.missed_streets (FOLLOWUPS 520)")
+    ap.add_argument("--s4", type=Path, default=None, help="with --lanes: the stage file to read")
+    ap.add_argument("--lanes", type=Path, default=None,
+                    help="read the listed lots of --s4 again with their lines beside a private lane as street "
+                         "lines, to --out (flats.ingest.lane_streets, FOLLOWUPS 644); nothing else is read")
     args = ap.parse_args()
+    if args.lanes is not None:
+        if args.s4 is None or args.out is None or args.tlids is not None:
+            ap.error("--lanes goes with --s4 and --out alone")
+        write_laned(args.s4, args.lanes, args.out)
+        return
     if (args.tlids is None) != (args.out is None):
         ap.error("--tlids and --out go together: a part of the county never replaces the stage file")
     if args.unbuilt and args.tlids is None:
