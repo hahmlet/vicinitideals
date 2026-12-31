@@ -29,3 +29,5 @@ Complaint words to add (w5-A): "PAINT BOOTH", "PAINTING CARS", "AUTO PAINT"; som
 **Last search, 12-30** (recycling, metal, scrap, motorhome, disrepair; same file, 624 rows): 265 more greens read, 8 new holds for rel43 (4 working yards, 4 former or doubtful). Reading is closed. Limit: a yard nobody complained about is seen only on photos, so the one-by-one readings stay the only catch for those. Add these words to the standing check.
 
 **12-31 UTC:** the search missed the words "selling autos". 732 city cases use car-sales wording; every cheap green among them is now read (one new hold, 3450 SE 128th). Greens over $100k a home are being matched the same way (script: worktrees folder `car-sales-638/`). Add the words to the standing check.
+
+**12-31 UTC, car-sales wording over all greens:** 55 live greens match, 41 already settled, 14 read, 4 new holds sent for rel43 (7410 NE MLK, 533 NE 114th, 3640 SE 130th, 4929 SE 108th; old cases, `old_cars` kind). Table: worktrees folder `car-sales-638/read.csv`.
