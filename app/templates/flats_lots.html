@@ -123,7 +123,7 @@
       <input type="checkbox" name="hold" id="hold-filter" value="1" {% if hold %}checked{% endif %}> Only on hold
     </label>
     <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted"
-           title="Our best estimate: the county's value of the lot, divided by the {{ price_homes }} homes of the one building we have shown fits, however big the lot is. The theoretical maximum shown under some prices is not used here. On a yellow lot it holds only if {{ price_homes }} homes work there. It never changes a lot's colour. Lots with no county value stay in the list.">
+           title="Our best estimate: the county's value of the lot, divided by the {{ price_homes }} homes of the one building we have shown fits, however big the lot is. The theoretical maximum shown under some prices is not used here. On a yellow lot it holds only if {{ price_homes }} homes work there. It never changes a lot's colour. Lots marked price unknown are left out: the county holds no price for them, or only part of one.">
       <input type="checkbox" name="ppu" id="ppu-on" value="1" {% if price_on %}checked{% endif %}> Price per home at or under $
       <input type="text" name="ppu_max" id="ppu-max" value="{{ price_ceiling }}" inputmode="numeric" style="width:84px">
     </label>
@@ -214,7 +214,9 @@
             {{ lot.price.text }}
             {% if lot.price.homes_words and lot.price.per_home is not none %}<div class="muted ppu-homes" style="font-size:11px">{{ lot.price.homes_words }}</div>{% endif %}
             {% if lot.price.maximum and lot.price.maximum.per_home is not none %}<div class="muted ppu-maximum" style="font-size:10px">theoretical maximum: ${{ "{:,.0f}".format(lot.price.maximum.per_home) }}, {{ lot.price.maximum.words }}</div>{% endif %}
-            {% if lot.price.source %}<div class="muted ppu-source" style="font-size:11px">{{ lot.price.source }}</div>{% endif %}
+            {% if lot.price.unknown and lot.price.homes %}<div class="muted ppu-unknown" style="font-size:11px" title="{{ lot.price.unknown.words }}">{% if lot.price.amount %}only ${{ "{:,.0f}".format(lot.price.amount) }} on file for the lot{% else %}nothing on file{% endif %}</div>
+            {% elif lot.price.source %}<div class="muted ppu-source" style="font-size:11px">{{ lot.price.source }}</div>{% endif %}
+            {% if lot.price.older_sale and lot.price.older_sale.per_home %}<div class="muted ppu-older-sale" style="font-size:11px">sold for more in {{ lot.price.older_sale.month[:4] }}: ${{ "{:,.0f}".format(lot.price.older_sale.per_home) }} a home</div>{% endif %}
             {% if lot.price.nearby and lot.price.nearby_per_home %}<div class="muted near-cell" style="font-size:11px" title="{{ lot.price.nearby.count }} land sales near it, newest {{ lot.price.nearby.as_of }}">nearby sales ${{ "{:,.0f}".format(lot.price.nearby_per_home) }}{% if lot.price.nearby.agrees %}, agrees{% elif lot.price.check_asking %}, disagrees: check the asking price{% endif %}</div>{% endif %}
             {% if lot.price.doubtful %}<span class="badge badge-orange price-doubtful" title="A parking lot counts as vacant only while its price holds, and nearby land sales do not back the county's value. Check the asking price.">price doubtful</span>{% endif %}
             {# A live listing's asking price shows here once something fills it (FOLLOWUPS 556). #}

@@ -43,6 +43,7 @@ import json
 import logging
 import math
 import re
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from functools import lru_cache
@@ -51,7 +52,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
-from sqlalchemy import and_, case, false, func, not_, or_, select, text
+from sqlalchemy import BigInteger, Integer, and_, case, false, func, literal, not_, or_, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import aliased
 from starlette.concurrency import run_in_threadpool
@@ -4406,6 +4407,8 @@ async def _lots_limits(session: DBSession) -> None:
     # spills to disk (17 s on run 101, 2026-10-31) over the parallel sort
     # (under 5 s). Sorting is never much worse here, so hashing is off.
     await session.execute(text("SET LOCAL enable_hashagg = off"))
+    # Compiling these queries takes longer than it saves: 0.65 s of each (FOLLOWUPS 626).
+    await session.execute(text("SET LOCAL jit = off"))
 
 
 def _timed_out(exc: DBAPIError) -> bool:
@@ -4434,18 +4437,72 @@ async def _lot_counts(
     if price is not None and price.get("ceiling") is not None:
         homes = flats_price.homes_column(price["cfg"], best.c.colour)
         amount = flats_price.amount_column()
-        stmt = (
-            stmt.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id)
-            .outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id)
-            .outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == best.c.lot_id)
-            .where(
-                flats_price.within(flats_price.per_home_column(homes, amount), homes, price["ceiling"], amount)
-            )
+        stmt = _join_prices(stmt, best, price).where(
+            flats_price.within(flats_price.per_home_column(homes, amount), homes, price["ceiling"], amount)
         )
     stmt = stmt.group_by(best.c.verdict, colour)
+    return _as_counts((await session.execute(stmt)).all())
+
+
+def _join_prices(stmt: Any, best: Any, price: Mapping[str, Any]) -> Any:
+    """Outer-join what the price columns read. The price table holds every county copy;
+    naming the run's (``snapshot_id``) keeps the other copy's half out of the join."""
+    own = FlatsLotPrice.lot_id == best.c.lot_id
+    if price.get("snapshot_id") is not None:
+        own = and_(own, FlatsLotPrice.snapshot_id == price["snapshot_id"])
+    return (
+        stmt.outerjoin(FlatsLotPrice, own)
+        .outerjoin(FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id)
+        .outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == best.c.lot_id)
+    )
+
+
+async def _priced_list(
+    session: DBSession,
+    run_id: int,
+    conditions: list[Any],
+    colour: str,
+    page: int,
+    price: Mapping[str, Any],
+    cheapest_first: bool,
+) -> tuple[dict[str, dict[str, int]], list[int]]:
+    """:func:`_lot_counts` and the page's lots in order, off the stored best colours, in
+    one query: the price of every lot is worked out once, not once for the counts and
+    again for the page (FOLLOWUPS 626). For a list with a price ceiling: 1.6 s against
+    2.9 s. With no ceiling the counts read no price and the two queries are quicker."""
+    best = _best(run_id, None, stored=True, conditions=conditions)
+    homes = flats_price.homes_column(price["cfg"], best.c.colour)
+    amount = flats_price.amount_column()
+    per_home = flats_price.per_home_column(homes, amount)
+    order_by = [per_home.label("first")] if cheapest_first else [best.c.jurisdiction.label("first"), best.c.tlid]
+    stmt = _join_prices(
+        select(best.c.lot_id, best.c.verdict, _display_colour(best).label("colour"), *order_by).select_from(best),
+        best, price,
+    )
+    if price.get("ceiling") is not None:
+        stmt = stmt.where(flats_price.within(per_home, homes, price["ceiling"], amount))
+    priced = stmt.cte("priced").prefix_with("MATERIALIZED", dialect="postgresql")
+    order = [priced.c.first.asc().nulls_last(), priced.c.lot_id] if cheapest_first else [priced.c.first, priced.c.tlid]
+    listed = select(priced.c.lot_id, func.row_number().over(order_by=order).label("place"))
+    if colour in _COLOURS:
+        listed = listed.where(priced.c.colour == _COLOURS.index(colour))
+    on_page = listed.order_by(*order).offset((page - 1) * _LOTS_PAGE).limit(_LOTS_PAGE).subquery("on_page")
+    counted = select(
+        priced.c.verdict, priced.c.colour, func.count().label("n"), literal(None, BigInteger).label("lot_id")
+    ).group_by(priced.c.verdict, priced.c.colour)
+    rows = (
+        await session.execute(
+            counted.union_all(select(literal(None, Integer), literal(None, Integer), on_page.c.place, on_page.c.lot_id))
+        )
+    ).all()
+    ids = [row.lot_id for row in sorted((row for row in rows if row.lot_id is not None), key=lambda row: row.n)]
+    return _as_counts([(row.verdict, row.colour, row.n) for row in rows if row.lot_id is None]), ids
+
+
+def _as_counts(rows: Sequence[Any]) -> dict[str, dict[str, int]]:
     verdicts = {c: 0 for c in _COLOURS}
     colours = {c: 0 for c in _COLOURS}
-    for verdict, colour, n in (await session.execute(stmt)).all():
+    for verdict, colour, n in rows:
         if 0 <= verdict < len(_COLOURS):
             verdicts[_COLOURS[verdict]] += n
         if 0 <= colour < len(_COLOURS):
@@ -4738,6 +4795,23 @@ def _recent_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
     return {"amount": float(row.recent_sale), "month": row.recent_sale_month or "", "lots": row.recent_sale_lots or 1}
 
 
+def _older_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
+    """The lot's last sale where it is over two years before the county copy: a
+    dated note beside the price, never the price (FOLLOWUPS 636)."""
+    if row is None or row.older_sale is None:
+        return None
+    return {"amount": float(row.older_sale), "month": row.older_sale_month or "", "lots": row.older_sale_lots or 1}
+
+
+def _newest_sale(roll: Mapping[str, Any], *stored: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The last sale to show: the county copy's, or the county's newer one."""
+    shown = _last_sale(roll)
+    for sale in stored:
+        if sale and (shown is None or sale["month"] > shown["month"]):
+            shown = sale
+    return shown
+
+
 def _price_label(
     lot: FlatsLot,
     colour: int,
@@ -4750,7 +4824,9 @@ def _price_label(
     """The lot's price per home and how it was reached, for the page. Nearby land
     sales can raise a vacant parking lot's price, and the lot's own recent sale any
     lot's (FOLLOWUPS 620); one home on two lots counts both (632). ``second``: what was found when a second building was
-    looked for. ``stored``: the lot's price row, for that sale."""
+    looked for. ``stored``: the lot's price row, for that sale, for the county's
+    newest figure over every account on the lot, and for why the price is not known
+    where that figure is only part of it (FOLLOWUPS 636)."""
     facts = lot.facts or {}
     near = _nearby_sales(vacant)
     floors: list[price_calc.PriceSource] = []
@@ -4758,7 +4834,15 @@ def _price_label(
     if parking and near:
         facts = {**facts, "nearby_sales": near}
         floors.append(price_calc.NEARBY_LAND_SALES)
-    sold = _recent_sale(stored)
+    accounts = (stored.county_accounts or 1) if stored else 1
+    if stored is not None and stored.county_now is not None:
+        now = {"amount": float(stored.county_now), "as_of": f"{stored.county_now_as_of} county records"}
+        facts = {**facts, "county_now": now}
+        source = price_calc.COUNTY_NOW
+        if accounts > 1:
+            source = replace(source, basis=f"land + buildings, all {accounts} county accounts on this lot added together")
+        floors.append(source)
+    sold, older = _recent_sale(stored), _older_sale(stored)
     if sold:
         facts = {**facts, "recent_sale": sold}
         floors.append(price_calc.RECENT_SALE)
@@ -4773,19 +4857,29 @@ def _price_label(
         lot.area_sqft, facts, cfg, cap=_zone_caps().get(zone), placed=placed, proven=proven, county_as_of=as_of,
         floors=floors,
     )
-    if got.per_home is not None:
+    unknown = flats_price.unknown_reason(stored, near=bool(parking and near and near["amount"] > 0))
+    if unknown is not None:
+        got = replace(got, per_home=None)
+    if unknown is not None and got.homes:
+        text = "price unknown" if unknown == price_calc.NO_VALUE else "price unknown, likely higher"
+    elif got.per_home is not None:
         text = f"${got.per_home:,.0f}"
     elif got.homes == 0:
         text = f"fewer than {cfg.homes_shown} homes"
     else:
         text = "no price"
     roll = facts.get("assessor") or {}
+    newest, newer = _newest_sale(roll, sold, older), {}
+    if newest and newest != _last_sale(roll):
+        newer = {"sale_price": newest["amount"], "sale_date": newest["month"]}
     return {
         "text": text,
         "per_home": float(got.per_home) if got.per_home is not None else None,
         "homes": got.homes,
         # Only beside a building that was placed: a lot where none works has no maximum to offer.
-        "maximum": _theoretical_maximum(lot, facts, zone, cfg, got.quote.amount if got.quote else None, got.homes)
+        "maximum": _theoretical_maximum(
+            lot, facts, zone, cfg, got.quote.amount if got.quote and unknown is None else None, got.homes
+        )
         if placed
         else None,
         "second_building": _second_building(second, proven),
@@ -4795,14 +4889,28 @@ def _price_label(
         "as_of": got.quote.as_of if got.quote else "",
         "sale_price": roll.get("sale_price"),
         "sale_date": _roll_date(roll["sale_date"]) if roll.get("sale_date") else "",
-        "last_sale": _last_sale(roll),
+        **newer,
+        "last_sale": newest,
+        # Why there is no price per home though the county has a figure (FOLLOWUPS 636).
+        "unknown": {"code": unknown, "words": price_calc.UNKNOWN_WORDS[unknown]} if unknown else None,
+        # A caution beside a price that stands.
+        "note": price_calc.NOTE_WORDS.get(stored.price_note or "") if stored and unknown is None else None,
+        # County accounts on the lot that hold a value; the price is all of them together.
+        "accounts": accounts,
+        # Its last sale where that is older, and dearer than the price shown: a dated note.
+        "older_sale": {**older, "per_home": older["amount"] / got.homes if got.homes else None}
+        if older and (got.quote is None or Decimal(str(older["amount"])) > got.quote.amount)
+        else None,
         # A sale in the two years before the county copy: the lowest price shown.
         "recent_sale": sold,
         "sale_used": bool(got.quote and got.quote.source == price_calc.RECENT_SALE.name),
         # What nearby land sales say, beside the county's value (vacant lots only).
         "nearby": near,
         "nearby_per_home": near["amount"] / got.homes if near and got.homes else None,
-        "county_amount": float(county) if (county := price_calc.as_decimal(roll.get("total_value"))) else None,
+        "county_amount": max(
+            [float(v) for v in (price_calc.as_decimal(roll.get("total_value")), stored and stored.county_now) if v],
+            default=None,
+        ),
         # The two disagree: the asking price settles it.
         "check_asking": bool(near and near["agrees"] is False),
         # A parking lot is vacant only while its price holds (Steph 2026-12-27):
@@ -4865,43 +4973,14 @@ async def _lot_rows(
     *,
     stored: bool = False,
     conditions_on_best: bool = False,
+    ids_page: Sequence[int] | None = None,
 ) -> list[dict[str, Any]]:
-    best = _best(run_id, design, stored=stored, conditions=conditions if conditions_on_best else ())
-    homes = flats_price.homes_column(price["cfg"], best.c.colour)
-    amount = flats_price.amount_column()
-    per_home = flats_price.per_home_column(homes, amount)
-    ceiling = price.get("ceiling")
-    base = select(best.c.lot_id).select_from(best)
-    joined_lots = False
-    if conditions and not conditions_on_best:
-        base = base.join(FlatsLot, FlatsLot.id == best.c.lot_id).where(*conditions)
-        joined_lots = True
-    if not cheapest_first and not stored:
-        if not joined_lots:
-            base = base.join(FlatsLot, FlatsLot.id == best.c.lot_id)
-            joined_lots = True
-    if cheapest_first or ceiling is not None:
-        base = base.outerjoin(FlatsLotPrice, FlatsLotPrice.lot_id == best.c.lot_id).outerjoin(
-            FlatsLotVacant, FlatsLotVacant.lot_id == best.c.lot_id
-        ).outerjoin(FlatsLotHomes, FlatsLotHomes.lot_id == best.c.lot_id)
-    display_colour = _display_colour(best)
-    if colour in _COLOURS:
-        base = base.where(display_colour == _COLOURS.index(colour))
-    if ceiling is not None:
-        base = base.where(flats_price.within(per_home, homes, ceiling, amount))
-    if cheapest_first:
-        # Cheapest first never reads the wide lot row to sort: the page's
-        # fifty ids come off the stored price columns, then the lots are fetched.
-        order = [per_home.asc().nulls_last(), best.c.lot_id]
-    elif stored:
-        order = [best.c.jurisdiction, best.c.tlid]
-    else:
-        order = [FlatsLot.jurisdiction, FlatsLot.tlid]
-    ids_page = (
-        (await session.execute(base.order_by(*order).offset((page - 1) * _LOTS_PAGE).limit(_LOTS_PAGE)))
-        .scalars()
-        .all()
-    )
+    """The page's lots as rows. ``ids_page``: the lots, where :func:`_priced_list` found them."""
+    if ids_page is None:
+        ids_page = await _page_lots(
+            session, run_id, design, conditions, colour, page, price, cheapest_first,
+            stored=stored, conditions_on_best=conditions_on_best,
+        )
     rank = {lot_id: i for i, lot_id in enumerate(ids_page)}
     page_best = _best(run_id, design, ids_page, stored=stored)
     page_colour = _display_colour(page_best)
@@ -4952,6 +5031,53 @@ async def _lot_rows(
         card["price"]["homes_words"] = _price_homes_words(card)
         cards.append(card)
     return cards
+
+
+async def _page_lots(
+    session: DBSession,
+    run_id: int,
+    design: str | None,
+    conditions: list[Any],
+    colour: str,
+    page: int,
+    price: Mapping[str, Any],
+    cheapest_first: bool,
+    *,
+    stored: bool,
+    conditions_on_best: bool,
+) -> list[int]:
+    """The lots on one page of the list, in order."""
+    best = _best(run_id, design, stored=stored, conditions=conditions if conditions_on_best else ())
+    homes = flats_price.homes_column(price["cfg"], best.c.colour)
+    amount = flats_price.amount_column()
+    per_home = flats_price.per_home_column(homes, amount)
+    ceiling = price.get("ceiling")
+    base = select(best.c.lot_id).select_from(best)
+    joined_lots = False
+    if conditions and not conditions_on_best:
+        base = base.join(FlatsLot, FlatsLot.id == best.c.lot_id).where(*conditions)
+        joined_lots = True
+    if not cheapest_first and not stored:
+        if not joined_lots:
+            base = base.join(FlatsLot, FlatsLot.id == best.c.lot_id)
+            joined_lots = True
+    if cheapest_first or ceiling is not None:
+        base = _join_prices(base, best, price)
+    display_colour = _display_colour(best)
+    if colour in _COLOURS:
+        base = base.where(display_colour == _COLOURS.index(colour))
+    if ceiling is not None:
+        base = base.where(flats_price.within(per_home, homes, ceiling, amount))
+    if cheapest_first:
+        # Cheapest first never reads the wide lot row to sort: the page's
+        # fifty ids come off the stored price columns, then the lots are fetched.
+        order = [per_home.asc().nulls_last(), best.c.lot_id]
+    elif stored:
+        order = [best.c.jurisdiction, best.c.tlid]
+    else:
+        order = [FlatsLot.jurisdiction, FlatsLot.tlid]
+    found = await session.execute(base.order_by(*order).offset((page - 1) * _LOTS_PAGE).limit(_LOTS_PAGE))
+    return list(found.scalars())
 
 
 async def _zones_in(
@@ -5432,20 +5558,25 @@ async def flats_lots(
         ctx["colour_words"] = _RULE_COLOUR_WORDS
         ctx["ruled"] = True
     price["as_of"] = await _county_as_of(session, chosen.snapshot_id)
+    price["snapshot_id"] = chosen.snapshot_id
     ctx["price_as_of"] = price["as_of"]
     try:
         # A savepoint, so a query the clock stops leaves the page's other reads usable.
         async with session.begin_nested():
             await _lots_limits(session)
-            counts = await _lot_counts(
-                session,
-                chosen.id,
-                of_design,
-                conditions,
-                price,
-                stored=use_stored_best,
-                conditions_on_best=use_stored_best,
-            )
+            on_page: list[int] | None = None
+            if use_stored_best and price["ceiling"] is not None:
+                counts, on_page = await _priced_list(session, chosen.id, conditions, colour, page, price, cheapest)
+            else:
+                counts = await _lot_counts(
+                    session,
+                    chosen.id,
+                    of_design,
+                    conditions,
+                    price,
+                    stored=use_stored_best,
+                    conditions_on_best=use_stored_best,
+                )
             shown = counts["if_signed"].get(colour, counts["lots"]) if colour in _COLOURS else counts["lots"]
             ctx["counts"] = counts
             ctx["shown"] = shown
@@ -5461,6 +5592,7 @@ async def flats_lots(
                 cheapest,
                 stored=use_stored_best,
                 conditions_on_best=use_stored_best,
+                ids_page=on_page,
             )
             await _tag_rows(session, ctx["lots"], chosen.snapshot_id, church_read=church_read)
     except DBAPIError as exc:
