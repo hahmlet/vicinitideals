@@ -14642,9 +14642,11 @@
   effect: >-
     Such a lot keeps its colour and says so in a note. It reaches only lots the county shows
     under one owner with the lot next door: where the neighbour is another owner, or nobody
-    can tell, the lot stays YELLOW. FOLLOWUPS 576 (branch flats/answers-31 changes the named
-    lots).
+    can tell, the lot stays YELLOW. FOLLOWUPS 576.
   source: 'Steph 2026-12-31, a comment on the start-here page (FOLLOWUPS 576)'
+  encoded_in:
+    - flats/config/reader_notes.csv
+    - flats/config/reader_holds.yaml
 - id: 2026-12-31-front-doors-on-a-narrow-side-yard-green-with-note
   kind: ruling
   date: 2026-12-31
@@ -14657,9 +14659,11 @@
   ruling: '"Green with note"'
   effect: >-
     The lot keeps its colour and carries a note to build one raised walk along that wall.
-    The counted lots (2026-12-30) are 1,374 GREENs. FOLLOWUPS 630 (branch flats/answers-31
-    builds the note).
+    The counted lots (2026-12-30) are 1,374 GREENs. FOLLOWUPS 630.
   source: 'Steph 2026-12-31, a comment on the start-here page (FOLLOWUPS 630)'
+  encoded_in:
+    - flats/ingest/shared_walk.py
+    - flats/config/flags.yaml
 - id: 2026-12-31-far-end-windows-wherever-the-wall-needs-them
   kind: ruling
   date: 2026-12-31
