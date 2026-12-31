@@ -153,6 +153,21 @@ counted:
   - {tlid: "1S2E11BA  -00600", osm: "462842301", lots: 1, saw: "a church's own drive on its own lot"}
   - {tlid: "1S111CC04800", osm: "317995040", lots: 1, saw: "the car park of the one office next door"}
   - {tlid: "1S123CC02700", osm: "460650709", lots: 1, saw: "the car park of the one complex next door"}
+  # FOLLOWUPS 663: no lane is on the ground, or only one business's car park.
+  - {tlid: "1S2E20AC  -06000", osm: "strip:1S2E20AC  -05000", lots: 1, saw: "the planted side yard of the flats next door, whose drive is on their far side"}
+  - {tlid: "1S3E06CB  -10601", osm: "strip:1S3E06CB  -10100", lots: 1, saw: "a sliver 3 to 6 ft wide with a hedge on it, no lane"}
+  - {tlid: "22E17BD00400", osm: "strip:22E17AB01900", lots: 1, saw: "a sliver 3 to 7 ft wide of trees between back yards, no lane"}
+  - {tlid: "22E17BD00300", osm: "strip:22E17AB01900", lots: 1, saw: "a sliver 3 to 7 ft wide of trees between back yards, no lane"}
+  - {tlid: "1N2E19DD  -01500", osm: "strip:1N2E19DA  -06900", lots: 1, saw: "the cottages' common ground, with footpaths and no drive on this side"}
+  - {tlid: "1N2E19DA  -06700", osm: "strip:1N2E19DA  -06900", lots: 1, saw: "the cottages' common ground, with footpaths and no drive on this side"}
+  - {tlid: "1S2E12CB  -06200", osm: "strip:1S2E12CB  -07504", lots: 1, saw: "back fences and trees; the condominium's drive stops short of the line further east"}
+  - {tlid: "1N2E31DC  -17400", osm: "strip:1N2E31DC  -90001", lots: 1, saw: "planting and garages; the condominium's drive is behind them"}
+  - {tlid: "1N2E17CD  -00100", osm: "strip:1N2E17CD  -01400", lots: 1, saw: "an empty 10 ft sliver inside the same fenced yard, no lane"}
+  - {tlid: "1N234DB04200", osm: "strip:1N234DC11400", lots: 1, saw: "358 sq ft of leftover ground between back yards, no lane"}
+  - {tlid: "1N128CD03100", osm: "strip:1N128CD01500", lots: 1, saw: "a public strip planted with trees, no lane"}
+  - {tlid: "22E19AD07100", osm: "160179458", lots: 1, saw: "the fenced truck and car yard of the one business behind"}
+  - {tlid: "1S114AB02801", osm: "461461634", lots: 1, saw: "the car stalls and aisle of the one business to the south, behind a wall and hedge"}
+  - {tlid: "22E20DB13201", osm: "351474317", lots: 1, saw: "the parking rows of the one centre next door"}
   # Not settled from the photo: counted, the cautious way.
   - {tlid: "21E12BD01900", osm: "761169716", lots: 2, saw: "the lot behind, and perhaps the house across at 15111 SE East Ave"}
   - {tlid: "1N134DB00200", osm: "747736664", lots: 2, saw: "a house behind, and a paved court on the open lot across it"}
