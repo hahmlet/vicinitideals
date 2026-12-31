@@ -674,10 +674,16 @@ def assign(
 
     # First: every later step reads these lots as the YELLOWs they are.
     from flats.ingest import frontage_neighbours
-    from flats.ingest.holds import unsettled
+    from flats.ingest.holds import FRONTAGE_FLAG, FRONTAGE_REASON, FRONTAGE_WORDS, held, unsettled
 
-    frame, frontage_open = unsettled(frame, frontage_neighbours.records(), frontage_neighbours.FACT)
-    say(f"Portland's 90 ft of street: {len(frontage_open):,} lots RED on it put back to YELLOW, its exceptions are being checked")
+    frame, frontage_red = unsettled(frame, frontage_neighbours.records(), frontage_neighbours.FACT)
+    said = dict.fromkeys(frontage_neighbours.still_open() - set(frontage_red), FRONTAGE_WORDS)
+    frame, noted_open = held(frame, said, FRONTAGE_FLAG, FRONTAGE_REASON)
+    frontage_open = sorted({*frontage_red, *noted_open})
+    say(
+        f"Portland's 90 ft of street: {len(frontage_open):,} lots YELLOW, what counts as the site is not settled "
+        f"({len(frontage_red):,} of them RED at an older scan)"
+    )
 
     from flats.geom.roll import built_lots
     from flats.geom.roll import load_rules as roll_rules

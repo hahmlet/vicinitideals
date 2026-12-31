@@ -8867,7 +8867,7 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # one that plainly does none answers it no (frontage_neighbours); else an
+        # yes only for a lot read as such (frontage_neighbours); else an
         # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
@@ -9286,7 +9286,7 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # one that plainly does none answers it no (frontage_neighbours); else an
+        # yes only for a lot read as such (frontage_neighbours); else an
         # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
@@ -9719,7 +9719,7 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # one that plainly does none answers it no (frontage_neighbours); else an
+        # yes only for a lot read as such (frontage_neighbours); else an
         # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
@@ -10119,7 +10119,7 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # one that plainly does none answers it no (frontage_neighbours); else an
+        # yes only for a lot read as such (frontage_neighbours); else an
         # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned
@@ -10445,7 +10445,7 @@ zones:
         # street", owed on one street (min_frontage_one_street). C.2.b lets
         # development through when every lot sharing a side lot line is not
         # multi-dwelling, meets its minimum density or holds three homes;
-        # one that plainly does none answers it no (frontage_neighbours); else an
+        # yes only for a lot read as such (frontage_neighbours); else an
         # unanswered fact and a short lot is held, never let through. Declined:
         # the 10 percent adjustment (discretionary, and prohibited from
         # 2032), the ADU exception (C.2.a, not this building) and Planned

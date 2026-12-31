@@ -3211,7 +3211,7 @@ _REASON_WORDS = {
     "PUBLIC_FOOTPATH_BESIDE_THE_LOT": "a public footpath runs along one side of the lot: the plan keeps a street's yards on that side and no car comes in off it — a note, the lot keeps its colour",
     "DRIVE_ONTO_GRAVEL_STREET": "gravel street: the driveway opens onto a street the city's own records call gravel, though it may have been paved since, so look at the street before buying — a note, the lot keeps its colour",
     "TOWNHOUSE_DOOR_OFF_STREET": "the lot works only as four townhouses, and as drawn at least one home's front door does not have the street in front of it, which this zone asks of every townhouse",
-    "FRONTAGE_90_UNSETTLED": "the city's 90 ft street-width rule may stop four homes here; its exceptions are still being checked",
+    "FRONTAGE_90_UNSETTLED": "the city's 90 ft street-width rule may stop four homes here: the city has not settled what counts as the site",
     "STREET_NOT_MAINTAINED": "the city's own map says no city, county or state keeps up the only street this lot fronts, and Portland does not allow a fourplex on such a street — a state law may overrule that, so it is yellow, but expect the permit desk to say no",
     "STREET_UPKEEP_UNREAD": "Portland allows a fourplex only on a lot that fronts a street the city, a county or the state keeps up, and the city's map does not say who keeps this one up — ask the city before buying",
     "STREET_NOT_ON_PAVING_RECORD": "the drive opens onto a mapped street, or the front doors face one, that the city's own record of its paved streets does not show beside the lot, or calls impassable: it may never have been built, so it is yellow until someone looks",

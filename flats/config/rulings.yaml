@@ -14264,10 +14264,13 @@
     COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No: YELLOW,
     saying the rule may stop four homes and its exceptions are still being checked, until
     the neighbours are read again. A lot RED for another reason too stays RED. It never
-    makes a lot GREEN.
+    makes a lot GREEN. READ AGAIN the same day (266 lots): on 61 the rule is met, by the
+    lot's own street or by every side neighbour, and the other checks set the colour. On
+    205 a neighbour fails if the whole lot is the site, or nobody can tell: YELLOW, saying
+    the city has not settled what counts as the site. No lot is RED on this rule.
   effect: >-
-    Turned at the assign step (flats/ingest/holds.py, unsettled) for the lots of
-    pdx_frontage_neighbours.csv. A miss that belongs to the drawn plan's spot and not to
+    pdx_frontage_neighbours.csv answers `met` at the scan and `open` at the assign step
+    (flats/ingest/holds.py), which also turns a lot an older scan left RED. A miss that belongs to the drawn plan's spot and not to
     the lot is no other reason: with the 90 ft missed, no better spot was looked for.
     FOLLOWUPS 605.
   source: coordinator call 2026-12-30 (lane rel42, FOLLOWUPS 605)
