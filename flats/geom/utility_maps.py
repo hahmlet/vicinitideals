@@ -8,6 +8,8 @@ them (:mod:`flats.kept`) rests on this code alone.
 from __future__ import annotations
 
 import math
+import re
+import textwrap
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,10 +18,44 @@ from typing import Any
 from flats import kept
 from flats.geom.sewer_maps import _dataset_path, _kept, _manifest
 
-KINDS = ("main", "easement", "power", "tower")
+#: An easement a city draws from its recorded papers (FOLLOWUPS 646).
+RECORDED = "recorded"
+KINDS = ("main", "easement", "power", "tower", RECORDED)
+#: A recorded paper that covers a whole site and names no strip of it: no
+#: ground of its own, a note (:attr:`Term.paper`).
+PAPER = "paper"
 #: What a drive or a parking court over the ground does: it needs the owner's
-#: approval, or the plan says it is there.
-APPROVAL, NOTE = "approval", "note"
+#: approval, the plan says it is there, or the lot waits for the easement to
+#: be read.
+APPROVAL, NOTE, HOLD = "approval", "note", "hold"
+
+
+@dataclass(frozen=True, slots=True)
+class Term:
+    """What one kind of recorded easement does, told by its words. A layer's
+    first term that fits a feature is the feature's; none, the layer's own."""
+
+    #: Words of the record, each matched from its first letter ("TREE" is in
+    #: "tree conservation" and not in "street"); or, ``whole``, the whole record.
+    words: tuple[str, ...]
+    whole: tuple[str, ...]
+    paving: str
+    #: On a record that names one of ``mixed_with`` too, only its ground this
+    #: wide does it: a plat's easements are one shape, and the 10 ft strip along
+    #: every street is not the way to the lot behind. Where none is that wide
+    #: the whole shape does.
+    wide_ft: float = 0.0
+    mixed_with: tuple[str, ...] = ()
+    #: A paper about upkeep, drawn as the site it is for: over most of a lot it
+    #: names no strip to keep off.
+    paper: bool = False
+
+    def fits(self, text: str) -> bool:
+        return text in self.whole or _says(self.words, text)
+
+
+def _says(words: tuple[str, ...], text: str) -> bool:
+    return any(re.search(rf"(?<![A-Z]){re.escape(w)}", text) for w in words)
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +81,12 @@ class Layer:
     #: A pipe's distance from its own size (:class:`BySize`); None where every
     #: feature keeps ``off_ft``.
     by_size: BySize | None = None
+    #: The attributes a recorded easement's kind is told from and named by, and
+    #: what each kind does (:class:`Term`). ``record`` holds its number in the
+    #: publisher's books: the first of these that is filled in.
+    read: tuple[str, ...] = ()
+    record: tuple[str, ...] = ()
+    terms: tuple[Term, ...] = ()
 
     @property
     def reach_ft(self) -> float:
@@ -102,6 +144,21 @@ def _by_size(key: str, v: Mapping[str, Any]) -> BySize | None:
     return BySize(str(raw["field"]), _UNITS[raw["unit"]], plus, float(unknown))
 
 
+def _term(key: str, t: Mapping[str, Any]) -> Term:
+    def upper(name: str) -> tuple[str, ...]:
+        return tuple(str(x).upper() for x in t.get(name) or ())
+
+    got = Term(
+        upper("words"), upper("whole"), str(t.get("paving")), float(t.get("wide_ft") or 0.0), upper("mixed_with"),
+        bool(t.get("paper")),
+    )
+    if not (got.words or got.whole) or got.paving not in (APPROVAL, NOTE, HOLD):
+        raise ValueError(f"utility_ground.yaml {key}: a term needs its words and what paving on it does: {dict(t)}")
+    if bool(got.wide_ft) != bool(got.mixed_with):
+        raise ValueError(f"utility_ground.yaml {key}: wide_ft and mixed_with go together: {dict(t)}")
+    return got
+
+
 def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozenset[str]]]) -> tuple[Layer, ...]:
     """The layers of the config. ``sewer_drops`` is what ``sewer.yaml`` drops
     from its mains: one list, used by both."""
@@ -111,6 +168,8 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
             raise ValueError(f"utility_ground.yaml {key}: kind {v['kind']!r} is none of {KINDS}")
         if float(v["off_ft"]) < 0 or not str(v.get("basis") or "").strip():
             raise ValueError(f"utility_ground.yaml {key}: a distance, and what it rests on, are both needed")
+        if (v["kind"] == RECORDED) != bool(v.get("read")):
+            raise ValueError(f"utility_ground.yaml {key}: `read` names a {RECORDED} layer's attributes, and only its")
         if v.get("paving", "") not in ("", APPROVAL, NOTE):
             raise ValueError(f"utility_ground.yaml {key}: paving {v['paving']!r} is neither {APPROVAL} nor {NOTE}")
         drops = {str(f): frozenset(str(x).upper() for x in vals) for f, vals in (v.get("exclude") or {}).items()}
@@ -123,6 +182,9 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
             wider=(str(wider["field"]), float(wider["over"]), float(wider["off_ft"])) if wider else None,
             name_field=v.get("name_field"),
             by_size=_by_size(str(key), v),
+            read=tuple(str(x) for x in v.get("read") or ()),
+            record=tuple(str(x) for x in v.get("record") or ()),
+            terms=tuple(_term(str(key), t) for t in v.get("terms") or ()),
         ))
     if not out:
         raise ValueError("utility_ground.yaml names no layer")
@@ -132,11 +194,14 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
 @dataclass(frozen=True)
 class Drawn:
     """One layer's features: the index, and by its positions each one's
-    distance and name."""
+    distance and name, and a recorded easement's own paving rule and whether it
+    is a :attr:`Term.paper` (empty for any other layer)."""
 
     tree: Any
     off_ft: tuple[float, ...]
     names: tuple[str, ...]
+    paving: tuple[str, ...] = ()
+    paper: tuple[bool, ...] = ()
 
 
 def missing(sources: Path | None, layers: tuple[Layer, ...]) -> tuple[str, ...]:
@@ -181,6 +246,42 @@ def _off(layer: Layer, props: Mapping[str, Any]) -> float:
         return ft  # A size nobody can read: the wider distance.
 
 
+#: A piece of a mixed record's wide ground smaller than this many times its
+#: width, squared, is a corner where two strips meet, not a way.
+CORNER_PIECE = 1.5
+
+
+def record_of(layer: Layer, props: Mapping[str, Any]) -> str:
+    """What the record says of itself: the attributes ``layer`` reads."""
+    said = (" ".join(str(props.get(f) or "").split()) for f in layer.read)
+    return ", ".join(dict.fromkeys(x for x in said if x))
+
+
+def _easement(layer: Layer, props: Mapping[str, Any], geom: Any) -> list[tuple[Any, str, bool]]:
+    """One recorded easement as (ground, paving rule, paper): the whole shape,
+    and with it the part a drive may not cross unread where that is less."""
+    text = record_of(layer, props).upper()
+    term = next((t for t in layer.terms if t.fits(text)), None)
+    if term is None:
+        return [(geom, layer.paving, False)]
+    if not term.wide_ft or not _says(term.mixed_with, text):
+        return [(geom, term.paving, term.paper)]
+    wide = _wide(geom, term.wide_ft)
+    return [(geom, term.paving, False)] if wide is None else [(geom, layer.paving, False), (wide, term.paving, False)]
+
+
+def _wide(geom: Any, ft: float) -> Any:
+    """The ground of ``geom`` at least ``ft`` wide, or None."""
+    import shapely
+
+    half = ft / 2.0
+    got = [
+        g for g in shapely.get_parts(geom.buffer(-half).buffer(half * 1.01).intersection(geom))
+        if g.area >= CORNER_PIECE * ft * ft
+    ]
+    return shapely.union_all(got) if got else None
+
+
 def _read(sources: Path, manifest: Mapping[str, Any], layers: tuple[Layer, ...]) -> dict[str, Drawn]:
     import shapely
     from shapely.geometry import shape
@@ -193,6 +294,8 @@ def _read(sources: Path, manifest: Mapping[str, Any], layers: tuple[Layer, ...])
         shapes: list[Any] = []
         offs: list[float] = []
         names: list[str] = []
+        paving: list[str] = []
+        paper: list[bool] = []
         path = _dataset_path(sources, manifest, layer.key)
         for f in iter_features(path) if path.is_file() else ():
             props = f.get("properties") or {}
@@ -201,6 +304,19 @@ def _read(sources: Path, manifest: Mapping[str, Any], layers: tuple[Layer, ...])
             geom = shape(f["geometry"])
             if geom.geom_type in ("Polygon", "MultiPolygon"):
                 geom = shapely.make_valid(geom)
+            if layer.kind == RECORDED:
+                said = textwrap.shorten(record_of(layer, props), 90, placeholder=" ...") or "kind not stated"
+                number = next((n for f in layer.record if (n := str(props.get(f) or "").strip())), "")
+                name = f"{said}, record {number}" if number else said
+                for ground, rule, whole in _easement(layer, props, geom):
+                    for part in shapely.get_parts(ground):
+                        if part.area > 0:
+                            shapes.append(part)
+                            offs.append(_off(layer, props))
+                            names.append(name)
+                            paving.append(rule)
+                            paper.append(whole)
+                continue
             # A whole network can be one feature (PGE's lines are).
             for part in shapely.get_parts(geom):
                 if not part.is_empty:
@@ -208,8 +324,11 @@ def _read(sources: Path, manifest: Mapping[str, Any], layers: tuple[Layer, ...])
                     offs.append(_off(layer, props))
                     names.append(str(props.get(layer.name_field) or "") if layer.name_field else "")
         if shapes:
-            out[layer.key] = Drawn(STRtree(shapes), tuple(offs), tuple(names))
+            out[layer.key] = Drawn(STRtree(shapes), tuple(offs), tuple(names), tuple(paving), tuple(paper))
     return out
 
 
-__all__ = ["KINDS", "BySize", "Drawn", "Layer", "load_maps", "missing", "parse", "query_ft"]
+__all__ = [
+    "APPROVAL", "HOLD", "KINDS", "NOTE", "PAPER", "RECORDED", "BySize", "Drawn", "Layer", "Term", "load_maps", "missing",
+    "parse", "query_ft", "record_of",
+]

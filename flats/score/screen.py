@@ -584,6 +584,10 @@ GROUND_CLOSE_NOTED = "GROUND_CLOSE_NOTED"
 #: high-voltage line that is not Bonneville Power's (Steph 2026-12-24;
 #: :mod:`flats.ingest.clear_of_utility`).
 POWER_OVER_PAVING_NOTED = "POWER_OVER_PAVING_NOTED"
+#: A note, not a hold: a GREEN's drive or parking court crosses an easement its
+#: city draws from a recorded paper, of a kind paving may cross (FOLLOWUPS 646;
+#: :mod:`flats.ingest.clear_of_utility`).
+RECORDED_EASEMENT_NOTED = "RECORDED_EASEMENT_NOTED"
 #: A note, not a hold: no water, storm or sewer pipe map measured a GREEN's
 #: building -- none is held for its place, or the lot is past its edge
 #: (FOLLOWUPS 533; :func:`flats.ingest.clear_of_utility.unmapped`).
@@ -8141,6 +8145,7 @@ __all__ = [
     "STREET_CLIMB_NOTED",
     "GROUND_CLOSE_NOTED",
     "POWER_OVER_PAVING_NOTED",
+    "RECORDED_EASEMENT_NOTED",
     "PIPE_MAP_NOT_HELD",
     "DRIVE_IN_SIDE_YARD",
     "CLOSER_LOOK_L_COURT_UNDRAWN",

@@ -141,7 +141,7 @@ def test_each_lot_gets_only_what_reaches_it(snap: Path) -> None:
 
 def test_the_row_carries_the_name_and_nothing_where_there_is_nothing(snap: Path) -> None:
     rows = [{"lot_wkb": shapely.to_wkb(shapely.box(*b))} for b in ((2005, 0, 2100, 100), (500, 500, 600, 600))]
-    assert ug.with_utility(rows, snap) == {"main": 0, "easement": 1, "power": 0, "tower": 0}
+    assert ug.with_utility(rows, snap) == {**dict.fromkeys(um.KINDS, 0), "easement": 1}
     assert ug.reading_of(rows[0]).parts[0].what == "a city sewer easement (city record R77)"
     assert ug.ROW_KEY not in rows[1] and ug.reading_of(rows[1]) is None
     assert ug.with_utility(rows, None) == dict.fromkeys(um.KINDS, 0)
