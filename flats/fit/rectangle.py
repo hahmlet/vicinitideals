@@ -249,6 +249,8 @@ class Fitter:
 
     #: :meth:`turned`, once it is asked for.
     _turned: "Fitter | None" = None
+    #: :meth:`closed_to`, with the ground it was asked.
+    _closed: "tuple[BaseGeometry | None, Fitter] | None" = None
 
     @property
     def grids(self) -> list[Grid]:
@@ -293,6 +295,21 @@ class Fitter:
         out._doors_at = {}
         out.doors = self.doors
         self._turned = out
+        return out
+
+    def closed_to(self, building_off: BaseGeometry | None) -> "Fitter":
+        """This Fitter with ``building_off`` closed to the building, on the same
+        rasters; its own sweep, so what is held of this one's drawings is not
+        taken for its. The same one each time the same ground is asked."""
+        held = self._closed
+        if held is not None and held[0] is building_off:
+            return held[1]
+        out = object.__new__(Fitter)
+        out._sweep = Sweep(self._sweep.grids, self.ground)
+        out.angles, out.res, out.ground, out.doors = self.angles, self.res, self.ground, self.doors
+        out.building_off = building_off
+        out._doors_at = {}
+        self._closed = (building_off, out)
         return out
 
     def facing(self, bearings: Iterable[float], tol_deg: float) -> "Fitter":

@@ -1,0 +1,35 @@
+# Lots where a person looked, on two sets of photos, and found the main power line clear of our
+# building though the utility's map draws it nearer (FOLLOWUPS 637). The finding beats the map
+# while the building stands where it was read: x, y is its middle (EPSG:2913, feet). A finding is
+# here only where no wire hangs where the map draws one, or the wires seen stand 10 ft or more off,
+# or the poles 11.5 (wires hang up to 4 ft nearer than their poles); not one the reader called weak,
+# nor one with no distance. Read by flats/geom/wire_readings.py.
+tlid,address,x,y,found,by,read
+1S2E04DD  -09800,2231 SE 98TH AVE,7673325.9,677416.9,"The map draws a main line over the back of the building, but its end is 20 ft from the real pole and neither photo shows a wire there.",wires reader (lane wires-637),2026-12-30
+1N2E26CD  -11000,12705 NE HALSEY ST,7681366.3,687262.2,"Street wires on NE Halsey; true pole base is at the curb, about 13 ft from the building.",wires reader (lane wires-637),2026-12-30
+1S2E02DC  -00100,13724 SE LINCOLN ST,7683692.5,677659.0,No wire at the mapped place.,wires reader (lane wires-637),2026-12-30
+1S2E03DB  -12100,1726 SE 112TH AVE,7677220.2,679086.7,Real poles stand 10 to 25 ft from where the line is drawn; the real run clears the building.,wires reader (lane wires-637),2026-12-30
+1S2E03DB  -12200,1742 SE 112TH AVE,7677218.5,679006.7,Real poles stand 10 to 25 ft from where the line is drawn; the real run clears the building.,wires reader (lane wires-637),2026-12-30
+1S2E03DB  -12400,1806 SE 112TH AVE,7677216.6,678896.1,Real poles stand 10 to 25 ft from where the line is drawn; the real run clears the building.,wires reader (lane wires-637),2026-12-30
+1S2E03DB  -12500,1820 SE 112TH AVE,7677215.1,678820.1,Real poles stand 10 to 25 ft from where the line is drawn; the real run clears the building.,wires reader (lane wires-637),2026-12-30
+1S2E03DB  -12600,1838 SE 112TH AVE,7677213.5,678746.1,Real poles stand 10 to 25 ft from where the line is drawn; the real run clears the building.,wires reader (lane wires-637),2026-12-30
+1S201AB00500,19265 W BASELINE RD,7593292.7,683274.5,No wire at the mapped place.,wires reader (lane wires-637),2026-12-30
+1S113CA02100,5270 SW SCHOLLS FERRY,7622891.1,669702.2,No wire at the mapped place.,wires reader (lane wires-637),2026-12-30
+1S1E19BD  -05600,5740 SW MILES ST,7628511.9,665880.0,Wires seen 10 to 11 ft out.,wires reader (lane wires-637),2026-12-30
+1S1E18CD  -09500,6111 SW 55TH DR,7629209.3,668953.5,No wire at the mapped place.,wires reader (lane wires-637),2026-12-30
+1N1E17AA  -07600,7234 N CHASE AVE,7637682.1,703692.3,Wires seen about 11 ft out.,wires reader (lane wires-637),2026-12-30
+1S1E12DA  -07700,3930 SE FRANCIS ST,7658087.4,673566.1,Real pole is about 25 ft west of the drawn line.,wires reader (lane wires-637),2026-12-30
+1S2E07BC  -11000,3127 WI/ SE 43RD AVE,7658785.9,675575.4,Wires seen about 11 ft out.,wires reader (lane wires-637),2026-12-30
+1S2E17AA  -09600,4816-4824 SE 80TH AVE,7668600.0,670751.8,No wire at the mapped place.,wires reader (lane wires-637),2026-12-30
+1N2E20BD  -05900,6901-6923 NE PRESCOTT,7666333.8,695592.2,No wire at the mapped place; about 40 ft of open room.,wires reader (lane wires-637),2026-12-30
+1N2E33DB  -04700,9 NE 94TH AVE,7672388.0,683539.1,"Pole seen in the street, about 20 ft east of the mapped place.",wires reader (lane wires-637),2026-12-30
+1S2E10DB  -06700,3905 SE 115TH AVE,7677787.0,672785.2,Pole and line seen at the lot line about 13 ft out.,wires reader (lane wires-637),2026-12-30
+1N2E34BD  -11200,700 NE 109TH CT,7676756.1,685100.8,Real wire about 10.5 ft out.,wires reader (lane wires-637),2026-12-30
+1N2E34BD  -06100,926 NE 107TH PL,7676257.4,685803.4,Real wire about 12.8 ft out.,wires reader (lane wires-637),2026-12-30
+1N2E34BD  -06200,944 NE 107TH PL,7676260.8,685879.2,Real wire about 12 ft out.,wires reader (lane wires-637),2026-12-30
+1N2E26BB  -05300,12640 NE ROSE PKWY,7681443.7,691812.2,No wire at the mapped place. Read by photo only.,wires reader (lane wires-637),2026-12-30
+1S2E02BA  -05200,13021 SE MORRISON ST,7681939.8,681037.5,Wire seen about 16 ft north.,wires reader (lane wires-637),2026-12-30
+1N2E23CD  -02100,13110 NE FAILING ST,7682644.5,693239.3,Wires seen 10 ft or more to the south.,wires reader (lane wires-637),2026-12-30
+1S2E01CD  -08700,2115 SE 148TH AVE,7686588.3,677527.9,No wire at the mapped place.,wires reader (lane wires-637),2026-12-30
+1S3E06BB  -00200,528 SE 166TH PL,7691680.0,681514.6,No wire seen. Read by photo only.,wires reader (lane wires-637),2026-12-30
+1S3E07AC  -06600,3242 SE 175TH PL,7693889.8,674199.0,Real pole about 19 ft east; trees.,wires reader (lane wires-637),2026-12-30
