@@ -15,8 +15,11 @@ tax map's own error is, and the ground beside each short piece is asked instead:
 
     {"tlid", "line": [x1, y1, x2, y2], "on": ["1S205BD06500"]}
 
-and :data:`READ` the ones the lines of the tax map cannot tell and somebody read. Nothing
-but the window check reads either. Rebuilt when the lot table or the county's lots change::
+A line along a private drive is never asked: such a street lies on somebody's lot, so
+the lot next door says nothing of it (21E02DC04600; :mod:`flats.ingest.drive_off` asks those).
+
+:data:`READ` holds the ones the lines of the tax map cannot tell and somebody read. Nothing
+but the window check reads either of the two. Rebuilt when the lot table or the county's lots change::
 
     python -m flats.ingest.short_lines --s4 ... --s1 ... --out ...
 """
@@ -81,17 +84,20 @@ def load(path: Path = PATH) -> Mapping[str, tuple[Line, ...]]:
     return {t: tuple(lines) for t, lines in got.items()}
 
 
-def off(tlid: str, edges: Sequence[Sequence[Any]]) -> list[int]:
+def off(tlid: str, edges: Sequence[Sequence[Any]], kinds: Sequence[str | None]) -> list[int]:
     """Which of a lot's lines lie on the lot next door and are no street's."""
     held = load().get(tlid.rstrip(), ())
     if not held:
         return []
-    return [k for k, e in enumerate(edges) if e[4] == "F" and any(_same(e, line, 0.5) for line in held)]
+    return [k for k in short(edges, kinds) if any(_same(edges[k], line, 0.5) for line in held)]
 
 
-def short(edges: Sequence[Sequence[Any]]) -> list[int]:
-    """The street lines of a lot that are asked."""
-    return [k for k, e in enumerate(edges) if e[4] == "F" and 0 < math.dist(e[:2], e[2:4]) < SHORT_FT]
+def short(edges: Sequence[Sequence[Any]], kinds: Sequence[str | None]) -> list[int]:
+    """The lines of a lot that are asked: the short ones on a public street."""
+    return [
+        k for k, (e, kind) in enumerate(zip(edges, kinds, strict=True))
+        if e[4] == "F" and kind == "street" and 0 < math.dist(e[:2], e[2:4]) < SHORT_FT
+    ]
 
 
 def lies_on(line: Line, out: tuple[float, float], lots: Mapping[str, Any]) -> list[str]:
@@ -123,8 +129,8 @@ def outward(edges: Sequence[Sequence[Any]], k: int) -> tuple[float, float]:
     return turn * (y2 - y1) / ft, -turn * (x2 - x1) / ft
 
 
-def rows(asks: Iterable[tuple[str, Sequence[Sequence[Any]]]], lots: Iterable[tuple[Sequence[str], Sequence[float], Sequence[float], Any]]) -> list[dict[str, Any]]:
-    """The file's rows. ``asks``: lot and its lines. ``lots``: batches of tax lots, names,
+def rows(asks: Iterable[tuple[str, Sequence[Sequence[Any]], Sequence[str | None]]], lots: Iterable[tuple[Sequence[str], Sequence[float], Sequence[float], Any]]) -> list[dict[str, Any]]:
+    """The file's rows. ``asks``: lot, its lines and their kinds. ``lots``: batches of tax lots, names,
     building values, areas and outlines. Only a lot with a building on it is the lot next
     door for sure: an empty one may be a tract or the street's own land."""
     import shapely
@@ -132,8 +138,8 @@ def rows(asks: Iterable[tuple[str, Sequence[Sequence[Any]]]], lots: Iterable[tup
 
     seen: set[tuple[str, tuple[float, ...]]] = set()
     want: list[tuple[str, Line, tuple[float, float]]] = []
-    for tlid, edges in asks:
-        for k in short(edges):
+    for tlid, edges, kinds in asks:
+        for k in short(edges, kinds):
             line = tuple(round(float(v), 1) for v in edges[k][:4])
             if (tlid, line) not in seen:
                 seen.add((tlid, line))
@@ -170,19 +176,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(argv)
     places = {side_lanes.jurisdiction(layer) for layer in wc.load_rules().lanes}
 
-    def asks() -> Iterable[tuple[str, Any]]:
-        for batch in pq.ParquetFile(args.s4).iter_batches(5000, columns=["TLID", "jurisdiction", "edges_json"]):
-            for tlid, place, raw in zip(*(batch[c].to_pylist() for c in range(3)), strict=True):
-                if place in places and '"F"' in (raw or ""):
-                    yield str(tlid).rstrip(), json.loads(raw)
+    def asks() -> Iterable[tuple[str, Any, Any]]:
+        for batch in pq.ParquetFile(args.s4).iter_batches(5000, columns=["TLID", "jurisdiction", "edges_json", "street_kind_json"]):
+            for tlid, place, raw, kinds in zip(*(batch[c].to_pylist() for c in range(4)), strict=True):
+                if place in places and '"street"' in (kinds or ""):
+                    yield str(tlid).rstrip(), json.loads(raw), json.loads(kinds)
         # The lines quadfit misses, laid over the table's when a lot is judged.
         for path in (strip_lines.PATH, missed_streets.PATH):
             with path.open(encoding="utf-8") as fh:
                 for text in fh:
                     row = json.loads(text)
-                    raw = (row.get("columns") or {}).get("edges_json")
-                    if raw:
-                        yield str(row["tlid"]).rstrip(), json.loads(raw)
+                    got = row.get("columns") or {}
+                    if got.get("edges_json") and '"street"' in (got.get("street_kind_json") or ""):
+                        yield str(row["tlid"]).rstrip(), json.loads(got["edges_json"]), json.loads(got["street_kind_json"])
 
     def lots() -> Iterable[tuple[Any, Any, Any, Any]]:
         for b in pq.ParquetFile(args.s1).iter_batches(8000, columns=["TLID", "BLDGVAL", "area_sqft", "wkb"]):

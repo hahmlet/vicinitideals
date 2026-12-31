@@ -919,7 +919,8 @@ def without_short(lot: Mapping[str, Any], tlid: str) -> Mapping[str, Any]:
     if not lot.get("edges_json"):
         return lot
     edges = json.loads(lot["edges_json"])
-    if not (gone := set(short_lines.off(tlid, edges))) or all(k in gone for k, e in enumerate(edges) if e[4] == "F"):
+    kinds = json.loads(lot.get("street_kind_json") or "null") or [None] * len(edges)
+    if len(kinds) != len(edges) or not (gone := set(short_lines.off(tlid, edges, kinds))) or all(k in gone for k, e in enumerate(edges) if e[4] == "F"):
         return lot
     return {**lot, "edges_json": json.dumps([[*e[:4], "S"] if k in gone else e for k, e in enumerate(edges)])}
 
