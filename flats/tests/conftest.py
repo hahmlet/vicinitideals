@@ -14,11 +14,13 @@ charges the real room, from the real ledger.
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Callable, Iterator
 
 import pytest
 
 from flats.encode.qualified import Qualified, qualified
+from flats.ingest import street_width
 from flats.provenance.store import STORE_ROOT, frozen
 from flats.score import paper
 from flats.score.turns import AS_DRAWN
@@ -52,6 +54,14 @@ def _courts_as_drawn(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyP
     if request.module.__name__.endswith("test_turns"):
         return
     monkeypatch.setattr(paper, "fixes", lambda shape: (AS_DRAWN,))
+
+
+@pytest.fixture(autouse=True)
+def _streets_not_asked(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The assign step stops on a GREEN lot in a run that names no street map, as the suite's
+    small runs do: only that check's own tests ask how wide a street is."""
+    if not request.module.__name__.endswith("test_street_width"):
+        monkeypatch.setattr(street_width, "load_rules", lambda: SimpleNamespace(hold=False))
 
 
 @pytest.fixture(scope="session")

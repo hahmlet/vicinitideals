@@ -418,18 +418,20 @@ class Places:
                 out.append((UNREAD, (), ""))
                 continue
             line = self.streets.lines[i]
-            spot = feet[k]
+            at_ = line.project(shapely.Point(feet[k]))
             if stands and (drawn[k] or np.isfinite(width[k])):
-                out.append((*self.streets.ask(i, line.project(shapely.Point(spot)), wide=True), None))
+                out.append((*self.streets.ask(i, at_, wide=True), None))
                 continue
             toward = None
             if not stands:
-                along = lines[k].project(shapely.Point(spot))
+                along = lines[k].project(shapely.Point(feet[k]))
                 back = along + walks.walk0[piece] <= lines[k].length - along + walks.walk1[piece]
-                spot = lines[k].coords[0 if back else -1]
-                other = lines[k].coords[-1 if back else 0]
-                toward = 0 if line.project(shapely.Point(spot)) <= line.project(shapely.Point(other)) else 1
-            out.append((*self.streets.ask(i, line.project(shapely.Point(spot)), toward), self.streets.names[i] or f"line {i}"))
+                off, other = (line.project(shapely.Point(lines[k].coords[e])) for e in ((0, -1) if back else (-1, 0)))
+                toward = 0 if off <= other else 1
+                # The hose is walked on past the piece's end to where the truck stands: no truck drives that part.
+                walk = float(walks.walk0[piece] if back else walks.walk1[piece])
+                at_ = max(0.0, off - walk) if toward == 0 else min(line.length, off + walk)
+            out.append((*self.streets.ask(i, at_, toward), self.streets.names[i] or f"line {i}"))
         return out
 
 
