@@ -65,7 +65,7 @@ from typing import Any
 import yaml
 
 from flats.foundation.frame import Frame, frame
-from flats.ingest import missed_streets, side_lanes
+from flats.ingest import drive_off, missed_streets, side_lanes
 from flats.ingest.end_door_swap import UNREAD, Swap
 from flats.ingest.true_corner import meets
 from flats.rules import street_features
@@ -367,12 +367,14 @@ class Rules:
     no_street: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
     def ways(self, tlid: str, beside: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-        """``beside``, the lot's rows of :mod:`flats.ingest.side_lanes`, without those."""
+        """``beside``, the lot's rows of :mod:`flats.ingest.side_lanes`, without those, and
+        without the ones on ground the county's words show is no tract (FOLLOWUPS 649)."""
         gone = self.no_street.get(tlid.rstrip(), frozenset())
-        return [x for x in beside if x["osm"] not in gone]
+        off = drive_off.load().get(tlid.rstrip())
+        return [x for x in beside if x["osm"] not in gone and not (off and x["osm"] in off.osm)]
 
     def is_street(self, letter: str, kind: str | None) -> bool:
-        return letter == "F" and kind not in self.not_a_street
+        return letter == "F" and kind != DRIVEWAY and kind not in self.not_a_street
 
     def of(self, layer: str | None, zone: str | None) -> Rule | None:
         for r in self.rules:
@@ -878,9 +880,30 @@ def with_lanes(lot: Mapping[str, Any], lanes: Iterable[Mapping[str, Any]]) -> di
         if not at:
             raise side_lanes.Moved(str(lot.get("TLID")))
         for k in at:
-            if edges[k][4] != "F":
+            if edges[k][4] != "F" or kinds[k] == DRIVEWAY:
                 edges[k], kinds[k], changed = [*edges[k][:4], "F"], LANE, True
     return {**lot, "edges_json": json.dumps(edges), "street_kind_json": json.dumps(kinds)} if changed else None
+
+
+def without_drives(lot: Mapping[str, Any], tlid: str, layer: str | None, rules: Rules) -> Mapping[str, Any]:
+    """``lot`` with its lines along a private drive of Metro's that is no street at its place
+    (:mod:`flats.ingest.drive_off`) called a driveway's: ``lanes``'s own words put to such a
+    drive (FOLLOWUPS 649). One nobody read, or with a name, stays a street, and so does every
+    one of a lot that would have no street left."""
+    lane = rules.lanes.get(str(layer))
+    if lane is None or not lane.from_lots or not lot.get("edges_json"):
+        return lot
+    why = {drive_off.ONE_HOME} if lane.from_lots > 1 else set()
+    if lane.ground == side_lanes.TRACT:
+        why |= {drive_off.PLAT_LOT, *([drive_off.COMMON] if lane.condo_drive else ())}
+    edges = json.loads(lot["edges_json"])
+    kinds = json.loads(lot.get("street_kind_json") or "null") or [None] * len(edges)
+    if len(kinds) != len(edges) or not (off := drive_off.lines_off(tlid, edges, kinds, why)):
+        return lot
+    kinds = [DRIVEWAY if k in off else kind for k, kind in enumerate(kinds)]
+    if not any(rules.is_street(e[4], kind) for e, kind in zip(edges, kinds, strict=True)):
+        return lot
+    return {**lot, "street_kind_json": json.dumps(kinds)}
 
 
 def true_corner(row: Mapping[str, Any], lot: Mapping[str, Any] | None, rules: Rules) -> bool:
@@ -1273,6 +1296,10 @@ def judged(
     None is every one the lot's place counts, and none where its lines have moved since."""
     if lot is None:
         return check(row, lot, rules, designs, ground, swap, waiver)
+    lot = {
+        **without_drives(lot, str(row["TLID"]), row["layer_id"], rules),
+        **({AGAIN: without_drives(lot[AGAIN], str(row["TLID"]), row["layer_id"], rules)} if lot.get(AGAIN) else {}),
+    }
     if lanes is None:
         try:
             return judged(row, lot, rules, designs, ground, swap, waiver, streets_beside(str(row["TLID"]), row["layer_id"], rules))
