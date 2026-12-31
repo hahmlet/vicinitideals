@@ -130,3 +130,17 @@ def within(
     prices were never worked out (no ``lot_prices`` row) is kept."""
     price = FlatsLotPrice.amount if amount is None else amount
     return or_(per_home <= ceiling, and_(price.is_(None), homes > 0, not_(unknown_column())))
+
+
+def sold_within(
+    per_home: ColumnElement[Any], homes: ColumnElement[Any], ceiling: Decimal, this_month: str
+) -> ColumnElement[Any]:
+    """Shown at over ``ceiling`` per home, though the lot's own recent sale was at or
+    under it (Steph 2026-12-31, FOLLOWUPS 652): the price shown stays the larger. A
+    lot whose price is not known is not shown at any figure, so it is left out.
+    ``this_month``: ``YYYY-MM``; a sale recorded for a later one is a slip."""
+    return and_(
+        per_home > ceiling,
+        FlatsLotPrice.recent_sale / func.nullif(homes, 0) <= ceiling,
+        FlatsLotPrice.recent_sale_month <= this_month,
+    )

@@ -50,6 +50,6 @@ def test_old_car_ground_is_yellow_and_a_machine_yard_only_noted() -> None:
     assert {rules.kinds[k].answer for k in ("old_cars", "car_business", "cars_unclear", "old_fuel")} == {"cleanup"}
     lots = car_cases.load()
     yards = {t for t, saw in lots.items() if saw.startswith(("yard: ", "past yard: "))}
-    assert len(yards) == 18 and all("Test the soil" in car_cases._words(lots[t]) for t in yards)
+    assert len(yards) == 20 and all("Test the soil" in car_cases._words(lots[t]) for t in yards)
     paint = {t for t, saw in lots.items() if saw.startswith("paint booth: ")}
     assert paint == {"1N1E33BA  -06300", "1N1E27DB  -05100", "1S1E01CC  -05400"}

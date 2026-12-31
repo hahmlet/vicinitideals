@@ -132,6 +132,9 @@ def test_flats_tables_are_in_their_own_schema() -> None:
         # Church land (0168, FOLLOWUPS 293): a tag from OpenStreetMap's places
         # of worship that Steph filters on and the on-hold rule reads, never a colour.
         "lot_church",
+        # The type of owner a lot has (0178, FOLLOWUPS 620): a church, a nonprofit or a
+        # public owner. A type, never a name; a filter, never a colour.
+        "lot_owners",
         # The USDA soil survey under each lot (0151, FOLLOWUPS 196): every map
         # unit's share of the lot, with the map units and their components
         # stored once by mukey / cokey. A note, never a colour.

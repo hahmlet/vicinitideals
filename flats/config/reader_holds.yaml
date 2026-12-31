@@ -14,11 +14,13 @@
 #   tlid, group, why, read. A row taken out lifts that lot; `hold: false` on a group lifts the
 #   group. A lot that also stands below, or in two lists, gives both reasons.
 lists:
-  # rulings.yaml 2026-12-31-institution-at-work-on-the-lot-yellow-coordinator-call; Steph is asked.
+  # rulings.yaml 2026-12-31-institution-at-work-on-the-lot-yellow (Steph 2026-12-31: "Yellow").
   institution_holds.csv:
     item: 651
     groups:
       care_sites: {says: "Care home or other institution", hold: true}
+      # rulings.yaml 2026-12-31-church-car-park-in-its-approved-site-yellow-coordinator-call (FOLLOWUPS 614).
+      church_parking: {says: "", hold: true}
   # rulings.yaml 2026-12-30-overhead-wires-over-the-building-yellow-coordinator-call.
   wire_holds.csv:
     item: 637
@@ -842,3 +844,8 @@ lots:
   "1S2E11AC  -01400": {item: 637, why: "A utility pole stands where the building is drawn. The hold can come off when a plan clear of the pole is drawn"}
   "22E21DC02400": {item: 646, why: "The parking court and the drive stand on a recorded easement that others may use to get in and out. What the easement forbids must be read, or the parking moved, first"}
   "1S109AD02500": {item: 632, why: "This lot is one part of an apartment complex, and one of its buildings stands about 10 feet over the line onto the lot next door, so it cannot be cleared or sold alone"}
+  "1S2E17BC  -16700": {item: 632, why: "The house next door, 6430 SE Steele St, stands about 3 to 5 feet over the east line of this lot, where our plan is drawn. A survey settles the line"}
+  "1S2E17BC  -07900": {item: 632, why: "A home-like building in its own fenced yard stands inside the west side of this lot and about 4 feet over the line onto 6315 SE Steele St. Our building is about 1 foot from that fence. Whose ground it is must be known first; a survey settles it"}
+  "1N1E07AC  -03500": {item: 642, why: "The side driveway of 8970 N Fortune Ave runs 4 to 5 feet inside the south line of this lot, with cars on it, where our parking is drawn. The county's map of this block is also off by about 12 to 16 feet. A survey settles the line"}
+  "1S2E20AC  -14000": {item: 546, why: "The front doors face SE 74th Ave, which beside this lot is only a footpath and dirt track through trees on three photos. The doors need a street that a car can pass"}
+  "1S3E07DC  -00300": {item: 621, why: "About 6 large trucks stood on this lot in summer 2025, a working truck yard on the ground our plan uses. A building permit of December 2026 with a fuel system also carries this address. Find out what is being built and test the soil first"}
