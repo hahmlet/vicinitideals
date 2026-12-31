@@ -10,3 +10,5 @@ Steph's yes to far_end_ab (rulings.yaml 2026-12-27-more-end-windows) was for cor
 - Of 116 misses resting on a lane alone: far end only 39, far end and another wall 17, back wall in 48, door end alone 21 (its steps do not fit or were not read).
 
 **If yes:** far_end_ab offered without the true_corner test in window_check.py; new ruling entry; tell the factory agent; read a sample before ship.
+
+**Recount 12-30 (rel43 rules, newest plans):** 76 window-only lots pass on windows with this, 5 at $100k a home or less; the earlier 124 included lots since cured another way. Steph told.
