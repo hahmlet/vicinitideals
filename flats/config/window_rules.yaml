@@ -34,7 +34,8 @@ side_door_only: hold
 # would stand on ground nobody measured. Windows in the far end wall are named last, only
 # where nothing else tried works, and only where the code asks windows of that wall: on a
 # corner, by a second street that makes no corner, or beside a private road the place
-# counts as a street (Steph, 2026-12-31, FOLLOWUPS 629; until then, true corners only).
+# counts as a street (rulings.yaml 2026-12-31-far-end-windows-wherever-the-wall-needs-them;
+# until then, true corners only).
 approved: [side_door, front_70, stair_end_4, far_end_ab]
 
 # Lots whose two streets meet although the tax-lot map leaves a gap between the lines,
