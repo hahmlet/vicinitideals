@@ -11,3 +11,5 @@ Found 2026-12-30 by Cheap-C: 2642 SE 103rd Ave (1S2E10BB  -03100, $84,432 a home
 **State business list (12-30).** The state's public register of businesses (data.oregon.gov, `tckn-sxa6`), matched by address and searched for car words, finds dealers no city list shows: 15 hits on the 1,226 cheap greens, 3 of them settled (13508 SE Stark, 8906 SE Lafayette, 2633 SE 165th), 12 to read. Not yet run on all live greens. A name alone proves nothing; look at the photos. 9800 SE 66th Ave (12E29CB15700) needs a second look.
 
 **Repair and body-shop complaints (12-30).** "auto repair", "body shop" and "auto body" in city complaints match 43 of the cheap greens, 33 unread: ../vicinitideals-worktrees/cheap-greens-633/repair-complaints-633.txt. Repeat complaints first (1140 SE 139th, 4732 SE 108th Pl, 2607 and 2640 SE 115th, 1631 SE 146th Pl).
+
+Complaint words to add (w5-A): "PAINT BOOTH", "PAINTING CARS", "AUTO PAINT"; some cases carry no category.
