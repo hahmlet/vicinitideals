@@ -69,6 +69,20 @@ def test_our_own_use_of_the_lane_counts_and_a_clip_of_the_corner_does_not():
     assert _ask([[(115.0, -20.0), (115.0, 60.0), (115.0, 200.0), (90.0, 200.0)], [(115.0, 60.0), (96.0, 60.0)]], lots)[0]["lots"] == 1
 
 
+def test_two_neighbours_one_drive_on_the_shared_line_serves_both():
+    # 3800 NW Chemult Pl (1N225BA01300): half of the drive is on that lot, and it was the other house's own.
+    lots = s.Lots(["OWN", "NEXT"], [OWN, box(100, 0, 200, 120)], [True, True], {"OWN", "NEXT"})
+    def drive(x):
+        return [[(115.0, -20.0), (x, 0.0), (x, 80.0), (140.0, 80.0)]]
+    for x in (99.0, 101.5):
+        [got] = _ask(drive(x), lots)
+        assert (got["lots"], got["own"]) == (2, False)
+    # Off the line, the neighbour's own drive is still one home's; so is one that only touches the line.
+    for way in (drive(105.0), [[(115.0, -20.0), (101.0, 0.0), (101.0, 20.0), (106.0, 25.0), (106.0, 80.0), (140.0, 80.0)]]):
+        [got] = _ask(way, lots)
+        assert (got["lots"], got["own"]) == (1, True)
+
+
 def test_a_branch_to_one_home_off_the_way_in_to_others_is_one_homes():
     # The way in runs along y = 200 from a street in the west to three homes; ours is beside the spur alone.
     three = [(f"H{i}", box(200 + 60 * i, 210, 250 + 60 * i, 260), True) for i in range(3)]
@@ -145,6 +159,8 @@ def test_the_stored_file_reads_and_holds_the_lot_that_was_wrong():
     held = s.load()
     [ruby] = held["21E11DA03600"]  # 15765 SE Ruby Dr, false-green round 10
     assert ruby["lots"] >= 3 and ruby["on"] == s.LOT
+    [chemult] = held["1N225BA01300"]  # 3800 NW Chemult Pl: one drive, two garages (FOLLOWUPS 639)
+    assert (chemult["lots"], chemult["own"]) == (2, False)
     assert [x["lots"] for x in held["2S109BB02000"]] == [1, 1]  # 14165 SW 141st Ave: one house's drive
     assert all(t == t.rstrip() for t in held)
 
