@@ -18,6 +18,7 @@ import pytest
 from flats.designs.model import load_catalog
 from flats.encode.load import load_trusted
 from flats.fit.frontage import bends_are_joined, joined_chains, street_chains
+from flats.geom.edges import Tier
 from flats.ingest import held_plan
 from flats.ingest import quadfit as q
 from flats.ingest import red_reread as rr
@@ -150,6 +151,20 @@ def test_a_reading_fitted_on_the_other_readings_ground_is_no_answer(green) -> No
 
 
 # --- the side yard behind a sideways plan --------------------------------------------
+
+
+def test_a_court_may_be_short_by_two_yards_or_twenty_feet(green, monkeypatch) -> None:  # noqa: F811
+    """1N231AC00122, Hillsboro: 17.5 ft short with a 6 ft side yard, and it fits."""
+    monkeypatch.setattr(rr, "side_yard_mode", lambda rules: "lane_and_court")
+    monkeypatch.setattr(rr, "_live", lambda s, checks: True)
+    red = _red(green)
+    lot = dataclasses.replace(green.lot, edges=_edges(THROUGH, (0.0,)))
+    lot = dataclasses.replace(lot, edges=dataclasses.replace(lot.edges, tier=Tier.clean))
+    for yard, feet, asked in ((6.0, 17.5, True), (6.0, 20.5, False), (15.0, 29.0, True), (15.0, 31.0, False), (0.0, 1.0, False)):
+        monkeypatch.setattr(rr, "_side_yard_clearance_ft", lambda rules, y=yard: y)
+        bind = dataclasses.replace(red.signed.binds[0], check="fit_ft", shortfall=feet)
+        s = dataclasses.replace(red, signed=dataclasses.replace(red.signed, binds=(bind,)))
+        assert rr.side_yard_short(s, lot) is asked, (yard, feet)
 
 
 @pytest.fixture

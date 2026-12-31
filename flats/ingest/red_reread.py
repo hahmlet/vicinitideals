@@ -53,6 +53,10 @@ FIXED = STUCK | frozenset({
 #: court run askew, or a corner of it, gains more than the yard's own depth.
 #: Past it the screen again is for nothing.
 YARDS_SHORT = 2.0
+#: ... or this many feet, whichever is more: with the yard open the court may
+#: stand another way altogether (1N231AC00122, 17.5 ft short with a 6 ft yard,
+#: fits; six lots 24 to 43 ft short did not, trial 2026-12-31).
+FT_SHORT = 20.0
 BEND_DOUBT = (
     "whether the pieces of street line that touch at a bend are one street's frontage is not settled, "
     "and the parking keeps its share of them together"
@@ -85,14 +89,15 @@ def _fixed(s: Any) -> bool:
 def side_yard_short(s: Any, lot: Any) -> bool:
     """Whether the side yard behind a sideways plan could be what ``s``, a RED,
     is short of: its zone lets the parking into one, the lot's lines are named,
-    and its court misses by no more than :data:`YARDS_SHORT` of them."""
+    and its court misses by no more than :data:`YARDS_SHORT` of them or
+    :data:`FT_SHORT`."""
     if s.rules is None or lot.lot_geom is None or lot.edges is None or lot.edges.tier not in (Tier.clean, Tier.corner):
         return False
     yard = _side_yard_clearance_ft(s.rules)
     if side_yard_mode(s.rules) != "lane_and_court" or yard <= 0 or not _live(s, frozenset({FIT})):
         return False
     short = [float(b.shortfall or 0.0) for b in s.signed.binds if b.check == FIT]
-    return not short or max(short) <= YARDS_SHORT * yard
+    return not short or max(short) <= max(YARDS_SHORT * yard, FT_SHORT)
 
 
 def yards_used(s: Any) -> int | None:
