@@ -42,8 +42,9 @@ NAMED = {
     "32E08AD00800": sw.CLEAR,  # a private lane with a measured width
     "1S101DC00600": sw.UNSURE,  # 71st: 18.5 to 20 ft on three photos, 20 in the survey
     "21E01DB01401": sw.CLEAR,  # trees shade the lot; 25 ft or more either side of them
+    "32E06DC01201": sw.CLEAR,  # Pease too
     "32E06DC01300": sw.CLEAR,  # Pease, 17 ft in the survey: 22 ft or more all along it on the photo of March 2026
-    "21E12BB04100": sw.UNSURE,  # the way in, Maple, lies under trees
+    "21E12BB04100": sw.UNSURE,  # both ways in: Maple under trees, Rupert 18 to 20 ft
     "22E07DB00615": sw.CLEAR,  # Hillwood Circle, which ends where it starts
     "22E07BC08500": sw.NARROW,  # La Bonita turns narrow in front of the lot
     "22E07BC08000": sw.CLEAR,  # the next lots on it, served from the clear part, by name
@@ -54,7 +55,7 @@ NAMED = {
     "1S203CA15300": sw.CLEAR,  # Hillsboro's 54th, Pine and 51st, 28 ft or more
     "1N334DD06200": sw.CLEAR,  # 29th is 18 to 20 ft on its way in, 31st 29 or more
     "1N333DA01100": sw.UNSURE,  # the way in is a yard with a gate at each end
-    "1S2E08DA  -02800": sw.NARROW,  # 28 ft by record in front, and no way out of it that is 20
+    "1S2E08DA  -02800": sw.UNSURE,  # 28 ft by record in front; the ways out are 16 to 19 ft, or about 20 beside parked cars
     "1S2E14BB  -02600": sw.CLEAR,  # gravel in front: the hose is walked back to where the truck stands
     "1S206DA03800": sw.CLEAR,  # 11th: a private lane by the scan's list, 30 ft on the photo
 }
@@ -120,8 +121,9 @@ def test_the_words_name_the_street_and_what_was_seen(real: dict) -> None:
     assert "it looks 15 to 19 feet wide in photos, of gravel" in real["12E30DD00200"][1]
     assert "for 71st, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell" in real["1S101DC00600"][1]
     assert "in photos it shows as: a private yard with a gate at each end. A" in real["1N333DA01100"][1]
-    assert "for Maple, the street the fire truck comes by, and its edge is hidden in the photos" in real["21E12BB04100"][1]
-    assert "for 77th, the street the fire truck comes by, and it looks 16 to 19 feet wide in photos (between the kerbs). A" in real["1S2E08DA  -02800"][1]
+    assert "for Rupert, the street the fire truck comes by, and it reads 18 to 20 feet wide in photos, too close to tell" in real["21E12BB04100"][1]
+    assert "for Creighton, the street the fire truck comes by, and its edge is hidden in the photos. A" in real["21E11DA06500"][1]
+    assert "for Powell Blvd Frontage, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos (beside the marked parking)" in real["1S2E08DA  -02800"][1]
 
 
 # --- the rule, on a street drawn for it ---
