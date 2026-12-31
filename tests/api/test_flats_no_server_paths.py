@@ -15,6 +15,7 @@ from __future__ import annotations
 import html
 import json
 import re
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from app.models.flats import (
     FlatsLot,
     FlatsLotChurch,
     FlatsLotHazard,
+    FlatsLotNewHomes,
     FlatsLotOccupancy,
     FlatsLotResult,
     FlatsLotSoil,
@@ -40,7 +42,9 @@ from app.models.flats import (
 from app.services.flats_plain import our_codes, shown, without_files
 from flats import rulings
 from flats.foundation.inputs import GROUND_ORDER, UNREAD
+from flats.ingest import new_homes
 from flats.ingest.hazards import load_registry
+from scripts.flats_new_home_permits import DATA_DIR, SOURCE as PERMITS, newest_copy, read_copy
 from tests.api.test_flats_lot_page_words import _visible
 from tests.api.test_ui_flats_foundation import _doc, _store
 from tests.api.test_ui_flats_lots import DESIGNS, _box, _login, _seed
@@ -109,9 +113,17 @@ CODE = re.compile(
 )
 
 
+@lru_cache(maxsize=1)
+def _permits() -> dict[tuple[str, str, str], new_homes.Permit]:
+    """One city permit of every stage and kind of building the stored copy holds."""
+    return {(p.city, p.stage, p.kind): p for p in read_copy(newest_copy(DATA_DIR))}
+
+
 def _codes(text: str) -> set[str]:
-    """Our code names in ``text``. A zone is not one, nor a run of zones ("RM1-RM3")."""
+    """Our code names in ``text``. A zone is not one, nor a run of zones ("RM1-RM3"),
+    nor the number a city gave a permit (Oregon City's "BRESI-26-00109")."""
     ours, zones = our_codes() | set(GROUNDS), _zones()
+    text = re.sub("|".join(re.escape(p.permit) for p in _permits().values()), " ", text)
     return {c for c in CODE.findall(text) if c in ours or not (c in zones or set(c.split("-")) <= zones)}
 
 
@@ -134,6 +146,7 @@ async def _stored_rows(session: AsyncSession) -> None:
     session.add_all(FlatsHazardLayer(snapshot_id=snapshot, layer=k, source=v) for k, v in HAZARD_SOURCES.items())
     session.add(FlatsSoilMapUnit(mukey="1", areasymbol="OR051", source=_SOIL))
     hazards = {s.key: s.hazard for s in load_registry().measured()}
+    built = new_homes.summarise(_permits().values())
     lots = []
     for i, row in enumerate(ROWS):
         lot = FlatsLot(
@@ -164,6 +177,10 @@ async def _stored_rows(session: AsyncSession) -> None:
                            source="Metro tax lots of November 2026, land sales to August 2026, city permits, "
                            "OpenStreetMap, 2025 aerial photos"),
             FlatsLotChurch(lot_id=lot.id, snapshot_id=snapshot, how="outline", source="osm:relation/1"),
+            FlatsLotNewHomes(
+                lot_id=lot.id, snapshot_id=snapshot, stage=built.stage, kind=built.kind, homes=built.homes,
+                stage_on=date.fromisoformat(built.on), parts=built.parts, source=PERMITS, as_of=date(2026, 12, 30),
+            ),
             FlatsLotSoil(lot_id=lot.id, snapshot_id=snapshot, mukey="1", area_sqft=100, share=1),
         ])
     # The foundation model under one lot of each ground class it knows.

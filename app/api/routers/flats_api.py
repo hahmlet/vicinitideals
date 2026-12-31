@@ -24,7 +24,7 @@ from sqlalchemy import func, select
 
 from app.api.deps import DBSession
 from app.api.routers import ui_flats as lots
-from app.models.flats import FlatsFlagInstance, FlatsLot, FlatsRun
+from app.models.flats import FlatsFlagInstance, FlatsLot, FlatsLotNewHomes, FlatsRun
 from app.services import flats_flags, flats_foundation, flats_hazards
 from app.services.flats_plain import without_files
 from app.services.flats_refresh import current_snapshot, run_in_use
@@ -210,6 +210,9 @@ async def flats_lot_report(session: DBSession, county: str, tlid: str) -> dict[s
         # On hold for a multi-building plan (FOLLOWUPS 293): skipped by every scan
         # but the quarterly sweep, colour kept. A marker, never a colour.
         "on_hold": lots._lot_hold(lot.area_sqft, occupancy, church, church_read=church_read),
+        # New homes the city's permits show built, going up or applied for
+        # (FOLLOWUPS 635): a note, never a colour; null when we found none.
+        "new_homes": lots._new_homes(await session.get(FlatsLotNewHomes, lot.id)),
         # The USDA soil survey under the lot (FOLLOWUPS 196): a note, never a colour.
         "soil": await lots._lot_soil(session, lot.id),
         "rulings": [e.as_dict() for e in entries],

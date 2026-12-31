@@ -81,6 +81,15 @@
       </select>
     </label>
     <label style="display:flex;flex-direction:column;gap:2px;font-size:12px" class="muted"
+           title="New homes on the city's own permits: finished, going up or applied for since 2019. We hold these permits for Portland and Oregon City only, so a lot anywhere else is never left out. It never changes a lot's colour.">New homes on permits
+      <select name="newhomes" id="newhomes-filter">
+        <option value="" {% if not newhomes %}selected{% endif %}>Any</option>
+        {% for key, words in newhomes_choices %}
+          <option value="{{ key }}" {% if key == newhomes %}selected{% endif %}>{{ words }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label style="display:flex;flex-direction:column;gap:2px;font-size:12px" class="muted"
            title="Lots whose drawn plan has too little window on a wall facing a street, by what would fix it. A note on the lot where an approved change to the building fixes it; otherwise the lot is held yellow for it.">Windows
       <select name="windows" id="windows-filter">
         <option value="" {% if not windows %}selected{% endif %}>Any</option>
@@ -127,12 +136,12 @@
     </label>
     <input type="hidden" name="colour" value="{{ colour }}">
     <button class="btn btn-sm btn-primary" type="submit">Show</button>
-    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or nearby or windows or waiver or price_on or cheapest_first %}
+    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or nearby or windows or waiver or newhomes or price_on or cheapest_first %}
       <a class="btn btn-sm btn-secondary" href="/flats/lots?run={{ run.id }}">Clear</a>
     {% endif %}
   </form>
 
-  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") ~ ("&nearby=1" if nearby else "") ~ ("&windows=" ~ windows if windows else "") ~ ("&waiver=" ~ waiver if waiver else "") %}
+  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") ~ ("&nearby=1" if nearby else "") ~ ("&windows=" ~ windows if windows else "") ~ ("&waiver=" ~ waiver if waiver else "") ~ ("&newhomes=" ~ newhomes if newhomes else "") %}
 
   {% if (church or hold) and not church_read %}
   <div class="alert alert-muted" id="church-not-read">Church land has not been read for this copy of the county, so no lot is tagged and none is on hold.</div>
@@ -191,6 +200,7 @@
           <td><a href="{{ lot.href }}?run={{ run.id }}">{{ lot.address or "(no address)" }}</a>
             {% if lot.on_hold %}<span class="badge badge-orange lot-on-hold" title="{{ hold_words }}. {{ hold_why }}">ON HOLD</span>{% endif %}
             {% if lot.church %}<span class="badge badge-gray lot-church" title="A place of worship stands on the lot (OpenStreetMap). A tag, never a colour.">church land</span>{% endif %}
+            {% if lot.new_homes %}<span class="badge {{ 'badge-gray' if lot.new_homes.stage == 'applied' else 'badge-orange' }} lot-new-homes" title="{{ lot.new_homes.sentences|join(' ') }} {{ lot.new_homes.older }}">{{ lot.new_homes.short|lower }}</span>{% endif %}
             {% if lot.vacancy %}<span class="badge badge-gray lot-vacancy" title="{{ lot.vacancy.words }}. Why: {{ lot.vacancy.reason_words }}.">{{ lot.vacancy.short|lower }}{% if lot.vacancy.parking %}, parking lot{% endif %}</span>{% if lot.vacancy.next_door %} <span class="muted" style="font-size:11px">used by the building next door</span>{% endif %}{% endif %}
           </td>
           <td class="col-mono">{{ lot.tlid }}</td>
