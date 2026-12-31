@@ -2890,12 +2890,6 @@ def _driveway_cap_frontages(rules: ZoneResolution, lot: LotFacts) -> tuple[float
     return (bounded(frontage),) if longest is None else (bounded(frontage), bounded(longest))
 
 
-#: How much of the drive's width the paving measured in a street yard must come to
-#: before the drive is read as crossing that yard (:func:`_side_share_met`): the
-#: yard's shape is not quite its street's length times its depth.
-DRIVE_SEEN = 0.9
-
-
 def _side_share_met(
     rules: ZoneResolution, lot: LotFacts, drive_ft: float, side_share: float, front_share: float | None
 ) -> float | None:
@@ -2908,27 +2902,22 @@ def _side_share_met(
     ("On a corner lot, the front lot line is the shortest of the lot lines that
     abut a street", ``portland/33.910/33.910.030.txt#L537``), the longer is the side
     street, so a drive within the side share of the longer and the front share of
-    the shorter is within its cap whichever it crosses. Or by the kept plan,
-    whose paving of the side street's yard was measured with the drive run on
-    to the street (:attr:`LotFacts.side_yard_paved_most_pct`) and is wide enough
-    to hold the drive: a plan drawn with no drive measures only its stalls there.
-    Paving measured over the side share is never shown to meet it."""
+    the shorter is within its cap whichever it crosses. Where the plan's own paving
+    was measured (:attr:`LotFacts.side_yard_paved_most_pct`), the larger counts, and
+    paving over the share is never shown to meet it."""
     least, most = lot.street_line_min_ft, lot.street_line_max_ft
-    if least is None or most is None:
+    paved = lot.side_yard_paved_most_pct or 0.0
+    if (
+        least is None
+        or most is None
+        or paved > side_share
+        or rules.get("front_lot_line_corner") != "shortest"
+        or len(lot.street_lines_ft) != 2
+        or front_share is None
+        or drive_ft > front_share / 100.0 * least
+    ):
         return None
-    paved = lot.side_yard_paved_most_pct
-    if paved is not None and paved > side_share:
-        return None
-    paved_ft = (paved or 0.0) / 100.0 * most
-    named = (
-        rules.get("front_lot_line_corner") == "shortest"
-        and len(lot.street_lines_ft) == 2
-        and front_share is not None
-        and drive_ft <= front_share / 100.0 * least
-    )
-    if named or paved_ft >= DRIVE_SEEN * drive_ft:
-        return max(drive_ft, paved_ft)
-    return None
+    return max(drive_ft, paved / 100.0 * most)
 
 
 def frontage_readings(rules: ZoneResolution, lot: LotFacts) -> tuple[float | None, float | None]:
@@ -3532,11 +3521,11 @@ def _checks(
     # the lot's streets is the side street the screen does not say, so the
     # drive passes where it clears the SHORTEST street (``street_line_min_ft``)
     # and fails where it misses even the LONGEST (``street_line_max_ft``);
-    # between the two it passes only where the code's own name for the front, or
-    # the kept plan's own paving, shows it does (:func:`_side_share_met`),
-    # and is unchecked otherwise, as it is where the streets are unmeasured, which the
-    # bridge holds out of GREEN (quadfit.side_share_checked): never a
-    # pass read off the longer street alone, never a fail off the shorter.
+    # between the two it passes only where the code's own name for the front shows
+    # it does (:func:`_side_share_met`), and is unchecked otherwise, as it is
+    # where the streets are unmeasured: never a pass read off the longer street
+    # alone, never a fail off the shorter. The bridge then asks the plan kept,
+    # and holds it out of GREEN (quadfit.side_share_checked).
     # The sentence is for corner lots ("On corner lots, no more
     # than 20 percent", portland/33.266/33.266.120.txt#L22), and two streets a
     # lot reaches at far ends do not make it one (FOLLOWUPS 641, 1S1E29CC

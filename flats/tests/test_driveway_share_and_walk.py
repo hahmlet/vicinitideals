@@ -523,11 +523,9 @@ NAMED = {"front_lot_line_corner": "shortest", "parking_front_yard_max_pct": 40}
         # The code does not name the front by length: a question.
         (52.8, 186.2, {**NAMED, "front_lot_line_corner": "entrance"}, 2, None, False),
         # 2430 NE 117th Ave: too short a piece for the front's 40 percent, and
-        # three lines. The kept plan shows the drive on the side street.
-        (15.4, 139.5, NAMED, 3, 9.1, True),
-        (15.4, 139.5, NAMED, 3, None, False),
-        # Stalls a sliver ahead of the line, no drive measured there.
-        (15.4, 139.5, NAMED, 3, 0.4, False),
+        # three lines: left to the kept plan.
+        (15.4, 139.5, NAMED, 3, 9.1, False),
+        (15.4, 139.5, NAMED, 2, None, False),
         # The plan itself paves over the share.
         (52.8, 186.2, NAMED, 2, 20.5, False),
     ],
@@ -545,7 +543,7 @@ def test_the_side_street_share_between_two_streets(short, long, over, lines, pav
         assert got is None and "side_street_yard_vehicle_share" in result.unchecked
 
 
-def test_a_side_street_share_left_unanswered_holds_a_green() -> None:
+def test_a_side_street_share_left_unanswered_holds_a_green(monkeypatch) -> None:
     # FOLLOWUPS 654: 38 live lots were GREEN with it unanswered.
     from flats.ingest import quadfit
 
@@ -554,9 +552,11 @@ def test_a_side_street_share_left_unanswered_holds_a_green() -> None:
         screening: Screening
         signed: Screening
         design: object = DESIGN
+        drawing: object = None
+        screened_on: object = None
 
-    def asked(result: Screening) -> Screening:
-        return quadfit.side_share_checked(Plan(result, result)).signed  # type: ignore[arg-type]
+    def asked(result: Screening, drawing: object = None) -> Screening:
+        return quadfit.side_share_checked(Plan(result, result, drawing=drawing), None).signed  # type: ignore[arg-type]
 
     short, long = 52.8, 186.2
     _, unanswered = side(short, long)
@@ -567,6 +567,13 @@ def test_a_side_street_share_left_unanswered_holds_a_green() -> None:
         assert ("MEASURE-DRIVE-STREET" in {f.code for f in got.flags}) is held
         flag_plan.validate(got.flags)
         assert (got.triage is Triage.green) is not held
+    # 626 NE Brazee St: three streets, the drive drawn and measured within the
+    # front's share. Over it, unmeasured or with no drive drawn, it is held.
+    green = dataclasses.replace(unanswered, triage=Triage.green, reasons=(), flags=(), binds=())
+    drive = {"drive": [[0, 0], [12, 0], [12, 10], [0, 10]]}
+    for clear, drawing, held in ((True, drive, False), (False, drive, True), (None, drive, True), (True, {}, True)):
+        monkeypatch.setattr(quadfit, "_paving_clear", lambda *a, clear=clear: clear)
+        assert (asked(green, drawing).triage is Triage.green) is not held
 
 
 def test_a_drive_off_the_front_or_an_interior_lot_is_not_asked() -> None:

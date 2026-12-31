@@ -10224,14 +10224,17 @@ def court_mouth_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return s if not _shown_green(s) or _mouth_open(s, lot) else _court_mouth_held(s)
 
 
-def side_share_checked(s: Screened) -> Screened:
+def side_share_checked(s: Screened, lot: QuadfitLot) -> Screened:
     """``s`` held out of GREEN where the share of its side street's yard the
     drive may pave (``parking_side_street_yard_max_pct``, Portland
     33.266.120.C.1.b) was left unanswered (FOLLOWUPS 654): an unchecked standard
-    alone keeps no lot out of GREEN. Asked at the end, once the kept plan's paving
-    is measured (:func:`_kept_ground`): a lot is not turned away from its place
-    before then."""
+    alone keeps no lot out of GREEN. Asked at the end, of the plan kept: one that
+    draws its drive, and whose paving with it is within what each street yard
+    allows (:func:`_paving_clear`), has answered it (1N1E26CB  -04200, whose drive
+    crosses the front of a lot with a third, short street)."""
     if SIDE_SHARE not in s.signed.unchecked or not _shown_green(s):
+        return s
+    if (s.drawing or {}).get("drive") and _paving_clear(s, s.screened_on or lot, s.drawing):
         return s
     flag = flag_plan.make(
         "MEASURE-DRIVE-STREET", FACT_UNOBSERVED, {"lot": flag_plan.LOT, "design": s.design.key},
@@ -13200,7 +13203,7 @@ def _finished(
         final = [alley_apron.checked(s, lot) for s in final]
         final = [climb.checked(s, lot, terrain, roads, tried=looked.none_gentler) for s in final]
         final = [ground_close.noted(s, lot, terrain, roads) for s in final]
-    return [stream_checked(side_share_checked(court_mouth_checked(s, lot)), lot) for s in final]
+    return [stream_checked(side_share_checked(court_mouth_checked(s, lot), lot), lot) for s in final]
 
 
 def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
