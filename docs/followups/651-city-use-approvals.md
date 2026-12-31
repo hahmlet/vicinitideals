@@ -12,3 +12,7 @@ Found 2026-12-30 (633 w13-F). The screen does not read city conditional-use appr
 - **Left:** 34 shop, bank and motel lots that fail the small-shop test because the rule asks only lots OpenStreetMap marks (being read, fix being sized); 3 lots with no case text; 23 greens with approved new homes need the 635 note (`permit-uses-651/new-home-cases-for-635.csv`).
 - **Standing check:** `permit-uses-651/standing/permit_uses.py`, about 8 minutes, before each release. Hand-off `permit-uses-651.handoff.md`.
 - **Blind:** Beaverton, Hillsboro, Milwaukie and the counties' own cases; largest is Washington County outside its cities (1,729 greens), whose search works only by hand in a browser.
+
+**Shops read, 12-31 UTC:** all 34 fail Steph's small-shop test and 16 more found the same way; with 1166 NE 31st and 4404 SE 99th that is 52 YELLOW holds sent for rel43. Umpqua at 3333 N Lombard is YELLOW, not RED (the bank ruling is about a bank inside a shopping centre). Held by hand because our county roll copy is older than the county's newest and would let four back to GREEN.
+**Care sites:** 30 held in rel43 (`care_sites` switch), none at $100k a home or less, cheapest about $275k. Only one looks like spare land: a bare lot on SE Alder St inside a care campus's approved plan.
+**To build (with the January county refresh, 596):** use Multnomah's use codes as the shop marker next to OpenStreetMap, judged on the newest county values. 111 more greens asked, 55 to YELLOW, 51 of them already held; 4 need a hand answer. It mostly guards new greens. Proposal in the hand-off.
