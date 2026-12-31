@@ -42,6 +42,12 @@ are one (19231 Central Point Rd, 32E07BB00400), and so is a strip parcel of nobo
 two or more such houses lie on. A strip to an empty lot serves nobody (16025 Hunter Ave). Their
 ``osm`` is ``strip:`` and the first of the lots served, ``of`` all of them.
 
+A strip parcel no car can drive is no lane (FOLLOWUPS 663): one under :data:`STRIP_FT` wide all along
+the line with built lots right behind it (16320 SE Stephens St, 1S3E06CB  -10601: 3 ft of hedge). With a street,
+a tract or open ground behind it, it is kept: the lane may be that. A condominium's common ground carries
+its number (``condo``) as its drive does, and each place makes of it what it makes of the drive
+(7326 SE Henderson St, 1S2E20AC  -06000: the planted side yard of the flats next door).
+
 **Counts read on a photo** (``counted`` in ``lane_streets.yaml``) replace the map's own for the
 lots they name (:func:`load`).
 
@@ -100,6 +106,8 @@ CONDO_RE = re.compile(r"^(\d.*-[4-9])\d{4}$")
 POLE_HALF_FT, POLE_BACK_FT, POLE_SQFT = 13.0, 13.8, 800.0
 #: Two such strips lie side by side along a line within this far of it, ft.
 POLES_FT = 14.0
+#: No car lane is narrower than this, ft. A strip parcel is measured to :data:`SLACK_FT`, the tax map's.
+STRIP_FT, SLACK_FT = 10.0, 0.2
 #: What the ``osm`` of a strip begins with.
 STRIP = "strip:"
 #: The two readings of a condominium record (:mod:`flats.normalize.condo`).
@@ -382,6 +390,21 @@ def _pole(lots: Lots, i: int, held: dict[int, Any]) -> Any:
     return held[i]
 
 
+def _carries(line: Any, lot: Any, beyond: Any, lots: Lots) -> bool:
+    """Whether a strip parcel beside ``line`` may hold a lane: it is a lane wide for some of the line, or
+    what lies behind it (``beyond``, the line moved a lane's width off) is not all built lots, so a
+    lane may run there (the hedge beside 1N120CA07300 has a paved lane behind it)."""
+    half = (STRIP_FT - SLACK_FT) / 2
+    wide = lot.buffer(0).buffer(-half).buffer(half + SAME_FT)
+    if line.intersection(wide).length >= ALONG_FT / 2:
+        return True
+    along = beyond.intersection(lot.buffer(STRIP_FT + SAME_FT))
+    for i in lots.near(along, 0.0):
+        if lots.built[i]:
+            along = along.difference(lots.polys[i])
+    return bool(along.length >= ALONG_FT / 2)
+
+
 def strips(side: Sequence[Sequence[Any]], own: int | None, turn: float, lots: Lots, held: dict[int, Any]) -> dict[str, Any] | None:
     """The access strips of the tax map beside one side of a lot, as :func:`beside` gives a
     lane (see the module), or None. ``held`` keeps the narrow parts already cut."""
@@ -392,6 +415,7 @@ def strips(side: Sequence[Sequence[Any]], own: int | None, turn: float, lots: Lo
         return None
     ox, oy = _outward(side[len(side) // 2], turn)
     out = LineString([(x + ox * 2, y + oy * 2) for x, y in line.coords])
+    beyond = LineString([(x + ox * (STRIP_FT + 2), y + oy * (STRIP_FT + 2)) for x, y in line.coords])
     near = [i for i in lots.near(out, POLES_FT) if i != own]
     flags = [i for i in near if lots.built[i] and lots.fronts[i] and _pole(lots, i, held).area > POLE_SQFT]
     thin = [i for i in near if not lots.built[i] and lots.polys[i].area / lots.polys[i].length <= EMPTY_FT]
@@ -404,6 +428,7 @@ def strips(side: Sequence[Sequence[Any]], own: int | None, turn: float, lots: Lo
     if not any(out.intersection(_pole(lots, i, held)).length >= ALONG_FT / 2 for i in poles):
         poles = set()
     on = LOT
+    shared: dict[str, set[int]] = {}
     for i in thin:
         lot = lots.polys[i]
         if out.intersection(lot).length < ALONG_FT / 2 or line.intersection(_pole(lots, i, held).buffer(POLES_FT)).length < ALONG_FT:
@@ -412,14 +437,22 @@ def strips(side: Sequence[Sequence[Any]], own: int | None, turn: float, lots: Lo
             k for k in lots.near(lot, 1.0)
             if k not in (i, own) and lots.built[k] and not lots.fronts[k] and lots.polys[k].buffer(1.0).intersection(lot.exterior if lot.geom_type == "Polygon" else lot.boundary).length > INTO_FT
         }
-        if len(homes) > 1:
+        if len(homes) < 2:
+            continue
+        if ground := lots.condo[i]:
+            shared[ground] = homes
+        elif _carries(line, lot, beyond, lots):
             poles, on = poles | homes, TRACT
+    condo = None
+    if len(poles) < 2 and shared:
+        condo = max(shared, key=lambda g: (len(shared[g]), g))
+        poles, on = shared[condo], TRACT
     if len(poles) < 2:
         return None
     of = sorted(lots.names[i] for i in poles)
     return {
         "lines": [[round(float(v), 1) for v in a[:4]] for a in side], "lots": len(of), "on": on, "own": False,
-        "osm": STRIP + of[0], "name": "", "class": LANE, "of": of,
+        "osm": STRIP + of[0], "name": "", "class": LANE, "of": of, **({"condo": condo} if condo else {}),
     }
 
 

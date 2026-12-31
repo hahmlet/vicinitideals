@@ -282,6 +282,44 @@ def test_a_thin_tract_to_two_homes_with_no_street_of_their_own_is_a_lane():
     assert _strips(tract, homes[0], (homes[1][0], homes[1][1], False)) is None
 
 
+#: Built lots either side of a strip up our east line, and behind us, all without a street.
+NEXT = ("RIGHT", box(103, -5, 220, 300), True)
+REAR = ("LEFT", box(0, 125, 100, 300), True)
+
+
+def test_a_sliver_between_our_line_and_the_next_house_is_no_lane():
+    """16320 SE Stephens St (1S3E06CB  -10601): 3 ft of hedge that two houses lie on was counted a street."""
+    sliver = ("SLIVER", box(100, 0, 103, 300), False)
+    assert _strips(sliver, NEXT, REAR) is None
+    # With the street, or another strip, right behind it a lane may run there: kept.
+    beside = ("RIGHT", box(103, 125, 220, 300), True)
+    assert _strips(sliver, beside, REAR)["on"] == s.TRACT
+    # A lane's width for part of our line is a lane's ground.
+    turnout = ("SLIVER", box(100, 0, 103, 300).union(box(100, 60, 115, 100)), False)
+    assert _strips(turnout, ("RIGHT", NEXT[1].difference(turnout[1]), True), REAR)["lots"] == 2
+
+
+@pytest.mark.parametrize("ft", [9.9, 12.0, 15.0, 20.0])
+def test_a_strip_a_car_can_drive_is_kept(ft):
+    strip = ("STRIP", box(100, 0, 100 + ft, 300), False)
+    assert _strips(strip, ("RIGHT", box(100 + ft, -5, 220, 300), True), REAR)["lots"] == 2
+
+
+def test_a_condominiums_common_ground_carries_its_number_as_its_drive_does():
+    """7326 SE Henderson St (1S2E20AC  -06000): the planted side yard of the flats next door was a lane."""
+    ground = box(100, 0, 118, 300)
+    homes = [("1S2E  -70001", box(118, 0, 220, 140), True), ("1S2E  -70002", box(118, 150, 220, 300), True)]
+    rows = [("OWN", OWN, True), ("1S2E  -70000", ground, False), *homes]
+    why = {"1S2E  -70000": s.COMMON_GROUND, "1S2E  -70001": s.UNIT, "1S2E  -70002": s.UNIT}
+    names = [r[0] for r in rows]
+    lots = s.Lots(names, [r[1] for r in rows], [r[2] for r in rows], {"OWN"}, s.condominiums(names, [why.get(n) for n in names]))
+    got = s.strips([SIDES[1]], 0, s.turn_of(SIDES), lots, {})
+    assert got["condo"] == "1S2E  -70000" and got["lots"] == 2
+    portland = w.load_rules().lanes["or/multnomah/portland"]
+    assert portland.condo_drive and not portland.counts(got)
+    assert w.Lane(2).counts(got)  # A place with no such ruling counts it still.
+
+
 def test_the_lots_own_strip_is_no_street_beside_it():
     own = box(88, 0, 100, 200).union(box(0, 200, 100, 320))
     edges = [[88, 0, 100, 0, "F"], [100, 0, 100, 320, "S"], [100, 320, 0, 320, "R"], [0, 320, 0, 200, "S"], [0, 200, 88, 200, "S"], [88, 200, 88, 0, "S"]]
@@ -293,3 +331,21 @@ def test_the_lots_own_strip_is_no_street_beside_it():
 def test_the_central_point_strips_are_in_the_file():
     for tlid, first in (("32E07BB00400", "32E07BB00300"), ("32E07AC11400", "32E07AC11401")):
         assert s.STRIP + first in {x["osm"] for x in s.load()[tlid]}
+
+
+#: FOLLOWUPS 663: GREEN lots lost to a strip with no lane on it, each read on the photo.
+NO_LANE = [
+    ("1S2E20AC  -06000", "portland"), ("1S3E06CB  -10601", "portland"), ("1N2E19DD  -01500", "portland"),
+    ("1N2E19DA  -06700", "portland"), ("1S2E12CB  -06200", "portland"), ("1N2E31DC  -17400", "portland"),
+    ("1N2E17CD  -00100", "portland"), ("22E17BD00400", "gladstone"), ("22E17BD00300", "gladstone"),
+    ("1N234DB04200", "hillsboro"), ("1N128CD03100", "washington_unincorporated"),
+]
+
+
+@pytest.mark.parametrize(("tlid", "place"), NO_LANE)
+def test_a_strip_with_no_lane_on_it_is_no_street(tlid, place):
+    from flats.ingest import lane_streets as ls
+
+    lane = {s.jurisdiction(k): v for k, v in ls.listed().items()}[place]
+    assert not [x for x in s.load()[tlid] if x["osm"].startswith(s.STRIP) and lane.counts(x)] if tlid in s.load() else True
+    assert tlid not in ls.load()

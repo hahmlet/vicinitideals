@@ -33,7 +33,7 @@ from typing import Any
 
 from flats.foundation import doors
 from flats.foundation import settings as foundation_settings
-from flats.ingest import end_spot
+from flats.ingest import end_spot, known_plan
 from flats.ingest.finished_forms import APARTMENT, TOWNHOMES
 from flats.rules import end_door, street_features
 from flats.score import flags as flag_plan
@@ -46,6 +46,10 @@ END_TOL_FT = 1.0
 KEY = "end_door"
 #: The foundation facts' key for why no GREEN plan came of it (:func:`missed`).
 TRIED = "end_door_tried"
+#: What holds a plan whose front doors no street sees (:mod:`flats.score.screen`).
+SIDE_DOOR = "ENTRANCE-SIDE-DOOR"
+#: What the one building was asked for on the townhouses' spot for (:func:`_one_building`).
+ONE_BUILDING = "one_building"
 #: A street line this near parallel to a long wall, on that wall's side of the
 #: building, is a street the wall faces: read wide, so that no long wall on a
 #: corner is missed.
@@ -325,6 +329,42 @@ def asked(lot: Any, design: Any, again: Callable[[Any, Any], Any]) -> Any:
     return shown(side)
 
 
+def _one_building(
+    side: Any, design: Any, screen: Callable[[Any], Any], alone: Callable[[Any], Any] | None = None
+) -> tuple[Any, int] | None:
+    """``design`` as one apartment building where ``side`` stands its townhouses:
+    None unless that is GREEN and :func:`_proven`. The two forms are searched
+    apart, and the one building can fail where it was first stood while the
+    townhouses' plan passes everything but the door, which no place's end door
+    serves for townhouses and Portland's does for one building (FOLLOWUPS 663:
+    1S2E16AA  -01600, its one building 169 ft of hose away and its townhouses
+    in reach). The whole screen of that spot decides, as for any plan.
+
+    Where that spot does not answer, ``alone`` screens the one building wherever
+    it fits, never as townhouses: beside a better townhouse plan the screen
+    leaves the one building where it first failed, and never moves it (1S2E10BD
+    -01500 has no room for its steps there, and is GREEN about 20 ft over).
+    Given with how many screens it took."""
+    forms, drawing = getattr(side, "forms", None) or {}, side.drawing or {}
+    if side.signed.colour is not flag_plan.Colour.yellow or side.signed.binds or looks(side) is None:
+        return None
+    if forms.get("kept") != TOWNHOMES or not forms.get(APARTMENT) or not drawing.get("building"):
+        return None
+    loud = flag_plan.colour_rules().yellow_at_severity
+    if {f.code for f in side.signed.flags if flag_plan.severity_of(f) >= loud} != {SIDE_DOOR}:
+        return None
+    plan = {"building": drawing["building"], "room": known_plan._room_of(side.foundation or {})}
+    there = screen(known_plan._asked(design, plan, 0.0))
+    if there is not None and there.signed.colour is flag_plan.Colour.green and _proven(there):
+        return there, 1
+    there = None if alone is None else alone(design)
+    if there is None or there.signed.colour is not flag_plan.Colour.green or not _proven(there):
+        return None
+    # Screened alone, no record of the two forms is written with it.
+    both = {**forms, "works_as": APARTMENT, "kept": APARTMENT, APARTMENT: {"colour": there.signed.colour.value}}
+    return dataclasses.replace(there, forms=both), 2
+
+
 def checked(
     lot: Any,
     designs: Sequence[Any],
@@ -332,10 +372,13 @@ def checked(
     *,
     again: Callable[[Any, Any], Any | None],
     leaves: Callable[[Any, str], bool] | None = None,
+    alone: Callable[[Any, Any], Any | None] | None = None,
 ) -> list[Any]:
     """``got``, the lot's finished answers, each held for its street-facing door
     (:func:`_asks`) screened the whole way once more with a front door on the
     street end. That answer is taken where it is GREEN (:func:`_proven`). One
+    shown as townhouses that only their doors hold is asked for as the one
+    building on that spot, then by ``alone`` as that building anywhere (:func:`_one_building`). One
     held by a yard check alone is stood where ``leaves`` reads the yard left,
     and screened whole there (:func:`flats.ingest.end_spot.stood`): GREEN and
     proven, that plan is taken. Else the answer is taken where it is YELLOW and
@@ -358,10 +401,20 @@ def checked(
         if colour is flag_plan.Colour.green:
             out[i] = shown(side) if _proven(side) else end_spot.noted(s, why, TRIED)
             continue
+
+        def screen(asked: Any, at: Any = here) -> Any | None:
+            return again(end_spot.afresh(at), asked)
+
+        def by_itself(asked: Any, at: Any = here) -> Any | None:
+            return None if alone is None else alone(end_spot.afresh(at), asked)
+
+        if (one := _one_building(side, design, screen, by_itself)) is not None:
+            out[i] = end_spot.noted(shown(one[0]), {"for": ONE_BUILDING, "tried": one[1]})
+            continue
         looked = None
         if leaves is not None:
             there, looked = end_spot.stood(
-                side, design, leaves=leaves, screen=lambda asked, at=here: again(end_spot.afresh(at), asked),
+                side, design, leaves=leaves, screen=screen,
                 takes=lambda x: x.signed.colour is flag_plan.Colour.green and _proven(x),
             )
             if there is not None:

@@ -96,6 +96,9 @@ def test_the_oregon_city_lots_that_were_wrong_carry_the_lane_as_a_street(tlid):
     ("1S1E01BD  -25600", PORTLAND, "its own aisle and one neighbour's"),
     ("1S113BA07600", "or/washington/_unincorporated", "the church's own car park"),
     ("1S201BC08400", "or/washington/_unincorporated", "one house's forecourt"),
+    ("22E19AD07100", "or/clackamas/gladstone", "the fenced car yard of the one business behind"),
+    ("1S114AB02801", "or/washington/tigard", "the aisle of the one business to the south"),
+    ("22E20DB13201", "or/clackamas/oregon-city", "the parking rows of the one centre next door"),
 ])
 def test_a_drive_to_one_home_and_a_condominiums_are_no_street(tlid, layer, why):
     assert ls.streets(tlid, layer) == [] and tlid not in ls.load(), why
@@ -106,6 +109,8 @@ def test_a_count_read_on_a_photo_goes_before_the_maps_for_that_lot_alone():
     assert jamieson["lots"] == 2  # The map had 3.
     raw = {r["tlid"]: r["lanes"] for r in map(json.loads, side_lanes.PATH.read_text(encoding="utf-8").splitlines())}
     for (tlid, osm), lots in side_lanes.counted().items():
+        if osm.startswith(side_lanes.STRIP) and lots == 1 and osm not in {x["osm"] for x in raw.get(tlid, ())}:
+            continue  # A strip the shape rule leaves out by itself now (663): the reading holds if a new map brings it back.
         assert osm in {x["osm"] for x in raw[tlid]}, (tlid, osm)
         assert {x["lots"] for x in side_lanes.load()[tlid] if x["osm"] == osm} == {lots}
     m = lane_mouths.Mouth(at=(0, 0), to=(0, 40), osm="1511175142", name="", kind=side_lanes.LANE, lots=2, of=("A", "B"), over="", on="lot")
