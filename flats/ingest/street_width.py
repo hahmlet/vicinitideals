@@ -107,7 +107,7 @@ class Stretch:
 class Red:
     """When a street under 20 ft turns a lot RED (``red`` in the yaml)."""
 
-    on: bool
+    turn: bool
     #: Added to the highest reading, which must still be under the clear width.
     error_ft: float
     #: Readings further apart than this disagree: the street is not settled.
@@ -148,8 +148,8 @@ def load_rules(path: Path = CONFIG) -> Rules:
     passed = {str(t).rstrip(): v["why"] for t, v in (d.get("passed") or {}).items()}
     if both := set(held) & set(passed):
         raise ValueError(f"{path.name}: held and passed: {sorted(both)}")
-    if type(d["red"]["on"]) is not bool:
-        raise ValueError(f"{path.name}: `red: on` is true or false")
+    if type(d["red"]["turn"]) is not bool:
+        raise ValueError(f"{path.name}: `red: turn` is true or false")
     red = Red(**{k: float(v) if k.endswith("_ft") else v for k, v in d["red"].items()})
     return Rules(d["hold"], float(d["clear_ft"]), float(d["route_ft"]), dict(d["says"]), held, passed,
                  load_table(path.with_name(d["table"]), float(d["photo_beats_survey_ft"]), float(d["clear_ft"]), red),
@@ -761,7 +761,7 @@ def run(frame: Any, quadfit_dir: Path | None, roads: Path | None, curbs_dir: Pat
     if not rules.hold:
         return frame, None, 0
     none: dict[str, list[str]] = {k: [] for k in (*HOLDS, RED)}
-    asked = frame[frame["colour"].isin(["green", "yellow"] if rules.red.on else ["green"])] if len(frame) else frame
+    asked = frame[frame["colour"].isin(["green", "yellow"] if rules.red.turn else ["green"])] if len(frame) else frame
     if not len(asked):
         return frame, none, 0
     green = asked[asked["colour"] == "green"]
@@ -780,7 +780,7 @@ def run(frame: Any, quadfit_dir: Path | None, roads: Path | None, curbs_dir: Pat
     want = {str(t).rstrip() for t in asked["TLID"]}
     net = network.Network(network.load_all(fire_roads), network.rules(), edges)
     table, outlines = street_table(quadfit_dir, want), shapes(quadfit_dir, want)
-    reds = shut_in(asked, table, outlines, net, streets, widths, rules) if rules.red.on else {}
+    reds = shut_in(asked, table, outlines, net, streets, widths, rules) if rules.red.turn else {}
     frame, _moved = turn_red(frame, reds, RED_CHECK, RED_REASON, moves_only=True)
     said = plan(green[~green["TLID"].map(lambda t: str(t).rstrip() in reds)], table, outlines, net, streets, widths, rules)
     frame, _lots = hold_rows(frame, {t: w for t, (_k, w) in said.items()}, FLAG, REASON)
