@@ -611,6 +611,7 @@ looked:
   - {county: multnomah, tlid: "1S2E09DC  -01300", kind: old_cars, saw: "9631 SE BOISE ST; city cases: 2001-136016 dismantling or parts, scrap metal; 2003-143693 repair; 2005-152398 scrap metal; 2005-152425 scrap metal; debris in the rear"}
   - {county: multnomah, tlid: "1S3E06DC  -07600", kind: old_cars, saw: "SE 174TH AVE; city cases: 2018-138386 repair, dismantling or parts; some signs or hidden, no clear working yard"}
   - {county: multnomah, tlid: "1S2E02AA  -00400", kind: old_cars, saw: "SEC/ 141ST & SE STARK ST; city cases: 2011-157096 sales, dismantling or parts; 2011-157098 dismantling or parts; 2012-141048 sales; empty, gravelled 2025"}
+  - {county: multnomah, tlid: "1S2E03AD  -02300", kind: old_cars, saw: "11739 SE MAIN ST; city cases of 2000 and 2001: scrapping by the trailer load, car parts; no active yard seen"}
   # Batch 7 part Q, 2026-12-30.
   - {county: washington, tlid: "1S116DB11000", kind: unclear, saw: "5175 SW ERICKSON AVE, a working business building with roll-up doors and a paved yard, not named anywhere; worth more than its land"}
   - {county: multnomah, tlid: "1N2E27CA  -02100", kind: office, saw: "11134 NE SACRAMENTO ST, a 1964 church in use, with its own car park"}
