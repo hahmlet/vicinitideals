@@ -3,7 +3,7 @@
 Found 2026-12-30. Oregon City's public map has an "Easements" layer (maps.orcity.org, LandUseAndPlanning_PUBLIC, layer 39), drawn by the city from recorded plats. The deeds themselves are not read.
 
 - **Power line (637):** a PGE tower line with a 125 ft easement, about 50 ft one side of the wires and 75 ft the other. Holds asked for rel42: 32E18AB11000 (12777 Myrtlewood), 32E07CD05500, 32E07DC01000, 32E07DD05200, 32E08BD03200.
-- **Utility, storm and gas strips:** holds asked for rel42: 32E16AA02000, 31E01DA00301, 31E01DA00302, 31E01DA00303, 22E28CB01309, 32E07BC02700 (the last could slide clear by 52 ft). Ruling 2026-10-05-oregon-city-utility-easement: no building in a public utility easement.
+- **Utility, storm and gas strips:** holds asked for rel42: 32E16AA02000, 31E01DA00301, 31E01DA00302, 31E01DA00303, 22E28CB01309, 32E07BC02700 (the last could slide clear by 52 ft). Coordinator call 12-30, not Steph's: a building drawn inside a recorded easement is YELLOW until the easement is read. It needs its own entry in rulings.yaml with the fix; ruling 2026-10-05-oregon-city-utility-easement covers only the yard along the street line, not this.
 - Left GREEN: 31E12AD02300 (slides clear in 9 ft); 31E01AD03100 (shape covers the whole site; document 2016-038096 unread).
 - Being done: which other cities or counties publish such a map, and how many greens it touches.
 - Lasting fix: load the easements as ground no building may stand on, for the release after rel43.
