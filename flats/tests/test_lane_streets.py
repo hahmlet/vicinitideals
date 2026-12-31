@@ -270,12 +270,12 @@ def test_a_lot_nobody_screened_with_its_lane_is_not_green(green):  # noqa: F811
 ])
 def test_only_a_green_lot_is_screened_again_with_its_lane(green, monkeypatch, rowed, answers, want, asked):  # noqa: F811
     flats = dataclasses.replace(green, envelope=dataclasses.replace(green.envelope, source="flats"))
-    seen = []
+    seen, written = [], {k: v for k, v in qf.row_for(flats).items() if k in ("drawing", "fit_orientation", "front_deg")}
 
     def answer(r, windows, lines):
         seen.append(r)
         s = _as(flats, answers[len(seen) - 1])
-        return [(s, {"colour": s.signed.colour}, lambda screened, design: screened)]
+        return [(s, {**written, "colour": s.signed.colour.value}, lambda screened, design: screened)]
 
     monkeypatch.setattr(qf, "_row_answers", answer)
     monkeypatch.setattr(qf, "row_for", lambda s: {"colour": s.signed.colour})
@@ -285,7 +285,10 @@ def test_only_a_green_lot_is_screened_again_with_its_lane(green, monkeypatch, ro
     monkeypatch.setattr(qf, "other_form_finished", lambda s, written, again: written)
     monkeypatch.setattr(qf, "_WORKER", {})
     [got] = qf._work_chunk([{"n": 1, **rowed}])
-    assert got["colour"] is Colour(want) and len(seen) == asked
+    assert Colour(got["colour"]) is Colour(want) and len(seen) == asked
+    if asked == 2:
+        # The plan found without the lane is offered the row with it.
+        assert json.loads(seen[1][qf.known_plan.KEY])[flats.design.key]["either_way"]
 
 
 def test_every_reading_on_file_is_a_lot_beside_a_lane_and_adds_street():

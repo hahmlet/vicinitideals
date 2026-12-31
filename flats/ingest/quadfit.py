@@ -23599,8 +23599,11 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if laned and any(_shown_green(s) for s, _w, _a in answers):
             # GREEN beside a private lane its place's code calls a street: all of it once
             # more with the lane one, the worse kept (FOLLOWUPS 644). The windows are
-            # asked of the map's own lines, which count the lane themselves.
-            again = _row_answers({**laned, known_plan.KEY: row.get(known_plan.KEY)}, windows, lines)
+            # asked of the map's own lines, which count the lane themselves. The plan just
+            # found is offered it: another front, and the search lists other places first.
+            found = {s.design.key: known_plan.shown(written) for s, written, _a in answers if _shown_green(s)}
+            plans = known_plan.of_row(row) | {k: p for k, p in found.items() if p}
+            again = _row_answers({**laned, known_plan.KEY: json.dumps(plans)}, windows, lines)
             answers = [_with_lane(a, b) for a, b in zip(answers, again, strict=True)]
         elif row.get(lane_streets.UNREAD):
             answers = [
