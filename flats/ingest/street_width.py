@@ -1,11 +1,11 @@
-"""GREEN lots whose fire truck comes by a street no record says is wide enough: YELLOW (FOLLOWUPS 648).
+"""Lots whose fire truck comes by a street no record says is wide enough: YELLOW, or RED where it surely is not (FOLLOWUPS 648).
 
 A fire truck needs 20 clear feet (OFC 503.2.1). The scan takes a street with no
 recorded width as 20 ft wide, so a lot can be GREEN on a street that is narrower. Such
 streets were read on aerial photos, stretch by stretch, and with two cities' pavement
 surveys, into ``flats/config/street_widths.csv``: ``clear`` (20.5 ft or more), ``unsure``
-(19 to 20 ft, its edge hidden, or gated) or ``narrow`` (19 ft or less). A photo of 22 ft or more
-beats a survey under 20. Here, at the assign step, each GREEN lot is asked of the table, so
+(19 to 20 ft, its edge hidden, or gated), ``narrow`` (19 ft or less) or ``under`` (narrow and
+sure of it, below). A photo of 22 ft or more beats a survey under 20. Here, at the assign step, each GREEN lot is asked of the table, so
 a new GREEN is asked too and a stretch read again needs no scan:
 
 * a place takes the worst of its own stretch and of its way in: every street between it and
@@ -29,6 +29,18 @@ a new GREEN is asked too and a stretch read again needs no scan:
   hold is YELLOW. A plan whose route cannot be drawn again here is held as unread.
 
 ``street_width.yaml`` is the switch, the words and the lots held or let through by name.
+A lot no fire truck can get to is RED, whether it came in GREEN or YELLOW (Steph 2026-12-31: "If we
+have good confidence it's under 20ft, it's red because we aren't doing sprinklers. If it's close,
+it's yellow"). Two things have to be sure:
+
+* the street: ``under`` is a stretch two photos, or one and a city's survey, read under 20 ft with
+  the measuring error added, that agree, and that no record gives 20 ft or more (:func:`sure_ft`;
+  ``red`` in the yaml holds the figures). Anything else is close: YELLOW;
+* the way in (:func:`no_way_in`): on every reading of the lot's street lines, every place the truck
+  could stand and every way out from it is ``under``, and no street that is not lies near enough
+  for a hose to serve any plan of the lot. A lot by the wide main road beside it, and one named
+  in the yaml, are never RED here. A row already RED is left as it is.
+
 Stretches are matched to the street map by where they lie, not by number, so a refreshed
 map keeps them; one whose line moved is unread. Nothing here opens a lot.
 """

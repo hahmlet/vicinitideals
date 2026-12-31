@@ -82,7 +82,8 @@ for each lot it cannot colour, why:
 * a GREEN lot whose **fire truck comes by a street no record gives a width for** is asked
   the streets read on photos (:mod:`flats.ingest.street_width`, FOLLOWUPS 648): held YELLOW
   where the street, or the way to it, looks under 20 ft, is not settled or was never read
-  (``STREET_WIDTH_NOT_PROVEN``);
+  (``STREET_WIDTH_NOT_PROVEN``); a GREEN or YELLOW lot whose only way in is surely under 20 ft
+  is RED (``STREET_UNDER_20``, Steph 2026-12-31);
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -1012,7 +1013,8 @@ def assign(
         street_width.fire_roads_file(fire_roads, bridge, quadfit_dir),
     )
     say("street width: NOT CHECKED, switched off in street_width.yaml" if street_held is None
-        else "street width: GREEN lots held YELLOW, their fire truck's street " + ", ".join(f"{k} {len(v):,}" for k, v in street_held.items())
+        else "street width: GREEN lots held YELLOW, their fire truck's street " + ", ".join(f"{k} {len(street_held[k]):,}" for k in street_width.HOLDS)
+        + f"; RED, the only way in surely under 20 ft: {len(street_held[street_width.RED]):,} lots"
         + (f"; {off_map:,} stretches of the table lie on no street of the map" if off_map else ""))
 
     from datetime import date
@@ -1209,6 +1211,8 @@ def describe(meta: dict[str, Any]) -> list[str]:
             out.append(f"  - {reason} ({how}, shops and car businesses): {len(lots):,}")
     if a.get("blocked_alley_lots"):
         out.append(f"  - ALLEY_BLOCKED (RED, no car can get through the alley): {len(a['blocked_alley_lots']):,}")
+    if (a.get("street_width_held_lots") or {}).get("red"):
+        out.append(f"  - STREET_UNDER_20 (RED, the fire truck's only way in is surely under 20 ft): {len(a['street_width_held_lots']['red']):,}")
     if a.get("alley_noted_lots"):
         out.append(f"  - ALLEY_SURFACE (a note, the alley is not paved or could not be seen): {len(a['alley_noted_lots']):,}")
     if a.get("alley_unread_lots"):
