@@ -52,7 +52,7 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 - A church agreeing to sell is just a sale, so it never decides the colour. Most of those lots stay green. My call: 17 turn yellow in the next release, because 16 are the church's own car park, which the city must review before it is sold, and one has approval papers we can't see online.
 - One owner has both lots and the neighbour drives or parks across ours: green with a note.
 - The other 115 Gresham design reviews: downloading now.
-- Two filters: lots that sold lately for less than the county value, and leaving out churches and nonprofits. Being built.
+- Two filters: lots that sold lately for less than the county value, and leaving out churches, nonprofits and public owners. Both are live on the Lots page.
 - Old car lots, old fuel tanks and possible car businesses: yellow. Machine yards: green with a note to test the soil. Brownfield maps: later, after the January clean-up.
 - My call, tell me if you disagree: four cars parked in line along the driveway, where every car can leave on its own, counts as the parallel parking you approved, not the nose-to-tail parking you turned down.
 
