@@ -2,6 +2,7 @@
 # flats/ingest/reader_holds.py; each group lifts as one in reader_holds.yaml, `lists`.
 tlid,group,why,read
 12E33BA01000,seen,"wires cross the north-east end of our building, which has no room to move",2026-12-30
+1N1E06DB  -03500,seen,"the end pole of a main power line stands about 4 feet from the wall, and the building has no room to move sideways",2026-12-31
 1N1E14DD  -11100,close_call,"moving our building 1.4 feet would put it about 10.3 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
 1N1E17AA  -12200,close_call,"moving our building 2.8 feet would put it about 11 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
 1N1E17AA  -14200,close_call,"moving our building 1.4 feet would put it about 10.6 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
