@@ -42,11 +42,15 @@ PATH = ROOT / "flats" / "config" / "short_lines.jsonl"
 SHORT_FT = 20.0
 #: How far two tax lots' outlines of one line lie apart, ft.
 SAME_LINE_FT = 0.3
-#: The lot next door has to be there this far out from the line as well: a hair of it between
-#: the line and the street is left to :data:`READ`.
-OUT_FT = 3.0
-#: The share of the line it has to lie along, at the line and out from it.
+#: The share of the line the lot next door has to lie along.
 ALONG = 0.9
+#: It has to be ground, not a hair of it between the line and the street: this far out from the
+#: line, or this part of a line too short for that, it still takes :data:`TAPER` of the
+#: line's length. It runs off to a point where the street cuts across it, so at a quarter of
+#: the length out a corner cut at 45 degrees leaves three quarters (1S205BD06600), and the
+#: tip of a lot along a street's curve nothing (1N2E35BD  -07700). The second kind is left
+#: to :data:`READ`.
+OUT_FT, OUT_PART, TAPER = 3.0, 0.25, 0.65
 
 Line = tuple[float, float, float, float]
 #: Lines read by hand: lot -> (the line, what was read).
@@ -92,18 +96,19 @@ def short(edges: Sequence[Sequence[Any]]) -> list[int]:
 
 def lies_on(line: Line, out: tuple[float, float], lots: Mapping[str, Any]) -> list[str]:
     """Which of ``lots`` (number -> outline), the private lots beside it, a line lies on, or
-    nothing where they do not take the whole of it: along the line itself, and
-    :data:`OUT_FT` out from it, the way ``out`` points."""
+    nothing where they do not take the whole of it, or are but a hair of ground beside it,
+    the way ``out`` points."""
     import shapely
     from shapely.geometry import LineString
 
     at = LineString([line[:2], line[2:4]])
-    away = shapely.transform(at, lambda p: p + [out[0] * OUT_FT, out[1] * OUT_FT])
+    ft = min(OUT_FT, OUT_PART * at.length)
+    away = shapely.transform(at, lambda p: p + [out[0] * ft, out[1] * ft])
     near = {t: g for t, g in lots.items() if at.intersection(g.buffer(SAME_LINE_FT)).length > SAME_LINE_FT * 2}
     if not near:
         return []
     whole = shapely.union_all(list(near.values()))
-    if at.intersection(whole.buffer(SAME_LINE_FT)).length < ALONG * at.length or away.intersection(whole).length < ALONG * at.length:
+    if at.intersection(whole.buffer(SAME_LINE_FT)).length < ALONG * at.length or away.intersection(whole).length < TAPER * at.length:
         return []
     return sorted(near)
 
