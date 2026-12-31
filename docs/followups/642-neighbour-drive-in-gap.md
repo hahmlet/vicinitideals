@@ -13,3 +13,5 @@ Found 2026-12-30 by Cheap-B (633, w4-B) at 5110 SE 128th Ave (1S2E14BD  -01800):
 **Lasting fix:** a measured row in flats/config/others_ways.csv for each wrong lot, then re-screen; the plan may fit clear of the neighbour's way. Measure the strips first, the csv's widths are read by eye.
 
 **Side findings:** 6337 N Houghton (1N1E07AC  -04600), a new building across the line, hold asked under 632; 6702 N Syracuse (1N1E07CA  -04800), the neighbour's building stands 1.5 to 5 ft over the line, GREEN, needs a note.
+
+**Second reading, 12-31 UTC** (gap-drives-642-b.csv, 608 pairs, likeliest first): 10 wrong, 1 unsure, all held in rel43: 3758 SE 122nd, 8347-8357 SE Brooklyn, 5242 NE Prescott #A, 19305 SW Anderson, 2512 SE 52nd, 5364 SE Malden, 15110 NW West Union, 76 NE Alberta, 12518 SE Steele, 102 NE 75th; 9209 SE Stark not settled. None at $100k a home or less. 1.4 to 2.0 percent wrong in each group, so reading goes on: 470 pairs with a 9 to 11 ft gap and a building behind, then more of the paved ones, then samples and the 2,380 neighbour lots with no house on the map.
