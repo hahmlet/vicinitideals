@@ -55,5 +55,6 @@ def test_a_second_reading_of_other_lines_is_named(tmp_path):
     (at / "strip_lines.jsonl").write_text(
         "".join(json.dumps({"tlid": t, "was": lines_key("[1]")}) + "\n" for t in ("A", "B", "C")), encoding="utf-8")
     (at / "missed_streets.jsonl").write_text('{"tlid": "A", "kind": "unbuilt"}\n', encoding="utf-8")
+    (at / "lane_streets.jsonl").write_text(json.dumps({"tlid": "B", "was": lines_key("[1]")}) + "\n", encoding="utf-8")
     got = keys.unused({"A": "[1]", "B": "[2]"}, tmp_path)
-    assert [(r["tlid"], r["state"]) for r in got] == [("B", "unused")]
+    assert [(r["tlid"], r["state"]) for r in got] == [("B", "unused")] * 2

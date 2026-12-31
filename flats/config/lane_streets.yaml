@@ -1,0 +1,160 @@
+# Where a private lane beside a lot is a street for the YARDS, the front and rear lot lines
+# and the drive's distance from a corner (flats/ingest/lane_streets.py, FOLLOWUPS 644).
+#
+# The lot table takes its streets from Metro's file, which misses many private lanes.
+# `lanes` in window_rules.yaml counts such a lane for the windows alone, and only names the
+# places with a window rule. This file names every place whose own code calls a private way
+# a street. A GREEN lot beside one is screened again with the lane a street line and has to
+# be GREEN both ways; otherwise it is YELLOW, never RED for the lane.
+#
+#   window: true   the place's row in window_rules.yaml says which lane counts
+#   from_lots      how many lots a lane must serve, this one counted where it uses the lane.
+#                  Where the code says "one or more", 2: a drive to one home is no street
+#                  (rulings.yaml 2026-12-30-drive-to-one-home-is-no-street)
+#   ground         any, or tract: the code asks for a right-of-way or tract, not an easement
+#   yards          false: the lane never moves the yards there (`why`); its lanes are listed
+#                  for the windows and the drive distance alone
+places:
+  or/clackamas/oregon-city:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L3286-L3289
+    quote: "means a public or private way that is created to provide the principal means of ingress or egress for persons to one or more lots, parcels, areas or tracts"
+    note: >-
+      The driveway table lets fourplexes off the gap between drives, not the distance from a
+      corner: 16.12.035 B (16/16.12.035.txt#L22) keeps "the minimum distance from a street
+      corner" for them, by name.
+  or/clackamas/west-linn:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/west-linn/02/02.030.txt#L1390-L1391
+    quote: "A public or private right-of-way whose primary function is to carry vehicular traffic or provide vehicular access to abutting property"
+    note: "the front of a corner lot is its shortest street line (02/02.030.txt#L882)"
+  or/clackamas/gladstone:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/gladstone/17.06/17.06.515.txt#L7
+    quote: "means a public or private way that is created to provide ingress or egress for persons to one or more lots, parcels, areas or tracts of land"
+  or/clackamas/estacada:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/estacada/16.08/16.08.010.txt#L439
+    quote: "\"Road\" means a public or private way created to provide ingress to, or egress from, one or more lots, parcels, areas or tracts of land"
+    note: "\"street\" is synonymous with \"road\" (L440)"
+  or/clackamas/happy-valley:
+    from_lots: 2
+    ground: tract
+    cite: flats/provenance/docs/or/clackamas/happy-valley/16.12/16.12.030.txt#L1956-L1957
+    quote: "A public right-of-way or private tract that is intended for motor vehicle, pedestrian and bicycle travel or for motor vehicle, bicycle or pedestrian access to abutting property."
+  or/clackamas/molalla:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/molalla/17-5.1/17-5.1.030.txt#L728-L729
+    quote: "or for motor vehicle, bicycle, or pedestrian access to abutting property"
+  or/clackamas/sandy:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/sandy/17.10/17.10.30.txt#L403-L404
+    quote: "That portion of a development site that abuts a public or private street."
+    note: "on a corner lot every side beside a street is frontage for the yards (L404)"
+  or/clackamas/rivergrove:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/clackamas/rivergrove/1/1.050.txt#L58
+    quote: "means a public or private way that is created to provide ingress or egress for persons to one or more lots, parcels, areas, or tracts of land"
+  or/clackamas/milwaukie: {window: true}
+  or/clackamas/wilsonville: {window: true}
+  or/clackamas/_unincorporated:
+    window: true
+    yards: false
+    why: >-
+      a line on a private road is the front only where the car comes in from that road; else
+      it is a side lot line and no yard changes. Every plan brings its car in from a street
+      of the lot table
+    cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.202.definitions.txt#L289
+    quote: "Each lot line established by a private road or access drive from which motor vehicle access is taken is a front lot line."
+  or/multnomah/portland: {window: true}
+  or/multnomah/troutdale: {window: true}
+  or/multnomah/_unincorporated: {window: true}
+  or/multnomah/wood-village:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/multnomah/wood-village/720/720.030.txt#L617
+    quote: "A public or private right-of-way that is intended for motor vehicle travel or for motor vehicle access to abutting property."
+  or/washington/_unincorporated:
+    window: true
+    note: "the front of a corner lot is its narrowest frontage (cdc.106.definitions.txt#L627-L629)"
+  or/washington/hillsboro: {window: true}
+  or/washington/beaverton: {window: true}
+  or/washington/forest-grove: {window: true}
+  or/washington/durham:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/washington/durham/3/3.1.txt#L19
+    quote: "The minimum lot frontage on a public or private street shall be 20 feet for all residential uses."
+    note: "20 ft from the street, 20 ft from the corner (L12)"
+  or/washington/king-city:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/washington/king-city/kcc.16.24.definitions.txt#L589-L591
+    quote: "\"Road\" or \"street\" means a public or private way that is created to provide access for persons to one or more lots, parcels or tracts of land."
+    note: "a corner lot there needs two PUBLIC streets (L448-L450); the street setback on a side line that abuts a street does not (L608-L609)"
+  or/washington/sherwood:
+    from_lots: 2
+    ground: any
+    cite: flats/provenance/docs/or/washington/sherwood/16.10/16.10.020.txt#L398
+    quote: "A public or private road, easement or right-of-way that is created to provide access to one (1) or more lots, parcels, areas or tracts of land."
+    note: "its window text names a public right-of-way or accessway, so window_rules.yaml counts no lane there"
+  or/washington/tigard:
+    from_lots: 3
+    ground: any
+    cite: flats/provenance/docs/or/washington/tigard/18.30/18.30.020.txt#L860
+    quote: "A public or private accessway that is created to provide ingress or egress for vehicles to three or more lots"
+
+# The places whose code calls no private way a street, or whose words are not held.
+left_out:
+  or/clackamas/canby: "private_drives in its rule file: no street"
+  or/clackamas/tualatin: "private_drives in its rule file: no street"
+  or/multnomah/gresham: "private_drives in its rule file: no street"
+  or/washington/cornelius: "private_drives in its rule file: no street"
+  or/multnomah/fairview: "a Street is dedicated or deeded to the public (19.13/19.13.190.txt#L54); only a \"street/road\" built to the city's standards may be private (L56), and no lane here is known to be one"
+  or/clackamas/johnson-city: "no definition of a street is held"
+  or/clackamas/lake-oswego: "switched off"
+
+# Lanes read on aerial photos beside a named lot whose count the map got wrong: how many
+# lots the lane serves there, by eye. It replaces the count of side_lanes.jsonl for that lot
+# and way, for the windows, the yards and the drive distance alike. A house whose garage or
+# yard opens on the lane from its own ground shows on no map (FOLLOWUPS 639, 644).
+counted:
+  - {tlid: "1S114DD00101", osm: "703950999", lots: 2, saw: "the lane on strip 00107 serves 8510 and 8500 SW Jamieson Rd"}
+  - {tlid: "1S201BC08400", osm: "373365903", lots: 1, saw: "the forecourt of the one house at 725 SW 203rd Pl"}
+  - {tlid: "1S113BA07600", osm: "461461615", lots: 1, saw: "the church's own car park"}
+  - {tlid: "1S1E01BD  -25600", osm: "423280565", lots: 1, saw: "this lot's own aisle and one neighbour's car park"}
+  - {tlid: "1S1E19BA  -14200", osm: "1511175142", lots: 1, saw: "serves 5727 SW Nevada Ct alone"}
+  - {tlid: "1S110AB01700", osm: "823659876", lots: 2, saw: "two other homes' cars turn in from it"}
+  - {tlid: "1S125CC00301", osm: "844926845", lots: 2, saw: "the garages of both houses across it open on it"}
+  - {tlid: "1S126BB05900", osm: "768401244", lots: 3, saw: "three houses open on it"}
+  - {tlid: "1S126BB06500", osm: "768401244", lots: 3, saw: "three houses open on it"}
+  - {tlid: "1S136AC01000", osm: "761618774", lots: 2, saw: "serves the house behind and the house at the street"}
+  - {tlid: "1S136AC01000", osm: "902938950", lots: 2, saw: "the drive on its other side; the photo note does not say which of the two serves both houses"}
+  - {tlid: "1S201CC11700", osm: "142212954", lots: 2, saw: "the garages of two houses across it open on it"}
+  - {tlid: "21E12BB07100", osm: "1531465504", lots: 2, saw: "serves the house behind and the parking of the house at the corner"}
+  - {tlid: "1S107CD02800", osm: "902942384", lots: 2, saw: "a gravel way to two or more other homes"}
+  - {tlid: "1S111CD00500", osm: "771234937", lots: 2, saw: "serves the house behind, and the garage of the house across opens on it"}
+  - {tlid: "1S125CB00500", osm: "978612330", lots: 2, saw: "serves the shop and yard of the house next door and goes on to another lot behind"}
+  - {tlid: "32E07BB03300", osm: "795477015", lots: 2, saw: "the paved lane serves 19183 and 19195 Central Point Rd"}
+  - {tlid: "32E07DA13800", osm: "739573184", lots: 2, saw: "the gravel lane serves 19409 Meyers Rd and, by the track off it, 19407"}
+  - {tlid: "32E08AB02700", osm: "strip:32E08AB02601", lots: 1, saw: "the strip beside 13596 Gaffney Ln is fenced trees, no lane"}
+  - {tlid: "32E08AC13100", osm: "762775689", lots: 1, saw: "the care home's own way, on its own lot"}
+  - {tlid: "21E23AA00500", osm: "99653638", lots: 1, saw: "the parking aisle of the one complex next door"}
+  - {tlid: "21E24BD00900", osm: "99492458", lots: 1, saw: "two separate drives side by side, one to 4101 and one to 4079 Mapleton Dr, each alone"}
+  - {tlid: "21E34DC01300", osm: "764120149", lots: 1, saw: "serves 1025 Dollar St alone"}
+  - {tlid: "1N2E31AC  -00400", osm: "918677609", lots: 1, saw: "the one complex's own drive"}
+  - {tlid: "1S2E11BA  -00600", osm: "462842301", lots: 1, saw: "a church's own drive on its own lot"}
+  - {tlid: "1S111CC04800", osm: "317995040", lots: 1, saw: "the car park of the one office next door"}
+  - {tlid: "1S123CC02700", osm: "460650709", lots: 1, saw: "the car park of the one complex next door"}
+  # Not settled from the photo: counted, the cautious way.
+  - {tlid: "21E12BD01900", osm: "761169716", lots: 2, saw: "the lot behind, and perhaps the house across at 15111 SE East Ave"}
+  - {tlid: "1N134DB00200", osm: "747736664", lots: 2, saw: "a house behind, and a paved court on the open lot across it"}
+  - {tlid: "1S125CA02300", osm: "765351144", lots: 2, saw: "the house behind, and perhaps a second house's concrete parking pad"}
+  - {tlid: "1S125BC03308", osm: "1493264867", lots: 2, saw: "the court where two houses' cars turn"}

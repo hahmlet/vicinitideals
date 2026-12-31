@@ -62,7 +62,7 @@ ASIDE_DEG = 12.0
 END_FT, HALF_WIDTH_FT, HEAD_ON_DEG = 10.0, 30.0, 30.0
 #: ``street_kind_json`` words for a line that is no street of Portland's code, that
 #: no car can use, or that only a drive on somebody's own lot makes: no frontage.
-NOT_A_STREET = frozenset({"freeway", "limited", "rail", "path", "drive_on_lot", "drive_off_lot"})
+NOT_A_STREET = frozenset({"freeway", "limited", "rail", "path", "lane", "drive_on_lot", "drive_off_lot"})
 #: The word for a private road or drive on land of its own.
 DRIVE = "drive"
 

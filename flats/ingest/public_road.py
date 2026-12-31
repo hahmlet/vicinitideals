@@ -49,7 +49,7 @@ STREETS, FABRIC = "s1_streets.parquet", "s1_lots.parquet"
 PRIVATE_TYPES = (1700, 1800)
 #: s4's kinds of street line that such a road makes, and those no car may use.
 PRIVATE_KINDS = drive_ground.PRIVATE_KINDS
-NO_WAY_IN = frozenset({"freeway", "limited", "rail", "path"})
+NO_WAY_IN = frozenset({"freeway", "limited", "rail", "path", "lane"})
 #: The owners whose road carries no assumed right, and the words for each.
 OWNERS: Mapping[str, str] = {
     owner_record.PUBLIC: "a city, a county or another public body",

@@ -69,8 +69,9 @@ STREET_CLASS = "F"
 PRIVATE_TYPES = frozenset({1700, 1800})
 ALLEY_TYPES = frozenset({1600})
 #: s4's kinds of street line no drive may use anyway
-#: (:data:`flats.ingest.quadfit.LIMITED_STREET_KINDS`, less the connector).
-NO_WAY_IN = frozenset({"freeway", "limited", "rail"})
+#: (:data:`flats.ingest.quadfit.LIMITED_STREET_KINDS`, less the connector), and a
+#: private lane the map does not say the lot may use (:mod:`flats.ingest.lane_streets`).
+NO_WAY_IN = frozenset({"freeway", "limited", "rail", "lane"})
 #: s4's kinds of street line that a private road makes.
 PRIVATE_KINDS = frozenset({"drive", "drive_on_lot", "drive_off_lot"})
 #: How far apart a line is asked, and how far off its ends the first point is.

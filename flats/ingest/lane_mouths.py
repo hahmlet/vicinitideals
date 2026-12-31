@@ -28,6 +28,13 @@ street beside the lots named with it (``no_street`` in ``window_rules.yaml``;
 ``2026-12-30-drive-inside-one-site-is-no-street-coordinator-call``) and no corner to them
 either, but where the place spaces a drive from any access (:data:`ANY_ACCESS`).
 
+A count read on a photo for the lot (:func:`flats.ingest.side_lanes.counted`) goes before the
+map's: a house beside the lane whose garage opens on it from its own ground is on no map
+(FOLLOWUPS 639, 644).
+
+**The tax map's access strips** (:func:`strip_mouths`, FOLLOWUPS 644): two or more flag lots'
+strips side by side come out on the street as one lane, where the map draws none.
+
 **Which side.** An entry with ``across_t`` measures from the lot's own side of the street: a
 lane running off from the far side is no corner there. Every other entry counts both.
 
@@ -150,6 +157,9 @@ def counts(m: Mouth, tlid: str, layer: str) -> bool:
     others = [t for t in m.of if t != tlid.rstrip()]
     if m.of and not others:
         return False
+    seen = side_lanes.counted().get((tlid.rstrip(), m.osm))
+    if seen is not None and (seen > 1 or layer not in ANY_ACCESS):
+        return seen > 1
     if m.road or m.lots > 2 or len(others) == 2:
         return True
     return len(others) == 1 and m.over != others[0] and layer in one_lot
@@ -391,6 +401,34 @@ def build(
     return sorted(out, key=lambda r: (r["at"], r["to"], r["osm"]))
 
 
+def strip_mouths(
+    beside: Mapping[str, Sequence[Mapping[str, Any]]], fronts: Mapping[str, Sequence[Sequence[Any]]],
+    held: Sequence[Mapping[str, Any]] = (),
+) -> list[dict[str, Any]]:
+    """The mouths of the access strips in ``beside`` (:func:`flats.ingest.side_lanes.load`):
+    the middle of the street lines (``fronts``: TLID -> its ``edges_json``) of the lots each serves,
+    where those lie together. None where the map's own lane (``held``) comes out within :data:`ON_FT`."""
+    out: dict[tuple[str, ...], dict[str, Any]] = {}
+    for row in (x for rows in beside.values() for x in rows if x["osm"].startswith(side_lanes.STRIP)):
+        of = tuple(row["of"])
+        lines = [(e, side_lanes.turn_of(edges)) for t in of for edges in [fronts.get(t, ())] for e in edges if e[4] == "F"]
+        # A flag lot's street line is its strip's end; a wider one is no strip, and its lot is left out.
+        lines = [(e, turn) for e, turn in lines if math.dist(e[:2], e[2:4]) <= 2 * side_lanes.POLE_HALF_FT + 1.0]
+        if of in out or not lines:
+            continue
+        long = [math.dist(e[:2], e[2:4]) for e, _ in lines]
+        x, y = (sum(n * (e[k] + e[k + 2]) / 2 for n, (e, _) in zip(long, lines, strict=True)) / sum(long) for k in (0, 1))
+        if any(math.dist((x, y), ((e[0] + e[2]) / 2, (e[1] + e[3]) / 2)) > 2 * ON_FT for e, _ in lines):
+            continue  # They come out in two places: which one is beside the lot is not known here.
+        if any(math.dist((x, y), h["at"]) <= ON_FT for h in held):
+            continue
+        ox, oy = side_lanes._outward(*max(lines, key=lambda t: math.dist(t[0][:2], t[0][2:4])))
+        got = {"osm": row["osm"], "at": [round(x, 1), round(y, 1)], "to": [round(x - ox * UP_FT, 1), round(y - oy * UP_FT, 1)],
+               "lots": len(of), "on": row["on"]}
+        out[of] = {**got, "of": list(of)} if len(of) <= 2 else got
+    return list(out.values())
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     import numpy as np
     import pyarrow.parquet as pq
@@ -429,6 +467,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     metro, names = shapely.from_wkb(table["wkb"].to_numpy()), [str(n or "") for n in table["name"]]
     ways, streets = side_lanes.ways_and_streets(lanes, roads, metro)
     got = build(ways, streets, lots, metro, names, fronts)
+    # Off the file side_lanes wrote: run it first.
+    beside = side_lanes.load()
+    served = {t for rows in beside.values() for x in rows for t in x.get("of", ())}
+    ends = {
+        t.rstrip(): json.loads(raw) for batch in pq.ParquetFile(args.s4).iter_batches(5000, columns=["TLID", "edges_json"])
+        for t, raw in zip(batch["TLID"].to_pylist(), batch["edges_json"].to_pylist(), strict=True) if raw and t.rstrip() in served
+    }
+    got = sorted([*got, *strip_mouths(beside, ends, got)], key=lambda r: (r["at"], r["to"], r["osm"]))
     with args.out.open("w", encoding="utf-8", newline="\n") as fh:
         for r in got:
             fh.write(json.dumps(r, separators=(",", ":")) + "\n")
