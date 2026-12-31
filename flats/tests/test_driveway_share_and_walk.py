@@ -31,6 +31,7 @@ from flats.rules.resolver import Resolved, ZoneResolution  # noqa: E402
 from flats.rules.resolver import Verdict as RuleVerdict  # noqa: E402
 from flats.score.paper import court_across, drive_at_street, side_court  # noqa: E402
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier as GeometryTier  # noqa: E402
+from flats.score.flags import Colour  # noqa: E402
 from flats.score.screen import CHECK_FIELD, LotFacts, Triage, _driveway_cap_frontages, screen  # noqa: E402
 from flats.score.slack import SlackPolicy, Verdict  # noqa: E402
 
@@ -467,13 +468,13 @@ def test_drive_lines_never_reach_a_city_outside_the_three() -> None:
 
 
 def side(street_min: float | None, street_max: float | None = None, *, corner: bool = True,
-         access: str = "side"):
-    zone = rules(parking_side_street_yard_max_pct=20, corner_access_street=access)
+         access: str = "side", ruled: bool | None = True, **over: object):
+    zone = rules(parking_side_street_yard_max_pct=20, corner_access_street=access, **over)
     lane = court_across(DESIGN, zone, corner=corner).lane_ft
     result = screen(
         zone,
         LotFacts(lot_sqft=12000, frontage_ft=100.0, lot_width_ft=100.0, corner=corner,
-                 street_line_min_ft=street_min,
+                 corner_ruled=ruled, street_line_min_ft=street_min,
                  street_line_max_ft=street_max if street_max is not None else street_min),
         DESIGN, fit(lane), policy=POLICY,
     )
@@ -574,3 +575,43 @@ def test_a_drawn_lane_measured_clear_lifts_the_bar() -> None:
     # The drawn drive is the one the plan uses (holds-pdx 2026-12-05).
     assert BARRED not in barred(lane_clear=True).unchecked
     assert BARRED not in barred(corner=False, lines=(100.0, 100.0), lane_clear=True).unchecked
+
+
+# --- the 20 percent is a corner lot's (FOLLOWUPS 641) ---------------------------
+#
+# "On corner lots, no more than 20 percent" (portland/33.266/33.266.120.txt#L22).
+# 4428 SW Galeburn St (1S1E29CC  -06600) reads as a corner by its shape -- a 40 ft
+# street line and a 23 ft one -- and whether its two streets meet is not settled:
+# RED on 12.0 of 8.0 ft, by a rule that may not be its own.
+
+
+def _drive() -> float:
+    zone = rules(parking_side_street_yard_max_pct=20, corner_access_street="side")
+    return drive_at_street(DESIGN, zone, corner=True)
+
+
+def test_over_the_side_share_on_a_lot_not_settled_to_be_a_corner_is_a_question() -> None:
+    for ruled in (None, False):
+        got, result = side(_drive() / 0.2 - 3, ruled=ruled)
+        assert got is None and "side_street_yard_vehicle_share" in result.unchecked
+        assert result.colour is not Colour.green
+    # Settled to be a corner, it misses as ever.
+    got, _ = side(_drive() / 0.2 - 3)
+    assert got is not None and got.verdict is Verdict.fails
+
+
+def test_inside_the_side_share_passes_whatever_the_lot_is() -> None:
+    for ruled in (True, None, False):
+        got, _ = side(_drive() / 0.2 + 1, ruled=ruled)
+        assert got is not None and got.verdict is Verdict.passes
+
+
+def test_a_lot_settled_not_to_be_a_corner_is_held_to_the_front_yards_share() -> None:
+    forty = dict(parking_front_yard_max_pct=40)
+    got, _ = side(_drive() / 0.4 + 1, ruled=False, **forty)
+    assert got is not None and got.verdict is Verdict.passes
+    got, result = side(_drive() / 0.4 - 1, ruled=False, **forty)
+    assert got is None and "side_street_yard_vehicle_share" in result.unchecked
+    # Not settled is not settled: the 40 is no answer there.
+    got, result = side(_drive() / 0.4 + 1, ruled=None, **forty)
+    assert got is None and "side_street_yard_vehicle_share" in result.unchecked

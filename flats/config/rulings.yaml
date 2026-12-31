@@ -11227,7 +11227,8 @@
     flats/ingest/held_plan.py holds the one rule; flats/ingest/each_reading.py
     asks it where another reading of a GREEN lot is RED (LOT-READING-UNSETTLED).
     A lot already RED on the worse reading before the finished answer
-    (flats/ingest/quadfit.py _worse) is not touched and stays RED.
+    (flats/ingest/quadfit.py _worse) stayed RED until
+    2026-12-30-private-lane-red-one-way-yellow-coordinator-call.
   source: coordinator call 2026-12-23 (lane held-plan-329, FOLLOWUPS 329)
   encoded_in:
     - flats/ingest/held_plan.py
@@ -14291,3 +14292,27 @@
   source: coordinator call 2026-12-30 (lane rel42, read by the cheap-lot readers, FOLLOWUPS 637)
   encoded_in:
     - flats/config/reader_holds.yaml
+- id: 2026-12-30-private-lane-red-one-way-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lot is screened two ways because nobody can say whether the private lane
+    beside it is a street, or whether two touching pieces of its street line are
+    one street. Our building misses a rule read one way and fits read the other.
+    Is the lot RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No:
+    YELLOW, on the plan that fits, saying what is not settled and what the other
+    reading misses. It carries 2026-12-23-held-plan-kept-yellow-coordinator-call
+    to lots already RED on the worse reading. Never GREEN. RED on both readings
+    stays RED.
+  effect: >-
+    flats/ingest/red_reread.py, the last look at a lot still RED, asks each
+    reading of the lane by itself, and reads the touching pieces of a street line
+    as one street where the lot is not shown to be a corner
+    (LOT-READING-UNSETTLED). A lot read on another owner's strip or a freeway's
+    line keeps its own rule. FOLLOWUPS 641.
+  source: coordinator call 2026-12-30 (lane wrong-red-641, FOLLOWUPS 641)
+  encoded_in:
+    - flats/ingest/red_reread.py
