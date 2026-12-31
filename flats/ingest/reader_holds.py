@@ -8,6 +8,10 @@ item that will settle it; the assign step holds them YELLOW
 gains a colour here. A lot Steph ruled YELLOW names the ruling instead of an item:
 it is settled, and stays.
 
+Holds of one kind too many to type there stand in a file of their own beside it, which its
+``lists`` names (:func:`_listed`): one row a lot, in groups that are lifted as one. A lot
+held for two things gives both.
+
 A hold taken off because the screen has learned the answer is safe only once the
 new screen has read that lot: until then its stored answer is the old GREEN.
 :func:`unscreened` names the lots that would slip out that way, and the command
@@ -19,6 +23,7 @@ stops a release on them::
 from __future__ import annotations
 
 import argparse
+import csv
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -37,14 +42,44 @@ def load(path: Path = CONFIG) -> dict[str, str]:
     a hold nobody can settle would stand for ever. One a ruling settled names that.
     The code lines a hold cites go in the closing bracket, where
     :mod:`flats.score.cites` finds them and the lot page links them."""
-    out: dict[str, str] = {}
-    for tlid, said in (yaml.safe_load(path.read_text(encoding="utf-8")).get("lots") or {}).items():
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    # TLID -> each reason held: its words, whose they are, the code lines.
+    why_of: dict[str, list[tuple[str, str, list[str]]]] = {}
+    for tlid, said in (doc.get("lots") or {}).items():
         why = str((said or {}).get("why") or "").strip()
         item, ruling = (said or {}).get("item"), (said or {}).get("ruling")
         if not why or isinstance(item, int) == bool(ruling):
             raise ValueError(f"{path.name}: {tlid!r} needs a why and an item, or a why and a ruling")
         by = f"settled, ruling {ruling}" if ruling else f"FOLLOWUPS {item}"
-        out[str(tlid).rstrip()] = f"a person read this lot's plan: {why} ({'; '.join([by, *((said or {}).get('cite') or ())])})"
+        why_of.setdefault(str(tlid).rstrip(), []).append((why, by, list((said or {}).get("cite") or ())))
+    for name, said in (doc.get("lists") or {}).items():
+        for tlid, reason in _listed(path.with_name(name), said).items():
+            why_of.setdefault(tlid, []).append(reason)
+    return {
+        tlid: "a person read this lot's plan: {} ({})".format(
+            ". Also: ".join(why.rstrip(".") if n < len(got) - 1 else why for n, (why, _by, _cite) in enumerate(got)),
+            "; ".join(dict.fromkeys([*(by for _why, by, _cite in got), *(c for _why, _by, cite in got for c in cite)])),
+        )
+        for tlid, got in why_of.items()
+    }
+
+
+def _listed(path: Path, said: Mapping[str, Any]) -> dict[str, tuple[str, str, list[str]]]:
+    """The lots a list file holds, each with its reason: the group's words, then the row's own."""
+    item, groups = said.get("item"), said.get("groups") or {}
+    if not isinstance(item, int) or any(not isinstance(g.get("says"), str) or not isinstance(g.get("hold"), bool) for g in groups.values()):
+        raise ValueError(f"{path.name} needs an item, and for each group what it says and whether it holds")
+    with path.open(encoding="utf-8", newline="") as src:
+        rows = list(csv.DictReader(line for line in src if not line.startswith("#")))
+    out: dict[str, tuple[str, str, list[str]]] = {}
+    seen: set[str] = set()
+    for r in rows:
+        tlid, group, why = r["tlid"].rstrip(), groups.get(r["group"]), (r["why"] or "").strip()
+        if not tlid or tlid in seen or group is None or not why:
+            raise ValueError(f"{path.name}: {tlid!r} stands twice, or has no why or a group nobody named ({r['group']!r})")
+        seen.add(tlid)
+        if group["hold"]:
+            out[tlid] = (f"{group['says']}: {why}" if group["says"] else why, f"FOLLOWUPS {item}", list(said.get("cite") or ()))
     return out
 
 

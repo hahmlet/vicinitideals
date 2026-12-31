@@ -755,3 +755,9 @@ looked:
   - {county: clackamas, tlid: "12E32AC03400", kind: scrap_yard, saw: "7412 SE HARMONY DR; the rear yard packed with scrap, machinery and trailers in winter and summer 2024; a trucking company registered here in 2021; sold February 2025"}
   - {county: multnomah, tlid: "1S2E15BB  -14800", kind: garden_centre, saw: "10216 SE HOLGATE BLVD; the same nursery as the three Pardee St lots, approved with them (LU 22-212612 CU)"}
   - {county: multnomah, tlid: "1S2E11BD  -06200", kind: old_cars, saw: "3450 SE 128TH AVE; city case of 2002: cars being sold from the Powell Blvd side of this lot"}
+  - {county: multnomah, tlid: "1S2E11AB  -05200", kind: cars_unclear, saw: "2819 SE 136TH AVE; 8 to 12 trucks and vans in rows behind the house on the 2022 and both 2024 photos; no city case, no business registered"}
+  - {county: multnomah, tlid: "1N2E35BB  -03900", kind: cars_unclear, saw: "12622-12624 NE HALSEY ST; county class 211, commercial use; paved rear yard with a container, trailers, a boat and covered loads on the 2022 and 2024 photos; 2012 city complaint of vehicle exhaust 4 to 6 AM until 1 AM"}
+  - {county: multnomah, tlid: "1N1E14BB  -20400", kind: old_cars, saw: "7410-7412 NE M L KING BLVD; city case of 2000: the parking lot used to sell used cars"}
+  - {county: multnomah, tlid: "1N2E34AC  -09900", kind: old_cars, saw: "533 NE 114TH AVE; city case of 2000: cars for sale at the site"}
+  - {county: multnomah, tlid: "1S2E11CA  -01700", kind: old_cars, saw: "3640 SE 130TH AVE; city case of 2005: vehicles on an unpaved back yard, possibly auto sales"}
+  - {county: multnomah, tlid: "1S2E15BD  -11400", kind: old_cars, saw: "4929 SE 108TH AVE; city case of 2003: an auto dealer business run from the site"}
