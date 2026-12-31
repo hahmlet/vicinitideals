@@ -199,7 +199,9 @@ def _looks(plan: Mapping[str, Any]) -> Iterable[tuple[Mapping[str, Any], float]]
 
 def shown(row: Mapping[str, Any]) -> dict[str, Any] | None:
     """The plan a written row shows, as a plan to ask another row of its lot for (the lot
-    with a private lane a street: :mod:`flats.ingest.lane_streets`); None where it draws none."""
+    with a private lane a street: :mod:`flats.ingest.lane_streets`); None where it draws none.
+    One with home 1's front door on the street end is asked for with it (:func:`flats.ingest.end_door.asked`):
+    with the lane a front too, the search never came to that door (1S110AD01902)."""
     drawing = json.loads(row.get("drawing") or "null") or {}
     if not (drawing.get("building") and drawing.get("fits") and row.get("fit_orientation") and row.get("colour") in RANK):
         return None
@@ -208,6 +210,7 @@ def shown(row: Mapping[str, Any]) -> dict[str, Any] | None:
         "colour": str(row["colour"]), "way": row["fit_orientation"], "front_deg": None if front is None else float(front),
         "building": drawing["building"], "room": _room_of(json.loads(row.get("foundation_cap") or "{}")),
         "release": "this screen", "asked": None, "held": False, "either_way": True,
+        "end_door": "end_door" in drawing,
     }
 
 
@@ -272,7 +275,15 @@ def screened(
             front = _front(plan, first, lambda one: fronts(lot, one))
             named = contextlib.nullcontext() if front is None else fronting(front)
             with only_orientation(Orientation(spot["way"])), named:
-                (other,) = run(_afresh(lot, work, spot["way"], front), [_asked(design, spot, near)])
+                here, asked = _afresh(lot, work, spot["way"], front), _asked(design, spot, near)
+                if plan.get("end_door"):
+                    from flats.ingest import end_door  # it reads this module
+
+                    other = end_door.asked(here, asked, lambda at, one: run(at, [one])[0])
+                    if other is None:
+                        continue
+                else:
+                    (other,) = run(here, [asked])
                 if reached is not None and not held_plan.rank(s) and not held_plan.rank(other) and _on_hose(other):
                     (there,) = run(_afresh(reached, work, spot["way"], front, HOSE), [_asked(design, spot, near)])
                     other = held_plan.held_over(there, other, DOUBT)

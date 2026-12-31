@@ -13,7 +13,7 @@ from flats.designs.model import StairRoom
 from flats.fit import searches
 from flats.fit.rectangle import Orientation, orientation_held
 from flats.ingest import foundation_cap as fc
-from flats.ingest import known_plan, quadfit
+from flats.ingest import end_door, known_plan, quadfit
 from flats.score import flags as flag_plan
 from flats.score.flags import Colour
 from flats.score.screen import Triage
@@ -150,6 +150,28 @@ def test_a_plan_shown_by_another_row_is_asked_for_both_ways_round_on_its_spot(gr
     assert out.signed.colour is Colour.green and len(asked) == 2 and len(set(asked)) == 2
     assert known_plan.shown({"colour": "red", "fit_orientation": "width_facing", "drawing": quadfit.row_for(green)["drawing"]}) is None
     assert known_plan.shown({"colour": "green", "fit_orientation": "width_facing", "drawing": None}) is None
+
+
+@pytest.mark.parametrize(("proven", "colour", "looks"), [(True, Colour.green, 1), (False, Colour.red, 8)])
+def test_a_plan_shown_with_its_door_on_the_street_end_is_asked_for_with_it(green, monkeypatch, proven, colour, looks) -> None:  # noqa: F811
+    """1S110AD01902: end-on to 107th Ave with home 1's door there, and with the lane a front too
+    it was asked for with its doors toward the lane alone (FOLLOWUPS 644). GREEN only where that
+    end is drawn to the street and its steps are measured at the door."""
+    row = quadfit.row_for(green)
+    mark = {"wall": [[0, 0], [25, 0]], "looks": [0, -1], "others_look": [1, 0]}
+    shown = known_plan.shown({**row, "drawing": json.dumps({**json.loads(row["drawing"]), "end_door": mark})})
+    assert shown["end_door"] is True and known_plan.shown(row)["end_door"] is False
+    monkeypatch.setattr(end_door, "_proven", lambda s: proven)
+    asked = []
+
+    def run(lot, designs):
+        if designs[0].stairs is None or designs[0].stairs.spot is None:
+            return [_red(green)]
+        asked.append(lot.facts.end_door)
+        return [green if lot.facts.end_door else _red(green)]
+
+    assert _screened(green, run, {green.design.key: shown}).signed.colour is colour
+    assert asked == [True] * looks
 
 
 def test_a_plan_no_better_today_changes_nothing(green) -> None:  # noqa: F811
