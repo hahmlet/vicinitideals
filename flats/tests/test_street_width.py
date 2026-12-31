@@ -1,0 +1,252 @@
+"""``flats.ingest.street_width``: a GREEN lot is asked how wide the fire truck's street is.
+
+The lots, streets and fire roads of ``fixtures/street_width_648.json`` are real ones, each
+read by hand on aerial photos on 2026-12-30 and 31 (FOLLOWUPS 648): ten narrow, ten not
+settled, ten clear, the 17 the table alone once held and a person cleared (a second street
+in reach, or a photo of 22 ft or more against a city's survey), and the odd ones.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+pd = pytest.importorskip("pandas")
+np = pytest.importorskip("numpy")
+shapely = pytest.importorskip("shapely")
+pytest.importorskip("pyarrow")
+
+from flats.fit import fire_roads  # noqa: E402
+from flats.geom.curbs import StreetEdges  # noqa: E402
+from flats.ingest import street_width as sw  # noqa: E402
+from flats.ingest.window_check import AGAIN, LOTS  # noqa: E402
+from flats.tests.test_assign import DESIGNS, MEASURED, _streets_kept_up, assign, world  # noqa: E402, F401
+
+pytestmark = pytest.mark.unit
+
+REAL = json.loads((Path(__file__).parent / "fixtures" / "street_width_648.json").read_text(encoding="utf-8"))
+#: The lots with something of their own to say, and what each must come out as.
+NAMED = {
+    "12E30DD00200": sw.NARROW,  # Trona, a private gravel road: held by name
+    "1N2E19BA  -04100": sw.NARROW,  # Roselawn, a private road: held by name
+    "21E01DB03800": sw.CLEAR,  # a narrow private road at its side, a wide street in front
+    "22E21D 01401": sw.CLEAR,
+    "1S121DD24000": sw.CLEAR,
+    "21E01CC01001": sw.CLEAR,
+    "1S201DB02700": sw.CLEAR,  # a private road read on the photo
+    "32E08AD00800": sw.CLEAR,  # a private lane with a measured width
+    "1S101DC00600": sw.UNSURE,  # 71st: 18.5 to 20 ft on three photos, 20 in the survey
+    "21E01DB01401": sw.CLEAR,  # trees shade the lot; 25 ft or more either side of them
+    "32E06DC01300": sw.NARROW,  # reached only with Pease, 17 ft in the survey
+    "21E12BB04100": sw.UNREAD,  # the way in was never read
+    "22E07DB00615": sw.CLEAR,  # Hillwood Circle, which ends where it starts
+    "22E07BC08500": sw.NARROW,  # La Bonita turns narrow in front of the lot
+    "22E07BC08000": sw.CLEAR,  # the next lots on it, served from the clear part, by name
+    "12E32AC02100": sw.CLEAR,
+}
+WANT = {"yes": sw.NARROW, "unsure": sw.UNSURE, "no": sw.CLEAR, "conflict": sw.CLEAR}
+
+
+def _line(xy: list) -> object:
+    return shapely.MultiLineString(xy) if isinstance(xy[0][0], list) else shapely.LineString(xy)
+
+
+def _run_folder(at: Path, lots: list[dict], streets: list[tuple[str, int, object]], pieces: dict) -> tuple[Path, Path, Path]:
+    """Quadfit's lot table, the street map and the scan's fire roads, as a run leaves them."""
+    pd.DataFrame([{"TLID": r["tlid"], "wkb": shapely.to_wkb(r["outline"]), "street_kind_json": json.dumps(["street"] * len(r["lines"])),
+                   "edges_json": json.dumps([[*e, "F"] for e in r["lines"]])} for r in lots]).to_parquet(at / LOTS)
+    pd.DataFrame([{"name": n, "type": k, "wkb": shapely.to_wkb(g)} for n, k, g in streets]).to_parquet(at / "s1_streets.parquet")
+    return at, at / "s1_streets.parquet", fire_roads.write(pieces, at / "fire_roads.parquet")
+
+
+def _frame(lots: list[dict], **over: object) -> object:
+    row = {"design": DESIGNS[1], "colour": "green", "reasons": "RULE_UNVERIFIED", "flags": "", "if_signed": "green", "if_signed_reasons": "", "forms": None, "triage": "", "head": ""}
+    return pd.DataFrame([{**row, "TLID": r["tlid"], "layer_id": r["layer"], "drawing": json.dumps({"building": r["building"]}), **over} for r in lots])
+
+
+@pytest.fixture(scope="module")
+def real() -> dict[str, tuple[str, str]]:
+    """Every real lot the repo's own table holds, on the fire roads of its run: the kind of hold and its words."""
+    far = lambda v: math.inf if v is None else v  # noqa: E731
+    nets = {}
+    for cut, rows in REAL["pieces"].items():
+        geoms = np.asarray([_line(g) for g, *_ in rows], dtype=object)
+        walks = fire_roads.Walks(np.asarray([r[1] for r in rows]), *(np.asarray([far(r[k]) for r in rows], dtype=float) for k in (2, 3)))
+        nets[cut] = fire_roads.Roads(shapely.STRtree(geoms), geoms, walks, walks)
+    lines = np.asarray([_line(g) for *_, g in REAL["streets"]], dtype=object)
+    rules = sw.load_rules()
+    streets = sw.Streets(
+        lines, np.asarray([r[0] for r in REAL["streets"]], dtype=object), np.asarray([r[1] for r in REAL["streets"]]),
+        np.asarray([math.nan if r[2] is None else r[2] for r in REAL["streets"]]), sw.lay(rules.stretches, lines, shapely.STRtree(lines))[0], rules.clear_ft,
+    )
+    near = StreetEdges.build([_line(c) for c in REAL["curbs"]], [(_line(g), w) for w, g in REAL["widths"]])
+    net = SimpleNamespace(at=nets.__getitem__, edges=near)
+    frame, table = [], {}
+    for t, r in REAL["lots"].items():
+        frame.append({"TLID": t, "layer_id": r["cut"], "drawing": json.dumps({"building": r["building"]}), "flags": ""})
+        read = [{"edges_json": json.dumps([[*e, "F"] for e in way])} for way in r["lines"]]
+        table[t] = {**read[0], **({AGAIN: read[1]} if len(read) > 1 else {})}
+    return sw.plan(pd.DataFrame(frame), table, {t: shapely.Polygon(r["outline"]) for t, r in REAL["lots"].items()}, net, streets, near, rules)
+
+
+@pytest.mark.parametrize("tlid", list(REAL["lots"]))
+def test_a_lot_read_by_hand_comes_out_as_it_was_read(tlid: str, real: dict) -> None:
+    group = REAL["lots"][tlid]["group"]
+    assert real.get(tlid, (sw.CLEAR,))[0] == (NAMED[tlid] if group == "named" else WANT[group])
+
+
+def test_the_real_lots_are_the_seventeen_and_ten_of_each_kind() -> None:
+    of = [r["group"] for r in REAL["lots"].values()]
+    assert {g: of.count(g) for g in set(of)} == {"conflict": 17, "yes": 10, "unsure": 10, "no": 10, "named": len(NAMED)}
+
+
+def test_the_words_name_the_street_and_what_was_seen(real: dict) -> None:
+    assert "it looks 15 to 19 feet wide in photos, of gravel" in real["12E30DD00200"][1]
+    assert "the city's pavement survey gives Pease, the street the fire truck comes by, 17 feet. A fire truck needs 20 feet" in real["32E06DC01300"][1]
+    assert "for 71st, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell" in real["1S101DC00600"][1]
+    assert "Street not read: no record gives a width for Maple, the street the fire truck comes by, and nobody has read it" in real["21E12BB04100"][1]
+
+
+# --- the rule, on a street drawn for it ---
+
+LOT = {"tlid": MEASURED, "layer": "or/clackamas/_unincorporated", "outline": shapely.box(0, 0, 100, 100), "lines": [[0, 0, 100, 0]],
+       "building": [[10, 30], [90, 30], [90, 55], [10, 55]]}
+OWN = ("OWN", 1500, shapely.LineString([(-300, -25), (500, -25)]))
+MAIN = ("MAIN", 1400, shapely.LineString([(500, -600), (500, -25)]))
+SIDE = ("SIDE", 1500, shapely.LineString([(-300, -25), (-300, -600)]))
+ROW = "OWN,clackamas,a,b,{len},{kind},,{photo},{least},{survey},2024,\"LINESTRING ({at})\"\n"
+HEAD = "# notes\nstreet,county,from,to,length_ft,verdict,why_unsure,photo_ft,photo_ft_least,survey_ft,photos,line_epsg2913\n"
+
+
+def _stretch(kind: str, a: float = -300, b: float = 500, y: float = -25, **over: object) -> sw.Stretch:
+    return sw.Stretch("OWN", kind, shapely.LineString([(a, y), (b, y)]), **{"seen": "18", **over})
+
+
+def _rules(*stretches: sw.Stretch, **over: object) -> sw.Rules:
+    return replace(sw.load_rules(), **{"held": {}, "passed": {}, "by_stretch": frozenset(), "stretches": stretches, **over})
+
+
+def _ask(at: Path, rules: sw.Rules, streets: tuple = (OWN, MAIN), widths: tuple = (), lot: dict = LOT, frame: object = None) -> str:
+    folder, roads, fire = _run_folder(at, [lot], list(streets), {150.0: [fire_roads.Piece(geom=g, stand=True, walk0=0.0, walk1=0.0, why="") for _n, _k, g in streets]})
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(sw, "recorded", lambda _dir: (None, StreetEdges.build(widths=widths)))
+        frame, held, _off = sw.run(_frame([lot]) if frame is None else frame, folder, roads, None, fire, rules)
+    return held if held is None else next((k for k, v in held.items() if v), sw.CLEAR)
+
+
+@pytest.mark.parametrize("kind", sw.KINDS)
+def test_a_street_is_what_it_was_read_as_and_one_never_read_is_held(kind: str, tmp_path: Path) -> None:
+    assert _ask(tmp_path, _rules(*([] if kind == sw.UNREAD else [_stretch(kind)]))) == kind
+
+
+@pytest.mark.parametrize(("feet", "said"), [(20.0, sw.CLEAR), (24.0, sw.CLEAR), (18.0, sw.CLEAR)])
+def test_a_width_in_the_runs_own_data_outranks_the_photos(feet: float, said: str, tmp_path: Path) -> None:
+    """Under 20 the scan has already asked it: a place it lets the truck stand passes."""
+    assert _ask(tmp_path, _rules(_stretch(sw.NARROW)), widths=((OWN[2], feet),)) == said
+
+
+def test_the_way_in_counts_and_the_better_way_is_taken(tmp_path: Path) -> None:
+    ways = (_stretch(sw.CLEAR, 150, 500), _stretch(sw.CLEAR, -300, 150))
+    assert _ask(tmp_path, _rules(*ways)) == sw.CLEAR
+    assert _ask(tmp_path, _rules(replace(ways[0], kind=sw.NARROW), ways[1])) == sw.NARROW
+    out = ("OUT", 1400, shapely.LineString([(-300, -25), (-300, 900)]))
+    assert _ask(tmp_path, _rules(replace(ways[0], kind=sw.NARROW), ways[1]), (OWN, MAIN, out)) == sw.CLEAR
+    side = sw.Stretch("SIDE", sw.UNSURE, SIDE[2], seen="19 to 20")
+    far = ("FAR", 1400, shapely.LineString([(-300, -600), (-900, -600)]))
+    assert _ask(tmp_path, _rules(replace(ways[0], kind=sw.NARROW), ways[1], side), (OWN, MAIN, SIDE, far)) == sw.UNSURE
+    assert _ask(tmp_path, _rules(replace(ways[0], kind=sw.NARROW), ways[1]), (OWN, MAIN, SIDE, far)) == sw.UNREAD
+
+
+def test_part_of_the_lots_street_narrow_is_all_of_it_unless_the_lot_is_named(tmp_path: Path) -> None:
+    rules = _rules(_stretch(sw.CLEAR, 30, 500), _stretch(sw.NARROW, -300, 30))
+    assert _ask(tmp_path, rules) == sw.NARROW
+    assert _ask(tmp_path, replace(rules, by_stretch=frozenset({MEASURED}))) == sw.CLEAR
+    # Named, and yet reached only from the narrow part: held.
+    far = {**LOT, "building": [[2, 30], [27, 30], [27, 98], [2, 98]]}
+    turned = _rules(_stretch(sw.CLEAR, 92, 500), _stretch(sw.NARROW, -300, 92), by_stretch=frozenset({MEASURED}))
+    assert _ask(tmp_path, turned, lot=far) == sw.NARROW
+
+
+def test_the_switch_the_named_lots_and_the_colours_it_asks(tmp_path: Path) -> None:
+    rules = _rules(_stretch(sw.NARROW))
+    assert _ask(tmp_path, replace(rules, hold=False)) is None
+    assert _ask(tmp_path, replace(rules, passed={MEASURED: "seen"})) == sw.CLEAR
+    assert _ask(tmp_path, _rules(_stretch(sw.CLEAR))) == sw.CLEAR
+    assert _ask(tmp_path, replace(_rules(_stretch(sw.CLEAR)), held={MEASURED: (sw.UNSURE, "seen")})) == sw.UNSURE
+    for colour in ("red", "yellow", "unknown"):
+        frame = _frame([LOT], colour=colour)
+        got, _held, _off = sw.run(frame, None, Path("no.parquet"), None, None, rules)
+        assert got.equals(frame)
+    wide = json.dumps([{"code": sw.WIDE_ROAD, "key": "k"}])
+    assert _ask(tmp_path, rules, frame=_frame([LOT], flags=wide)) == sw.CLEAR
+
+
+def test_a_plan_that_cannot_be_asked_is_held(tmp_path: Path) -> None:
+    clear = _rules(_stretch(sw.CLEAR))
+    assert _ask(tmp_path, clear, lot={**LOT, "lines": []}) == sw.UNREAD
+    assert _ask(tmp_path, clear, frame=_frame([LOT], drawing=None)) == sw.UNREAD
+    # Too far for the hose as this step measures it: nothing is known of how it is reached.
+    assert _ask(tmp_path, _rules(_stretch(sw.NARROW)), lot={**LOT, "building": [[10, 230], [90, 230], [90, 255], [10, 255]], "outline": shapely.box(0, 0, 100, 300)}) == sw.UNREAD
+
+
+def test_a_green_lot_and_a_file_missing_is_refused(tmp_path: Path) -> None:
+    folder, roads, fire = _run_folder(tmp_path, [LOT], [OWN], {150.0: [fire_roads.Piece(geom=OWN[2], stand=True, walk0=0.0, walk1=0.0, why="")]})
+    for args in ((None, roads, None, fire), (folder, roads, None, None), (folder, tmp_path / "none.parquet", None, fire)):
+        with pytest.raises(ValueError, match="cannot be asked how wide"):
+            sw.run(_frame([LOT]), *args, _rules())
+    assert sw.run(_frame([LOT]), folder, None, None, fire, _rules())[1] is None  # the run measured no hose
+
+
+@pytest.mark.parametrize(("kind", "least", "survey", "ok"), [
+    ("clear", "", "24", True), ("clear", "23", "16", True), ("clear", "21", "16", False), ("clear", "", "19", False),
+    ("narrow", "", "17", True), ("wide", "", "", False),
+])
+def test_a_photo_beats_a_low_survey_only_from_22_ft(kind: str, least: str, survey: str, ok: bool, tmp_path: Path) -> None:
+    table = tmp_path / "t.csv"
+    table.write_text(HEAD + ROW.format(len=800, kind=kind, photo=least, least=least, survey=survey, at="-300 -25, 500 -25"), encoding="utf-8")
+    if ok:
+        assert [s.kind for s in sw.load_table(table, 22, 20)] == [kind]
+    else:
+        with pytest.raises(ValueError, match="row 1"):
+            sw.load_table(table, 22, 20)
+
+
+def test_stretches_are_matched_by_where_they_lie() -> None:
+    ring = shapely.LineString([(0, 1000), (200, 1000), (200, 1200), (0, 1200), (0, 1000)])
+    lines = np.asarray([OWN[2], MAIN[2], ring], dtype=object)
+    lay = lambda *s: sw.lay(s, lines, shapely.STRtree(lines))  # noqa: E731
+    got, off = lay(_stretch(sw.CLEAR, 0, 200), _stretch(sw.NARROW, 200, 500, y=-27), sw.Stretch("RING", sw.CLEAR, ring))
+    assert off == 0 and [(round(a), round(b), s.kind) for a, b, s in got[0]] == [(300, 500, sw.CLEAR), (500, 800, sw.NARROW)]
+    assert [(round(a), round(b)) for a, b, _s in got[2]] == [(0, 800)]
+    assert lay(_stretch(sw.CLEAR, 0, 200, y=-35)) == ({}, 1)  # the street was moved: read it again
+    assert lay(sw.Stretch("X", sw.CLEAR, shapely.LineString([(100, -300), (100, 300)]))) == ({}, 1)
+
+
+def test_the_table_and_its_yaml_load() -> None:
+    rules = sw.load_rules()
+    kinds = [s.kind for s in rules.stretches]
+    assert rules.hold and len(kinds) > 7_000 and {k: kinds.count(k) for k in (sw.NARROW, sw.UNSURE)} == {sw.NARROW: 431, sw.UNSURE: 233}
+    assert set(rules.held) == {"1N2E19BA  -04100", "12E30DD00200"} and not rules.passed and len(rules.by_stretch) == 8
+    assert (sw.CONFIG.parent / "street_widths.csv").stat().st_size < 5_000_000
+
+
+def test_the_assign_step_asks_it(world: dict[str, Path], tmp_path: Path) -> None:  # noqa: F811
+    frame = pd.read_parquet(world["bridge"] / "lots.parquet")
+    frame["drawing"] = json.dumps({"building": LOT["building"]})
+    frame.to_parquet(world["bridge"] / "lots.parquet", index=False)
+    meta = json.loads((world["bridge"] / "meta.json").read_text(encoding="utf-8"))
+    _folder, roads, fire = _run_folder(world["quadfit"], [LOT], [OWN, MAIN], {150.0: [fire_roads.Piece(geom=g, stand=True, walk0=0.0, walk1=0.0, why="") for _n, _k, g in (OWN, MAIN)]})
+    (world["bridge"] / "meta.json").write_text(json.dumps({**meta, "roads": str(roads)}), encoding="utf-8")
+    fire.rename(tmp_path / "elsewhere.parquet")
+    with pytest.raises(ValueError, match="fire_roads.parquet"):
+        assign(world["normalized"], world["bridge"], world["out"], quadfit_dir=world["quadfit"])
+    got = assign(world["normalized"], world["bridge"], world["out"], quadfit_dir=world["quadfit"], fire_roads=tmp_path / "elsewhere.parquet")
+    assert MEASURED in got["assign"]["street_width_held_lots"][sw.UNREAD]
+    rows = pd.read_parquet(world["out"] / "lots.parquet")
+    row = rows[(rows["TLID"] == MEASURED) & (rows["design"] == DESIGNS[0])].iloc[0]
+    assert row["colour"] == "yellow" and sw.REASON in row["reasons"]
