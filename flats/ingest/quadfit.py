@@ -2605,7 +2605,7 @@ def lot_edges(
                     if letter == STREET_CLASS
                     else None
                 ),
-                road_private=False if road is None else not bool(road[5]),
+                road_private=kind == lane_streets.KIND or (road is not None and not bool(road[5])),
                 road_names=None if road is None or road[6] is None else tuple(str(n) for n in road[6]),
                 street_name=names.get(dedication.key(x1, y1, x2, y2)) if letter == STREET_CLASS else None,
                 street_transit=(

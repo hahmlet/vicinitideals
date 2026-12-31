@@ -213,6 +213,27 @@ def test_no_car_comes_in_off_the_lane_and_no_door_is_met_by_it():
     assert not qf._only_drives(laned)
 
 
+def test_the_lot_gives_up_no_strip_for_a_road_along_the_lane():
+    """The codes widen public streets (:mod:`flats.geom.dedication`). The lane's line was read as
+    an unmeasured street's, the deepest strip off 303 ft of 4640 SW 191st (1S213AC00700), and 22
+    of 23 lots a reader had passed with the lane counted had no place left for the building."""
+    from flats.encode.load import load_trusted
+
+    lot = row(jurisdiction="washington_unincorporated", zone="R-5")
+    edges = json.loads(lot["edges_json"])
+    side = next(i for i, e in enumerate(edges) if e[4] == "S")
+    letters = json.dumps([[*e[:4], "F"] if i == side else e for i, e in enumerate(edges)])
+    kinds = ["street" if e[4] == "F" else None for e in edges]
+    res = load_trusted(strict=False).rules.resolve("or/washington/_unincorporated", "R-5")
+
+    def strip(kind):
+        kinds[side] = kind
+        laned = lot_from_row({**lot, "edges_json": letters, "street_kind_json": json.dumps(kinds)})
+        return qf.dedicated(laned.edges, res, "R-5").edges[side].dedication_ft
+
+    assert strip("lane") == 0.0 < strip("street")
+
+
 @pytest.mark.parametrize(("plain", "laned", "want"), [
     ("green", "green", "green"), ("green", "yellow", "yellow"), ("green", "red", "yellow"),
     # An answer that is not GREEN without the lane is what it was: no GREEN comes of a lane.
