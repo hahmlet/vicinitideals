@@ -222,3 +222,17 @@ def test_a_mouth_the_street_map_has_one_not_known_and_a_wide_lots_are_left_out()
 
 def test_the_files_strip_mouths_are_read() -> None:
     assert sum(m.osm.startswith(s.STRIP) for m in lm.load().all) == 389
+
+
+@pytest.mark.parametrize("tlid, osm, layer", [
+    ("1S2E15AA  -00200", "898311076", "or/multnomah/portland"),
+    ("1S2E14DC  -02300", "896430937", "or/multnomah/portland"),
+    ("1S2E01CC  -10100", "173090129", "or/multnomah/portland"),
+    ("1S2E12BD  -06803", "462846372", "or/multnomah/portland"),
+    ("1N2E20BD  -05102", "1422362190", "or/multnomah/portland"),
+    ("1N331CB04200", "111876665", "or/washington/forest-grove"),
+])
+def test_a_lane_a_second_lot_only_touches_is_no_corner_to_the_lot_it_was_read_for_and_to_no_other(tlid, osm, layer):
+    mouths = [m for m in lm.load().all if m.osm == osm]
+    assert mouths and not any(lm.counts(m, tlid, layer) for m in mouths)
+    assert all(lm.counts(m, "1S2E99ZZ  -99999", layer) for m in mouths)

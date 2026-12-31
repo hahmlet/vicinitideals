@@ -196,6 +196,10 @@ lanes:
 #   ways:  OpenStreetMap's number: the place, which text, the lots, and what was seen
 no_street:
   texts:
+    or/washington/forest-grove:
+      parking_aisle:
+        cite: flats/provenance/docs/or/washington/forest-grove/fgdc.art12.txt#L625
+        quote: "DRIVEWAY. A private way providing ingress and egress from one or two lots"
     or/clackamas/_unincorporated:
       internal_street:
         cite: flats/provenance/docs/or/clackamas/_unincorporated/zdo.202.definitions.txt#L583-L585
@@ -329,6 +333,43 @@ no_street:
       lots: ["1N1E15DD  -00300"]
       for: drive_spacing
       saw: "the loop of the car park of the one business north of 5911 NE M L King Blvd, stalls along both arms; it ends there"
+    # The count takes a lot the lane only touches, or one business's lots, for a second user (Read-43C).
+    "898311076":
+      in: or/multnomah/portland
+      is: parking_aisle
+      lots: ["1S2E15AA  -00200"]
+      for: drive_spacing
+      saw: "the car-park entrance of one small business, 12050 SE Holgate Blvd; the second lot counted is vacant and fenced off"
+    "896430937":
+      in: or/multnomah/portland
+      is: one_home
+      lots: ["1S2E14DC  -02300"]
+      for: drive_spacing
+      saw: "the drive of one house, 6235 SE 136th Ave; the second lot counted, 6251, is behind a hedge with a drive of its own about 95 ft away"
+    "173090129":
+      in: or/multnomah/portland
+      is: one_home
+      lots: ["1S2E01CC  -10100"]
+      for: drive_spacing
+      saw: "the drive of one house, 2302 SE 143rd Ave, behind its own gate; the second lot counted, 14362 SE Betz, only touches it and has its own drive"
+    "462846372":
+      in: or/multnomah/portland
+      is: parking_aisle
+      lots: ["1S2E12BD  -06803"]
+      for: drive_spacing
+      saw: "the way in to the car park of 3130 SE 148th Ave; both lots counted have one owner and one use"
+    "1422362190":
+      in: or/multnomah/portland
+      is: one_home
+      lots: ["1N2E20BD  -05102"]
+      for: drive_spacing
+      saw: "the concrete drive of one house, 7067 NE Prescott St; the second lot counted, 7115, has its own drive on its far side"
+    "111876665":
+      in: or/washington/forest-grove
+      is: parking_aisle
+      lots: ["1N331CB04200"]
+      for: drive_spacing
+      saw: "the way out of the school's own car park across B St, 2516 B St; no other use has it"
 
 # ONE ROW PER RULE. `layer` and `zones` ("*" is every zone; the first row naming
 # the zone wins). `form`: the row reaches only lots kept as that form.
