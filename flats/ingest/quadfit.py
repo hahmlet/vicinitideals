@@ -12855,7 +12855,11 @@ def screen_lot(
 
     One RED through both, where the turn into its parking answered as if the
     drive were in line leaves it a plan, is then that plan, YELLOW at best
-    (:func:`flats.ingest.lane_in_line.held`, FOLLOWUPS 575)."""
+    (:func:`flats.ingest.lane_in_line.held`, FOLLOWUPS 575).
+
+    And a Portland lot RED after everything for want of room is all of it once
+    more with the cars across the end of the drive, or in line along it
+    (:func:`flats.ingest.drive_parking.checked`, FOLLOWUPS 660)."""
 
     def screened(here: QuadfitLot, some: Sequence[Design], held: Any = rules) -> list[Screened]:
         return _screen_lot_at(
@@ -12882,7 +12886,10 @@ def screen_lot(
         lot, designs, whole(lot, designs, first), first=first, streets=_capped_streets,
         again=lambda here, design: next(iter(whole(here, [design], screened(here, [design]))), None),
     )
-    return lane_in_line.held(got, unshown)
+    got = lane_in_line.held(got, unshown)
+    return drive_parking.checked(
+        lot, designs, got, again=lambda here, design: next(iter(screened(here, [design])), None)
+    )
 
 
 def _screen_lot_at(
@@ -12983,8 +12990,7 @@ def _screen_lot_at(
         with doors_to_the_side():
             return closed(here, design)
 
-    got = end_door.checked(lot, designs, got, again=end_on, leaves=yard_left)
-    return drive_parking.checked(lot, designs, got, again=closed)
+    return end_door.checked(lot, designs, got, again=end_on, leaves=yard_left)
 
 
 def _finished(
