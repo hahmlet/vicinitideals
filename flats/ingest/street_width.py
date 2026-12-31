@@ -15,8 +15,8 @@ a new GREEN is asked too and a stretch read again needs no scan:
   or a highway; a narrow or unsure stretch of one outranks that). Of the ways out, the one
   with no narrow stretch, then no unsure, then no unread one, then the shortest. A stretch
   the table lacks is ``unread``;
-* a lot's own street is one answer: where part of it in front of the lot is worse than the
-  rest, all of it is that. Only another street, or a recorded width, gets the lot off it;
+* a lot's own street is one answer: where part of it in front of the lot is unsure or
+  narrow, all of it is. Only another street, or a recorded width, gets the lot off it;
 * where the hose cannot start in front of the lot and is walked back to where the truck can
   stand, it is that place's way out that is asked;
 * the lot passes where the hose reaches all round the drawn building from places that pass.
@@ -361,10 +361,15 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
     if not live.any():
         return UNREAD, ()
     said = places.ask(points[live])
-    street: dict[str | None, str] = {None: CLEAR}
+    street: dict[str | None, str] = {}
     for k, _by, name in said:
-        street[name] = max(k, street.get(name, CLEAR), key=RANK.__getitem__)
-    kinds = set(street[name] for _k, _by, name in said)
+        if name is not None and RANK[k] >= RANK[UNSURE]:
+            street[name] = max(k, street.get(name, k), key=RANK.__getitem__)
+
+    def kind(k: str, name: str | None) -> str:
+        return max(k, street.get(name, k), key=RANK.__getitem__)
+
+    kinds = {kind(k, name) for k, _by, name in said}
     if kinds == {CLEAR}:
         return CLEAR, ()
     for worst in KINDS:
@@ -376,7 +381,7 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
             on = np.flatnonzero(np.isfinite(out))
             if len(on):
                 at = places.ask(p[on])
-                out[[i for i, (k, _by, name) in zip(on, at, strict=True) if RANK[max(k, street.get(name, k), key=RANK.__getitem__)] > RANK[worst]]] = math.inf
+                out[[i for i, (k, _by, name) in zip(on, at, strict=True) if RANK[kind(k, name)] > RANK[worst]]] = math.inf
             return out
 
         ft = fire.route_ft(building, lot, lines, offset)
