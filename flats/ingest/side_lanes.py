@@ -388,20 +388,25 @@ def strips(side: Sequence[Sequence[Any]], own: int | None, turn: float, lots: Lo
     from shapely.geometry import LineString
 
     line = LineString([side[0][:2], *(a[2:4] for a in side)])
-    if line.length < ALONG_FT or (own is not None and _pole(lots, own, held).buffer(1.0).intersection(line).length > line.length / 2):
-        return None  # Too short, or the lot's own strip.
+    if line.length < ALONG_FT:
+        return None
     ox, oy = _outward(side[len(side) // 2], turn)
     out = LineString([(x + ox * 2, y + oy * 2) for x, y in line.coords])
     near = [i for i in lots.near(out, POLES_FT) if i != own]
-    runs = {i: line.intersection(_pole(lots, i, held).buffer(POLES_FT)).length for i in near}
-    poles = {i for i in near if lots.built[i] and lots.fronts[i] and _pole(lots, i, held).area > POLE_SQFT and runs[i] >= ALONG_FT}
+    flags = [i for i in near if lots.built[i] and lots.fronts[i] and _pole(lots, i, held).area > POLE_SQFT]
+    thin = [i for i in near if not lots.built[i] and lots.polys[i].area / lots.polys[i].length <= EMPTY_FT]
+    if len(flags) < 2 and not thin:
+        return None
+    if own is not None and _pole(lots, own, held).buffer(1.0).intersection(line).length > line.length / 2:
+        return None  # The lot's own strip.
+    poles = {i for i in flags if line.intersection(_pole(lots, i, held).buffer(POLES_FT)).length >= ALONG_FT}
     # One of them lies on the line itself: a strip with a lot between is not this lot's.
     if not any(out.intersection(_pole(lots, i, held)).length >= ALONG_FT / 2 for i in poles):
         poles = set()
     on = LOT
-    for i in near:
+    for i in thin:
         lot = lots.polys[i]
-        if lots.built[i] or lot.area / lot.length > EMPTY_FT or out.intersection(lot).length < ALONG_FT / 2 or runs[i] < ALONG_FT:
+        if out.intersection(lot).length < ALONG_FT / 2 or line.intersection(_pole(lots, i, held).buffer(POLES_FT)).length < ALONG_FT:
             continue
         homes = {
             k for k in lots.near(lot, 1.0)
