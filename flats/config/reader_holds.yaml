@@ -373,8 +373,6 @@ lots:
   # 3021 SE 115th Ave (batch 3, 2026-12-30); its line is measured in others_ways.csv; the row goes when a reader has seen the new plan.
   "1S2E10AC  -08301": {item: 631, why: "A neighbour's paved driveway, 12 to 13 feet wide, runs along the whole north side of this lot to a home two lots back, and the drawn plan does not keep clear of it"}
   # Live GREENs with a building across the lot line (Read-Complex-2, 2026-12-30; ruling 2026-12-30-building-across-the-lot-line-yellow-coordinator-call).
-  "1S2E08AC  -05400": {item: 632, why: "One large building stands across the line between this lot and 3051 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
-  "1S2E08AC  -05401": {item: 632, why: "One large building stands across the line between this lot and 3041 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
   "1N130BC00700": {item: 632, why: "This lot is one corner of a large apartment complex. Five of its buildings stand over the lot's lines, and its parking opens only through the lot next door, so it cannot be cleared, sold or built on alone"}
   "1S104BC00400": {item: 632, why: "One apartment building stands across the line between this lot and 14245 SW Walker Rd, about 28 feet of it on this side, so this lot cannot be cleared or sold alone without cutting that building"}
   "1S104CB02100": {item: 632, why: "One apartment building stands across the line between this lot and 14045 SW Butner Rd, most of it on this side, so this lot cannot be cleared or sold alone without cutting that building"}
