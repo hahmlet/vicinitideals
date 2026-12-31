@@ -8,13 +8,15 @@ surveys, into ``flats/config/street_widths.csv``: ``clear`` (20.5 ft or more), `
 beats a survey under 20. Here, at the assign step, each GREEN lot is asked of the table, so
 a new GREEN is asked too and a stretch read again needs no scan:
 
-* a place the truck can stand that lies on a street with a width in the run's own data, or
-  a drawn curb, passes: the scan already asked that width (Steph 2026-12-24, trusted);
-* any other place takes the worst of its own stretch and of the stretches between it and
-  the first street that is wide by record, by a city's survey, or by its class (an arterial
-  or a highway; a narrow or unsure stretch of one outranks that). Of the ways out, the one
-  with no narrow stretch, then no unsure, then no unread one, then the shortest. A stretch
-  the table lacks is ``unread``;
+* a place takes the worst of its own stretch and of its way in: every street between it and
+  the first arterial or highway (:data:`WIDE_TYPES`; one with a narrow or unsure stretch is
+  no end). Of the ways in, the one with no narrow stretch, then no unsure, then no unread
+  one, then the shortest;
+* a width in the run's own data passes, at the place and on the way in, and so does a drawn
+  curb beside a place: the scan already asked it (Steph 2026-12-24, trusted). Where the scan
+  lets no truck through (:data:`SHUT`) the way in is narrow;
+* ground on the way in that no record, no stretch and no pair of drawn curbs tells of is
+  ``unread``, a gap between two stretches of one street too;
 * a lot's own street is one answer: where part of it in front of the lot is unsure or
   narrow, all of it is. Only another street, or a recorded width, gets the lot off it. (A
   few lots seen to be served from the clear part are named in the yaml, ``by_stretch``);
@@ -59,6 +61,15 @@ HIGHWAY = 1200
 NO_WAY: frozenset[int] = frozenset({1110, HIGHWAY, 1121, 1122, 1123, 1221, 1222, 1223})
 #: Classes wide enough where nothing says otherwise.
 WIDE_TYPES: frozenset[int] = frozenset({HIGHWAY, 1300, 1321, 1400, 1421})
+#: The parts of a street line a recorded width is looked up for, at 1/4, 1/2 and 3/4 of it.
+PARTS = ((0.0, 0.375), (0.375, 0.625), (0.625, 1.0))
+#: OFC 503.2.1, asked of the curbs drawn along a street nothing else is known of.
+CLEAR_FT = 20.0
+#: Why the scan's fire roads let no truck through a piece (:mod:`flats.fit.fire_roads`); a
+#: dead end is not on the list, for a way in runs through no dead end but the lot's own.
+SHUT: frozenset[str] = frozenset({
+    "narrow", "narrow_row", "narrow_paving", "lane_unread", "gravel", "gravel_unsure", "cut_off", "cut_off_row", "cut_off_gravel",
+})
 #: How far a stretch's middle and ends may lie from the street line it is matched to.
 MATCH_FT = 3.0
 #: A stretch counts where it runs over more than this of the way asked about.
@@ -143,15 +154,24 @@ class Streets:
     lines: Sequence[Any]
     names: Sequence[str]
     types: Sequence[int]
-    #: The least recorded width along each line; NaN where none.
+    #: The least recorded width beside each line's first, middle and last part
+    #: (:data:`PARTS`), a row a line; NaN where none.
     width: Any
     read: Mapping[int, list[tuple[float, float, Stretch]]]
-    clear_ft: float = 20.0
+    #: Where the scan lets no truck through on each line, from and to: under 20 ft by
+    #: record or by its right-of-way, gravel, a private lane nobody measured, and what
+    #: lies only beyond one (:data:`SHUT`).
+    shut: Mapping[int, list[tuple[float, float]]] = field(default_factory=dict)
     unmatched: int = 0
+    #: The curbs drawn along the streets, and their index: the width of a street with
+    #: no recorded one and nothing read.
+    curbs: tuple[Any, Any] | None = None
     tree: Any = None
     _next: dict[tuple[int, int], list[tuple[tuple[int, int], int]]] = field(default_factory=dict)
     _exits: set[tuple[int, int]] = field(default_factory=set)
     _said: dict[Any, tuple[str, tuple[Stretch | int, ...]]] = field(default_factory=dict)
+    _whole: dict[int, list[tuple[str, Stretch | int]]] = field(default_factory=dict)
+    _drawn: dict[int, bool] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         import shapely
@@ -169,65 +189,95 @@ class Streets:
             self._next.setdefault(a, []).append((b, i))
             self._next.setdefault(b, []).append((a, i))
 
-    def _alone(self, i: int) -> str:
-        """The kind of the street line ``i`` with no stretch read."""
-        if not math.isnan(self.width[i]):
-            return CLEAR if self.width[i] >= self.clear_ft else NARROW
-        return CLEAR if self.types[i] in WIDE_TYPES else UNREAD
+    def between_curbs(self, i: int) -> bool:
+        """Whether the curbs drawn either side of the line ``i`` stand wide enough apart."""
+        from flats.fit.narrow_paving import curb_to_curb
+
+        if i not in self._drawn:
+            apart = curb_to_curb(self.lines[i], *self.curbs) if self.curbs is not None else None
+            self._drawn[i] = apart is not None and apart >= CLEAR_FT
+        return self._drawn[i]
+
+    def _read(self, i: int, a: float, b: float) -> list[tuple[str, Stretch | int]]:
+        return [(s.kind, s) for x, y, s in self.read.get(i, ()) if y > a + TOUCH_FT and x < b - TOUCH_FT]
 
     def part(self, i: int, a: float, b: float) -> list[tuple[str, Stretch | int]]:
-        """What was found from ``a`` to ``b`` feet along the line ``i``."""
-        if i in self.read and math.isnan(self.width[i]):
-            return [(s.kind, s) for x, y, s in self.read[i] if y > a + TOUCH_FT and x < b - TOUCH_FT]
-        return [(self._alone(i), i)] if b - a > 0 else []
+        """What is known of the line ``i`` from ``a`` to ``b`` feet along it, as a truck drives
+        it. Where the scan lets no truck through it is narrow. Else a recorded width passes
+        (the scan asked it), then what was read; ground neither says anything of is unread,
+        unless the curbs drawn there or the street's class say it is wide."""
+        whole = a <= 0.0 and b == math.inf
+        if whole and i in self._whole:
+            return self._whole[i]
+        b = min(b, self.lines[i].length)
+        out: list[tuple[str, Stretch | int]] = [(NARROW, i) for x, y in self.shut.get(i, ()) if min(y, b) - max(x, a) > TOUCH_FT]
+        open_: list[tuple[float, float]] = []
+        for (x, y), ft in zip(PARTS, self.width[i], strict=True):
+            lo, hi = max(a, x * self.lines[i].length), min(b, y * self.lines[i].length)
+            if math.isnan(ft) and hi > lo:
+                open_.append((lo, hi))
+                out += self._read(i, lo, hi)
+        bare = sum(hi - lo for lo, hi in open_) - sum(
+            max(0.0, min(hi, y) - max(lo, x)) for lo, hi in open_ for x, y, _s in self.read.get(i, ()))
+        if bare > TOUCH_FT and self.types[i] not in WIDE_TYPES and not self.between_curbs(i):
+            out.append((UNREAD, i))
+        out = list(dict.fromkeys(out))
+        if whole:
+            self._whole[i] = out
+        return out
 
-    def wide(self, i: int) -> bool:
-        """Whether the line ``i`` is wide by record, by a survey or by its class: a way out."""
-        if i in self.read and math.isnan(self.width[i]):
-            mine = [s for _a, _b, s in self.read[i]]
-            return all(s.kind == CLEAR for s in mine) and (self.types[i] in WIDE_TYPES or any(s.surveyed for s in mine))
-        return self._alone(i) == CLEAR
+    def main(self, i: int) -> bool:
+        """Whether the line ``i`` is the way out's end: an arterial or a highway, and nothing
+        read of it says otherwise. A short wide street is none: the truck has to get there."""
+        return self.types[i] in WIDE_TYPES and all(s.kind == CLEAR for _a, _b, s in self.read.get(i, ()))
 
-    def ask(self, i: int, at: float, toward: int | None = None) -> tuple[str, tuple[Stretch | int, ...]]:
+    def ask(self, i: int, at: float, toward: int | None = None, wide: bool = False) -> tuple[str, tuple[Stretch | int, ...]]:
         """The kind of a place ``at`` feet along the line ``i``, and the stretches (or
         lines of the map) that make it so. ``toward`` 0 or 1: the truck stands off that
-        end of what lies there, so only the way out by it is asked."""
-        key = (i, round(at / STEP_FT) if toward is None else round(at), toward)
+        end of what lies there, so only the way out by it is asked. ``wide``: the run's own
+        data gives the width there, so only the ways out are asked."""
+        key = (i, round(at / STEP_FT) if toward is None else round(at), toward, wide)
         if key not in self._said:
-            self._said[key] = self._ask(i, at, toward)
+            self._said[key] = self._ask(i, at, toward, wide)
         return self._said[key]
 
-    def _ask(self, i: int, at: float, toward: int | None) -> tuple[str, tuple[Stretch | int, ...]]:
+    def _ask(self, i: int, at: float, toward: int | None, wide: bool) -> tuple[str, tuple[Stretch | int, ...]]:
         here: list[tuple[str, Stretch | int]] = []
         if toward is None:
-            if self.wide(i):
+            if self.main(i):
                 return CLEAR, ()
-            here = self.part(i, at - AT_FT, at + AT_FT) or self.part(i, at - NEAR_FT, at + NEAR_FT) or [(UNREAD, i)]
+            if not wide:
+                here = self._read(i, at - AT_FT, at + AT_FT) or self._read(i, at - NEAR_FT, at + NEAR_FT)
+                here = here or self.part(i, max(0.0, at - NEAR_FT), at + NEAR_FT)
         length = self.lines[i].length
-        heap: list[tuple[float, int, tuple[int, int], list[tuple[str, Stretch | int]]]] = []
+        heap: list[tuple[float, int, tuple[int, int], tuple[tuple[str, Stretch | int], ...]]] = []
         for side, (a, b) in enumerate(((0.0, at), (at, length))):
             if toward in (None, side):
                 way = self.part(i, a, b) if b - a > TOUCH_FT else []
-                heap.append((b - a + sum(COST[k] for k, _s in way), side, self._ends[i][side], way))
+                heap.append((b - a + sum(COST[k] for k, _s in way), side, self._ends[i][side], _bad(way)))
         heapq.heapify(heap)
         done: set[tuple[int, int]] = set()
         n = 2
         while heap:
-            far, _n, node, way = heapq.heappop(heap)
+            far, _n, node, bad = heapq.heappop(heap)
             if node in done:
                 continue
             done.add(node)
             onward = [(to, j) for to, j in self._next.get(node, ()) if j != i]
-            if node in self._exits or any(self.wide(j) for _to, j in onward):
-                found = here + way
+            if node in self._exits or any(self.main(j) for _to, j in onward):
+                found = (*_bad(here), *bad)
                 worst = max((k for k, _s in found), key=RANK.__getitem__, default=CLEAR)
-                return worst, () if worst == CLEAR else tuple(dict.fromkeys(s for k, s in found if k == worst))
+                return worst, tuple(dict.fromkeys(s for k, s in found if k == worst))
             for to, j in onward:
                 if to not in done:
                     more = self.part(j, 0.0, math.inf)
                     n += 1
-                    heapq.heappush(heap, (far + self.lines[j].length + sum(COST[k] for k, _s in more), n, to, way + more))
+                    heapq.heappush(heap, (far + self.lines[j].length + sum(COST[k] for k, _s in more), n, to, (*bad, *_bad(more))))
         return UNREAD, (i,)
+
+
+def _bad(way: Iterable[tuple[str, Stretch | int]]) -> tuple[tuple[str, Stretch | int], ...]:
+    return tuple(r for r in way if r[0] != CLEAR)
 
 
 def _node(xy: Sequence[float]) -> tuple[int, int]:
@@ -273,7 +323,32 @@ def recorded(curbs_dir: Path | None) -> tuple[Any, Any]:
     return edges, curbs.StreetEdges.build(widths=[*kept, *narrow_paving._washington(), *private_lanes.widths()])
 
 
-def load_streets(roads: Path, widths: Any, rules: Rules) -> Streets:
+def shut(fire_roads: Path, lines: Any, tree: Any) -> dict[int, list[tuple[float, float]]]:
+    """Where the scan let no truck through (:data:`SHUT`), along each of ``lines``: read off
+    its fire roads' statewide cut."""
+    import numpy as np
+    import pandas as pd
+    import shapely
+
+    from flats.fit.fire_roads import DEAD_END_FT
+
+    rows = pd.read_parquet(fire_roads, columns=["dead_end_ft", "row_ft", "wkb", "why"], filters=[("why", "in", sorted(SHUT))])
+    rows = rows[(rows["dead_end_ft"] == DEAD_END_FT) & rows["row_ft"].isna()]
+    out: dict[int, list[tuple[float, float]]] = {}
+    if not len(rows):
+        return out
+    pieces = shapely.from_wkb(rows["wkb"].to_numpy())
+    pi, li = tree.query(shapely.line_interpolate_point(pieces, 0.5, normalized=True), predicate="dwithin", distance=1.0)
+    on = np.asarray(lines, dtype=object)[li]
+    ends = [shapely.line_locate_point(on, shapely.get_point(pieces[pi], k)) for k in (0, -1)]
+    # A piece is a part of its line: at a crossing the other street is near its middle too.
+    own = np.abs(np.abs(ends[1] - ends[0]) - shapely.length(pieces[pi])) <= 1.0
+    for i, a, b in zip(li[own], ends[0][own], ends[1][own], strict=True):
+        out.setdefault(int(i), []).append((float(min(a, b)), float(max(a, b))))
+    return out
+
+
+def load_streets(roads: Path, widths: Any, rules: Rules, fire_roads: Path, edges: Any = None) -> Streets:
     import numpy as np
     import pandas as pd
     import shapely
@@ -284,10 +359,12 @@ def load_streets(roads: Path, widths: Any, rules: Rules) -> Streets:
     keep = shapely.length(lines) > 0
     lines, of = lines[keep], of[keep]
     spots = np.concatenate([shapely.get_coordinates(shapely.line_interpolate_point(lines, f, normalized=True)) for f in (0.25, 0.5, 0.75)])
-    width = np.fmin.reduce(widths.width_beside(spots, np.concatenate([lines] * 3)).reshape(3, -1))
-    read, missing = lay(rules.stretches, lines, shapely.STRtree(lines))
+    width = widths.width_beside(spots, np.concatenate([lines] * 3)).reshape(3, -1).T
+    tree = shapely.STRtree(lines)
+    read, missing = lay(rules.stretches, lines, tree)
     names = table["name"].fillna("").astype(str).to_numpy()[of]
-    return Streets(lines, names, table["type"].fillna(0).astype(int).to_numpy()[of], width, read, rules.clear_ft, missing)
+    drawn = None if edges is None or edges._curbs is None else (np.asarray(edges._curbs.geometries, dtype=object), edges._curbs)
+    return Streets(lines, names, table["type"].fillna(0).astype(int).to_numpy()[of], width, read, shut(fire_roads, lines, tree), missing, drawn)
 
 
 @dataclass
@@ -305,7 +382,6 @@ class Places:
 
         self.start = fire.point_offset(self.net.tree, self.net.geoms, self.edges, self.net.walks)
         self._line: dict[int, int | None] = {}
-        self._recorded: tuple[str, tuple[Stretch | int, ...], str | None] = (CLEAR, (), None)
 
     def line_of(self, piece: int) -> int | None:
         """The street line the piece of fire road was cut from."""
@@ -334,16 +410,17 @@ class Places:
         walks = self.net.walks
         out: list[tuple[str, tuple[Stretch | int, ...], str | None]] = []
         for k, piece in enumerate(at):
+            # A width beside a place counts only where the truck can stand there.
             stands = bool(walks.stand[piece])
-            if drawn[k] or (stands and np.isfinite(width[k])):
-                out.append(self._recorded)
-                continue
             i = self.line_of(int(piece))
             if i is None:
                 out.append((UNREAD, (), ""))
                 continue
             line = self.streets.lines[i]
             spot = feet[k]
+            if stands and (drawn[k] or np.isfinite(width[k])):
+                out.append((*self.streets.ask(i, line.project(shapely.Point(spot)), wide=True), None))
+                continue
             toward = None
             if not stands:
                 along = lines[k].project(shapely.Point(spot))
@@ -409,7 +486,7 @@ def words(kind: str, by: Sequence[Stretch | int], streets: Streets, rules: Rules
     if kind == UNREAD:
         return f"{rules.says[kind]}: no record gives a width for {street.rstrip(',')}, and nobody has read it on a photo. {needs}"
     if not isinstance(first, Stretch):
-        return f"{rules.says[kind]}: the record of {street} is under 20 feet wide. {needs}"
+        return f"{rules.says[kind]}: the records show {street} under 20 feet wide, or gravel, on the way in. {needs}"
     seen = "" if first.edge_hidden else f"it {'looks' if kind == NARROW else 'reads'} {first.seen} feet wide in photos"
     if first.record and float(first.record) < rules.clear_ft:
         also = f", and {seen}" if seen and first.seen[:1].isdigit() else ""
@@ -490,26 +567,27 @@ def run(frame: Any, quadfit_dir: Path | None, roads: Path | None, curbs_dir: Pat
         rules: Rules | None = None) -> tuple[Any, dict[str, list[str]] | None, int]:
     """The assign ``frame`` with every such GREEN held, the lots by kind of hold, and how
     many stretches of the table lie on no street of the map. None for the lots where the
-    run names no street map (a run that measured no hose), or the check is switched off."""
+    check is switched off (``hold`` in the yaml), and nowhere else: a GREEN lot in a run that
+    names no street map stops it."""
     from flats.fit import fire_roads as network
     from flats.ingest.window_check import LOTS, street_table
 
     rules = rules or load_rules()
-    if not rules.hold or roads is None:
+    if not rules.hold:
         return frame, None, 0
     green = frame[frame["colour"] == "green"] if len(frame) else frame
     if not len(green):
         return frame, {k: [] for k in KINDS[1:]}, 0
     lots = quadfit_dir / LOTS if quadfit_dir is not None else None
-    missing = [n for n, p in (("the street map", roads), ("quadfit's lot table", lots), ("the scan's fire_roads.parquet", fire_roads))
+    missing = [n for n, p in (("the street map (`roads` in the run's meta.json)", roads), ("quadfit's lot table", lots), ("the scan's fire_roads.parquet", fire_roads))
                if p is None or not p.is_file()]
-    if missing or quadfit_dir is None or fire_roads is None:
+    if missing or quadfit_dir is None or fire_roads is None or roads is None:
         raise ValueError(
             f"{len(green):,} GREEN rows cannot be asked how wide the fire truck's street is without {' and '.join(missing)}: "
             "name the file (--fire-roads), or put it in the bridge folder or beside quadfit's tables"
         )
     edges, widths = recorded(curbs_dir)
-    streets = load_streets(roads, widths, rules)
+    streets = load_streets(roads, widths, rules, fire_roads, edges)
     want = {str(t).rstrip() for t in green["TLID"]}
     net = network.Network(network.load_all(fire_roads), network.rules(), edges)
     said = plan(green, street_table(quadfit_dir, want), shapes(quadfit_dir, want), net, streets, widths, rules)

@@ -1011,7 +1011,7 @@ def assign(
         both, quadfit_dir, *(Path(meta[k]) if meta.get(k) else None for k in ("roads", "curbs")),
         street_width.fire_roads_file(fire_roads, bridge, quadfit_dir),
     )
-    say("street width: NOT CHECKED -- " + ("switched off" if meta.get("roads") else "the run names no street map") if street_held is None
+    say("street width: NOT CHECKED, switched off in street_width.yaml" if street_held is None
         else "street width: GREEN lots held YELLOW, their fire truck's street " + ", ".join(f"{k} {len(v):,}" for k, v in street_held.items())
         + (f"; {off_map:,} stretches of the table lie on no street of the map" if off_map else ""))
 
