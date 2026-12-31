@@ -167,6 +167,9 @@ def test_a_list_file_holds_its_lots_and_a_group_is_lifted_as_one(tmp_path: Path)
     rows = "1N1E01AA  -00100,narrow,it looks 17 feet wide,\n1N1E01AA  -00200,unsure,in shade,\n1N1E01AA  -00300,narrow,\"16, or 18\",\n"
     got = _with_list(tmp_path, "true", rows)
     assert got["1N1E01AA  -00100"] == "a person read this lot's plan: Street looks narrow: it looks 17 feet wide (FOLLOWUPS 648; or/a.txt#L1)"
+    # A group with no words of its own adds none.
+    (tmp_path / "plain.yaml").write_text((LISTS % "true").replace('"Street looks narrow"', '""'), encoding="utf-8")
+    assert "plan: it looks 17 feet wide (" in reader_holds.load(tmp_path / "plain.yaml")["1N1E01AA  -00100"]
     # Held already: both reasons, in one closing bracket.
     assert got["1N1E01AA  -00300"].endswith("misses the parking. Also: Street looks narrow: 16, or 18 (FOLLOWUPS 503; FOLLOWUPS 648; or/a.txt#L1)")
     assert set(got) - set(_with_list(tmp_path, "false", rows)) == {"1N1E01AA  -00200"}

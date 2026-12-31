@@ -67,7 +67,7 @@ def load(path: Path = CONFIG) -> dict[str, str]:
 def _listed(path: Path, said: Mapping[str, Any]) -> dict[str, tuple[str, str, list[str]]]:
     """The lots a list file holds, each with its reason: the group's words, then the row's own."""
     item, groups = said.get("item"), said.get("groups") or {}
-    if not isinstance(item, int) or any(not g.get("says") or not isinstance(g.get("hold"), bool) for g in groups.values()):
+    if not isinstance(item, int) or any(not isinstance(g.get("says"), str) or not isinstance(g.get("hold"), bool) for g in groups.values()):
         raise ValueError(f"{path.name} needs an item, and for each group what it says and whether it holds")
     with path.open(encoding="utf-8", newline="") as src:
         rows = list(csv.DictReader(line for line in src if not line.startswith("#")))
@@ -79,7 +79,7 @@ def _listed(path: Path, said: Mapping[str, Any]) -> dict[str, tuple[str, str, li
             raise ValueError(f"{path.name}: {tlid!r} stands twice, or has no why or a group nobody named ({r['group']!r})")
         seen.add(tlid)
         if group["hold"]:
-            out[tlid] = (f"{group['says']}: {why}", f"FOLLOWUPS {item}", list(said.get("cite") or ()))
+            out[tlid] = (f"{group['says']}: {why}" if group["says"] else why, f"FOLLOWUPS {item}", list(said.get("cite") or ()))
     return out
 
 

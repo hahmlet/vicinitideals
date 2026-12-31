@@ -22,6 +22,25 @@ lists:
       narrow: {says: "Street looks under 20 ft", hold: true}
       # These wait for a second reading.
       not_settled: {says: "Street width not settled", hold: true}
+  # rulings.yaml 2026-12-31-institution-at-work-on-the-lot-yellow-coordinator-call; Steph is asked.
+  institution_holds.csv:
+    item: 651
+    groups:
+      care_sites: {says: "Care home or other institution", hold: true}
+  # rulings.yaml 2026-12-30-overhead-wires-over-the-building-yellow-coordinator-call.
+  wire_holds.csv:
+    item: 637
+    groups:
+      # Every group but `easement` lifts when the screen moves a building clear of the wires itself.
+      named: {says: "", hold: true}
+      # A tower line's recorded easement under the building: moving clear of the wires does not settle it.
+      easement: {says: "", hold: true}
+      close_call: {says: "Not proven clear of the wires", hold: true}
+      seen: {says: "Overhead power wires near the building", hold: true}
+      mirror_untried: {says: "Overhead power wires near the building", hold: true}
+      # Weaker: a wire half seen, or only on the utility's own map.
+      part_seen: {says: "Possible overhead power wires near the building", hold: true}
+      map_only: {says: "A power line on the utility's map runs close to the building", hold: true}
 lots:
   # Left after rel32 (its lanes settle the other 568): nothing merged answers these.
   "1S101DD01500": {item: 336, why: "a paved driveway that serves other homes crosses the lot under the drawn parking"}
@@ -495,21 +514,7 @@ lots:
   "1N2E19AA  -00200": {item: 631, why: "The gravel drive and parking on the west side of this lot is the only way in seen to the apartments next door, and our building is drawn on it. Whether they have a right to it is not known"}
   "1S3E06DB  -03500": {item: 631, why: "The drive and fence of the house behind, 1522 SE 174th Ave, take about 13 by 12 feet of the northeast corner of this lot, and our parking court reaches about 4 feet into it. Whether they have a right to it is not known"}
   # Wires over the drawn building (cheap-lot readers, 2026-12-30; ruling 2026-12-30-overhead-wires-over-the-building-yellow-coordinator-call).
-  "1N2E35BA  -00700": {item: 637, why: "Overhead wires from the electric substation next door run along or over the rear line of this lot, and our building is drawn 5 feet from that line. The lot is too shallow to move it clear, so where the wires hang must be known first"}
-  "1N2E35BA  -00800": {item: 637, why: "Overhead wires from the electric substation next door run along or over the rear line of this lot, and our building is drawn 5 feet from that line. The lot is too shallow to move it clear, so where the wires hang must be known first. This lot was not itself looked at: it lies between two where the photos show them"}
-  "1N2E35BA  -00900": {item: 637, why: "Overhead wires from the electric substation next door run along or over the rear line of this lot, and our building is drawn 5 feet from that line. The lot is too shallow to move it clear, so where the wires hang must be known first"}
-  "1N2E35BA  -01500": {item: 637, why: "Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first"}
-  "1N2E35BA  -01600": {item: 637, why: "Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot"}
-  "1N2E35BA  -01700": {item: 637, why: "Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot"}
-  "1N2E35BA  -02000": {item: 637, why: "Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot"}
-  "1N2E35BA  -02100": {item: 637, why: "Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot"}
-  "1N2E35BA  -02200": {item: 637, why: "Not settled: overhead wires that no map shows run along the back line of this lot, close to where our building is drawn. The lot is too shallow to move the building clear, so where the wires hang must be measured first. The wires were measured on photos at 12916 NE Clackamas St, on the same line, not at this lot"}
   "1S2E11DB  -08000": {item: 632, why: "Not settled: the lean-to and fence of the house next door, 13410 SE Bush St, stand on the east side of this lot, and our building and court overlap the fenced strip by about 3 feet. The neighbor may have a claim to it. A survey settles it"}
-  "32E18AB11000": {item: 637, why: "A power-line tower stands on this lot, about 13 feet from the building. The line has a 125-foot easement on the city's map, and the building stands inside it (896 of its 2,000 square feet). What the easement forbids must be read first"}
-  "32E07CD05500": {item: 637, why: "The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,267 of its 2,000 square feet). What the easement forbids must be read first"}
-  "32E07DC01000": {item: 637, why: "The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,012 of its 2,000 square feet). What the easement forbids must be read first"}
-  "32E07DD05200": {item: 637, why: "The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,194 of its 2,000 square feet). What the easement forbids must be read first"}
-  "32E08BD03200": {item: 637, why: "The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,133 of its 2,000 square feet). What the easement forbids must be read first"}
   # Schools and child care in churches and beside them (coordinator 2026-12-30, church-schools-634.csv outside git; rulings 2026-10-06-church-school-is-school and
   # 2026-12-27-preschool-and-day-care-is-a-school). The three shown to be on their church's own lot are RED in roll_red.yaml.
   "21E23AA00500": {item: 634, why: "a directory lists a preschool, West Linn Community Preschool, in this church building, and the preschool's own site gives another address; who uses the building now is not shown. A preschool or day care counts as a school, and a school's land is ruled out, so this must be known first"}
@@ -686,20 +691,6 @@ lots:
   "1N2E20BD  -01600": {item: 634, why: "The city approved a day care at this address, 4735 NE 72nd Ave (LU 22-108225 CU, 2022); whether it opened is not confirmed. A preschool or day care counts as a school, and a school's land is ruled out"}
   "1N2E20BC  -02500": {item: 634, why: "The city approved a day care at this address, 6405 NE Wygant St (LU 26-020805 CU, August 2026); it still needs a building permit and street work, and whether it has opened is not confirmed. A preschool or day care counts as a school, and a school's land is ruled out"}
   "1S2E10AB  -02300": {item: 632, why: "Not settled: this lot's own fence stands about 8 feet inside its south line for 45 feet or more, and the neighbor at 2736 seems to hold the strip outside it, where our drive runs. There is only 3.5 feet of room to move. A survey settles it"}
-  "1S1E10BD  -04000": {item: 637, why: "Several overhead wires from a 65-foot pole at the north end run over the middle of our building in both photos, and there are only 4 feet of room to move sideways. Where the wires hang must be measured first"}
-  "1N2E35BA  -07000": {item: 637, why: "The power company's map puts its main line about 5.6 feet from our building along the side of this lot, and there is no room to move. The photos do not show the wires. Where the wires hang must be measured first"}
-  "1N2E35BA  -08100": {item: 637, why: "Overhead wires run along the back line of this lot, 1 to 4 feet from our building in the photos, and there are only 1.5 feet of room to move. Where the wires hang must be measured first"}
-  "1N2E35BA  -08400": {item: 637, why: "Overhead wires run along the back line of this lot, 1 to 4 feet from our building in the photos, and there are only 1 to 2 feet of room to move. Where the wires hang must be measured first"}
-  "1N2E35BA  -08500": {item: 637, why: "Overhead wires run along the back line of this lot, 1 to 2 feet from our building where the photos show them, and trees hide the rest. Where the wires hang must be measured first"}
-  "1N2E35BB  -04600": {item: 637, why: "Overhead wires run along the back line of this lot, 1 to 3 feet from our building in the photos, and there are only 2.5 feet of room to move. Where the wires hang must be measured first"}
-  "1N2E35BB  -04500": {item: 637, why: "Overhead wires run along the back line of this lot, about 6 feet from our building on the power company's map, and there are only 2.5 feet of room to move. Trees hide them in the photos. Where the wires hang must be measured first"}
-  "1N2E35BA  -08000": {item: 637, why: "Overhead wires run along the back line of this lot, about 8 feet from our building on the power company's map; trees hide part of them in the photos. 3.5 feet of room to move may be enough. Where the wires hang must be measured first"}
-  "1N2E35BA  -07900": {item: 637, why: "Overhead wires run along the back line of this lot, about 7.5 feet from our building on the power company's map; trees hide them in the photos. 4.5 feet of room to move may be enough. Where the wires hang must be measured first"}
-  "1N2E35BB  -05100": {item: 637, why: "Overhead wires run along the back line of this lot, about 6.6 feet from our building on the power company's map. 5.5 feet of room to move may be enough. Where the wires hang must be measured first"}
-  "1N2E35BA  -09700": {item: 637, why: "Overhead wires run along the back line of this lot, 3 to 5 feet from our building in the winter photo, and there are only 1.5 to 2 feet of room to move. Where the wires hang must be measured first"}
-  "1N2E35BA  -10000": {item: 637, why: "Overhead wires run along the back line of this lot, about 6.6 feet from our building on the power company's map, and there is only 1 foot of room to move. Where the wires hang must be measured first"}
-  "1N2E35BA  -08600": {item: 637, why: "Overhead wires may run along the back line close to our building, as on the lots beside it. This lot is also held for past car work, and the two come off apart. Where the wires hang must be measured first"}
-  "1N2E35BA  -03700": {item: 637, why: "Overhead wires may run along the back line close to our building, as on the lots beside it. This lot is also held for past car work, and the two come off apart. Where the wires hang must be measured first"}
   "1S2E03DB  -00701": {item: 650, why: "The end wall of the last home faces a short piece of SE 114th Pl, where the dead-end street widens. A wall facing a street needs windows, and this one has none"}
   "1S1E19CA  -08900": {item: 650, why: "The back wall faces a short piece of SW 56th Ave where the street line steps at the lot's corner. A wall facing a street needs windows, and this one has 59 of its 249 square feet"}
   "1N2E31AC  -00300": {item: 650, why: "The end wall of home 1 faces a short piece of NE 55th Ave where the street line steps. A wall facing a street needs windows, and this one has none"}
@@ -738,43 +729,13 @@ lots:
   "1S2E02BA  -05100": {item: 642, why: "A gravel lane to the back garages of other homes runs along the north side of this lot, about 5 feet of it on this lot. Find out what right they have before buying"}
   "1S2E02BA  -05200": {item: 642, why: "A gravel lane to the back garages of other homes runs along the back of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
   "1S304AA03500": {item: 632, why: "Not settled: the house next door stands about 3 to 6 feet over the west line of this lot on two photos and about 7 feet on the building map. A third photo shows it at the line. Our plan stands about 6 feet clear. A survey settles it"}
-  # An institution, care home or business at work on the lot, or approved for it, from the city's cases and the state's list (Permit-Uses, 2026-12-30).
+  # A business, preschool or public housing at work on the lot, or approved for it (Permit-Uses, 2026-12-30); the care homes are in institution_holds.csv.
   "1S1E23AB  -01500": {item: 651, why: "A church here rents rooms to a working preschool. Find out whether the lot can be bought and its use ended before counting on it"}
   "1N2E22AD  -04500": {item: 651, why: "The city is reviewing this whole building as a preschool (26-008612). It is not shown open yet. Find out whether the lot can be bought and its use ended before counting on it"}
   "1S2E09BC  -02600": {item: 651, why: "Working shops stand here, and the building is worth more than the land. Find out whether the lot can be bought and its use ended before counting on it"}
   "1S1E01CC  -05400": {item: 651, why: "Working shops stand here, in a building of about 14,550 sq ft. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N2E34AD  -00500": {item: 651, why: "A licensed care facility works here (Menlo Park Post Acute, 83 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N2E34AD  -00400": {item: 651, why: "A licensed care facility works here (Firwood Gardens, 85 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N2E19DB  -08000": {item: 651, why: "A licensed care facility works here (Porthaven, 99 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E10CD  -07000": {item: 651, why: "A licensed care facility works here (Crystal Springs, 66 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N1E07DA  -04700": {item: 651, why: "A licensed care facility works here (Donham Place, 13 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E20DA  -04400": {item: 651, why: "A licensed care facility works here (Mt Scott residential care, 46 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E05DC  -13400": {item: 651, why: "A licensed care facility works here (Tabor Crest, 30 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S3E06DC  -08300": {item: 651, why: "A licensed care facility works here (Whitewood Gardens, 41 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E11BC  -05100": {item: 651, why: "A licensed care facility works here (Kellyville, 50 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E05CC  -08701": {item: 651, why: "A licensed care facility works here (Courtyard at Mt Tabor, 104 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N1E07BB  -00101": {item: 651, why: "A licensed care facility works here (Assumption Village, 84 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N2E31DC  -12900": {item: 651, why: "A licensed care facility works here (Laurelhurst House, 38 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "32E08AC13100": {item: 651, why: "A licensed care facility works here (Heritage Heights, 75 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "31E01AD03100": {item: 651, why: "A licensed care facility works here (River Terrace Memory Care, 54 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S117CB02300": {item: 651, why: "A licensed care facility works here (Serenity Hills, 71 beds), on the state's list of 2026-12-29. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E11CC  -06500": {item: 651, why: "A detox center works here (city case LU 25-062614). Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N2E27CD  -11100": {item: 651, why: "This lot is inside the approved site of the Parkview retirement community. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N1E35AB  -04900": {item: 651, why: "The Holladay Park Plaza retirement community works here (city case LU 15-237877). Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E06BA  -14700": {item: 651, why: "The county lists this as a home for the elderly. We could not tell who uses it now. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N2E18CD  -04600": {item: 651, why: "A Cascadia residential treatment building stands here. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S1E01BA  -00103": {item: 651, why: "Bare land inside the approved plan of a care campus (city case LU 15-279171). Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N2E26DC  -09000": {item: 651, why: "The Shepherd's Door shelter works here, with about 42 residents. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N2E22BC  -08900": {item: 651, why: "The Portland Rescue Mission's shelter, The Harbor, works here, with 38 residents. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E16DC  -09400": {item: 651, why: "The Path Home family shelter works here. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N1W12AB  -10900": {item: 651, why: "The St Johns Village shelter stands here, and our plan is drawn on its homes. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N1E08CB  -05000": {item: 651, why: "The St Andrew's village of small homes stands here, and our plan is drawn on it. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1N1W01AD  -03000": {item: 651, why: "The city approved an arts and community center here (LU 25-017288). Its permits are under review. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S1E02AC  -15400": {item: 651, why: "A city record says new building here needs a conditional use review (2014-174671). Find out whether the lot can be bought and its use ended before counting on it"}
   "1S2E23AB  -02400": {item: 651, why: "The nursery next door uses this lot, and the city approved it for shop and warehouse use (LU 12-172004). Find out whether the lot can be bought and its use ended before counting on it"}
   "22E17DD00900": {item: 651, why: "Tukwila Springs, 48 senior apartments the county housing authority sponsors, stands here. Find out whether the lot can be bought and its use ended before counting on it"}
-  "1S2E07DB  -14300": {item: 651, why: "The Dougy Center works here, in its own approved building (city case LU 11-145076). Find out whether the lot can be bought and its use ended before counting on it"}
-  "32E06CB01502": {item: 651, why: "A 30-bed memory care home was approved (CU-20-00002, 2021) and built here. We could not show that it is open. Find out whether the lot can be bought and its use ended before counting on it"}
   # 2026-12-31 (FOLLOWUPS 623): the assign step let the parking slide to the neighbour's line where it also stands on an alley line. Off when that check measures each side by itself.
   "1N1E24BC  -19600": {item: 623, why: "The lot is drawn 82.0 and 81.5 ft wide and the map prints 80 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
   "1S2E08CD  -06300": {item: 623, why: "The lot is drawn 80.9 ft wide and the map prints 80 on the county tax map. If the printed width is right, the parking comes closer than 5 ft to the neighbour's line, and nobody has read which width is right"}
@@ -835,3 +796,4 @@ lots:
   "1N2E27AC  -00700": {item: 642, why: "The paved drive of the house behind cuts across the south-west corner of this lot, up to about 13 feet inside the line. Our building reaches the edge of that paving and has no room to move. Find out what right the neighbour has before buying"}
   "1N2E19AA  -13500": {item: 632, why: "Not settled: the house next door appears to stand up to about 2.5 feet over the west line of this lot on two photos, and at the line on a third. The building map cannot settle it. A survey settles it"}
   "31E12AC00500": {item: 646, why: "Our parking is drawn on a recorded strip for a storm sewer and access (plat 2498), on the city's easement map. Find out whether parking may stand on it before buying"}
+  "1N231DB02200": {item: 632, why: "A long flat-roofed structure or trailer, about 46 by 9 feet, stands about 5 feet over the northwest line of this lot on the building map and on photos of 2022 and 2024, on ground our parking uses. Whether it can be moved is not settled. A survey settles the line"}

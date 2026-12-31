@@ -61,8 +61,8 @@ def on_it(drawing: str | None, way: Way) -> bool:
 
 
 def run(frame: Any, ways: Iterable[Way]) -> tuple[Any, list[str], list[str]]:
-    """The assign ``frame`` with every GREEN lot of ``ways`` noted, or held YELLOW where its
-    plan stands on the way; those held, and those noted."""
+    """The assign ``frame`` with every lot of ``ways`` that is not RED noted, or held YELLOW
+    where its plan stands on the way; those held, and those noted."""
     from flats.ingest.holds import held
     from flats.ingest.window_check import noted
 
@@ -74,7 +74,7 @@ def run(frame: Any, ways: Iterable[Way]) -> tuple[Any, list[str], list[str]]:
     holds: dict[str, str] = {}
     notes: dict[Any, tuple[str, str]] = {}
     ours = frame["TLID"].map(lambda t: str(t).rstrip() in of)
-    for i in frame.index[ours & (frame["colour"] == "green")]:
+    for i in frame.index[ours & (frame["colour"] != "red")]:
         tlid = str(frame.at[i, "TLID"]).rstrip()
         for w in of[tlid]:
             said = f"Neighbours drive over about {w.depth_ft:g} feet along the {w.side} of this lot to {w.use}."
