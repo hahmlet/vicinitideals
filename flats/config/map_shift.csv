@@ -1,0 +1,56 @@
+# Lots where a neighbour's building stands over the line on the map and the county's map of the block
+# may be shifted (FOLLOWUPS 632; rulings.yaml 2026-12-31-map-of-the-block-shifted-coordinator-call).
+# Groups in reader_holds.yaml, `lists`: `shifted` is a note (flats/ingest/map_shift.py), feet the size
+# of the shift; the others are held YELLOW. A survey settles its own block only, so move single rows
+# of `not_agreed` to `shifted` block by block. `still_over` stays held even when a shift is confirmed.
+tlid,group,feet,why,read
+1N1E05CC  -06600,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E07AA  -11400,shifted,11,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07AA  -12300,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E07AB  -08500,shifted,14,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07AC  -02200,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E07AD  -14600,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but taking the shift out puts a building on the other side over the line. A survey settles it",2026-12-31
+1N1E07AD  -18300,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07AD  -18600,shifted,10,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07AD  -21100,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07BA  -00400,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07BA  -11700,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E07BC  -06000,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E07CA  -15700,shifted,5,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07CD  -00100,shifted,6,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DA  -02500,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DA  -11700,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DC  -13500,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DC  -13600,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DC  -13700,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DC  -13800,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DC  -13900,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DC  -14000,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E07DC  -14100,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E07DC  -14200,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E08AD  -06800,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E08BB  -09500,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E08BB  -16000,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E08CA  -16100,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E08CB  -04200,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E08CB  -06900,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but taking the shift out puts a building on the other side over the line. A survey settles it",2026-12-31
+1N1E08CB  -12800,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E08CC  -01200,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E08DA  -13600,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E08DB  -04900,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E09BC  -09900,shifted,8,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E09BC  -13000,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E09BD  -16600,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E09CA  -17700,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E09CB  -07100,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E13CA  -07500,shifted,3,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E16AC  -10100,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1E24DA  -17000,not_agreed,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but the houses do not agree clearly enough on by how much. A survey settles it",2026-12-31
+1N1E24DA  -17800,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1E24DA  -18800,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1W01AC  -05800,shifted,4,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1W01AC  -06300,still_over,,"A neighbour's building stands over the line of this lot on the map. The map of this block may be off, but a building is still over the line after the shift is taken out. A survey settles it",2026-12-31
+1N1W01DA  -20200,shifted,7,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1N1W12AB  -00100,shifted,9,"The houses of the block agree on the shift, and moved by it no building stands over the line",2026-12-31
+1S2E07DB  -14600,still_over,,"The house next door at 3945 SE 52nd Ave stands about 4.5 feet over the south line of this lot, about 1 foot from our building, and a garage stands about 5 feet over the north line; only a survey or the plat settles it",2026-12-31
+1S2E07DB  -14700,not_agreed,,"The house on this lot stands about 4.5 feet over the north line onto the lot at 3935 SE 52nd Ave, so this lot cannot be cleared or sold alone; only a survey or the plat settles it",2026-12-31

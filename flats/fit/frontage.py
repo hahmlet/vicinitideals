@@ -35,8 +35,11 @@ street.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import dataclasses
 import math
+from collections.abc import Iterator
 from typing import Sequence
 
 import numpy as np
@@ -50,6 +53,9 @@ from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, Edge, EdgeClass, LotEdges,
 #: How far apart the looks into the lot are, feet. A foot is finer than any
 #: stall, and a 300 ft frontage is 300 looks.
 STEP_FT = 1.0
+
+#: Lines whose ends lie this near touch, feet: the stored corners' rounding.
+TOUCH_FT = 0.05
 
 _STREET = (EdgeClass.front, EdgeClass.street_side)
 
@@ -95,6 +101,50 @@ def street_chains(edges: LotEdges) -> tuple[tuple[Edge, ...], ...]:
     ):
         return (tuple(ring[i] for c in chains for i in c),)
     return tuple(tuple(ring[i] for i in c) for c in chains)
+
+
+#: Whether a cap on parking reads the touching pieces of one street line
+#: together (:func:`bends_joined`).
+_BENDS_JOINED: contextvars.ContextVar[bool] = contextvars.ContextVar("bends_joined", default=False)
+
+
+@contextlib.contextmanager
+def bends_joined() -> Iterator[None]:
+    """Read the parking's share of a street (:func:`street_runs_bounded`) on
+    :func:`joined_chains` inside this block. Only for the last look at a RED lot
+    (:mod:`flats.ingest.red_reread`): joining dilutes a cap's share, so what
+    passes on it is held YELLOW there."""
+    token = _BENDS_JOINED.set(True)
+    try:
+        yield
+    finally:
+        _BENDS_JOINED.reset(token)
+
+
+def bends_are_joined() -> bool:
+    """Whether :func:`bends_joined` is on."""
+    return _BENDS_JOINED.get()
+
+
+def joined_chains(edges: LotEdges) -> tuple[tuple[Edge, ...], ...]:
+    """:func:`street_chains` with the chains that touch end to end taken as one:
+    a street line that turns in a short piece, 31W24CB04200's 18 ft beside 63,
+    is two streets there. Whether they are one is the caller's question."""
+    chains = [list(c) for c in street_chains(edges)]
+
+    def touch(a: Sequence[Edge], b: Sequence[Edge]) -> bool:
+        return math.hypot(a[-1].x2 - b[0].x1, a[-1].y2 - b[0].y1) <= TOUCH_FT
+
+    at = 0
+    while at < len(chains):
+        k = next((k for k in range(len(chains)) if k != at and touch(chains[at], chains[k])), None)
+        if k is None:
+            at += 1
+            continue
+        chains[at] += chains[k]
+        del chains[k]
+        at = 0
+    return tuple(tuple(c) for c in chains)
 
 
 def side_street_takes_drive(edges: LotEdges | None, width_ft: float) -> bool:
@@ -562,7 +612,7 @@ def street_runs_bounded(
     reach = math.hypot(maxx - minx, maxy - miny) + 1.0
     corners = shapely.points(np.asarray(shapely.get_coordinates(building)))
     out: list[tuple[float, float, float, float]] = []
-    for k, chain in enumerate(street_chains(edges)):
+    for k, chain in enumerate(joined_chains(edges) if _BENDS_JOINED.get() else street_chains(edges)):
         if front_deg is not None and not along(chain, front_deg):
             continue
         if only is not None and not (k < len(only) and only[k]):
@@ -1025,6 +1075,9 @@ __all__ = [
     "building_runs",
     "building_runs_bounded",
     "same_street_groups",
+    "bends_are_joined",
+    "bends_joined",
+    "joined_chains",
     "drive_street_crossed",
     "parking_share",
     "parking_share_bounded",

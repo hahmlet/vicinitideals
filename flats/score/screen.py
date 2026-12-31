@@ -1976,6 +1976,11 @@ class LotFacts:
     #: (:func:`flats.score.paper.side_street_fed`). False where nothing
     #: measured the lot, which keeps the lane beside the building.
     corner: bool = False
+    #: Whether the lot is a corner lot in fact, where its shape
+    #: (:attr:`corner`) runs two ways: the ``corner_lot`` site fact, None where
+    #: nobody has settled it. Read by a limit the code writes for corner lots
+    #: (Portland 33.266.120.C.1.b's 20 percent). True where nobody asked.
+    corner_ruled: bool | None = True
     #: The lot's street lines are exactly two straight streets meeting at one
     #: corner (:func:`flats.fit.frontage.two_straight_streets`): a townhouse
     #: plat's middle home lots, and the end lot away from the corner, front
@@ -3488,14 +3493,31 @@ def _checks(
     # and fails where it misses even the LONGEST (``street_line_max_ft``);
     # between the two, and where the streets are unmeasured, it is unchecked
     # -- never a pass read off the longer street, never a fail off the shorter.
+    # The sentence is for corner lots ("On corner lots, no more
+    # than 20 percent", portland/33.266/33.266.120.txt#L22), and two streets a
+    # lot reaches at far ends do not make it one (FOLLOWUPS 641, 1S1E29CC
+    # -06600). There the second street's yard is a front yard under the
+    # sentence before; and where nobody has settled whether the streets meet, a
+    # drive over the 20 is a question. Neither is a miss.
     side_share = rules.get("parking_side_street_yard_max_pct")
     if side_share is not None and lot.corner:
         across_side = drive_in_side_street_yard(
             design, rules, lot.alley, corner=lot.corner, beside=beside
         )
         least, most = lot.street_line_min_ft, lot.street_line_max_ft
+        if lot.corner_ruled is False and front_share is not None:
+            side_share = front_share
         if not across_side and not lot.side_yard_paved_most_pct:
             pass
+        elif lot.corner_ruled is not True and (
+            least is None
+            or max(across_side, (lot.side_yard_paved_most_pct or 0.0) / 100.0 * least)
+            > side_share / 100.0 * least
+        ):
+            # Held, not only named: ``unchecked`` alone does not keep a lot
+            # out of GREEN.
+            unchecked.append("side_street_yard_vehicle_share")
+            unmeasured.add("corner_lot" if lot.corner_ruled is None else DRIVE_STREET)
         elif least is not None and across_side <= side_share / 100.0 * least:
             # The larger of the drive's width and the kept plan's own paving
             # there, as the front yard's (FOLLOWUPS 319).

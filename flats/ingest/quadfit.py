@@ -92,6 +92,7 @@ from flats.fit.draw import (
 from flats.fit.frontage import (
     _runs,
     _streets_of_run,
+    bends_are_joined,
     building_runs_bounded,
     drive_street_crossed,
     parking_share_bounded,
@@ -327,6 +328,7 @@ from flats.ingest import (
     pdx_lane_past,
     porch,
     rear_half,
+    red_reread,
     shared_drive,
     side_door_steps,
     side_drive,
@@ -2390,6 +2392,12 @@ class QuadfitLot:
     #: 601); what passes on it is held YELLOW.
     doubted_streets: tuple[tuple[float, float, float, float], ...] = ()
     hose_from_doubted: bool = False
+    #: Whether the parking court may run into the side yard behind a plan stood
+    #: sideways, as it runs into the rear yard behind one facing the street
+    #: (:func:`envelope_for`). Set only on the last look at a RED lot
+    #: (:mod:`flats.ingest.red_reread`, FOLLOWUPS 641), which holds what passes
+    #: on it YELLOW where the code is silent.
+    side_yard_behind: bool = False
     #: The public pipes, easements and power lines near the lot and the ground
     #: they keep a building off (:mod:`flats.geom.utility_ground`, FOLLOWUPS
     #: 514); None where there is none, or nothing read them.
@@ -3335,16 +3343,16 @@ def envelope_for(
     # twice (held bound pdx_map_120c, 1S2E21CB -00600, 2026-11-05).
     ground = lot.searches.ground(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken)
     side_ground = None
-    if (
-        strips
-        and lot.facts.alley_at_rear
-        and side_yard_mode(rules) == "lane_and_court"
-        and rules.get("parking_alley_backout_ft") is not None
-    ):
+    endwise = lot.facts.alley_at_rear and rules.get("parking_alley_backout_ft") is not None
+    if strips and side_yard_mode(rules) == "lane_and_court" and (endwise or lot.side_yard_behind):
         opened = dataclasses.replace(
             _open_rear(setbacks, strip), side_ft=strip, side_larger_ft=None, larger_side=None
         )
         side_ground = lot.searches.ground(lot.lot_geom, edges, opened, less=taken)
+        if lot.side_yard_behind:
+            ground = side_ground
+        if not endwise:
+            side_ground = None
     return _off_closed(lot, Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground))
 
 
@@ -8584,6 +8592,8 @@ def _aisle_on(
         # name the yards (FOLLOWUPS 33(c)): held out of GREEN.
         court_ground_unread=env.court_in_unread_yards and bool(design.parking.court_depth_ft),
         street_bearings=here.front_bearings,
+        # A limit written for corner lots asks the code's own fact, not the shape.
+        corner_ruled=here.observed.get("corner_lot"),
         # Unobserved is read as a through lot: the named-street hold
         # (ENTRANCE-STREET) is the only reader.
         through_lot=here.observed.get("through_lot") is not False,
@@ -21504,7 +21514,7 @@ def parking_frontage(
         here, "parking faced",
         (
             exact(here.lot_geom), streets, tuple(map(exact, drawn.rows)), exact(drawn.building), cap_front,
-            _one_front_yard(streets, got),
+            _one_front_yard(streets, got), bends_are_joined(),
         ),
         faced_by,
     )
@@ -23649,6 +23659,9 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             (one,) = strips(known_plan._afresh(here, work or Work()), [design])
             return last(one)
 
+        def first_pass(here: QuadfitLot, design: Design) -> Screened | None:
+            return next(iter(_screen_lot_plain(known_plan._afresh(here, Work()), [design], **run.keywords)), None)
+
         def unstripped(marked: QuadfitLot, design: Design, rules: Any) -> Screened:
             (one,) = read_with(functools.partial(run, rules=rules))(known_plan._afresh(marked, Work()), [design])
             return last(one)
@@ -23692,6 +23705,12 @@ def _work_chunk(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 # And one RED since its cars cannot turn, without the planted
                 # strip that takes the room (FOLLOWUPS 601).
                 s = strip_turns_checked(s, lot, design, rules=_WORKER["rules"], again=unstripped)
+                # And one RED still on what nobody has settled -- the side yard
+                # behind a sideways plan, a bend read as two streets, a private
+                # lane read two ways -- is read the other way (FOLLOWUPS 641).
+                s = red_reread.checked(
+                    s, lot, design, first=first_pass, again=on_its_own, silent_held=_side_yard_held,
+                )
                 # And one GREEN whose plan has too little window for its place is
                 # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).
                 looking = Work()

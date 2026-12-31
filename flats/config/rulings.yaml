@@ -11227,7 +11227,8 @@
     flats/ingest/held_plan.py holds the one rule; flats/ingest/each_reading.py
     asks it where another reading of a GREEN lot is RED (LOT-READING-UNSETTLED).
     A lot already RED on the worse reading before the finished answer
-    (flats/ingest/quadfit.py _worse) is not touched and stays RED.
+    (flats/ingest/quadfit.py _worse) stayed RED until
+    2026-12-30-private-lane-red-one-way-yellow-coordinator-call.
   source: coordinator call 2026-12-23 (lane held-plan-329, FOLLOWUPS 329)
   encoded_in:
     - flats/ingest/held_plan.py
@@ -14324,6 +14325,7 @@
   source: coordinator call 2026-12-30 (lane rel42, read by the cheap-lot readers, FOLLOWUPS 637)
   encoded_in:
     - flats/config/reader_holds.yaml
+    - flats/config/wire_holds.csv
 - id: 2026-12-30-building-in-a-recorded-easement-coordinator-call
   kind: ruling
   date: 2026-12-30
@@ -14353,7 +14355,6 @@
     - flats/config/utility_ground.yaml
     - flats/geom/utility_maps.py
     - flats/ingest/clear_of_utility.py
-    - flats/config/wire_holds.csv
 - id: 2026-12-31-building-clear-of-main-power-lines-coordinator-call
   kind: ruling
   date: 2026-12-31
@@ -14362,16 +14363,19 @@
     PGE's or Pacific Power's own map runs an overhead main power line beside or over the
     spot where our building is drawn. Is the lot still GREEN?
   ruling: >-
-    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. The building keeps
-    9.5 ft off the line, both as the utility drew it and straight from pole to pole, along the street too: 7.5 ft
-    sideways is the electrical code's distance and the rest is for sagging wires and the
-    map's error. It is moved clear first, or the plan turned round. Where nothing fits the lot is YELLOW,
-    never RED for the wires alone. The drive and the parking may be under them. A named
-    reader who found the wires elsewhere outranks the map while the building stands there.
+    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. The building
+    keeps 9.5 ft off the line, along the street too, both as the utility drew it and
+    straight from pole to pole: 7.5 ft sideways is the electrical code's distance and the
+    rest is for how the wires hang and the map's error. It is moved clear first, or the
+    plan turned round. Where nothing fits the lot is YELLOW, never RED for the wires
+    alone. The drive and the parking may be under them. A named reader who found the
+    wires elsewhere outranks the map while the building stands where he looked.
   effect: >-
-    Kind `wire` in utility_ground.yaml, laid pole to pole by pole_lines.py too; the readers'
-    findings are wire_readings.csv, their holds stay in wire_holds.csv. House service and
-    low-voltage wires are on no map and are not found. FOLLOWUPS 637.
+    Kind `wire` in utility_ground.yaml, laid pole to pole by pole_lines.py. The readers'
+    findings are wire_readings.csv; their holds stay in wire_holds.csv. For main lines it
+    replaces the words "only a note" of 2026-12-30-overhead-wires-over-the-building-
+    yellow-coordinator-call. House service and low-voltage wires are on no map and are
+    not found. FOLLOWUPS 637.
   source: coordinator call 2026-12-31 (lane wires-637, FOLLOWUPS 637)
   encoded_in:
     - flats/config/utility_ground.yaml
@@ -14433,3 +14437,47 @@
   encoded_in:
     - flats/config/reader_holds.yaml
     - flats/config/institution_holds.csv
+- id: 2026-12-31-map-of-the-block-shifted-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    The house next door stands over the line of the lot on the county's map, but the whole
+    block looks shifted on that map. Does the lot stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. Yes, with a note to
+    get a survey, where the houses of the block agree on the shift within about 1.5 feet
+    across the crossed line and no building is more than about 1 foot over a line once it is
+    taken out. Otherwise YELLOW.
+  effect: >-
+    50 lots read one by one: 25 carry the note and 25 are held, in map_shift.csv. A survey
+    settles its own block only; the group still_over stays held even then. FOLLOWUPS 632.
+  source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 632)
+  encoded_in:
+    - flats/config/map_shift.csv
+    - flats/config/reader_holds.yaml
+    - flats/ingest/map_shift.py
+- id: 2026-12-30-private-lane-red-one-way-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-30
+  scope: {}
+  question: >-
+    A lot is screened two ways because nobody can say whether the private lane
+    beside it is a street, or whether two touching pieces of its street line are
+    one street. Our building misses a rule read one way and fits read the other.
+    Is the lot RED?
+  ruling: >-
+    COORDINATOR CALL 2026-12-30, not a Steph ruling; Steph may overrule. No:
+    YELLOW, on the plan that fits, saying what is not settled and what the other
+    reading misses. It carries 2026-12-23-held-plan-kept-yellow-coordinator-call
+    to lots already RED on the worse reading. Never GREEN. RED on both readings
+    stays RED.
+  effect: >-
+    flats/ingest/red_reread.py, the last look at a lot still RED, asks each
+    reading of the lane by itself, and reads the touching pieces of a street line
+    as one street where the lot is not shown to be a corner
+    (LOT-READING-UNSETTLED). A lot read on another owner's strip or a freeway's
+    line keeps its own rule. FOLLOWUPS 641.
+  source: coordinator call 2026-12-30 (lane wrong-red-641, FOLLOWUPS 641)
+  encoded_in:
+    - flats/ingest/red_reread.py

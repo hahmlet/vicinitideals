@@ -1,0 +1,88 @@
+{
+ "source": "FLATS bridge row of the rel42 inputs (Metro RLIS taxlots and streets), as the scan reads it; FOLLOWUPS 641",
+ "lots": {
+  "21E34DC02300": {
+   "TLID": "21E34DC02300",
+   "jurisdiction": "west_linn",
+   "zone": "R-7",
+   "tier": "B",
+   "tier_why": "",
+   "lines_by": "imaginary: concave outline (area 0.76 of its convex hull)",
+   "rear_lines_json": "[[7644589.45, 620723.6, 7644580.35, 620727.74], [7644577.02, 620569.1, 7644585.6, 620574.25]]",
+   "area_sqft": 12563.355211523052,
+   "frontage_ft": 103.1,
+   "lot_widths_json": "{\"front_line\": null}",
+   "edges_json": "[[7644589.55, 620727.5, 7644589.32, 620718.55, \"S\"], [7644589.32, 620718.55, 7644585.37, 620565.3, \"S\"], [7644585.37, 620565.3, 7644506.27, 620601.31, \"F\"], [7644506.27, 620601.31, 7644508.95, 620705.59, \"S\"], [7644508.95, 620705.59, 7644463.97, 620758.51, \"R\"], [7644463.97, 620758.51, 7644477.87, 620766.87, \"F\"], [7644477.87, 620766.87, 7644509.57, 620729.57, \"R\"], [7644509.57, 620729.57, 7644589.55, 620727.5, \"R\"]]",
+   "front_bearings_json": "[155.52, 31.01]",
+   "inside_ugb": true,
+   "neighbour_zones_json": "[{\"z\": [[\"west_linn\", \"R-10\"]], \"split\": 0, \"none\": 0}, {\"z\": [[\"west_linn\", \"R-10\"]], \"split\": 0, \"none\": 0}, null, {\"z\": [[\"west_linn\", \"R-7\"]], \"split\": 0, \"none\": 0}, {\"z\": [[\"west_linn\", \"R-7\"]], \"split\": 0, \"none\": 0}, null, {\"z\": [[\"west_linn\", \"R-7\"]], \"split\": 0, \"none\": 0}, {\"z\": [[\"west_linn\", \"R-7\"]], \"split\": 0, \"none\": 0}]",
+   "park_across_json": "[{\"k\": [], \"none\": 5}, {\"k\": [\"Other\"], \"none\": 3}, null, {\"k\": [], \"none\": 5}, {\"k\": [], \"none\": 5}, null, {\"k\": [], \"none\": 5}, {\"k\": [], \"none\": 5}]",
+   "alley_cover_json": "[null, null, null, null, null, null, null, null]",
+   "street_across_json": "[null, null, {\"z\": [[\"west_linn\", \"R-10\"]], \"split\": 0, \"none\": 0, \"near\": 0}, null, null, {\"z\": [[\"west_linn\", \"R-7\"]], \"split\": 0, \"none\": 0, \"near\": 0}, null, null]",
+   "street_kind_json": "[null, null, \"street\", null, null, \"street\", null, null]",
+   "lot_wkb": {
+    "hex": "0103000000010000000d00000060ad56636b295d41980558016ff12241201289546b295d418b5fda175df12241e06c36c36a295d41059bcd26adf022417fbd5e576a295d4184615b982af022416f655d9156295d41738015a072f0224143f3ce3c57295d417eb3d92c43f1224133180cfe4b295d41e7130a05adf122411a1f0fec4c295d4196176c55b0f122419219a8d04d295d41c427de3db4f12241563a53aa4e295d418412bfb7b8f122417f3e9f774f295d410aee76bbbdf1224151d2936457295d419c86982173f1224160ad56636b295d41980558016ff12241"
+   },
+   "sewer_main_dist_ft": 15.62044930654011,
+   "in_sewer_district": true,
+   "wkb": {
+    "hex": "0106000000010000000103000000010000001b0000001961490159295d4190c30cb61df122415076a17459295d4194b70c471ff12241979a81e259295d41746b903021f122413feada495a295d415d03e16d23f12241e898aea95a295d41150979f925f12241aa6510015b295d41cb0812cd28f1224192e1284f5b295d41a309b4e12bf12241c18237935b295d41fabbc62f2ff12241207f94cc5b295d41ec3224af32f12241056ab2fa5b295d4108fb2c5736f12241e5901f1d5c295d41975cdd1e3af12241a11387335c295d411a95e3fc3df12241c7b5b13d5c295d4134d1b6e741f12241c466863b5c295d414faeaed545f12241a77f0a2d5c295d41160a1bbd49f122412135442a5c295d417b1a70234af12241901f76f167295d4182ef22b347f12241b514bf4a69295d418d6c73ca42f12241aaf9635e69295d418575f48242f122414f6f2ea568295d41abc7c9f561f0224188a43a7b68295d4186ab767d61f02241b1ae920968295d413c5bb8ce5ff02241fd2c6def67295d41d90a2b515ff0224167e29fa358295d419ce9680697f02241f3b79c8f58295d4109574b4f97f022414f281efe58295d414f37e1ad1df122411961490159295d4190c30cb61df12241"
+   },
+   "env_setbacks_json": "{\"F\": 20.0, \"R\": 20.0, \"S\": 7.5, \"A\": 20.0}",
+   "rail_stop_ft": 27545.2,
+   "lrt_station_ft": 31101.6,
+   "transit_stop_ft": 13653.5,
+   "frequent_route_ft": 16354.6,
+   "street_end_ft": 41.92115789423402,
+   "stub_ends_json": "[[7644455.0, 620802.0, -0.0197, -0.9998, true]]",
+   "stub_streets_json": "[[7644455.0, 620802.0, -0.0197, -0.9998, true]]",
+   "named_street_ft": 80818.24834406149,
+   "road_widths_json": "[[7644585.37, 620565.3, 7644506.27, 620601.31, 29.193, true, [\"DOLLAR ST\"], {\"street_class_west_linn\": \"local\"}, {}], [7644463.97, 620758.51, 7644477.87, 620766.87, 41.732, true, [\"NICOLE CT\"], {\"street_class_west_linn\": null}, {}]]",
+   "street_ranks_json": "[null, null, 0, null, null, 0, null, null]",
+   "driveway_spacing": "clear",
+   "driveway_spacing_why": "local: clear (1 intersection(s) in reach); 1 street(s) meeting from across, no corner of the lot's (ruling 2026-12-11-west-linn-t-across-let-through); local at a street end: clear (no intersection; 133 ft needed at most)",
+   "driveway_spacing_at": [
+    [
+     [
+      [
+       7644585.37,
+       620565.3,
+       7644506.27,
+       620601.31
+      ]
+     ],
+     "clear",
+     [
+      [
+       -111.47603726635099,
+       76.49828124330097
+      ]
+     ],
+     null,
+     0
+    ],
+    [
+     [
+      [
+       7644463.97,
+       620758.51,
+       7644477.87,
+       620766.87
+      ]
+     ],
+     "clear",
+     [],
+     null,
+     0
+    ]
+   ],
+   "private_street_json": "[false, null]",
+   "street_names_json": "[[7644585.37, 620565.3, 7644506.27, 620601.31, \"DOLLAR ST\"], [7644463.97, 620758.51, 7644477.87, 620766.87, null]]",
+   "sewer_service": "served",
+   "sewer_service_main_ft": 15.62044930654011,
+   "sewer_service_why": "a public main within 800 ft (16 ft)",
+   "pipe_maps_missing": "water,storm",
+   "foundation_ground_class": "FIRM"
+  }
+ }
+}

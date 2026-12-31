@@ -16,11 +16,12 @@ pytestmark = pytest.mark.unit
 def test_the_note_is_added_and_nothing_else_moves() -> None:
     row = {**dict.fromkeys(HOLD_COLUMNS, ""), "flags": "[]", "design": "pod80x25@3", "triage": "green"}
     frame = pd.DataFrame([{**row, "TLID": t, "colour": c} for t, c in (("A  ", "green"), ("B", "yellow"), ("C", "red"), ("D", "green"))])
-    got, lots = car_cases.run(frame, {"A": "repair 2010", "B": "sales 2012", "C": "repair"})
+    got, lots = car_cases.run(frame, {"A": "repair 2010", "B": "yard: trucks", "C": "repair"})
     assert lots == ["A", "B"]
     assert [bool(json.loads(f)) for f in got["flags"]] == [True, True, False, False]
     (flag,) = json.loads(got["flags"][0])
     assert flag["code"] == car_cases.FLAG and "Test the soil before buying: repair 2010" in flag["source"]
+    assert "yard works here. Test the soil before buying: trucks" in got["flags"][1] and "City or state" not in got["flags"][1]
     pd.testing.assert_frame_equal(got.drop(columns="flags"), frame.drop(columns="flags"))
 
 

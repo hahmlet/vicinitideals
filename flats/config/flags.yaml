@@ -6395,9 +6395,25 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [ONE_HOME_TWO_LOTS]
+  # FOLLOWUPS 632: raised by flats.ingest.map_shift at assign. A note, never a colour.
+  MAP-SHIFT:
+    description: "The county's map of this block looks shifted, so the house next door seems to stand over the line of this lot"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Get a survey before buying"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [MAP_SHIFT]
   # FOLLOWUPS 638: raised by flats.ingest.car_cases at assign. A note, never a colour.
   PAST-CAR-WORK:
-    description: "City or state records mention car work here in the past; no yard is seen today and nobody tested the soil"
+    description: "City or state records mention car work here in the past, or a building or machine yard works here now; nobody tested the soil"
     kind: categorical
     risk: possible
     severity: 1
