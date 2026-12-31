@@ -208,13 +208,15 @@ def test_a_ring_drawn_clockwise_reads_the_same():
     assert _ask(lot).at.street == ("front", "plumbing_end")
 
 
-def test_a_wall_faces_a_street_up_to_45_degrees_and_a_corner_cut_is_no_street():
+def test_a_wall_faces_a_street_up_to_45_degrees_and_a_cut_of_under_a_foot_is_none():
     cut = [[100, 0, 180, 80], [180, 80, 0, 80], [0, 80, 0, 0]]  # 45 degrees off both
     assert "plumbing_end" in _ask(_lot(SOUTH, cut[0], lines=(SOUTH, *cut))).at.street
     flat = [[100, 0, 180, 60], [180, 60, 0, 80], [0, 80, 0, 0]]  # turned further to the front
     assert "plumbing_end" not in _ask(_lot(SOUTH, flat[0], lines=(SOUTH, *flat))).at.street
-    nick = ([0, 0, 97, 0], [97, 0, 100, 3], [100, 3, 100, 120], NORTH, WEST)
-    assert _ask(_lot(nick[0], nick[1], lines=nick)).state == "passes"
+    # A corner cut counts at any length but the map's own error (FOLLOWUPS 650).
+    for ft, state in ((3, "misses"), (0.5, "passes")):
+        nick = ([0, 0, 100 - ft, 0], [100 - ft, 0, 100, ft], [100, ft, 100, 120], NORTH, WEST)
+        assert _ask(_lot(nick[0], nick[1], lines=nick)).state == state
 
 
 def test_a_freeway_is_no_street_and_a_private_drive_is():

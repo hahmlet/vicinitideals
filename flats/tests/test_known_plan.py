@@ -132,6 +132,26 @@ def test_a_past_plan_red_on_its_steps_alone_is_told_to_the_lower_floor(green) ->
     assert out is red and lot.searches.work.on_steps == {"pod": {30.0}}
 
 
+def test_a_plan_shown_by_another_row_is_asked_for_both_ways_round_on_its_spot(green) -> None:  # noqa: F811
+    """1S2E21DA  -03900: with the lane its front, the building that passes stands the other way
+    round of the same spot, and it was asked for one way alone (FOLLOWUPS 644)."""
+    shown = known_plan.shown(quadfit.row_for(green))
+    assert shown["colour"] == "green" and shown["building"] == green.drawing["building"] and shown["either_way"]
+    asked = []
+
+    def run(lot, designs):
+        if designs[0].stairs is None or designs[0].stairs.spot is None:
+            return [_red(green)]
+        way = orientation_held()
+        asked.append(way)
+        return [_red(green) if way is green.fit.orientation else green]
+
+    out = _screened(green, run, {green.design.key: shown})
+    assert out.signed.colour is Colour.green and len(asked) == 2 and len(set(asked)) == 2
+    assert known_plan.shown({"colour": "red", "fit_orientation": "width_facing", "drawing": quadfit.row_for(green)["drawing"]}) is None
+    assert known_plan.shown({"colour": "green", "fit_orientation": "width_facing", "drawing": None}) is None
+
+
 def test_a_plan_no_better_today_changes_nothing(green) -> None:  # noqa: F811
     """The past says where to look, never what the lot reads."""
     held = _held(green, fc.NEAR_FLAG)
