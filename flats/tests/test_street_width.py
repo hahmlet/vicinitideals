@@ -404,6 +404,27 @@ def test_any_other_way_in_makes_it_close(tmp_path: Path) -> None:
     assert _turn(tmp_path, _rules(replace(UNDER, line=own[0][2])), (*own, near))["colour"] == "yellow"
 
 
+def test_a_private_lane_is_red_only_past_the_part_surely_under_20_ft(tmp_path: Path) -> None:
+    """The scan stands no truck on a lane measured under 20 ft, so the lane across from the lot is asked."""
+    lane = [_piece(OWN[2], "narrow_paving", walk0=9000.0, walk1=0.0), _piece(MAIN[2])]
+
+    def turn(at: str, *stretches: sw.Stretch, wide: float = 17.0) -> str:
+        (tmp_path / at).mkdir()
+        folder, roads, fire = _run_folder(tmp_path / at, [LOT], [OWN, MAIN], {150.0: lane})
+        with pytest.MonkeyPatch.context() as m:
+            m.setattr(sw, "recorded", lambda _dir: (None, StreetEdges.build(widths=((OWN[2], wide),))))
+            frame, _held, _off = sw.run(_frame([LOT], colour="yellow", triage="yellow", if_signed="yellow"), folder, roads, None, fire, _rules(*stretches))
+        return frame.iloc[0]["colour"]
+
+    part = lambda a, b: replace(UNDER, line=shapely.LineString([(a, -25), (b, -25)]))  # noqa: E731
+    assert turn("one_photo") == "yellow"  # held as before: nobody is sure of it
+    assert turn("all", UNDER) == "red"
+    assert turn("mouth", part(350, 500)) == "red"  # the only way in, though the lot's own part is not sure
+    assert turn("near", part(130, 200)) == "red"
+    assert turn("far_side", part(-300, -100)) == "yellow"  # the truck comes from the other end
+    assert turn("record", UNDER, wide=22.0) == "yellow"  # a record says 20
+
+
 def test_both_readings_of_the_lots_lines_must_be_shut_in() -> None:
     """A lot whose street lines are read two ways is RED only where both have no way in."""
     lines = np.asarray([OWN[2], MAIN[2]], dtype=object)
@@ -432,7 +453,7 @@ def test_stretches_are_matched_by_where_they_lie() -> None:
 def test_the_table_and_its_yaml_load() -> None:
     rules = sw.load_rules()
     kinds = [s.kind for s in rules.stretches]
-    assert rules.hold and len(kinds) > 7_000 and {k: kinds.count(k) for k in (sw.NARROW, sw.UNSURE, sw.UNDER)} == {sw.NARROW: 415, sw.UNSURE: 287, sw.UNDER: 41}
+    assert rules.hold and len(kinds) > 7_000 and {k: kinds.count(k) for k in (sw.NARROW, sw.UNSURE, sw.UNDER)} == {sw.NARROW: 410, sw.UNSURE: 287, sw.UNDER: 61}
     assert set(rules.held) == {"1N2E19BA  -04100", "12E30DD00200", "21E02BB00500"} and not rules.passed and len(rules.by_stretch) == 9
     assert (sw.CONFIG.parent / "street_widths.csv").stat().st_size < 5_000_000
 
