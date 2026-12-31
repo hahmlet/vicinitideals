@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 import shapely
+import yaml
 
 from flats.fit.draw import court_between, draw
 from flats.fit.rectangle import Fitter
@@ -173,7 +174,9 @@ def test_a_parking_row_says_its_zones_and_its_words() -> None:
 
 
 def _held_by_name(tlid: str) -> bool:
-    return f'"{tlid}"' in (ROOT / "flats" / "config" / "reader_holds.yaml").read_text(encoding="utf-8")
+    """Whether the lot is held by name for its lane; one held for another thing (a fence, a wire) is not."""
+    held = yaml.safe_load((ROOT / "flats" / "config" / "reader_holds.yaml").read_text(encoding="utf-8"))["lots"].get(tlid)
+    return held is not None and held["item"] in (610, 627)
 
 
 #: Of the twelve lots held by name until the rule read their lanes (FOLLOWUPS 610, 627), the four beside a street.
