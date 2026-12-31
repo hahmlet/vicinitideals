@@ -190,12 +190,20 @@ def _pieces(drawing: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _reach(shape: Any, n: tuple[float, float]) -> float:
+    """How far ``shape`` goes toward side ``n``."""
+    import shapely
+
+    return max(x * n[0] + y * n[1] for x, y in shapely.get_coordinates(shape))
+
+
 def _has_room(
     lot: Any, plan: Mapping[str, Any], n: tuple[float, float], ft: float, *, alone: bool = False, at_most: float = CLEAR_FT
 ) -> bool:
     """Building and parking fit on what is left when side ``n`` is ``ft`` less,
     moved straight away from it, a foot at a time: together, or with ``alone``
-    each by itself. ``at_most``: the most room the parking is asked to keep."""
+    each by itself. ``at_most``: the most room the parking is asked to keep,
+    of the line nearest it and of the lines on side ``n`` and opposite."""
     from shapely.affinity import translate
 
     room = _less(plan["room"], n, ft).buffer(DRAWN_FT)
@@ -206,7 +214,16 @@ def _has_room(
     built = {at for at in steps if room.covers(translate(plan["building"], *at))}
     if court is None:
         return bool(built)
-    parked = {at for at in steps if ground.covers(translate(court, *at))}
+    # Parking on an alley has no room at that line, which says nothing of the two lines it moves between.
+    back = (-n[0], -n[1])
+    ahead, behind = (_reach(lot, side) - _reach(court, side) for side in (n, back))
+    parked = {
+        at
+        for by, at in enumerate(steps)
+        if ground.covers(translate(court, *at))
+        and ahead - ft + by >= min(ahead, at_most) - DRAWN_FT / 2
+        and behind - by >= min(behind, at_most) - DRAWN_FT / 2
+    }
     if built & parked:
         return True
     if not alone:

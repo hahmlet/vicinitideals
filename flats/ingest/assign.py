@@ -77,6 +77,8 @@ for each lot it cannot colour, why:
 * a GREEN lot with a **building over the line** to a lot of the same owner is held YELLOW
   until a person has looked (:mod:`flats.ingest.building_across`, FOLLOWUPS 632,
   ``BUILDING_ACROSS_UNREAD``); one home on two lots is a note;
+* a GREEN lot whose drawn plan stands on **ground a neighbour drives over** is held YELLOW
+  (:mod:`flats.ingest.way_beside`, FOLLOWUPS 642); a plan clear of it carries a note;
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -956,11 +958,21 @@ def assign(
     both, cars_held = cars.held(both, lot_rows, cars.load(car_trade, car_rules), car_rules)
     say(f"car trades and fuel tanks: {len(cars_held):,} GREEN lots held YELLOW")
 
+    from flats.ingest import car_cases
+
+    both, past_cars = car_cases.run(both, car_cases.load())
+    say(f"past car work in the city's records: {len(past_cars):,} lots carry a note, no colour")
+
     from flats.ingest import building_across
 
     both, across_held, one_home_lots = building_across.run(both, building_across.load())
     say(f"a building over the line: {len(across_held):,} GREEN lots held YELLOW until somebody has looked; "
         f"{len(one_home_lots):,} say one home stands on two lots (a note)")
+
+    from flats.ingest import way_beside
+
+    both, way_held, way_noted = way_beside.run(both, way_beside.load())
+    say(f"a neighbour's way along the edge: {len(way_held):,} GREEN lots held YELLOW, their plan stands on it; {len(way_noted):,} carry a note")
 
     from flats.ingest import blocked_alley
 
@@ -1085,8 +1097,11 @@ def assign(
             "street_upkeep_lots": unkept,
             "public_road_held_lots": public_road_held,
             "plat_road_held_lots": plat_road_held,
+            "past_car_work_lots": past_cars,
             "building_across_held_lots": across_held,
             "one_home_two_lots": one_home_lots,
+            "way_beside_held_lots": way_held,
+            "way_beside_noted_lots": way_noted,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
             "new_lot_lines": new_lots,

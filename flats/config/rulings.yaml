@@ -14107,15 +14107,22 @@
     vacant parking lot takes the nearby land sales only where they say more than the
     county, and a sale of the lot itself in the two years before the county copy is the
     lowest price shown. One deal for several lots is shared out by their county values.
+    The county's value is the higher of the copy's and its newest, and counts every
+    county account on the lot. Where the figures held are only part of the price, the lot
+    says "price unknown, likely higher", with the reason, and the price filter leaves it
+    out. A sale older than two years is a dated note, never the price.
   effect: >-
     The price per home, its filter and its sort; both prices Steph asked for (best
     estimate and theoretical maximum) are over that figure. Never a colour. Eight GREEN
-    car parks were shown for less than their county value. FOLLOWUPS 620.
-  source: coordinator call 2026-12-30 (lane price-floor-620, FOLLOWUPS 620)
+    car parks were shown for less than their county value. FOLLOWUPS 620. Four-homes lots
+    with a house on a second account read as low as $7,755 a home. FOLLOWUPS 636.
+  source: coordinator call 2026-12-30 (lanes price-floor-620 and price-truth-636, FOLLOWUPS 620 and 636)
   encoded_in:
     - flats/config/price.yaml
     - flats/score/price.py
     - flats/ingest/lot_prices.py
+    - flats/ingest/county_accounts.py
+    - scripts/flats_county_accounts.py
     - app/services/flats_price.py
 - id: 2026-12-30-building-across-the-lot-line-yellow-coordinator-call
   kind: ruling
@@ -14131,6 +14138,8 @@
     no building across it: the lot stays GREEN. Nor does one home standing on two lots of
     one owner hold the lot: both are bought together and clearing the home clears both, so
     it keeps its colour with a note, and its price per home counts both lots.
+    ADDED 2026-12-31, coordinator: a garage or outbuilding standing on two lots of two
+    owners counts as a building across the line; a garden shed does not.
   effect: >-
     Held by name in reader_holds.yaml as people read them off the aerial. It holds wherever
     our own building is drawn on the lot. scripts/flats_building_across.py finds new pairs
@@ -14263,8 +14272,10 @@
     former car ground, and the soil is not checked.
   effect: >-
     GROUND_CLEANUP on lots a person has looked at, by name in retail_land.yaml, kind
-    old_cars: 136 lots, mostly in Portland. If Steph rules old car ground GREEN, the kind's
-    answer changes and they all come off together.
+    old_cars: about 225 lots, mostly in Portland. If Steph rules old car ground GREEN, the kind's
+    answer changes and they all come off together. Where the records only mention car
+    work, with no yard, parts or oil, the lot keeps its colour and says to test the soil
+    (PAST_CAR_WORK, car_cases.csv).
   source: coordinator call 2026-12-30 (lane rel42, read by Cheap-C, FOLLOWUPS 638)
   encoded_in:
     - flats/config/retail_land.yaml
@@ -14342,3 +14353,38 @@
     - flats/config/utility_ground.yaml
     - flats/geom/utility_maps.py
     - flats/ingest/clear_of_utility.py
+- id: 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    Our width records leave out the public street the fire truck comes by, and in the
+    photos it looks under 20 ft, or they cannot settle it. Does the lot stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. No: YELLOW until
+    the width is known. A city record under 20 ft holds it too. It never changes a RED lot.
+  effect: >-
+    Held by name in reader_holds.yaml, read lot by lot, in two groups by their first words:
+    "Street looks under 20 ft" and "Street width not settled" (these wait for a second
+    reading). FOLLOWUPS 648.
+  source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 648)
+  encoded_in:
+    - flats/config/reader_holds.yaml
+- id: 2026-12-31-neighbours-way-clear-of-the-plan-note-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    Neighbours drive over a strip along the edge of the lot, and our drawn plan stays clear
+    of it. Does the lot stay GREEN?
+  ruling: >-
+    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. Yes, with a note to
+    check the title for a right of way, as with an easement the plan stays out of. A plan
+    that stands on the strip is YELLOW.
+  effect: >-
+    The strips are in others_ways_beside.csv, asked of the drawn plan at every assign; the
+    first are the lane behind 13022 to 13054 SE Alder St. FOLLOWUPS 642.
+  source: coordinator call 2026-12-31 (lane rel43, FOLLOWUPS 642)
+  encoded_in:
+    - flats/config/others_ways_beside.csv
+    - flats/ingest/way_beside.py
