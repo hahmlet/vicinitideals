@@ -119,6 +119,10 @@
       <input type="checkbox" name="church" id="church-filter" value="1" {% if church %}checked{% endif %}> Only church land
     </label>
     <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted"
+           title="Leaves out lots the county's records show belong to a church or other religious group, a nonprofit (private schools and hospitals too), a housing authority or another public body. A lot whose owner the records do not make clear stays in the list. It never changes a lot's colour.">
+      <input type="checkbox" name="skipowners" id="owners-filter" value="1" {% if skipowners %}checked{% endif %}> Leave out churches, nonprofits and public owners
+    </label>
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted"
            title="{{ hold_words }}. {{ hold_why }}">
       <input type="checkbox" name="hold" id="hold-filter" value="1" {% if hold %}checked{% endif %}> Only on hold
     </label>
@@ -131,20 +135,30 @@
            title="Vacant lots where land sales nearby and the county's value come out close. The county's value is much more reliable on these.">
       <input type="checkbox" name="nearby" id="nearby-filter" value="1" {% if nearby %}checked{% endif %}> Price backed by nearby sales
     </label>
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted"
+           title="Lots we show at over ${{ sold_ceiling }} a home, because the county or nearby sales put them higher, that sold for ${{ sold_ceiling }} a home or less in the last two years. The price we show does not change. A low sale can be a part sale or a sale within a family, and the owner may want more than they paid.">
+      <input type="checkbox" name="soldlow" id="sold-low-filter" value="1" {% if soldlow %}checked{% endif %}> Sold lately for ${{ sold_ceiling }} a home or less, though we show more
+    </label>
     <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted">
       <input type="checkbox" name="sort" id="ppu-sort" value="ppu" {% if cheapest_first %}checked{% endif %}> Cheapest first
     </label>
     <input type="hidden" name="colour" value="{{ colour }}">
     <button class="btn btn-sm btn-primary" type="submit">Show</button>
-    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or nearby or windows or waiver or newhomes or price_on or cheapest_first %}
+    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or nearby or windows or waiver or newhomes or soldlow or skipowners or price_on or cheapest_first %}
       <a class="btn btn-sm btn-secondary" href="/flats/lots?run={{ run.id }}">Clear</a>
     {% endif %}
   </form>
 
-  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") ~ ("&nearby=1" if nearby else "") ~ ("&windows=" ~ windows if windows else "") ~ ("&waiver=" ~ waiver if waiver else "") ~ ("&newhomes=" ~ newhomes if newhomes else "") %}
+  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") ~ ("&nearby=1" if nearby else "") ~ ("&windows=" ~ windows if windows else "") ~ ("&waiver=" ~ waiver if waiver else "") ~ ("&newhomes=" ~ newhomes if newhomes else "") ~ ("&soldlow=1" if soldlow else "") ~ ("&skipowners=1" if skipowners else "") %}
 
   {% if (church or hold) and not church_read %}
   <div class="alert alert-muted" id="church-not-read">Church land has not been read for this copy of the county, so no lot is tagged and none is on hold.</div>
+  {% endif %}
+  {% if skipowners and not owners_read %}
+  <div class="alert alert-muted" id="owners-not-read">Owner types have not been loaded for this copy of the county, so no lot is left out for its owner.</div>
+  {% endif %}
+  {% if soldlow and price_on %}
+  <div class="alert alert-muted" id="sold-low-and-price">"Sold lately" finds lots we show at over ${{ sold_ceiling }} a home, so with the price limit also ticked few or none are left. Untick the price limit to see them.</div>
   {% endif %}
   {% if list_state == "failed" and not too_slow %}
   <div class="alert alert-warning" id="lots-failed">Something went wrong while reading the lots. Some lots may still match. Try again in a minute.</div>
@@ -216,6 +230,7 @@
             {% if lot.price.maximum and lot.price.maximum.per_home is not none %}<div class="muted ppu-maximum" style="font-size:10px">theoretical maximum: ${{ "{:,.0f}".format(lot.price.maximum.per_home) }}, {{ lot.price.maximum.words }}</div>{% endif %}
             {% if lot.price.unknown and lot.price.homes %}<div class="muted ppu-unknown" style="font-size:11px" title="{{ lot.price.unknown.words }}">{% if lot.price.amount %}only ${{ "{:,.0f}".format(lot.price.amount) }} on file for the lot{% else %}nothing on file{% endif %}</div>
             {% elif lot.price.source %}<div class="muted ppu-source" style="font-size:11px">{{ lot.price.source }}</div>{% endif %}
+            {% if lot.price.sold_lower %}<div class="ppu-sold-lower" style="font-size:11px">sold for less in {{ lot.price.sold_lower.when }}: ${{ "{:,.0f}".format(lot.price.sold_lower.amount) }}{% if lot.price.sold_lower.per_home %}, ${{ "{:,.0f}".format(lot.price.sold_lower.per_home) }} a home{% endif %}{% if lot.price.sold_lower.lots > 1 %} (its share of one sale of {{ lot.price.sold_lower.lots }} lots){% endif %}</div>{% endif %}
             {% if lot.price.older_sale and lot.price.older_sale.per_home %}<div class="muted ppu-older-sale" style="font-size:11px">sold for more in {{ lot.price.older_sale.month[:4] }}: ${{ "{:,.0f}".format(lot.price.older_sale.per_home) }} a home</div>{% endif %}
             {% if lot.price.nearby and lot.price.nearby_per_home %}<div class="muted near-cell" style="font-size:11px" title="{{ lot.price.nearby.count }} land sales near it, newest {{ lot.price.nearby.as_of }}">nearby sales ${{ "{:,.0f}".format(lot.price.nearby_per_home) }}{% if lot.price.nearby.agrees %}, agrees{% elif lot.price.check_asking %}, disagrees: check the asking price{% endif %}</div>{% endif %}
             {% if lot.price.doubtful %}<span class="badge badge-orange price-doubtful" title="A parking lot counts as vacant only while its price holds, and nearby land sales do not back the county's value. Check the asking price.">price doubtful</span>{% endif %}

@@ -695,6 +695,33 @@ class FlatsLotChurch(Base):
     religion: Mapped[str | None] = mapped_column(String(60), nullable=True)
 
 
+class FlatsLotOwner(Base):
+    """The type of owner a lot has, where the county's records say: a church, a
+    nonprofit, a private school or hospital, a housing authority or another public
+    body (FOLLOWUPS 620, :mod:`flats.ingest.owner_types`).
+
+    A type, never a name, and never a colour: Steph leaves these out of the Lots
+    page with a filter (2026-12-31). A lot with no row is a private owner's or its
+    record does not say, and the filter keeps it. Filled by
+    ``scripts/flats_owner_types.py load``; a snapshot with no rows was not read.
+    """
+
+    __tablename__ = "lot_owners"
+    __table_args__ = (
+        Index("ix_flats_lot_owners_snapshot", "snapshot_id"),
+        {"schema": SCHEMA},
+    )
+
+    lot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.lots.id", ondelete="CASCADE"), primary_key=True
+    )
+    snapshot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.snapshots.id", ondelete="CASCADE"), nullable=False
+    )
+    #: A key of ``words`` in ``flats/config/owner_types.yaml``.
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+
+
 class FlatsLotNewHomes(Base):
     """New homes the city's permits show on the lot: built, going up or applied
     for (FOLLOWUPS 635, :mod:`flats.ingest.new_homes`).

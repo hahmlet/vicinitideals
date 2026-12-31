@@ -75,6 +75,7 @@ from app.models.flats import (
     FlatsLotResult,
     FlatsLotHomes,
     FlatsLotNewHomes,
+    FlatsLotOwner,
     FlatsLotVacant,
     FlatsLotWorksAs,
     FlatsReadingRuling,
@@ -129,7 +130,7 @@ from flats.ingest.occupancy import DISAGREEMENT_WORDS as OCCUPANCY_DISAGREEMENT_
 from flats.ingest.occupancy import LABEL_SHORT as OCCUPANCY_SHORT
 from flats.ingest.occupancy import LABEL_WORDS as OCCUPANCY_WORDS
 from flats.ingest.occupancy import LABELS as OCCUPANCY_LABELS
-from flats.ingest import new_homes
+from flats.ingest import new_homes, owner_types
 from flats.ingest import sleep as scan_sleep
 from flats.frost import describe as describe_frost
 from flats.ingest.soil import describe as describe_soil
@@ -3685,6 +3686,21 @@ async def _lot_church(session: DBSession, lot_id: int) -> dict[str, Any] | None:
     }
 
 
+async def _owners_read(session: DBSession, snapshot_id: int | None) -> bool:
+    """Whether owner types were loaded for the snapshot at all."""
+    if snapshot_id is None:
+        return False
+    row = await session.execute(select(FlatsLotOwner.lot_id).where(FlatsLotOwner.snapshot_id == snapshot_id).limit(1))
+    return row.first() is not None
+
+
+async def _lot_owner_words(session: DBSession, lot_id: int) -> str:
+    """The type of owner the county's records name, in words; empty where they do
+    not say. A type, never a name, and never a colour (FOLLOWUPS 620)."""
+    row = await session.get(FlatsLotOwner, lot_id)
+    return "" if row is None else owner_types.load_rules().words.get(row.kind, "")
+
+
 def _lot_hold(
     area_sqft: Any, occupancy: Mapping[str, Any] | None, church: Mapping[str, Any] | None, *, church_read: bool
 ) -> dict[str, Any] | None:
@@ -4462,6 +4478,17 @@ def _join_prices(stmt: Any, best: Any, price: Mapping[str, Any]) -> Any:
     )
 
 
+def _sold_low_lots(run_id: int, design: str | None, price: Mapping[str, Any], *, stored: bool) -> Any:
+    """The ids of the lots shown at over the page's usual ceiling per home that sold
+    at or under it in the last two years (:func:`app.services.flats_price.sold_within`)."""
+    best = _best(run_id, design, stored=stored)
+    homes = flats_price.homes_column(price["cfg"], best.c.colour)
+    per_home = flats_price.per_home_column(homes, flats_price.amount_column())
+    return _join_prices(select(best.c.lot_id).select_from(best), best, price).where(
+        flats_price.sold_within(per_home, homes, price["cfg"].default_per_home_max, f"{date.today():%Y-%m}")
+    )
+
+
 async def _priced_list(
     session: DBSession,
     run_id: int,
@@ -4800,6 +4827,20 @@ def _recent_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
     return {"amount": float(row.recent_sale), "month": row.recent_sale_month or "", "lots": row.recent_sale_lots or 1}
 
 
+def _sold_lower(sold: dict[str, Any] | None, amount: Any, homes: int | None) -> dict[str, Any] | None:
+    """The lot's recent sale in words where it was for less than the price shown, or
+    None (FOLLOWUPS 652). The price stays the larger of the two."""
+    if sold is None or amount is None or Decimal(str(sold["amount"])) >= amount:
+        return None
+    try:
+        when = datetime.strptime(sold["month"], "%Y-%m")
+    except ValueError:
+        return None
+    if when.date() > date.today():
+        return None
+    return {**sold, "when": f"{when:%B %Y}", "per_home": sold["amount"] / homes if homes else None}
+
+
 def _older_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
     """The lot's last sale where it is over two years before the county copy: a
     dated note beside the price, never the price (FOLLOWUPS 636)."""
@@ -4908,6 +4949,8 @@ def _price_label(
         else None,
         # A sale in the two years before the county copy: the lowest price shown.
         "recent_sale": sold,
+        # The same where it was for less than the price shown (FOLLOWUPS 652).
+        "sold_lower": _sold_lower(sold, got.quote.amount if got.quote and unknown is None else None, got.homes),
         "sale_used": bool(got.quote and got.quote.source == price_calc.RECENT_SALE.name),
         # What nearby land sales say, beside the county's value (vacant lots only).
         "nearby": near,
@@ -5188,6 +5231,8 @@ def _lots_ctx(
     windows: str = "",
     waiver: str = "",
     newhomes: str = "",
+    soldlow: bool = False,
+    skipowners: bool = False,
 ) -> dict[str, Any]:
     cities = sorted(
         ((layer_id, layer.label) for layer_id, layer in _layers().items()), key=lambda kv: kv[1]
@@ -5221,6 +5266,11 @@ def _lots_ctx(
         # New homes the city's permits show (FOLLOWUPS 635): a filter, never a colour.
         "newhomes": newhomes if newhomes in new_homes.FILTERS else "",
         "newhomes_choices": list(new_homes.FILTERS.items()),
+        # Sold lately for less than the price shown (FOLLOWUPS 652), and churches,
+        # nonprofits and public owners left out (620): filters, never a colour.
+        "soldlow": soldlow,
+        "sold_ceiling": f"{price_calc.settings().default_per_home_max:,.0f}",
+        "skipowners": skipowners,
         "hold_words": scan_sleep.HOLD_WORDS,
         "hold_why": scan_sleep.HOLD_WHY,
         "page": page,
@@ -5483,6 +5533,8 @@ async def flats_lots(
     windows: str = Query(""),
     waiver: str = Query(""),
     newhomes: str = Query(""),
+    soldlow: str = Query(""),
+    skipowners: str = Query(""),
     run: int | None = Query(None),
     page: int = Query(1, ge=1, le=100000),
 ) -> HTMLResponse:
@@ -5501,6 +5553,7 @@ async def flats_lots(
             tight=tight_only, page=page, price=price, cheapest_first=cheapest, form=form,
             occupancy=occupancy, church=church == "1", hold=hold == "1", nearby=nearby == "1",
             windows=windows, waiver=waiver, newhomes=newhomes,
+            soldlow=soldlow == "1", skipowners=skipowners == "1",
         ),
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
@@ -5562,12 +5615,20 @@ async def flats_lots(
     if hold == "1":
         # With no church reading nothing is on hold, so the filter keeps no lot.
         conditions.append(lot_id_col.in_(_hold_lots(chosen.snapshot_id)) if church_read else false())
+    if skipowners == "1":
+        # Only what the records say: an unknown owner's lot stays (Steph 2026-12-31).
+        ctx["owners_read"] = await _owners_read(session, chosen.snapshot_id)
+        conditions.append(
+            lot_id_col.not_in(select(FlatsLotOwner.lot_id).where(FlatsLotOwner.snapshot_id == chosen.snapshot_id))
+        )
     if await _ruled_run(session, chosen.id):
         ctx["colour_words"] = _RULE_COLOUR_WORDS
         ctx["ruled"] = True
     price["as_of"] = await _county_as_of(session, chosen.snapshot_id)
     price["snapshot_id"] = chosen.snapshot_id
     ctx["price_as_of"] = price["as_of"]
+    if soldlow == "1":
+        conditions.append(lot_id_col.in_(_sold_low_lots(chosen.id, of_design, price, stored=use_stored_best)))
     try:
         # A savepoint, so a query the clock stops leaves the page's other reads usable.
         async with session.begin_nested():
@@ -6153,6 +6214,8 @@ async def flats_lot(
             # Church land and the on-hold marker (FOLLOWUPS 293): never a colour.
             "church": church,
             "on_hold": _lot_hold(lot.area_sqft, occupancy, church, church_read=church_read),
+            # The type of owner, never a name (FOLLOWUPS 620): never a colour.
+            "owner_words": await _lot_owner_words(session, lot.id),
             # New homes the city's permits show (FOLLOWUPS 635): never a colour.
             "new_homes": _new_homes(await session.get(FlatsLotNewHomes, lot.id)),
             "soil": await _lot_soil(session, lot.id),
