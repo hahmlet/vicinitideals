@@ -579,3 +579,7 @@ lots:
   "1S118BD01400": {item: 632, why: "The apartment office stands about 15 feet over the lot line and the rear row of apartments about 11 feet, and one car park serves this lot and the one next door, so this lot cannot be cleared or sold alone"}
   # Read 2026-12-30 (FOLLOWUPS 642; three sets of photos).
   "1S2E14BD  -01800": {item: 642, why: "The only drive to the garages behind the home next door on the south runs through the gap on this lot, where our drive is drawn"}
+  # Batch 8 part S, 2026-12-30 (FOLLOWUPS 644).
+  "32E06BB03001": {item: 644, why: "A paved lane along the north line is the only way in to two homes, so it counts as a street and this is a corner lot. The building stands 8.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
+  "1S2E08AC  -05400": {item: 632, why: "One large building stands across the line between this lot and 3051 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
+  "1S2E08AC  -05401": {item: 632, why: "One large building stands across the line between this lot and 3041 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
