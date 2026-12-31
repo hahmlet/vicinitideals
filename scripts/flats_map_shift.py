@@ -117,6 +117,7 @@ def row(tlid: str, shift: block_shift.Shift | None, over: float | None, seen: st
     return map_shift.Block(
         tlid, shift.houses, 0.0 - shift.x, 0.0 - shift.y, shift.spread, round(100 * shift.over_before), round(100 * shift.over_after),
         over, map_shift.LOOK if shift.proven else map_shift.CLEAR, seen,
+        "reads as shifted, not proven" if shift.reads and not shift.proven else "",
     )
 
 

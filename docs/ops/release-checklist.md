@@ -40,6 +40,11 @@ Optional helper: `python -m app.scripts.check_promotion_gates --environment stag
   2. `python scripts/flats_building_across.py <assign>/lots.parquet <raw>/taxlots.geojson /root/occ_build/footprints/footprints.geojsonl.gz --out <work>/building_across.csv` (about 5 minutes; it looks at every GREEN lot, and keeps the pairs already read)
   3. Its last line names each new pair. Read each on the city's winter aerial with the lot lines drawn, and change `look` to `held` (and hold the lot by name in `flats/config/reader_holds.yaml`), `one_home` or `clear`, with a note
   4. Commit the file, then assign again. A pair left at `look` is safe: the lot stays YELLOW
+- [ ] **Shifted lot map (FOLLOWUPS 662).** On 137, after the assign and before the bundle:
+  1. `cp flats/config/map_shift_blocks.csv <work>/map_shift_blocks.csv`
+  2. `python scripts/flats_map_shift.py <assign>/lots.parquet <raw>/taxlots.geojson /root/occ_build/footprints/footprints.geojsonl.gz --before <last release's assign>/lots.parquet --out <work>/map_shift_blocks.csv` (about 4 minutes for 900 lots, under 200 MB; it measures the GREEN lots that are new since the last release)
+  3. Its last line names each lot left at `look`. Read each on the photos with the lot moved by `east_ft`/`north_ft` onto the true ground. Set `read` and give the lot a row in `flats/config/map_shift.csv` (`block_shifted` or `shifted` for the note, `still_over` where the plan lands on a neighbour's ground), or `outlines` where the fences follow the county's own line
+  4. Commit both files, then assign again. A lot left at `look`, or never measured in an area that is shifted, is safe: it stays YELLOW
 - [ ] No row of `flats/config/building_across.csv` in the commit that ships has the status `look`, or the ship note names it
 
 ## Documentation Gate
