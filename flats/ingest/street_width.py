@@ -15,6 +15,8 @@ a new GREEN is asked too and a stretch read again needs no scan:
   or a highway; a narrow or unsure stretch of one outranks that). Of the ways out, the one
   with no narrow stretch, then no unsure, then no unread one, then the shortest. A stretch
   the table lacks is ``unread``;
+* a lot's own street is one answer: where part of it in front of the lot is worse than the
+  rest, all of it is that. Only another street, or a recorded width, gets the lot off it;
 * where the hose cannot start in front of the lot and is walked back to where the truck can
   stand, it is that place's way out that is asked;
 * the lot passes where the hose reaches all round the drawn building from places that pass.
@@ -240,7 +242,12 @@ def lay(stretches: Iterable[Stretch], lines: Any, tree: Any) -> tuple[dict[int, 
     ok = np.logical_and.reduce([shapely.distance(line_of, p[si]) <= MATCH_FT for p in spots])
     # A line that runs the stretch's own way: at a crossing the ends alone can be near.
     ends = [shapely.line_locate_point(line_of, p[si]) for p in (spots[0], spots[2])]
-    ok &= np.abs(np.abs(ends[1] - ends[0]) - shapely.length(shapes[si])) <= np.maximum(2 * MATCH_FT, 0.05 * shapely.length(shapes[si]))
+    long, whole = shapely.length(shapes[si]), shapely.length(line_of)
+    slack = np.maximum(2 * MATCH_FT, 0.05 * long)
+    # A street that ends where it starts: one read all round starts and ends at one spot.
+    loop = shapely.is_closed(line_of) & (np.abs(whole - long) <= slack) & (np.abs(shapely.line_locate_point(line_of, spots[1][si]) - whole / 2) <= slack)
+    ends = [np.where(loop, 0.0, ends[0]), np.where(loop, whole, ends[1])]
+    ok &= np.abs(np.abs(ends[1] - ends[0]) - long) <= slack
     out: dict[int, list[tuple[float, float, Stretch]]] = {}
     for s, i, a, b in zip(si[ok], li[ok], *(e[ok] for e in ends), strict=True):
         out.setdefault(int(i), []).append((float(min(a, b)), float(max(a, b)), rows[int(s)]))
@@ -290,6 +297,7 @@ class Places:
 
         self.start = fire.point_offset(self.net.tree, self.net.geoms, self.edges, self.net.walks)
         self._line: dict[int, int | None] = {}
+        self._recorded: tuple[str, tuple[Stretch | int, ...], str | None] = (CLEAR, (), None)
 
     def line_of(self, piece: int) -> int | None:
         """The street line the piece of fire road was cut from."""
@@ -301,8 +309,9 @@ class Places:
             self._line[piece] = int(min(near, key=lambda i: (self.streets.lines[i].distance(mid), i))) if len(near) else None
         return self._line[piece]
 
-    def ask(self, points: Any) -> list[tuple[str, tuple[Stretch | int, ...]]]:
-        """The kind of place each of ``points`` is served from."""
+    def ask(self, points: Any) -> list[tuple[str, tuple[Stretch | int, ...], str | None]]:
+        """The kind of place each of ``points`` is served from, why, and the street it is
+        on: None where the run's own data gave the width."""
         import numpy as np
         import shapely
 
@@ -315,15 +324,15 @@ class Places:
         width = self.widths.width_beside(feet, lines)
         drawn = np.zeros(len(at), dtype=bool) if self.edges is None else self.edges.near(points, feet, lines)[1] == Source.curb
         walks = self.net.walks
-        out: list[tuple[str, tuple[Stretch | int, ...]]] = []
+        out: list[tuple[str, tuple[Stretch | int, ...], str | None]] = []
         for k, piece in enumerate(at):
             stands = bool(walks.stand[piece])
             if drawn[k] or (stands and np.isfinite(width[k])):
-                out.append((CLEAR, ()))
+                out.append(self._recorded)
                 continue
             i = self.line_of(int(piece))
             if i is None:
-                out.append((UNREAD, ()))
+                out.append((UNREAD, (), ""))
                 continue
             line = self.streets.lines[i]
             spot = feet[k]
@@ -334,7 +343,7 @@ class Places:
                 spot = lines[k].coords[0 if back else -1]
                 other = lines[k].coords[-1 if back else 0]
                 toward = 0 if line.project(shapely.Point(spot)) <= line.project(shapely.Point(other)) else 1
-            out.append(self.streets.ask(i, line.project(shapely.Point(spot)), toward))
+            out.append((*self.streets.ask(i, line.project(shapely.Point(spot)), toward), self.streets.names[i] or f"line {i}"))
         return out
 
 
@@ -352,7 +361,10 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
     if not live.any():
         return UNREAD, ()
     said = places.ask(points[live])
-    kinds = {k for k, _s in said}
+    street: dict[str | None, str] = {None: CLEAR}
+    for k, _by, name in said:
+        street[name] = max(k, street.get(name, CLEAR), key=RANK.__getitem__)
+    kinds = set(street[name] for _k, _by, name in said)
     if kinds == {CLEAR}:
         return CLEAR, ()
     for worst in KINDS:
@@ -363,12 +375,13 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
             out = np.asarray(places.start(p), dtype=float).copy()
             on = np.flatnonzero(np.isfinite(out))
             if len(on):
-                out[[i for i, (k, _s) in zip(on, places.ask(p[on]), strict=True) if RANK[k] > RANK[worst]]] = math.inf
+                at = places.ask(p[on])
+                out[[i for i, (k, _by, name) in zip(on, at, strict=True) if RANK[max(k, street.get(name, k), key=RANK.__getitem__)] > RANK[worst]]] = math.inf
             return out
 
         ft = fire.route_ft(building, lot, lines, offset)
         if ft is not None and ft <= limit:
-            return worst, tuple(dict.fromkeys(s for k, by in said if k == worst for s in by))
+            return worst, tuple(dict.fromkeys(s for k, by, _name in said if k == worst for s in by))
     return UNREAD, ()
 
 

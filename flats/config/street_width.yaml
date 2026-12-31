@@ -24,4 +24,14 @@ held:
     kind: narrow
     why: "no record gives a width for Roselawn, the private road the fire truck comes by, and it looks 16 to 17 feet wide in photos. A fire truck needs 20 feet"
     read: 2026-12-31
-passed: {}
+  "12E30DD00200":
+    kind: narrow
+    why: "no record gives a width for Trona, the private road the fire truck comes by, and it looks 15 to 19 feet wide in photos, of gravel. A fire truck needs 20 feet"
+    read: 2026-12-31
+passed:
+  "1S201DB02700":
+    why: "19440 SW Stacey St: Stacey and the private road Bella both look 23 feet or more in the photo"
+    read: 2026-12-31
+  "21E02DC02800":
+    why: "1250 SE Courtney Ave: the hose reaches from Courtney (140 ft), which looks 21 feet or more in 2022 and 2024; Maloy, at its side, is narrow"
+    read: 2026-12-31
