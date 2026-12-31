@@ -142,6 +142,9 @@ counted:
   - {tlid: "1S107CD02800", osm: "902942384", lots: 2, saw: "a gravel way to two or more other homes"}
   - {tlid: "1S111CD00500", osm: "771234937", lots: 2, saw: "serves the house behind, and the garage of the house across opens on it"}
   - {tlid: "1S125CB00500", osm: "978612330", lots: 2, saw: "serves the shop and yard of the house next door and goes on to another lot behind"}
+  - {tlid: "32E07BB03300", osm: "795477015", lots: 2, saw: "the paved lane serves 19183 and 19195 Central Point Rd"}
+  - {tlid: "32E07DA13800", osm: "739573184", lots: 2, saw: "the gravel lane serves 19409 Meyers Rd and, by the track off it, 19407"}
+  - {tlid: "32E08AB02700", osm: "strip:32E08AB02601", lots: 1, saw: "the strip beside 13596 Gaffney Ln is fenced trees, no lane"}
   # Not settled from the photo: counted, the cautious way.
   - {tlid: "21E12BD01900", osm: "761169716", lots: 2, saw: "the lot behind, and perhaps the house across at 15111 SE East Ave"}
   - {tlid: "1N134DB00200", osm: "747736664", lots: 2, saw: "a house behind, and a paved court on the open lot across it"}

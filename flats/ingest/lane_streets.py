@@ -64,14 +64,15 @@ DOUBT = (
 
 
 @lru_cache(maxsize=2)
-def _places(path: Path = PLACES) -> tuple[Mapping[str, Any], frozenset[str]]:
+def _places(path: Path = PLACES) -> tuple[Mapping[str, Any], frozenset[str], Any]:
     """Layer -> the :class:`flats.ingest.window_check.Lane` that says which lane is a street
-    there, and the layers where one moves no yard (``yards: false``)."""
+    there, the layers where one moves no yard (``yards: false``), and the window rules."""
     import yaml
 
     from flats.ingest.window_check import Lane, load_rules
 
-    held = load_rules().lanes
+    rules = load_rules()
+    held = rules.lanes
     doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     out: dict[str, Any] = {}
     still: set[str] = set()
@@ -94,7 +95,7 @@ def _places(path: Path = PLACES) -> tuple[Mapping[str, Any], frozenset[str]]:
             still.add(layer)
     if missed := sorted(k for k, lane in held.items() if lane.from_lots and k not in out):
         raise ValueError(f"{path}: {missed} count a lane for windows and are not named")
-    return out, frozenset(still)
+    return out, frozenset(still), rules
 
 
 def listed() -> Mapping[str, Any]:
@@ -109,12 +110,10 @@ def moves_yards(layer: str | None) -> bool:
 
 def streets(tlid: str, layer: str | None) -> list[dict[str, Any]]:
     """The private lanes beside a lot that its place's code calls streets."""
-    from flats.ingest.window_check import load_rules
-
     lane = listed().get(str(layer))
     if lane is None:
         return []
-    return [x for x in load_rules().ways(tlid, side_lanes.load().get(tlid.rstrip(), ())) if lane.counts(x)]
+    return [x for x in _places()[2].ways(tlid, side_lanes.load().get(tlid.rstrip(), ())) if lane.counts(x)]
 
 
 def add(tlid: str, layer: str | None, edges: Sequence[Sequence[Any]]) -> list[int]:
