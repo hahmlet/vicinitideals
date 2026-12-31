@@ -32,6 +32,8 @@ NOTES: dict[str, tuple[str, str, str | None]] = {
 SOURCES = {WALK: "one raised walk 3 ft wide along the drive-side wall, a landing at each door, its steps down at the end"}
 #: Paving off the lot this small is the line's own error, as the fit's half foot.
 OFF_FT = 0.5
+#: How far the drive may be drawn off the building's street end.
+STARTS_FT = 1.0
 #: A side line shorter than this says nothing about the way the lot runs.
 SIDE_FT = 20.0
 
@@ -67,9 +69,32 @@ def square_deg(edges: Any, design: Any) -> tuple[float, ...]:
     return tuple(dict.fromkeys((e.bearing_deg + 90.0) % 180.0 for e in sides))
 
 
+def from_street(drawing: Any, edges: Any) -> bool:
+    """Whether the drawn drive starts at the building's street end and the
+    court lies in from it: the plan the car was searched in. Laid the other
+    way round the drive would come in from the lot behind."""
+    from shapely.geometry import LineString, Point, Polygon
+
+    from flats.geom.edges import EdgeClass
+
+    fronts = [LineString([(e.x1, e.y1), (e.x2, e.y2)]) for e in edges.of_class(EdgeClass.front)] if edges else []
+    if not fronts or not drawing.get("lane"):
+        return False
+    ring = list(Polygon(drawing["building"]).exterior.coords)[:4]
+    ends = sorted(((ring[i], ring[(i + 1) % 4]) for i in range(4)), key=lambda e: math.dist(*e))[:2]
+    mids = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in ends]
+    street, back = sorted(mids, key=lambda m: min(Point(m).distance(f) for f in fronts))
+    long = math.dist(street, back)
+
+    def starts(name: str) -> float:
+        return min(sum((p[i] - street[i]) * (back[i] - street[i]) for i in (0, 1)) / long for p in drawing[name])
+
+    return abs(starts("lane")) <= STARTS_FT and starts("court") >= -STARTS_FT
+
+
 def stands(s: Any) -> bool:
     """Whether ``s`` draws one of these car parks, fitting, its building, its
-    paving and its drive all on the lot."""
+    paving and its drive all on the lot, the drive in from the street."""
     from shapely.geometry import Polygon
 
     d = s.drawing or {}
@@ -77,6 +102,8 @@ def stands(s: Any) -> bool:
         return False
     lot = s.lot.lot_geom
     if lot is None:
+        return False
+    if not from_street(d, s.lot.edges):
         return False
     around = lot.buffer(OFF_FT, join_style="mitre")
     return all(around.contains(Polygon(d[k]).buffer(-0.05)) for k in ("building", "court", "lane") if d.get(k))

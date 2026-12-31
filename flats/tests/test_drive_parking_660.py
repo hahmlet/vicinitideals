@@ -193,6 +193,25 @@ def test_paving_off_the_lot_is_not_kept():
     assert not dp.stands(dataclasses.replace(got, drawing={**got.drawing, "fits": False}))
 
 
+@pytest.mark.parametrize(("width", "depth"), [(69.2, 99.6), (71.5, 99.6), (69.2, 112.0)])
+def test_the_drive_comes_in_from_the_street(width, depth):
+    """1N2E24CC  -00800 and 1S2E03DB  -05900: a lot 0.25 ft short was drawn
+    end for end, its drive coming in from the lot behind."""
+    got = _screen(width, depth)
+    assert got.drawing[dp.KEY] == "drive_end" and got.signed.colour is not Colour.red
+    street = shapely.LineString([(X0, Y0), (X0 + width, Y0)])
+    lane, court = (shapely.Polygon(got.drawing[k]) for k in ("lane", "court"))
+    assert lane.distance(street) < 16.0 < court.distance(street)
+
+
+def test_a_plan_laid_end_for_end_is_not_kept():
+    for got in (_screen(69.2, 112.0), _screen(65.0)):
+        assert dp.stands(got)
+        middle = shapely.Polygon(got.drawing["building"]).centroid.y
+        flipped = {k: [[x, 2 * middle - y] for x, y in got.drawing[k]] for k in ("lane", "court")}
+        assert not dp.from_street({**got.drawing, **flipped}, got.lot.edges)
+
+
 # --- the raised walk --------------------------------------------------------------
 
 

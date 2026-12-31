@@ -2219,6 +2219,14 @@ def draw(
     y0 = grid.miny + placed.row * grid.res
     across = fit.across_ft
     room_deep = placed.d_cells * grid.res
+    if drive_court is not None and len(pts):
+        # The drive comes in at one end of these alone (FOLLOWUPS 660). A room
+        # an inch short lets the building past its far end, which reads nearer
+        # the street from the rear: the end the street is at is asked itself.
+        near = [
+            float(np.hypot(*(_local(pts, grid) - (x0 + across / 2, y)).T).min()) for y in (y0, y0 + room_deep)
+        ]
+        placed = replace(placed, low=near[0] <= near[1])
     # The street end, and the direction into the lot from it.
     face, sign = (y0, 1.0) if placed.low else (y0 + room_deep, -1.0)
     # The building's side of the room, and the lane beyond it.
