@@ -763,3 +763,11 @@ looked:
   - {county: multnomah, tlid: "1S2E15BD  -11400", kind: old_cars, saw: "4929 SE 108TH AVE; city case of 2003: an auto dealer business run from the site"}
   - {county: multnomah, tlid: "1S2E11CA  -06300", kind: cars_unclear, saw: "13117 SE Center St, boats, trucks and trailers stored in rows behind the house on the 2022 and 2024 photos; city complaints of stored vehicles 2008 and 2021"}
   - {county: multnomah, tlid: "1N1E03DA  -01301", kind: scrap_yard, saw: "10301 NE 6th Dr, a yard full of machinery, scrap and vehicles; city complaint of broken heavy equipment, boats, cars and trucks 2022; the house burnt and empty"}
+  - {county: multnomah, tlid: "1S2E11BD  -05400", kind: car_business, saw: "3330 SE 129TH AVE; city case of 2024, still open: a car repair business in the back yard; 6 to 8 cars behind on every photo"}
+  - {county: multnomah, tlid: "1N2E35CD  -05300", kind: old_cars, saw: "133 SE 129TH AVE; city cases of 2006 (car repair, parts, scrap metal) and 2008 (car repair)"}
+  - {county: multnomah, tlid: "1S2E02DD  -02200", kind: old_cars, saw: "14125 SE DIVISION ST; city cases of 2005 (three cars for sale) and 2012 (several vehicles for sale)"}
+  - {county: multnomah, tlid: "1S2E19BA  -16600", kind: old_cars, saw: "6903 SE 52ND AVE UNIT 5; city case of 2023, still open: boat painting run as a business"}
+  - {county: multnomah, tlid: "1N2E35DD  -05100", kind: cars_unclear, saw: "122 SE 139TH AVE; two car businesses registered here (2015, 2018) and a large shop building at the back; no city case, 2 to 4 cars seen"}
+  - {county: multnomah, tlid: "1S2E11DB  -06000", kind: cars_unclear, saw: "3529 SE 136TH AVE; 10 to 12 trucks, vans, trailers and motorhomes behind on both 2024 photos, with a shop; no city case, no business registered"}
+  - {county: multnomah, tlid: "1S2E09BD  -07800", kind: old_cars, saw: "3234 SE 87TH AVE UNIT A; city case of 2005: cars towed onto the lot; clean and bare now"}
+  - {county: clackamas, tlid: "21E01DB02800", kind: cars_unclear, saw: "13714 SE BRIGGS ST; a car company registered here in 2022; 8 to 12 cars packed behind the house on the 2023 and 2024 photos"}
