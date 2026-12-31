@@ -12,15 +12,20 @@ tlid,group,why,read
 1N1E17AA  -12200,close_call,"moving our building 2.8 feet would put it about 11 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
 1N1E17AA  -14200,close_call,"moving our building 1.4 feet would put it about 10.6 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
 1N1E17BA  -03700,seen,"a main power line on 40-foot poles runs along the inside of the west line, about 0 to 5 feet from our end wall by the poles and the photo. The utility's drawing puts it 8.8 feet away",2026-12-31
-1N1E27DD  -05200,high_voltage,"the shop hides the foot of the pole, and the nearest wire may be about 5 feet from the building. The safety code asks about 8 feet",2026-12-31
+1N1E21BA  -01400,high_voltage,the nearest wire is about 4.8 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
+1N1E26DD  -07800,high_voltage_unsure,"the nearest wire looks about 9.5 feet from the building as drawn, but a tree hides one pole. The safety code asks about 7.9 feet",2026-12-31
+1N1E27DA  -10300,high_voltage,the nearest wire is about 6.3 feet from the building as drawn. The safety code asks about 7.9 feet,2026-12-31
+1N1E27DD  -05200,high_voltage_unsure,"the shop hides the foot of the pole, and the nearest wire may be about 5 feet from the building. The safety code asks about 8 feet",2026-12-31
 1N1W01BC  -06100,high_voltage,the nearest wire is about 7.5 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1N1W01CB  -04000,high_voltage,the nearest wire is about 8.9 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1N1W01DD  -02300,high_voltage,the nearest wire is about 6.4 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1N2E18DC  -06100,map_only,"the line is 0.5 feet from the wall. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
 1N2E19AA  -14500,high_voltage,the nearest wire is about 8.9 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
-1N2E19DD  -20000,high_voltage,"the nearest wire is about 9.6 feet from the building as drawn, too close to tell from photos. The safety code asks about 9.1 feet",2026-12-31
+1N2E19DD  -20000,high_voltage_unsure,the nearest wire is about 9.6 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
+1N2E20BD  -05900,high_voltage_unsure,"the nearest wire looks about 10 feet from the building as drawn, but a tree hides the line. The safety code asks about 9.1 feet",2026-12-31
 1N2E20BD  -06000,map_only,"the line is 4.6 feet from the wall. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
-1N2E21AD  -14600,high_voltage,"the nearest wire is about 9.2 feet from the building as drawn, too close to tell from photos. The safety code asks about 9.1 feet",2026-12-31
+1N2E21AD  -14600,high_voltage_unsure,the nearest wire is about 9.2 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
+1N2E22AC  -06900,high_voltage,the nearest wire is about 8.6 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1N2E22AD  -02900,high_voltage,the nearest wire is about 8.7 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1N2E22AD  -03800,high_voltage,the nearest wire is about 8.2 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1N2E22BB  -04100,high_voltage,the nearest wire is about 7.6 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
@@ -34,7 +39,7 @@ tlid,group,why,read
 1N2E26BA  -01900,map_only,"the line is 1.7 feet from the wall. A white fence stands there, and no wire was seen apart from it. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
 1N2E27BC  -09700,seen,the nearest wire is about 4 feet away. The building can get only about 5 feet from it,2026-12-30
 1N2E34AD  -03200,high_voltage,the nearest wire is about 2.8 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
-1N2E34AD  -06500,high_voltage,"no pole could be found to show where it runs here, and the nearest wire may be about 3 feet from the building. The safety code asks about 9 feet",2026-12-31
+1N2E34AD  -06500,high_voltage_unsure,"no pole could be found to show where it runs here, and the nearest wire may be about 3 feet from the building. The safety code asks about 9 feet",2026-12-31
 1N2E34BD  -04600,close_call,"moving our building would put it about 10.9 feet from the line of poles, trees hide the wires, and how far they reach out from the poles was not measured",2026-12-31
 1N2E34BD  -04900,seen,"the wire at the rear is 1 to 4 feet from a corner, and the building can move 1 foot",2026-12-30
 1N2E34BD  -09600,part_seen,"a line at the rear, about 6.5 feet from the wall, may be a wire or the fence. The building can move 1 foot",2026-12-30
@@ -64,6 +69,7 @@ tlid,group,why,read
 1N2E35BB  -04600,named,"Overhead wires run along the back line of this lot, 1 to 3 feet from our building in the photos, and there are only 2.5 feet of room to move. Where the wires hang must be measured first",2026-12-30
 1N2E35BB  -05100,named,"Overhead wires run along the back line of this lot, about 6.6 feet from our building on the power company's map. 5.5 feet of room to move may be enough. Where the wires hang must be measured first",2026-12-30
 1N2E35CB  -07300,map_only,"the line crosses the north corner of our building. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
+1S113DD02800,high_voltage,the nearest wire is about 6.8 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1S113DD02801,high_voltage,the nearest wire is about 8.3 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1S123CD01400,seen,the wires are 1 to 4 feet from a corner. The building can get no further than 6.7 feet from them,2026-12-30
 1S1E10BD  -04000,named,"Several overhead wires from a 65-foot pole at the north end run over the middle of our building in both photos, and there are only 4 feet of room to move sideways. Where the wires hang must be measured first",2026-12-30
@@ -80,6 +86,7 @@ tlid,group,why,read
 1S2E01CA  -11100,map_only,"the poles put the line through the east end of our building. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
 1S2E01CB  -08200,close_call,"the poles of a main power line stand about 9 feet from the wall, and the building has only about half a foot of room to move. A mirrored plan was not tried",2026-12-31
 1S2E01CD  -02000,mirror_untried,"wires are 4 to 5 feet from the wall. Only a mirrored plan would clear them, and that was not tried",2026-12-31
+1S2E01DC  -13200,high_voltage_unsure,"the nearest wire looks about 9.8 feet from the building as drawn. The safety code asks about 9.1 feet, and photos cannot settle so small a margin",2026-12-31
 1S2E02AA  -03800,part_seen,"faint lines, 0 to 5 feet from the wall, are probably wires. The building can gain only about 1 foot",2026-12-31
 1S2E02AB  -06800,seen,"a pole's crossarm and wires reach about 4.5 feet from the end of our building, and it can gain only about 1 foot",2026-12-31
 1S2E02BA  -03400,seen,the wires are 2 to 4 feet from the south wall. The building can get no further than 3.8 feet from them,2026-12-30
@@ -88,7 +95,10 @@ tlid,group,why,read
 1S2E02BD  -08200,mirror_untried,"the wires are 4 to 6 feet from the wall. Only a mirrored plan would clear them, and that was not tried",2026-12-30
 1S2E03BD  -04200,map_only,"the line runs along the east wall, and a pole stands 12 feet off the corner. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
 1S2E04AC  -07500,seen,"a wire crosses our building as drawn, to a pole in the car park. No place on the lot is clear of it",2026-12-30
-1S2E06BB  -09901,high_voltage,"the nearest wire is about 8.0 feet from the building as drawn, too close to tell from photos. The safety code asks about 7.9 feet",2026-12-31
+1S2E04CD  -04800,high_voltage,the nearest wire is about 8.5 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
+1S2E04CD  -05200,high_voltage,the nearest wire is about 8.2 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
+1S2E04CD  -12400,high_voltage,the nearest wire is about 9.0 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
+1S2E06BB  -09901,high_voltage_unsure,the nearest wire is about 8.0 feet from the building as drawn. The safety code asks about 7.9 feet,2026-12-31
 1S2E11BB  -07100,close_call,"moving our building 45.1 feet would put it about 10.2 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
 1S2E12AA  -02400,map_only,"the line is 7 feet away, and the building can get only 8 feet from it. Wires hang up to 4 feet either side of it. The wire could not be made out in the photos, and the building cannot move clear",2026-12-30
 1S2E12BC  -04900,seen,"a wire crosses one end of our building, which has no room to move",2026-12-30
@@ -97,6 +107,7 @@ tlid,group,why,read
 1S2E15AC  -04100,close_call,"moving our building 22 feet would put it about 10.3 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30
 1S2E15BA  -00100,high_voltage,the nearest wire is about 7.2 feet from the building as drawn. The safety code asks about 9.1 feet,2026-12-31
 1S2E15BA  -09800,close_call,"moving our building would put it about 11.1 feet from the line of poles, trees hide the wires, and how far they reach out from the poles was not measured",2026-12-31
+1S2E15BA  -13200,high_voltage_unsure,"the nearest wire looks about 10 feet from the building as drawn, but it cannot be read well. The safety code asks about 9.1 feet",2026-12-31
 1S2E15BB  -00900,close_call,"overhead wires run across the back of this lot, about 7 feet from our building on the power company's map, and it can get only about 7.6 feet from them. Where the wires hang must be measured first",2026-12-31
 1S2E15BB  -01000,close_call,"the power company's map puts wires about 6.5 feet from our building, with 1 to 2 feet of room to move, and trees hide them in the photos. Where the wires hang must be measured first",2026-12-31
 1S2E15BB  -01100,close_call,"moving our building 2.2 feet would put it about 10.6 feet from the line of poles, and how far the wires reach out from the poles was not measured",2026-12-30

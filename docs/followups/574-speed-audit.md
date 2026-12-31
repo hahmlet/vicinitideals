@@ -22,3 +22,6 @@ Not worth it: a rewrite in Rust (months, every ruling restated), a Rust geometry
 - Four longest lots: car turning 1.3%, the drive's route 42%, the lower-floor search 85%.
 - So Rust for the car turning saves 14% of a scan at most. Coordinator's recommendation to Steph: no.
 - Being measured: car work spent on lots that are RED for another reason anyway. Live run 173: turning is a listed failure on 165 REDs, the only one on 10.
+
+**Measured 12-31 UTC (24 lots, weighted, rough):** all car and drive work is about 17% of a scan (turning 8%, finding the drive's route 8%). Rust for turning would save 8 to 14% at most, with the route 16 to 24%. **Coordinator: no Rust.** Reusing car work between floor levels: 2.8% of a scan, hardly any of it repeated, not built. Car work on plans already RED: under 1%. Asking the car last: no gain. **Closed:** the repeats and shapely branches show no proven gain and are not merged. Left: confirm that rel42's 300 control lots match with the worker-memory change.
+Slip: the measuring run grew to 20.7 GB on 137 and killed 49 of rel43's workers; the lots run again. A measuring run must cap its own memory.

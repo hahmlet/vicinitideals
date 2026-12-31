@@ -17,6 +17,7 @@ tlid,group,why,read
 1N2E34AD  -00400,care_sites,"A licensed care facility works here (Firwood Gardens, 85 beds), on the state's list of December 2026. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
 1N2E34AD  -00500,care_sites,"A licensed care facility works here (Menlo Park Post Acute, 83 beds), on the state's list of December 2026. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
 1N2E36AD  -02700,care_sites,"About ten small shelter homes stand in the rear yard, under our parking (city permit 2023-049714, a temporary outdoor shelter). Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
+1S115CB02400,care_sites,"A group that runs care homes owns this five-bedroom house and pays no property tax on it, so it may be a care home at work. Find out before counting on it",2026-12-31
 1S117CB02300,care_sites,"A licensed care facility works here (Serenity Hills, 71 beds), on the state's list of December 2026. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
 1S1E01BA  -00103,care_sites,Bare land inside the approved plan of a care campus (city case LU 15-279171). Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
 1S1E02AC  -15400,care_sites,A city record says new building here needs a conditional use review (2014-174671). Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
@@ -27,6 +28,7 @@ tlid,group,why,read
 1S2E10CD  -07000,care_sites,"A licensed care facility works here (Crystal Springs, 66 beds), on the state's list of December 2026. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
 1S2E11BC  -05100,care_sites,"A licensed care facility works here (Kellyville, 50 beds), on the state's list of December 2026. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
 1S2E11CC  -06500,care_sites,A detox center works here (city case LU 25-062614). Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
+1S2E12AB  -08600,care_sites,"The city approved this house in 2006 as a residential treatment home, and the county lists it as a care home. We found nothing that says it has closed. Find out when its use would end before buying",2026-12-31
 1S2E16DC  -09400,care_sites,The Path Home family shelter works here. Find out whether the lot can be bought and its use ended before counting on it,2026-12-30
 1S2E20DA  -04400,care_sites,"A licensed care facility works here (Mt Scott residential care, 46 beds), on the state's list of December 2026. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
 1S3E06DC  -08300,care_sites,"A licensed care facility works here (Whitewood Gardens, 41 beds), on the state's list of December 2026. Find out whether the lot can be bought and its use ended before counting on it",2026-12-30
