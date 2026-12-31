@@ -4,6 +4,7 @@ along any street, where the place's own parking rule reaches one (FOLLOWUPS 627)
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -173,7 +174,9 @@ def test_a_parking_row_says_its_zones_and_its_words() -> None:
 
 
 def _held_by_name(tlid: str) -> bool:
-    return f'"{tlid}"' in (ROOT / "flats" / "config" / "reader_holds.yaml").read_text(encoding="utf-8")
+    """By the items the rule answers (FOLLOWUPS 610, 627); a fence or a wire may still hold the lot."""
+    text = (ROOT / "flats" / "config" / "reader_holds.yaml").read_text(encoding="utf-8")
+    return re.search(rf'^ *"{re.escape(tlid)}": {{{{item: (610|627),', text, re.M) is not None
 
 
 #: Of the twelve lots held by name until the rule read their lanes (FOLLOWUPS 610, 627), the six beside a street.
