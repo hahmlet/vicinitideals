@@ -1,11 +1,11 @@
-"""GREEN lots whose fire truck comes by a street no record says is wide enough: YELLOW (FOLLOWUPS 648).
+"""Lots whose fire truck comes by a street no record says is wide enough: YELLOW, or RED where it surely is not (FOLLOWUPS 648).
 
 A fire truck needs 20 clear feet (OFC 503.2.1). The scan takes a street with no
 recorded width as 20 ft wide, so a lot can be GREEN on a street that is narrower. Such
 streets were read on aerial photos, stretch by stretch, and with two cities' pavement
 surveys, into ``flats/config/street_widths.csv``: ``clear`` (20.5 ft or more), ``unsure``
-(19 to 20 ft, its edge hidden, or gated) or ``narrow`` (19 ft or less). A photo of 22 ft or more
-beats a survey under 20. Here, at the assign step, each GREEN lot is asked of the table, so
+(19 to 20 ft, its edge hidden, or gated), ``narrow`` (19 ft or less) or ``under`` (narrow and
+sure of it, below). A photo of 22 ft or more beats a survey under 20. Here, at the assign step, each GREEN lot is asked of the table, so
 a new GREEN is asked too and a stretch read again needs no scan:
 
 * a place takes the worst of its own stretch and of its way in: every street between it and
@@ -29,6 +29,18 @@ a new GREEN is asked too and a stretch read again needs no scan:
   hold is YELLOW. A plan whose route cannot be drawn again here is held as unread.
 
 ``street_width.yaml`` is the switch, the words and the lots held or let through by name.
+A lot no fire truck can get to is RED, whether it came in GREEN or YELLOW (Steph 2026-12-31: "If we
+have good confidence it's under 20ft, it's red because we aren't doing sprinklers. If it's close,
+it's yellow"). Two things have to be sure:
+
+* the street: ``under`` is a stretch two photos, or one and a city's survey, read under 20 ft with
+  the measuring error added, that agree, and that no record gives 20 ft or more (:func:`sure_ft`;
+  ``red`` in the yaml holds the figures). Anything else is close: YELLOW;
+* the way in (:func:`no_way_in`): on every reading of the lot's street lines, every place the truck
+  could stand and every way out from it is ``under``, and no street that is not lies near enough
+  for a hose to serve any plan of the lot. A lot by the wide main road beside it, and one named
+  in the yaml, are never RED here. A row already RED is left as it is.
+
 Stretches are matched to the street map by where they lie, not by number, so a refreshed
 map keeps them; one whose line moved is unread. Nothing here opens a lot.
 """
@@ -41,7 +53,7 @@ import json
 import math
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -50,13 +62,19 @@ from flats.ingest.holds import held as hold_rows
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "street_width.yaml"
 REASON, FLAG = "STREET_WIDTH_NOT_PROVEN", "FIRE-STREET-WIDTH"
-CLEAR, UNREAD, UNSURE, NARROW = KINDS = ("clear", "unread", "unsure", "narrow")
+#: The reason and the miss of a lot turned RED (:func:`no_way_in`).
+RED_REASON = "STREET_UNDER_20"
+RED_CHECK = "fire_street_ft"
+#: ``under``: narrow, and sure of it (:func:`sure_ft`). It holds a GREEN as ``narrow`` does.
+CLEAR, UNREAD, UNSURE, NARROW, UNDER = KINDS = ("clear", "unread", "unsure", "narrow", "under")
+#: The kinds that hold a GREEN YELLOW, and the lots turned RED, as :func:`run` lists them.
+HOLDS, RED = (UNREAD, UNSURE, NARROW), "red"
 #: The flag of a lot served from the wide main road beside it (flats.score.screen).
 WIDE_ROAD = "FIRE-WIDE-ROAD"
 RANK = {k: n for n, k in enumerate(KINDS)}
 #: What a stretch of each kind costs a way out, in feet: no way is so long that a worse
 #: kind would be chosen over it.
-COST = {CLEAR: 0.0, UNREAD: 90_000.0, UNSURE: 100_000.0, NARROW: 10_000_000.0}
+COST = {CLEAR: 0.0, UNREAD: 90_000.0, UNSURE: 100_000.0, NARROW: 10_000_000.0, UNDER: 10_000_000_000.0}
 #: Freeways, ramps and highways: no way out runs along one. A highway's end is a way out.
 HIGHWAY = 1200
 NO_WAY: frozenset[int] = frozenset({1110, HIGHWAY, 1121, 1122, 1123, 1221, 1222, 1223})
@@ -92,6 +110,25 @@ class Stretch:
     edge_hidden: bool = False
     #: The figure is a city's survey, so the street is wide by record.
     surveyed: bool = False
+    #: Of an ``under`` stretch: the least and the most of its readings, and what they are.
+    least_ft: float = 0.0
+    most_ft: float = 0.0
+    read_on: str = ""
+
+
+@dataclass(frozen=True)
+class Red:
+    """When a street under 20 ft turns a lot RED (``red`` in the yaml)."""
+
+    turn: bool
+    #: Added to the highest reading, which must still be under the clear width.
+    error_ft: float
+    #: Readings further apart than this disagree: the street is not settled.
+    apart_ft: float
+    #: The least hose any plan needs from the truck: nearer than the longest hose less
+    #: this to a street not known to be under 20 ft, a truck may serve the lot from there.
+    least_hose_ft: float
+    says: str
 
 
 @dataclass(frozen=True)
@@ -106,6 +143,7 @@ class Rules:
     stretches: tuple[Stretch, ...] = ()
     #: Lots on whose own street each stretch counts for itself.
     by_stretch: frozenset[str] = frozenset()
+    red: Red = Red(False, 0.0, 0.0, 0.0, "")
 
 
 @cache
@@ -123,27 +161,55 @@ def load_rules(path: Path = CONFIG) -> Rules:
     passed = {str(t).rstrip(): v["why"] for t, v in (d.get("passed") or {}).items()}
     if both := set(held) & set(passed):
         raise ValueError(f"{path.name}: held and passed: {sorted(both)}")
+    if type(d["red"]["turn"]) is not bool:
+        raise ValueError(f"{path.name}: `red: turn` is true or false")
+    red = Red(**{k: float(v) if k.endswith("_ft") else v for k, v in d["red"].items()})
     return Rules(d["hold"], float(d["clear_ft"]), float(d["route_ft"]), dict(d["says"]), held, passed,
-                 load_table(path.with_name(d["table"]), float(d["photo_beats_survey_ft"]), float(d["clear_ft"])),
-                 frozenset(str(t).rstrip() for t in d.get("by_stretch") or {}))
+                 load_table(path.with_name(d["table"]), float(d["photo_beats_survey_ft"]), float(d["clear_ft"]), red),
+                 frozenset(str(t).rstrip() for t in d.get("by_stretch") or {}), red)
 
 
-def load_table(path: Path, photo_ft: float, clear_ft: float) -> tuple[Stretch, ...]:
+def sure_ft(readings: str, survey_ft: str, clear_ft: float, red: Red) -> tuple[float, float] | None:
+    """The least and the most a stretch reads where it is surely under ``clear_ft``, else
+    None. ``readings``: ``2018 16; 2024 15.5 to 17``, a photo's year and what it shows. The
+    highest, its measuring error added, is still under; two photos say so, or one and the
+    city's survey; they agree (``red.apart_ft``); and the survey does not say otherwise."""
+    said: dict[str, float] = {}
+    low = math.inf
+    for part in filter(None, (p.strip() for p in readings.split(";"))):
+        if not (m := re.fullmatch(r"(\d{4}) (\d+(?:\.\d+)?)(?: to (\d+(?:\.\d+)?))?", part)):
+            raise ValueError(f"{part!r} is no reading: a year, a space, and feet or feet to feet")
+        said[m[1]] = max(float(m[3] or m[2]), said.get(m[1], 0.0))
+        low = min(low, float(m[2]))
+    photos = len(said)
+    if survey_ft:
+        said["survey"] = float(survey_ft)
+    if not photos or len(said) < 2 or max(said.values()) + red.error_ft >= clear_ft or max(said.values()) - min(said.values()) > red.apart_ft:
+        return None
+    return min(low, *said.values()), max(said.values())
+
+
+def load_table(path: Path, photo_ft: float, clear_ft: float, red: Red) -> tuple[Stretch, ...]:
     """The stretches read. A row that is clear against a survey under ``clear_ft`` must give
-    a photo width of ``photo_ft`` or more."""
+    a photo width of ``photo_ft`` or more, and one that is ``under`` readings that are sure
+    of it (:func:`sure_ft`)."""
     import shapely
 
     out = []
     with path.open(encoding="utf-8", newline="") as f:
         for n, r in enumerate(csv.DictReader(line for line in f if not line.startswith("#")), 1):
-            if r["verdict"] not in (CLEAR, UNSURE, NARROW):
+            if r["verdict"] not in (CLEAR, UNSURE, NARROW, UNDER):
                 raise ValueError(f"{path.name}: row {n}: {r['verdict']!r} is no verdict")
             low = bool(r["survey_ft"]) and float(r["survey_ft"]) < clear_ft
             if r["verdict"] == CLEAR and low and not (r["photo_ft_least"] and float(r["photo_ft_least"]) >= photo_ft):
                 raise ValueError(f"{path.name}: row {n}, {r['street']}: clear, against a survey of {r['survey_ft']} ft and no photo of {photo_ft:g}")
+            sure = sure_ft(r.get("readings") or "", r["survey_ft"], clear_ft, red)
+            if r["verdict"] == UNDER and sure is None:
+                raise ValueError(f"{path.name}: row {n}, {r['street']}: under, and its readings are not sure of it: {r.get('readings')!r}, survey {r['survey_ft'] or 'none'}")
             out.append(Stretch(
                 r["street"], r["verdict"], shapely.from_wkt(r["line_epsg2913"]), r["photo_ft"], r["survey_ft"],
                 r["why_unsure"] == "edge hidden", bool(r["survey_ft"]) and not low,
+                *(sure or (0.0, 0.0)), r.get("readings") or "",
             ))
     return tuple(out)
 
@@ -198,6 +264,32 @@ class Streets:
             apart = curb_to_curb(self.lines[i], *self.curbs) if self.curbs is not None else None
             self._drawn[i] = apart is not None and apart >= CLEAR_FT
         return self._drawn[i]
+
+    def off(self, i: int, at: float, limit: float) -> float:
+        """How far a hose is walked along the streets from the place ``at`` feet along the
+        line ``i`` to the first place that is not ``under``; infinite past ``limit``."""
+        heap: list[tuple[float, int, float, int]] = [(0.0, i, at, 0)]
+        done: set[tuple[int, int]] = set()
+        while heap:
+            far, j, x, way = heapq.heappop(heap)
+            if far > limit:
+                return math.inf
+            if self.ask(j, x)[0] != UNDER:
+                return far
+            length = self.lines[j].length
+            for w in (-1, 1) if way == 0 else (way,):
+                to = min(max(x + w * STEP_FT, 0.0), length)
+                if to != x:
+                    heapq.heappush(heap, (far + abs(to - x), j, to, w))
+                elif (node := self._ends[j][0 if w < 0 else 1]) not in done:
+                    done.add(node)
+                    if node in self._exits:
+                        return far
+                    for k in {k for _to, k in self._next.get(node, ()) if k != j}:
+                        for side, start in enumerate((0.0, self.lines[k].length)):
+                            if self._ends[k][side] == node:
+                                heapq.heappush(heap, (far, k, start, 1 if side == 0 else -1))
+        return math.inf
 
     def _read(self, i: int, a: float, b: float) -> list[tuple[str, Stretch | int]]:
         return [(s.kind, s) for x, y, s in self.read.get(i, ()) if y > a + TOUCH_FT and x < b - TOUCH_FT]
@@ -363,6 +455,10 @@ def load_streets(roads: Path, widths: Any, rules: Rules, fire_roads: Path, edges
     width = widths.width_beside(spots, np.concatenate([lines] * 3)).reshape(3, -1).T
     tree = shapely.STRtree(lines)
     read, missing = lay(rules.stretches, lines, tree)
+    for i, on in read.items():
+        # Something on record says the street is wide enough: not sure of it.
+        if np.nanmax(width[i], initial=0.0) >= rules.clear_ft:
+            read[i] = [(a, b, replace(s, kind=NARROW) if s.kind == UNDER else s) for a, b, s in on]
     names = table["name"].fillna("").astype(str).to_numpy()[of]
     drawn = None if edges is None or edges._curbs is None else (np.asarray(edges._curbs.geometries, dtype=object), edges._curbs)
     return Streets(lines, names, table["type"].fillna(0).astype(int).to_numpy()[of], width, read, shut(fire_roads, lines, tree), missing, drawn)
@@ -394,9 +490,9 @@ class Places:
             self._line[piece] = int(min(near, key=lambda i: (self.streets.lines[i].distance(mid), i))) if len(near) else None
         return self._line[piece]
 
-    def ask(self, points: Any) -> list[tuple[str, tuple[Stretch | int, ...], str | None]]:
-        """The kind of place each of ``points`` is served from, why, and the street it is
-        on: None where the run's own data gave the width."""
+    def spots(self, points: Any) -> list[tuple[int, float, int | None, bool] | None]:
+        """Where the truck stands for each of ``points``: the street line, how far along it,
+        and the last two of :meth:`Streets.ask`. None: on no street."""
         import numpy as np
         import shapely
 
@@ -409,18 +505,18 @@ class Places:
         width = self.widths.width_beside(feet, lines)
         drawn = np.zeros(len(at), dtype=bool) if self.edges is None else self.edges.near(points, feet, lines)[1] == Source.curb
         walks = self.net.walks
-        out: list[tuple[str, tuple[Stretch | int, ...], str | None]] = []
+        out: list[tuple[int, float, int | None, bool] | None] = []
         for k, piece in enumerate(at):
             # A width beside a place counts only where the truck can stand there.
             stands = bool(walks.stand[piece])
             i = self.line_of(int(piece))
             if i is None:
-                out.append((UNREAD, (), ""))
+                out.append(None)
                 continue
             line = self.streets.lines[i]
             at_ = line.project(shapely.Point(feet[k]))
             if stands and (drawn[k] or np.isfinite(width[k])):
-                out.append((*self.streets.ask(i, at_, wide=True), None))
+                out.append((i, at_, None, True))
                 continue
             toward = None
             if not stands:
@@ -431,7 +527,19 @@ class Places:
                 # The hose is walked on past the piece's end to where the truck stands: no truck drives that part.
                 walk = float(walks.walk0[piece] if back else walks.walk1[piece])
                 at_ = max(0.0, off - walk) if toward == 0 else min(line.length, off + walk)
-            out.append((*self.streets.ask(i, at_, toward), self.streets.names[i] or f"line {i}"))
+            out.append((i, at_, toward, False))
+        return out
+
+    def ask(self, points: Any) -> list[tuple[str, tuple[Stretch | int, ...], str | None]]:
+        """The kind of place each of ``points`` is served from, why, and the street it is
+        on: None where the run's own data gave the width."""
+        out: list[tuple[str, tuple[Stretch | int, ...], str | None]] = []
+        for spot in self.spots(points):
+            if spot is None:
+                out.append((UNREAD, (), ""))
+                continue
+            i, at, toward, wide = spot
+            out.append((*self.streets.ask(i, at, toward, wide), None if wide else self.streets.names[i] or f"line {i}"))
         return out
 
 
@@ -449,7 +557,7 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
     live = np.isfinite(places.start(points))
     if not live.any():
         return UNREAD, ()
-    said = places.ask(points[live])
+    said = [(NARROW if k == UNDER else k, by, name) for k, by, name in places.ask(points[live])]
     street: dict[str | None, str] = {}
     for k, _by, name in said:
         if name is not None and RANK[k] >= RANK[UNSURE] and not by_stretch:
@@ -469,7 +577,7 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
             out = np.asarray(places.start(p), dtype=float).copy()
             on = np.flatnonzero(np.isfinite(out))
             if len(on):
-                at = places.ask(p[on])
+                at = [(NARROW if k == UNDER else k, by, name) for k, by, name in places.ask(p[on])]
                 out[[i for i, (k, _by, name) in zip(on, at, strict=True) if RANK[kind(k, name)] > RANK[worst]]] = math.inf
             return out
 
@@ -477,6 +585,51 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
         if ft is not None and ft <= limit:
             return worst, tuple(dict.fromkeys(s for k, by, _name in said if k == worst for s in by))
     return UNREAD, ()
+
+
+def no_way_in(lines: Sequence[tuple[float, float, float, float]], places: Places, rules: Rules, building: Any, lot: Any) -> tuple[Stretch, ...]:
+    """The stretches that shut every way in to a lot by its street ``lines``: each is surely
+    under 20 ft, and no hose reaches from beyond them. Empty where any place the truck could
+    stand, for any plan of the lot, is not known to be behind one."""
+    import numpy as np
+
+    from flats.fit import fire
+
+    if not lines:
+        return ()
+    points = fire._sources(lines)
+    points = points[np.isfinite(places.start(points))]
+    if not len(points):
+        return ()
+    by: list[Stretch] = []
+    for kind, why, _name in places.ask(points):
+        if kind != UNDER:
+            return ()
+        by += why  # type: ignore[arg-type]
+    limit = rules.route_ft
+
+    def offset(p: Any) -> Any:
+        out = np.asarray(places.start(p), dtype=float).copy()
+        on = np.flatnonzero(np.isfinite(out))
+        if len(on):
+            out[on] += [0.0 if s is None else places.streets.off(s[0], s[1], limit) for s in places.spots(p[on])]
+        return out
+
+    if offset(points).min() <= limit - rules.red.least_hose_ft:
+        return ()
+    if building is not None and lot is not None and (ft := fire.route_ft(building, lot, lines, offset)) is not None and ft <= limit:
+        return ()
+    return tuple(dict.fromkeys(by))
+
+
+def red_words(by: Sequence[Stretch], rules: Rules) -> str:
+    """What the lot page says of a RED."""
+    s = by[0]
+    name = " ".join(w.capitalize() for w in s.street.split()) or "a street with no name on the map"
+    years = [p.split()[0] for p in s.read_on.split(";") if p.strip()]
+    feet = f"{s.most_ft:g}" if s.least_ft == s.most_ft else f"{s.least_ft:g} to {s.most_ft:g}"
+    also = " and in the city's pavement survey" if s.record else ""
+    return f"{name}, the fire truck's only way in, is {feet} feet wide in photos of {' and '.join(years)}{also}. {rules.red.says}"
 
 
 def words(kind: str, by: Sequence[Stretch | int], streets: Streets, rules: Rules) -> str:
@@ -556,6 +709,45 @@ def plan(green: Any, table: Mapping[str, Mapping[str, Any]], outlines: Mapping[s
     return out
 
 
+def shut_in(rows: Any, table: Mapping[str, Mapping[str, Any]], outlines: Mapping[str, Any], net: Any, streets: Streets,
+            widths: Any, rules: Rules) -> dict[str, str]:
+    """TLID -> its words, for each lot of ``rows`` (not RED) with no way in for a fire truck
+    but a street surely under 20 ft (:func:`no_way_in`): on both readings of its lines, and
+    on every one of its plans."""
+    from shapely.geometry import Polygon
+
+    from flats.ingest.window_check import AGAIN
+
+    out: dict[str, str] = {}
+    no: set[str] = {*rules.held, *rules.passed}
+    cuts: dict[int, Places] = {}
+    if not any(s.kind == UNDER for on in streets.read.values() for _a, _b, s in on):
+        return out
+    for tlid, layer, drawing, flags in zip(*(rows[c] for c in ("TLID", "layer_id", "drawing", "flags")), strict=True):
+        t = str(tlid).rstrip()
+        if t in no:
+            continue
+        by: tuple[Stretch, ...] = ()
+        if not (isinstance(flags, str) and any(f.get("code") == WIDE_ROAD for f in json.loads(flags or "[]"))):
+            cut = net.at(layer)
+            if id(cut) not in cuts:
+                cuts[id(cut)] = Places(streets, cut, net.edges, widths)
+            ring = (json.loads(drawing) if isinstance(drawing, str) and drawing else {}).get("building")
+            row = table.get(t) or {}
+            for read in (row, row.get(AGAIN)):
+                if read is None:
+                    continue
+                lines = [tuple(map(float, e[:4])) for e in json.loads(read.get("edges_json") or "[]") if len(e) >= 5 and e[4] == "F"]
+                by = no_way_in(lines, cuts[id(cut)], rules, Polygon(ring) if ring else None, outlines.get(t))  # type: ignore[arg-type]
+                if not by:
+                    break
+        if by:
+            out.setdefault(t, red_words(by, rules))
+        else:
+            no.add(t)
+    return {t: w for t, w in out.items() if t not in no}
+
+
 def fire_roads_file(given: Path | None, bridge: Path, quadfit_dir: Path | None) -> Path | None:
     """The fire roads the scan was run on (:func:`flats.ingest.quadfit.build_fire_roads`):
     the one named, else the bridge run's, else the one beside quadfit's tables."""
@@ -569,35 +761,46 @@ def fire_roads_file(given: Path | None, bridge: Path, quadfit_dir: Path | None) 
 
 def run(frame: Any, quadfit_dir: Path | None, roads: Path | None, curbs_dir: Path | None, fire_roads: Path | None,
         rules: Rules | None = None) -> tuple[Any, dict[str, list[str]] | None, int]:
-    """The assign ``frame`` with every such GREEN held, the lots by kind of hold, and how
-    many stretches of the table lie on no street of the map. None for the lots where the
+    """The assign ``frame`` with every lot no fire truck can get to RED (:func:`shut_in`) and
+    every other such GREEN held, the lots by kind of hold and those turned :data:`RED`, and
+    how many stretches of the table lie on no street of the map. None for the lots where the
     check is switched off (``hold`` in the yaml), and nowhere else: a GREEN lot in a run that
     names no street map stops it."""
     from flats.fit import fire_roads as network
+    from flats.ingest.holds import red as turn_red
     from flats.ingest.window_check import LOTS, street_table
+    from flats.score import flags as flag_plan
 
     rules = rules or load_rules()
     if not rules.hold:
         return frame, None, 0
-    green = frame[frame["colour"] == "green"] if len(frame) else frame
-    if not len(green):
-        return frame, {k: [] for k in KINDS[1:]}, 0
+    none: dict[str, list[str]] = {k: [] for k in (*HOLDS, RED)}
+    asked = frame[frame["colour"].isin(["green", "yellow"] if rules.red.turn else ["green"])] if len(frame) else frame
+    if not len(asked):
+        return frame, none, 0
+    green = asked[asked["colour"] == "green"]
     lots = quadfit_dir / LOTS if quadfit_dir is not None else None
     missing = [n for n, p in (("the street map (`roads` in the run's meta.json)", roads), ("quadfit's lot table", lots), ("the scan's fire_roads.parquet", fire_roads))
                if p is None or not p.is_file()]
     if missing or quadfit_dir is None or fire_roads is None or roads is None:
+        if not len(green):
+            return frame, none, 0  # a YELLOW lot nobody asked stays YELLOW
         raise ValueError(
             f"{len(green):,} GREEN rows cannot be asked how wide the fire truck's street is without {' and '.join(missing)}: "
             "name the file (--fire-roads), or put it in the bridge folder or beside quadfit's tables"
         )
     edges, widths = recorded(curbs_dir)
     streets = load_streets(roads, widths, rules, fire_roads, edges)
-    want = {str(t).rstrip() for t in green["TLID"]}
+    want = {str(t).rstrip() for t in asked["TLID"]}
     net = network.Network(network.load_all(fire_roads), network.rules(), edges)
-    said = plan(green, street_table(quadfit_dir, want), shapes(quadfit_dir, want), net, streets, widths, rules)
+    table, outlines = street_table(quadfit_dir, want), shapes(quadfit_dir, want)
+    reds = shut_in(asked, table, outlines, net, streets, widths, rules) if rules.red.turn else {}
+    frame, _moved = turn_red(frame, {t: flag_plan.Bind(RED_CHECK, None, None, None, source=w) for t, w in reds.items()}, RED_REASON, moves_only=True)
+    said = plan(green.loc[[str(t).rstrip() not in reds for t in green["TLID"]]], table, outlines, net, streets, widths, rules)
     frame, _lots = hold_rows(frame, {t: w for t, (_k, w) in said.items()}, FLAG, REASON)
-    return frame, {k: sorted(t for t, (kind, _w) in said.items() if kind == k) for k in KINDS[1:]}, streets.unmatched
+    return frame, {**{k: sorted(t for t, (kind, _w) in said.items() if kind == k) for k in HOLDS}, RED: sorted(reds)}, streets.unmatched
 
 
-__all__ = ["CLEAR", "FLAG", "KINDS", "NARROW", "REASON", "UNREAD", "UNSURE", "Places", "Rules", "Stretch", "Streets",
-           "fire_roads_file", "judge", "lay", "load_rules", "load_streets", "load_table", "plan", "recorded", "run", "words"]
+__all__ = ["CLEAR", "FLAG", "KINDS", "NARROW", "REASON", "RED", "RED_CHECK", "RED_REASON", "UNDER", "UNREAD", "UNSURE", "Places", "Red",
+           "Rules", "Stretch", "Streets", "fire_roads_file", "judge", "lay", "load_rules", "load_streets", "load_table", "no_way_in", "plan",
+           "recorded", "red_words", "run", "shut_in", "sure_ft", "words"]

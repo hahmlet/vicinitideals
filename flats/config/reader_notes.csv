@@ -1,7 +1,28 @@
 # Lots a person read that keep their colour, with something to know before buying: a note
 # (flats/ingest/reader_notes.py). A lot that must not be GREEN goes in reader_holds.yaml.
+# Item 576: next door parks or drives across the lot, and one owner holds both. GREEN with a note
+# (Steph 2026-12-31). Same owner name and mailing address on the county record that day.
 tlid,item,note,read
 1S2E11DB  -05600,637,High-voltage wires cross the front yard. The building must stand farther back than drawn; the lot has room for that,2026-12-31
 1S2E11DB  -06000,637,High-voltage wires cross the front yard. The building must stand farther back than drawn; the lot has room for that,2026-12-31
 1S2E11AC  -01500,637,"A high-voltage wire crosses near the street end of the building, about 10 feet away. The building should stand farther back than drawn; the lot has room for that",2026-12-31
 22E09CB05800,612,"The front doors must face the nearest street from January 1, 2027. They do as drawn, by less than a foot: the building must not move closer to SE Johnson Road",2026-12-31
+1N1E15AC  -05700,576,"This lot and the building next door, 6909 to 6915 N Vancouver Avenue, share one parking court across the line, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1N1E15AC  -05600,576,"This lot and the building next door, 6923 N Vancouver Avenue, share one parking court across the line, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1N1E16BD  -09600,576,"This lot and the building next door, 6535 N Greeley Avenue, share one paved court across the line, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1N1E16BD  -09500,576,"This lot and the building next door, 6617 N Greeley Avenue, share one paved court across the line, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1N2E29DA  -03400,576,"This lot and the apartments next door, 2150 to 2156 NE 80th Avenue, share one driveway and parking court across the line, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1N2E29DA  -03300,576,"This lot and the apartments next door, 2200 to 2208 NE 80th Avenue, share one driveway and parking court across the line, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+12E29CA00101,576,"This lot and the building next door, 9511 SE 73rd Avenue, share one parking aisle across the line, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S1E12AB  -05900,576,"This lot and the home next door, 2534 SE 35th Avenue, share one driveway and court across the line, the way to the parking behind both, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S1E12AB  -05800,576,"This lot and the home next door, 2522 to 2524 SE 35th Avenue, share one driveway and court across the line, the way to the parking behind both, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1N2E18CC  -08100,576,"This lot and the building next door, 4344 NE Jarrett Street, share one parking aisle across the line, and our plan takes part of it. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S2E17AA  -09500,576,"The garage next door, at 4906 SE 80th Avenue, is reached only by the wheel tracks on this lot. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S2E02AD  -04800,576,"The house behind shows no other way in than across this lot. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S2E21CB  -00600,576,"The garage at the back stands over the line onto the lot behind and is reached by this lot's driveway. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S1E14DB  -11000,576,"This lot shares one car park and one lane with the building behind it, 5741 to 5745 SE 17th Avenue, and our plan takes part of them. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S1E14DB  -11800,576,"This lot shares one car park and one lane with the building behind it, 5740 SE Milwaukie Avenue, and our plan takes part of them. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S2E03BD  -02800,576,"The church's own building stands on this lot. The parking spaces on the lot next door are reached only across this lot's car park. The county shows one owner for both lots, so settle this with the seller before you buy",2026-12-31
+1S1E13AB  -09400,546,"The driveway opens on SE 35th Place, a dirt and gravel lane 10 to 12 feet wide on the photos. The city may ask for it to be paved",2026-12-31
+1S2E07AC  -17200,546,"The driveway opens on SE Tibbetts Street, which is broken up and part gravel here on the photos. The city may ask for it to be paved",2026-12-31
+1N1W01BC  -06100,576,"The home next door may use the driveway on this lot. Ask the seller what right it has before you buy",2026-12-31

@@ -477,8 +477,8 @@ looked:
   - {county: multnomah, tlid: "1N1W01BD  -07100", kind: car_business, saw: "9808 N JAMES ST; city cases: 2016-126171 repair; yard, vehicles or shop seen"}
   - {county: multnomah, tlid: "1N2E21AD  -13200", kind: car_business, saw: "9928 NE WYGANT ST; city cases: 2009-155008 dismantling or parts; 2010-140221 repair; yard, vehicles or shop seen"}
   - {county: multnomah, tlid: "1N2E27BC  -04401", kind: car_business, saw: "10532 NE MORRIS ST; about 20 vehicles on the lot in 2022 and 2024; a city case of 2008 names a recycling business there"}
-  # The same list: past or doubtful car ground. Held until Steph rules on old car ground (FOLLOWUPS 621; rulings.yaml
-  # 2026-12-30-old-car-ground-yellow-coordinator-call); all the old_cars rows come off together if she says GREEN.
+  # The same list: past or doubtful car ground. YELLOW, as Steph ruled 2026-12-31 (FOLLOWUPS 621), which settles
+  # the coordinator's call 2026-12-30-old-car-ground-yellow-coordinator-call.
   - {county: multnomah, tlid: "1N2E19DB  -11500", kind: old_cars, saw: "5275 NE MASON ST; city cases: 2002-147456 repair, tow truck; 2010-200022 scrap metal (not closed); some signs or hidden, no clear working yard"}
   - {county: multnomah, tlid: "1S2E12AB  -08200", kind: old_cars, saw: "2608 SE 153RD AVE; city cases: 2024-046599 repair, sales, dismantling or parts; state register: company with a car or metal word in its name, 2026; 5 cars 2024"}
   - {county: multnomah, tlid: "1S2E14DB  -05600", kind: old_cars, saw: "13635 SE KNIGHT ST; city cases: 2026-039625 sales (not closed); some signs or hidden, no clear working yard"}
@@ -771,3 +771,8 @@ looked:
   - {county: multnomah, tlid: "1S2E11DB  -06000", kind: cars_unclear, saw: "3529 SE 136TH AVE; 10 to 12 trucks, vans, trailers and motorhomes behind on both 2024 photos, with a shop; no city case, no business registered"}
   - {county: multnomah, tlid: "1S2E09BD  -07800", kind: old_cars, saw: "3234 SE 87TH AVE UNIT A; city case of 2005: cars towed onto the lot; clean and bare now"}
   - {county: clackamas, tlid: "21E01DB02800", kind: cars_unclear, saw: "13714 SE BRIGGS ST; a car company registered here in 2022; 8 to 12 cars packed behind the house on the 2023 and 2024 photos"}
+  - {county: multnomah, tlid: "1N1E07BB  -11900", kind: old_cars, saw: "7238 N LEONARD ST; city cases: 2000 scrap metal; 2011 dismantling or parts; clean now; the side porch of 7222 N Leonard also stands 3 to 5 ft over the line"}
+  - {county: multnomah, tlid: "1S2E11AA  -02000", kind: old_cars, saw: "2802 SE 141ST AVE; city cases: 2015 stored vehicles; 2016 repair; 2024 stored vehicles, twice; 8 to 10 cars along the drive on every photo"}
+  - {county: multnomah, tlid: "1S2E11BA  -09000", kind: old_cars, saw: "2732 SE 129TH AVE; city cases: 2024-084003 stored vehicles, dismantling or parts; about 8 vehicles 2024, 2 in summer 2025"}
+  - {county: multnomah, tlid: "1S2E19AD  -07800", kind: old_cars, saw: "5708 SE KNAPP ST; city cases: 2019 repair, dismantling or parts; 2020 repair, dismantling or parts; vehicles and parts at the drive in 2024"}
+  - {county: multnomah, tlid: "1N3E32CB  -11000", kind: cars_unclear, saw: "18540 NE EVERETT CT; about 15 to 20 vehicles on the lot on every photo from 2022 to 2025"}

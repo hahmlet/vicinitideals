@@ -75,6 +75,7 @@ from app.models.flats import (
     FlatsLotResult,
     FlatsLotHomes,
     FlatsLotNewHomes,
+    FlatsLotOwner,
     FlatsLotVacant,
     FlatsLotWorksAs,
     FlatsReadingRuling,
@@ -129,7 +130,7 @@ from flats.ingest.occupancy import DISAGREEMENT_WORDS as OCCUPANCY_DISAGREEMENT_
 from flats.ingest.occupancy import LABEL_SHORT as OCCUPANCY_SHORT
 from flats.ingest.occupancy import LABEL_WORDS as OCCUPANCY_WORDS
 from flats.ingest.occupancy import LABELS as OCCUPANCY_LABELS
-from flats.ingest import new_homes
+from flats.ingest import new_homes, owner_types
 from flats.ingest import sleep as scan_sleep
 from flats.frost import describe as describe_frost
 from flats.ingest.soil import describe as describe_soil
@@ -2976,6 +2977,7 @@ _CHECK_WORDS = {
     "institutional_share": "institutional land, never a pod site",
     # Said where no row names the reason; where one does, :func:`flats_plain.ruled_out` says that reason alone.
     "roll_red": "the county's records or the map rule it out: public land, a school, a mall or shopping center, common ground, or a parcel the county values at $0",
+    "fire_street_ft": "the only street a fire truck can come by is under the 20 ft it needs, by two photos or more, and the homes have no sprinklers",
     "alley_open": "the only way in is the alley behind, and no car can get through it: trees, hedge, lawn or a shed stand in it",
     "outside_ugb": "outside the Portland-area urban growth boundary: state middle-housing and affordability rules do not apply, or (county land in a small town's growth area) do not require the county to allow fourplexes (Steph 2026-12-05)",
     "jurisdiction_off": "the city is switched off and ruled red (Lake Oswego: the Mountain Park covenants; Steph 2026-12-05)",
@@ -3153,7 +3155,8 @@ _REASON_WORDS = {
     "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door, which seems to have the same owner — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
     "READER_NOTE": "a person read this lot's plan and passed it, with something to know before buying; the note says what (this changes no color)",
     "MAP_SHIFT": "the county's map of this block looks shifted, so the house next door seems to stand over the line. Get a survey before buying (a note; this changes no color)",
-    "PAST_CAR_WORK": "city or state records mention car work here in the past, or a building or machine yard works here now. Test the soil before buying (a note; this changes no color)",
+    "PAST_CAR_WORK": "city or state records mention car work, junk, a machine yard or a paint booth here, or a building or machine yard works here now. Test the soil before buying (a note; this changes no color)",
+    "RAISED_WALK": "the front doors stand on a narrow side yard, and their steps leave less than 3 ft to walk past — one raised concrete walk along that wall, with a landing at each door, solves it (a note; this changes no color)",
     "ONE_HOME_TWO_LOTS": "one home stands on this lot and the lot next door, with one owner — you would buy both, so the price per home counts both; this changes no color",
     "COUNTY_DRIVE_WIDTH": "the plan's driveway is the 12 ft the county asks of a house, and one county drawing shows 20 ft for a private drive serving four homes — state law holds four homes to the house's standard, so this changes no color",
     "READER_HOLD": "a person read this lot's plan before it went live and found something the screen had missed or could not settle — it is held yellow until that is fixed or answered, or for good where the owner has ruled it yellow",
@@ -3226,6 +3229,7 @@ _REASON_WORDS = {
     "TOWNHOUSE_DOOR_OFF_STREET": "the lot works only as four townhouses, and as drawn at least one home's front door does not have the street in front of it, which this zone asks of every townhouse",
     "FRONTAGE_90_UNSETTLED": "the city's 90 ft street-width rule may stop four homes here: the city has not settled what counts as the site",
     "STREET_NOT_MAINTAINED": "the city's own map says no city, county or state keeps up the only street this lot fronts, and Portland does not allow a fourplex on such a street — a state law may overrule that, so it is yellow, but expect the permit desk to say no",
+    "STREET_UNDER_20": "fire truck: the only street it can come by is under the 20 ft it needs, seen on two photos or more, and the homes have no sprinklers, so it is red until the street is widened",
     "STREET_WIDTH_NOT_PROVEN": "fire truck: no record gives a width for the street it comes by, and the photos do not show the 20 ft it needs all the way, so it is yellow until the street is measured",
     "STREET_UPKEEP_UNREAD": "Portland allows a fourplex only on a lot that fronts a street the city, a county or the state keeps up, and the city's map does not say who keeps this one up — ask the city before buying",
     "STREET_NOT_ON_PAVING_RECORD": "the drive opens onto a mapped street, or the front doors face one, that the city's own record of its paved streets does not show beside the lot, or calls impassable: it may never have been built, so it is yellow until someone looks",
@@ -3401,7 +3405,7 @@ _CHECK_SHORT = {
     "side_street_yard_vehicle_share": "paving in the side-street yard", "drive_street_setback": "driveway across the street setback",
     "building_frontage_share": "building along the street", "building_frontage_other_share": "building along the other street",
     "institutional_share": "institutional land", "roll_red": "ruled out by the county's records or the map",
-    "alley_open": "blocked alley", "outside_ugb": "outside the urban growth boundary", "jurisdiction_off": "city switched off",
+    "fire_street_ft": "fire truck's street under 20 ft", "alley_open": "blocked alley", "outside_ugb": "outside the urban growth boundary", "jurisdiction_off": "city switched off",
     "pod_footprint_area": "lot smaller than the building", "pod_width": "lot narrower than the building",
     "pdx_min_far": "minimum floor area", "pdx_protected_resource": "protected historic building", "historic_listed": "historic landmark",
     "entrance_grade": "entrance too high above the ground", "foundation_steps_cap": "more than six steps at a door",
@@ -3691,6 +3695,21 @@ async def _lot_church(session: DBSession, lot_id: int) -> dict[str, Any] | None:
         "source": row.source or "",
         "never_a_colour": True,
     }
+
+
+async def _owners_read(session: DBSession, snapshot_id: int | None) -> bool:
+    """Whether owner types were loaded for the snapshot at all."""
+    if snapshot_id is None:
+        return False
+    row = await session.execute(select(FlatsLotOwner.lot_id).where(FlatsLotOwner.snapshot_id == snapshot_id).limit(1))
+    return row.first() is not None
+
+
+async def _lot_owner_words(session: DBSession, lot_id: int) -> str:
+    """The type of owner the county's records name, in words; empty where they do
+    not say. A type, never a name, and never a colour (FOLLOWUPS 620)."""
+    row = await session.get(FlatsLotOwner, lot_id)
+    return "" if row is None else owner_types.load_rules().words.get(row.kind, "")
 
 
 def _lot_hold(
@@ -4471,6 +4490,17 @@ def _join_prices(stmt: Any, best: Any, price: Mapping[str, Any]) -> Any:
     )
 
 
+def _sold_low_lots(run_id: int, design: str | None, price: Mapping[str, Any], *, stored: bool) -> Any:
+    """The ids of the lots shown at over the page's usual ceiling per home that sold
+    at or under it in the last two years (:func:`app.services.flats_price.sold_within`)."""
+    best = _best(run_id, design, stored=stored)
+    homes = flats_price.homes_column(price["cfg"], best.c.colour)
+    per_home = flats_price.per_home_column(homes, flats_price.amount_column())
+    return _join_prices(select(best.c.lot_id).select_from(best), best, price).where(
+        flats_price.sold_within(per_home, homes, price["cfg"].default_per_home_max, f"{date.today():%Y-%m}")
+    )
+
+
 async def _priced_list(
     session: DBSession,
     run_id: int,
@@ -4809,6 +4839,20 @@ def _recent_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
     return {"amount": float(row.recent_sale), "month": row.recent_sale_month or "", "lots": row.recent_sale_lots or 1}
 
 
+def _sold_lower(sold: dict[str, Any] | None, amount: Any, homes: int | None) -> dict[str, Any] | None:
+    """The lot's recent sale in words where it was for less than the price shown, or
+    None (FOLLOWUPS 652). The price stays the larger of the two."""
+    if sold is None or amount is None or Decimal(str(sold["amount"])) >= amount:
+        return None
+    try:
+        when = datetime.strptime(sold["month"], "%Y-%m")
+    except ValueError:
+        return None
+    if when.date() > date.today():
+        return None
+    return {**sold, "when": f"{when:%B %Y}", "per_home": sold["amount"] / homes if homes else None}
+
+
 def _older_sale(row: FlatsLotPrice | None) -> dict[str, Any] | None:
     """The lot's last sale where it is over two years before the county copy: a
     dated note beside the price, never the price (FOLLOWUPS 636)."""
@@ -4917,6 +4961,8 @@ def _price_label(
         else None,
         # A sale in the two years before the county copy: the lowest price shown.
         "recent_sale": sold,
+        # The same where it was for less than the price shown (FOLLOWUPS 652).
+        "sold_lower": _sold_lower(sold, got.quote.amount if got.quote and unknown is None else None, got.homes),
         "sale_used": bool(got.quote and got.quote.source == price_calc.RECENT_SALE.name),
         # What nearby land sales say, beside the county's value (vacant lots only).
         "nearby": near,
@@ -5146,9 +5192,9 @@ _PRIVATE_ROAD_FLAGS = ("ACCESS-ROAD-PUBLIC-LAND", "ACCESS-ROAD-OTHER-PLAT")
 #: FOLLOWUPS 632: each names the lot next door the building stands on too.
 _ACROSS_FLAGS = ("BUILDING-ACROSS-UNREAD", "ONE-HOME-TWO-LOTS")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
-#: Notes in the lot's own words: a reader's, a shifted county map, past car work (FOLLOWUPS 632, 637, 638).
+#: Notes in the lot's own words: a reader's, a shifted county map, past car work, a raised walk (FOLLOWUPS 630, 632, 637, 638).
 _READER_NOTE_FLAG = "READER-NOTE"
-_NOTE_FLAGS = ("MAP-SHIFT", "PAST-CAR-WORK")
+_NOTE_FLAGS = ("MAP-SHIFT", "PAST-CAR-WORK", "RAISED-WALK")
 #: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
 _STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
 #: FOLLOWUPS 648: names the fire truck's street and what was seen of it.
@@ -5199,6 +5245,8 @@ def _lots_ctx(
     windows: str = "",
     waiver: str = "",
     newhomes: str = "",
+    soldlow: bool = False,
+    skipowners: bool = False,
 ) -> dict[str, Any]:
     cities = sorted(
         ((layer_id, layer.label) for layer_id, layer in _layers().items()), key=lambda kv: kv[1]
@@ -5232,6 +5280,11 @@ def _lots_ctx(
         # New homes the city's permits show (FOLLOWUPS 635): a filter, never a colour.
         "newhomes": newhomes if newhomes in new_homes.FILTERS else "",
         "newhomes_choices": list(new_homes.FILTERS.items()),
+        # Sold lately for less than the price shown (FOLLOWUPS 652), and churches,
+        # nonprofits and public owners left out (620): filters, never a colour.
+        "soldlow": soldlow,
+        "sold_ceiling": f"{price_calc.settings().default_per_home_max:,.0f}",
+        "skipowners": skipowners,
         "hold_words": scan_sleep.HOLD_WORDS,
         "hold_why": scan_sleep.HOLD_WHY,
         "page": page,
@@ -5494,6 +5547,8 @@ async def flats_lots(
     windows: str = Query(""),
     waiver: str = Query(""),
     newhomes: str = Query(""),
+    soldlow: str = Query(""),
+    skipowners: str = Query(""),
     run: int | None = Query(None),
     page: int = Query(1, ge=1, le=100000),
 ) -> HTMLResponse:
@@ -5512,6 +5567,7 @@ async def flats_lots(
             tight=tight_only, page=page, price=price, cheapest_first=cheapest, form=form,
             occupancy=occupancy, church=church == "1", hold=hold == "1", nearby=nearby == "1",
             windows=windows, waiver=waiver, newhomes=newhomes,
+            soldlow=soldlow == "1", skipowners=skipowners == "1",
         ),
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
@@ -5573,12 +5629,20 @@ async def flats_lots(
     if hold == "1":
         # With no church reading nothing is on hold, so the filter keeps no lot.
         conditions.append(lot_id_col.in_(_hold_lots(chosen.snapshot_id)) if church_read else false())
+    if skipowners == "1":
+        # Only what the records say: an unknown owner's lot stays (Steph 2026-12-31).
+        ctx["owners_read"] = await _owners_read(session, chosen.snapshot_id)
+        conditions.append(
+            lot_id_col.not_in(select(FlatsLotOwner.lot_id).where(FlatsLotOwner.snapshot_id == chosen.snapshot_id))
+        )
     if await _ruled_run(session, chosen.id):
         ctx["colour_words"] = _RULE_COLOUR_WORDS
         ctx["ruled"] = True
     price["as_of"] = await _county_as_of(session, chosen.snapshot_id)
     price["snapshot_id"] = chosen.snapshot_id
     ctx["price_as_of"] = price["as_of"]
+    if soldlow == "1":
+        conditions.append(lot_id_col.in_(_sold_low_lots(chosen.id, of_design, price, stored=use_stored_best)))
     try:
         # A savepoint, so a query the clock stops leaves the page's other reads usable.
         async with session.begin_nested():
@@ -6167,6 +6231,8 @@ async def flats_lot(
             # Church land and the on-hold marker (FOLLOWUPS 293): never a colour.
             "church": church,
             "on_hold": _lot_hold(lot.area_sqft, occupancy, church, church_read=church_read),
+            # The type of owner, never a name (FOLLOWUPS 620): never a colour.
+            "owner_words": await _lot_owner_words(session, lot.id),
             # New homes the city's permits show (FOLLOWUPS 635): never a colour.
             "new_homes": _new_homes(await session.get(FlatsLotNewHomes, lot.id)),
             "soil": await _lot_soil(session, lot.id),

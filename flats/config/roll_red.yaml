@@ -120,6 +120,7 @@ tiers:
       - {county: multnomah, tlid: "1S1E13DA  -09300", why: "Whole Child Montessori Center, whose owners own the lot (Multnomah County's 2026 child care licence list, CC503965; https://www.wholechildmontessori.org/)"}
       - {county: multnomah, tlid: "1S2E04DB  -00700", why: "Happy Day Christian Child Care, preschool and kindergarten, on its own ministry's lot (Multnomah County's 2026 child care licence list, CC001250)"}
       - {county: multnomah, tlid: "1S2E04DB  -00701", why: "the playground and part of the building of Happy Day Christian Child Care next door, same owner (Multnomah County's 2026 child care licence list, CC001250)"}
+      - {county: multnomah, tlid: "1S2E08DB  -10700", why: "the play yard and garden of Wild Lilac Child Development Community next door, 3829 SE 74th Ave, same owner (Oregon child care licence CC502711)"}
       - {county: multnomah, tlid: "1S2E19AD  -11300", why: "Cadence Academy Preschool, with the building to itself (Multnomah County's 2026 child care licence list, CC503552)"}
       - {county: multnomah, tlid: "1S3E07AB  -08300", why: "Pixie Child Care, a day care center whose owner owns the lot (Multnomah County's 2026 child care licence list, CC052125)"}
       - {county: multnomah, tlid: "1N1W12AB  -10400", why: "The Montessori House of St Johns, whose own address the lot's owner has (Multnomah County's 2026 child care licence list, CC502469)"}

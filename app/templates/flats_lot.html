@@ -48,6 +48,14 @@
   </div>
   {% endif %}
 
+  {# The type of owner, never a name (FOLLOWUPS 620): a note, never a colour. #}
+  {% if owner_words %}
+  <div id="lot-owner-type" class="alert alert-muted" style="font-size:13px;margin:0 0 8px">
+    <span class="badge badge-gray">OWNER</span> The county's records show {{ owner_words }} owns this lot.
+    <span class="muted">We keep the type of owner only. A note, never a colour.</span>
+  </div>
+  {% endif %}
+
   {# New homes on the city's permits (FOLLOWUPS 635): a note, never a colour. #}
   {% if new_homes %}
   <div id="lot-new-homes" data-stage="{{ new_homes.stage }}" class="alert {{ 'alert-muted' if new_homes.stage == 'applied' else 'alert-warning' }}" style="font-size:13px;margin:0 0 8px">
@@ -92,6 +100,9 @@
       <div id="lot-price-unknown" data-why="{{ pr.unknown.code }}" style="font-size:12px;margin-top:2px"><span class="badge badge-orange">price unknown</span> {{ pr.unknown.words }} The price filter leaves this lot out. Ask what it would sell for.</div>
       {% elif pr.note and pr.homes %}
       <div id="lot-price-note" style="font-size:12px;margin-top:2px"><span class="badge badge-gray">check the price</span> {{ pr.note }}</div>
+      {% endif %}
+      {% if pr.sold_lower %}
+      <div id="lot-price-sold-lower" style="font-size:12px;margin-top:2px"><span class="badge badge-gray">sold for less lately</span> It sold for ${{ "{:,.0f}".format(pr.sold_lower.amount) }}{% if pr.sold_lower.lots > 1 %} (its share of one sale of {{ pr.sold_lower.lots }} lots){% endif %} in {{ pr.sold_lower.when }}{% if pr.sold_lower.per_home %}, about ${{ "{:,.0f}".format(pr.sold_lower.per_home) }} a home{% endif %}. We still use the higher price: a low sale can be a part sale or one within a family, and the owner may want more.</div>
       {% endif %}
       {% if pr.older_sale %}
       <div id="lot-price-older-sale" style="font-size:12px;margin-top:2px">It sold for ${{ "{:,.0f}".format(pr.older_sale.amount) }}{% if pr.older_sale.lots > 1 %} (its share of one sale of {{ pr.older_sale.lots }} lots){% endif %} in {{ pr.older_sale.month[:4] }}{% if pr.older_sale.per_home %}, about ${{ "{:,.0f}".format(pr.older_sale.per_home) }} a home{% endif %}: more than the county says it is worth now.</div>

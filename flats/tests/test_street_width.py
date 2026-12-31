@@ -134,6 +134,8 @@ OWN = ("OWN", 1500, shapely.LineString([(-300, -25), (500, -25)]))
 MAIN = ("MAIN", 1400, shapely.LineString([(500, -600), (500, -25)]))
 SIDE = ("SIDE", 1500, shapely.LineString([(-300, -25), (-300, -600)]))
 ROW = "OWN,clackamas,a,b,{len},{kind},,{photo},{least},{survey},2024,\"LINESTRING ({at})\"\n"
+#: What it takes to be sure, as the yaml has it on 2026-12-31.
+SURE = sw.Red(True, 1.0, 4.0, 50.0, "A fire truck needs 20 feet, and the homes have no sprinklers")
 HEAD = "# notes\nstreet,county,from,to,length_ft,verdict,why_unsure,photo_ft,photo_ft_least,survey_ft,photos,line_epsg2913\n"
 
 
@@ -160,7 +162,8 @@ def _ask(at: Path, rules: sw.Rules, streets: tuple = (OWN, MAIN), widths: tuple 
 
 @pytest.mark.parametrize("kind", sw.KINDS)
 def test_a_street_is_what_it_was_read_as_and_one_never_read_is_held(kind: str, tmp_path: Path) -> None:
-    assert _ask(tmp_path, _rules(*([] if kind == sw.UNREAD else [_stretch(kind)]))) == kind
+    said = {sw.UNDER: sw.RED}.get(kind, kind)
+    assert _ask(tmp_path, _rules(*([] if kind == sw.UNREAD else [_stretch(kind)]))) == said
 
 
 @pytest.mark.parametrize(("feet", "said"), [(20.0, sw.CLEAR), (24.0, sw.CLEAR), (18.0, sw.CLEAR)])
@@ -189,7 +192,7 @@ def test_the_way_in_is_asked_past_a_street_with_a_recorded_width(tmp_path: Path)
     streets, wide = (OWN, side, far, main), ((OWN[2], 24.0), (side[2], 24.0))
     read = lambda kind: _rules(sw.Stretch("FAR", kind, far[2], seen="18"))  # noqa: E731
     assert _ask(tmp_path, _rules(), streets, wide) == sw.UNREAD
-    assert [_ask(tmp_path, read(k), streets, wide) for k in sw.KINDS if k != sw.UNREAD] == [sw.CLEAR, sw.UNSURE, sw.NARROW]
+    assert [_ask(tmp_path, read(k), streets, wide) for k in sw.KINDS if k != sw.UNREAD] == [sw.CLEAR, sw.UNSURE, sw.NARROW, sw.RED]
     assert _ask(tmp_path, _rules(), streets, (*wide, (far[2], 24.0))) == sw.CLEAR
     assert _ask(tmp_path, _rules(), streets[:3], (*wide, (far[2], 24.0))) == sw.UNREAD  # it comes out nowhere
 
@@ -290,10 +293,129 @@ def test_a_photo_beats_a_low_survey_only_from_22_ft(kind: str, least: str, surve
     table = tmp_path / "t.csv"
     table.write_text(HEAD + ROW.format(len=800, kind=kind, photo=least, least=least, survey=survey, at="-300 -25, 500 -25"), encoding="utf-8")
     if ok:
-        assert [s.kind for s in sw.load_table(table, 22, 20)] == [kind]
+        assert [s.kind for s in sw.load_table(table, 22, 20, SURE)] == [kind]
     else:
         with pytest.raises(ValueError, match="row 1"):
-            sw.load_table(table, 22, 20)
+            sw.load_table(table, 22, 20, SURE)
+
+
+# --- sure of it: RED (Steph, 2026-12-31) ---
+
+
+@pytest.mark.parametrize(("readings", "survey", "said"), [
+    ("2018 16; 2024 15.5 to 17", "", (15.5, 17.0)),  # two photos that agree
+    ("2024 17", "18", (17.0, 18.0)),  # a photo and the city's survey
+    ("2018 18.5; 2024 18.9", "", (18.5, 18.9)),  # the error added, still under 20
+    ("2018 18; 2024 19", "", None),  # 19 and a foot is 20: close
+    ("2018 17; 2024 17 to 20", "", None),
+    ("2024 16", "", None),  # one photo
+    ("2024 16; 2024 17", "", None),  # the same photo twice is one
+    ("", "16", None),  # a survey no photo backs
+    ("2018 13; 2024 18", "", None),  # they disagree by over 4 ft
+    ("2018 14; 2022 15; 2024 14", "18.5", None),
+    ("2018 16; 2024 17", "20", None),  # a record says 20
+])
+def test_a_street_is_surely_under_20_only_where_two_agree_and_none_is_close(readings: str, survey: str, said: tuple | None) -> None:
+    assert sw.sure_ft(readings, survey, 20, SURE) == said
+
+
+@pytest.mark.parametrize(("readings", "ok"), [("2018 16; 2024 17", True), ("2024 16", False), ("2018 16; 2024 19", False), ("2018 11; 2024 17", False), ("", False)])
+def test_the_table_takes_no_under_its_readings_are_not_sure_of(readings: str, ok: bool, tmp_path: Path) -> None:
+    table = tmp_path / "t.csv"
+    row = ROW.format(len=800, kind="under", photo="16 to 17", least="", survey="", at="-300 -25, 500 -25").rstrip("\n")
+    table.write_text(HEAD.rstrip("\n") + f",readings\n{row},{readings}\n", encoding="utf-8")
+    if ok:
+        (s,) = sw.load_table(table, 22, 20, SURE)
+        assert (s.kind, s.least_ft, s.most_ft, s.read_on) == (sw.UNDER, 16.0, 17.0, readings)
+    else:
+        with pytest.raises(ValueError, match="under, and its readings are not sure"):
+            sw.load_table(table, 22, 20, SURE)
+
+
+@pytest.mark.parametrize("bad", ["16", "2018: 16", "2018 sixteen", "2018 16-17"])
+def test_a_reading_with_no_year_or_no_feet_is_refused(bad: str) -> None:
+    with pytest.raises(ValueError, match="is no reading"):
+        sw.sure_ft(bad, "", 20, SURE)
+
+
+UNDER = _stretch(sw.UNDER, least_ft=16.0, most_ft=17.0, read_on="2018 16; 2024 17")
+
+
+def _turn(at: Path, rules: sw.Rules, streets: tuple = (OWN, MAIN), widths: tuple = (), lot: dict = LOT, **row: object) -> object:
+    """The lot's row after the step, a YELLOW one before unless ``row`` says otherwise."""
+    folder, roads, fire = _run_folder(at, [lot], list(streets), {150.0: [_piece(g) for _n, _k, g in streets]})
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(sw, "recorded", lambda _dir: (None, StreetEdges.build(widths=widths)))
+        frame, _held, _off = sw.run(_frame([lot], **{"colour": "yellow", "triage": "yellow", "if_signed": "yellow", **row}), folder, roads, None, fire, rules)
+    return frame.iloc[0]
+
+
+@pytest.mark.parametrize("colour", ["green", "yellow"])
+def test_a_lot_with_no_other_way_in_is_red_and_says_why(colour: str, tmp_path: Path) -> None:
+    row = _turn(tmp_path, _rules(UNDER), colour=colour, binds="[]")
+    assert row["colour"] == "red" and sw.RED_REASON in row["reasons"].split(",") and sw.REASON not in row["reasons"]
+    (bind,) = json.loads(row["binds"])
+    assert sw.RED_CHECK in json.dumps(bind)
+    assert "Own, the fire truck's only way in, is 16 to 17 feet wide in photos of 2018 and 2024. A fire truck needs 20 feet, and the homes have no sprinklers" in json.dumps(bind)
+
+
+def test_a_yellow_lot_on_a_street_that_is_only_close_stays_as_it_was(tmp_path: Path) -> None:
+    for kind in (sw.NARROW, sw.UNSURE, sw.UNREAD, sw.CLEAR):
+        row = _turn(tmp_path, _rules(*([] if kind == sw.UNREAD else [_stretch(kind)])))
+        assert (row["colour"], row["reasons"]) == ("yellow", "RULE_UNVERIFIED")
+
+
+def test_a_red_lot_keeps_its_own_reasons(tmp_path: Path) -> None:
+    row = _turn(tmp_path, _rules(UNDER), colour="red", reasons="POD_DOES_NOT_FIT")
+    assert (row["colour"], row["reasons"]) == ("red", "POD_DOES_NOT_FIT")
+
+
+def test_the_switch_a_named_lot_and_a_wide_main_road_leave_it_yellow(tmp_path: Path) -> None:
+    rules = _rules(UNDER)
+    assert _turn(tmp_path, rules)["colour"] == "red"
+    assert _turn(tmp_path, replace(rules, red=replace(rules.red, turn=False)))["colour"] == "yellow"
+    assert _ask(tmp_path, replace(rules, red=replace(rules.red, turn=False))) == sw.NARROW  # a GREEN is still held
+    assert _turn(tmp_path, replace(rules, held={MEASURED: (sw.NARROW, "seen")}))["colour"] == "yellow"
+    assert _turn(tmp_path, replace(rules, passed={MEASURED: "seen"}))["colour"] == "yellow"
+    assert _turn(tmp_path, rules, flags=json.dumps([{"code": sw.WIDE_ROAD, "key": "k"}]))["colour"] == "yellow"
+
+
+def test_a_record_of_20_ft_anywhere_beside_the_street_makes_it_close(tmp_path: Path) -> None:
+    beside = shapely.LineString([(-300, -25), (-50, -25)])
+    assert _turn(tmp_path, _rules(UNDER), widths=((beside, 20.0),))["colour"] == "yellow"
+    assert _turn(tmp_path, _rules(UNDER), widths=((beside, 18.0),))["colour"] == "red"
+
+
+def test_any_other_way_in_makes_it_close(tmp_path: Path) -> None:
+    # The way in to the west is only narrow: not sure of it.
+    out = ("OUT", 1400, SIDE[2])
+    split = (_stretch(sw.NARROW, -300, 150), replace(UNDER, line=shapely.LineString([(150, -25), (500, -25)])))
+    assert _turn(tmp_path, _rules(*split), (OWN, MAIN, out))["colour"] == "yellow"
+    # With no road out at that end the truck comes only over the part that is surely under 20 ft.
+    assert _turn(tmp_path, _rules(*split))["colour"] == "red"
+    # A second street of the lot's, 24 ft by record.
+    back = ("BACK", 1500, shapely.LineString([(-300, 125), (500, 125)]))
+    up = ("UP", 1400, shapely.LineString([(500, 125), (500, 900)]))
+    corner = {**LOT, "lines": [[0, 0, 100, 0], [0, 100, 100, 100]]}
+    assert _turn(tmp_path, _rules(UNDER), (OWN, MAIN, back, up), ((back[2], 24.0),), corner)["colour"] == "yellow"
+    # A wide street 60 ft up the way: the hose may reach from it, though no truck comes down the lot's own.
+    near = ("NEAR", 1400, shapely.LineString([(160, -25), (160, 600)]))
+    own = (("OWN", 1500, shapely.LineString([(-300, -25), (160, -25)])), ("OWN", 1500, shapely.LineString([(160, -25), (500, -25)])))
+    assert _turn(tmp_path, _rules(replace(UNDER, line=own[0][2])), (*own, near))["colour"] == "yellow"
+
+
+def test_both_readings_of_the_lots_lines_must_be_shut_in() -> None:
+    """A lot whose street lines are read two ways is RED only where both have no way in."""
+    lines = np.asarray([OWN[2], MAIN[2]], dtype=object)
+    streets = lambda *s: sw.Streets(lines, ["OWN", "MAIN"], [1500, 1400], np.full((2, 3), math.nan), sw.lay(s, lines, shapely.STRtree(lines))[0])  # noqa: E731
+    walks = fire_roads.Walks(np.ones(2, dtype=bool), np.zeros(2), np.zeros(2))
+    net = SimpleNamespace(at=lambda _cut: cut, edges=None)
+    cut = fire_roads.Roads(shapely.STRtree(lines), lines, walks, walks)
+    frame, none = _frame([LOT]), StreetEdges.build(widths=())
+    one = {"edges_json": json.dumps([[0, 0, 100, 0, "F"]])}
+    got = lambda *s, **t: sw.shut_in(frame, {MEASURED: {**one, **t}}, {MEASURED: LOT["outline"]}, net, streets(*s), none, _rules(*s))  # noqa: E731
+    assert set(got(UNDER)) == {MEASURED} == set(got(UNDER, **{AGAIN: one}))
+    assert got(UNDER, **{AGAIN: {"edges_json": "[]"}}) == {} == got(_stretch(sw.NARROW))
 
 
 def test_stretches_are_matched_by_where_they_lie() -> None:
@@ -310,7 +432,7 @@ def test_stretches_are_matched_by_where_they_lie() -> None:
 def test_the_table_and_its_yaml_load() -> None:
     rules = sw.load_rules()
     kinds = [s.kind for s in rules.stretches]
-    assert rules.hold and len(kinds) > 7_000 and {k: kinds.count(k) for k in (sw.NARROW, sw.UNSURE)} == {sw.NARROW: 429, sw.UNSURE: 242}
+    assert rules.hold and len(kinds) > 7_000 and {k: kinds.count(k) for k in (sw.NARROW, sw.UNSURE, sw.UNDER)} == {sw.NARROW: 415, sw.UNSURE: 287, sw.UNDER: 41}
     assert set(rules.held) == {"1N2E19BA  -04100", "12E30DD00200", "21E02BB00500"} and not rules.passed and len(rules.by_stretch) == 9
     assert (sw.CONFIG.parent / "street_widths.csv").stat().st_size < 5_000_000
 
