@@ -79,4 +79,4 @@ def test_a_yard_under_3_ft_is_handed_back_and_not_noted() -> None:
 
 def test_a_walk_over_30_in_up_asks_for_its_railing() -> None:
     said = shared_walk.words([{"risers": 5, "yard": 8.0, "left": -0.4}], 7.5)
-    assert "One front door opens" in said and "needs a railing" in said and "no railing" not in said and "about 0.0 feet" in said
+    assert "One front door opens" in said and "needs a railing" in said and "no railing" not in said and "almost no room" in said

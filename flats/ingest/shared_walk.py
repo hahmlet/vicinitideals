@@ -126,11 +126,12 @@ def side_doors(steps: Doors, ground: Any, paved: Any) -> list[dict[str, float]]:
 
 def words(doors: Sequence[Mapping[str, float]], riser_in: float) -> str:
     """The note: how wide the yard is, what the steps leave, and what to build."""
-    yard, left = min(d["yard"] for d in doors), max(0.0, min(d["left"] for d in doors))
+    yard, left = min(d["yard"] for d in doors), min(d["left"] for d in doors)
+    room = f"about {left:.1f} feet" if left >= 0.5 else "almost no room"
     many = {1: "One front door opens", 2: "Two front doors open", 3: "Three front doors open", 4: "Four front doors open"}
     high = max(d["risers"] for d in doors) * riser_in > RAIL_OVER_IN
     return (
-        f"{many[len(doors)]} onto a side yard about {yard:.1f} feet wide, and the steps leave about {left:.1f} feet to walk past. "
+        f"{many[len(doors)]} onto a side yard about {yard:.1f} feet wide, and the steps leave {room} to walk past. "
         "Build one raised concrete walk along that wall, 3 feet wide, with a landing at each door and steps down at the street end"
         + (". It stands more than 30 inches up, so it needs a railing on its open side. Keep the rest of that side clear, with no "
            "meters or heat pumps on it" if high else
