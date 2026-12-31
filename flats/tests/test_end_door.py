@@ -552,6 +552,50 @@ def test_a_lot_held_on_its_square_alone_is_stood_where_it_is_left(bare) -> None:
         assert out.foundation[end_spot.KEY] == {"for": end_spot.SQUARE, "tried": len(asked) - 1}
 
 
+# --- the one building where the townhouses stand (FOLLOWUPS 663) -----------------
+
+
+def _held_for_its_doors(s, *codes: str):
+    """``s`` shown as townhouses, held by ``codes`` alone, its one building too far for the hose elsewhere."""
+    from flats.score.flags import LOT, Flag
+
+    held = _as(s, Colour.yellow)
+    signed = SimpleNamespace(**{**vars(held.signed), "flags": tuple(Flag(c, LOT, "") for c in codes)})
+    return dataclasses.replace(held, signed=signed, screening=signed, forms={
+        "kept": "townhomes", "townhomes": {"colour": "yellow", "binds": []},
+        "apartment": {"colour": "red", "binds": [{"check": "fire_access_ft", "observed": 169.1, "threshold": 155.0}]},
+    })
+
+
+def test_a_plan_shown_as_townhouses_is_asked_for_as_one_building_on_its_spot(bare) -> None:
+    """10019 SE Pardee St (1S2E16AA  -01600): YELLOW for its townhouses' doors alone."""
+    side, green = _held_for_its_doors(bare, end_door.SIDE_DOOR), _as(bare, Colour.green)
+    out, asked = _stood(bare, side, lambda n: green)
+    assert out.signed.colour is Colour.green and end_door.KEY in out.drawing and len(asked) == 2
+    assert out.foundation[end_spot.KEY] == {"for": end_door.ONE_BUILDING, "tried": 1}
+    # Asked for as the one building, on the very spot.
+    assert asked[1].key == bare.design.key
+    assert shapely.Polygon(asked[1].stairs.spot).equals_exact(shapely.Polygon(side.drawing["building"]), 1e-6)
+    # Not GREEN there, or its steps not measured at the end door: the lot keeps what holds it.
+    for no in (dataclasses.replace(green, foundation=None), None, side, _as(bare, Colour.red)):
+        out, asked = _stood(bare, side, lambda n, no=no: no)
+        assert out.signed.colour is Colour.yellow and len(asked) == 2
+
+
+def test_a_plan_held_on_more_than_its_doors_is_not_asked_for_as_one_building(bare) -> None:
+    door, green = _held_for_its_doors(bare, end_door.SIDE_DOOR), _as(bare, Colour.green)
+    away = {**bare.drawing, "building": _ring(0.0)}
+    for side in (
+        _held_for_its_doors(bare, end_door.SIDE_DOOR, "FACT-CONSTRAINED-SITES-OVERLAY"),
+        _held_for_its_doors(bare, "FACT-CONSTRAINED-SITES-OVERLAY"),
+        dataclasses.replace(door, forms={**door.forms, "kept": "apartment"}),
+        dataclasses.replace(door, forms={**door.forms, "apartment": None}),
+        dataclasses.replace(door, drawing=away),
+    ):
+        out, asked = _stood(bare, side, lambda n: green)
+        assert out.signed.colour is Colour.yellow and len(asked) == 1
+
+
 # --- slid over its court (FOLLOWUPS 617) ------------------------------------------
 
 
