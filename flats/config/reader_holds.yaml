@@ -14,7 +14,7 @@
 #   tlid, group, why, read. A row taken out lifts that lot; `hold: false` on a group lifts the
 #   group. A lot that also stands below, or in two lists, gives both reasons.
 lists:
-  # rulings.yaml 2026-12-31-institution-at-work-on-the-lot-yellow-coordinator-call; Steph is asked.
+  # rulings.yaml 2026-12-31-institution-at-work-on-the-lot-yellow (Steph 2026-12-31: "Yellow").
   institution_holds.csv:
     item: 651
     groups:

@@ -1,5 +1,6 @@
 # Is the street the fire truck comes by wide enough? (FOLLOWUPS 648; rulings.yaml
-# 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call.) Asked of every GREEN lot at
+# 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call and, for the RED,
+# 2026-12-31-street-surely-under-20-ft-red.) Asked of every GREEN lot at
 # the assign step by flats/ingest/street_width.py, whose docstring says how; it needs no scan.
 #
 # hold: false switches the whole item off, the lots held by name with it.
@@ -18,6 +19,26 @@ says:
   narrow: Street looks under 20 ft
   unsure: Street width not settled
   unread: Street not read
+# A lot whose only way in for a fire truck is a street surely under clear_ft is RED, GREEN or YELLOW
+# before (Steph 2026-12-31: "If we have good confidence it's under 20ft, it's red because we aren't doing
+# sprinklers. If it's close, it's yellow"). A stretch is `under` in the table where all of this holds, and
+# the loader refuses it otherwise: at least two photos read it, or one and a city's survey; none reads more
+# than apart_ft from another; the highest plus error_ft is still under clear_ft; no record says clear_ft or
+# more. Anything else is `narrow` or `unsure`: close, so YELLOW. What is read is the pavement: the fire
+# code asks for a "driving surface" (or/ofc.2025.applications-guide.txt#L171-L173), and Portland's and
+# Canby's fire guides leave shoulders out, so grass and gravel beside it do not count.
+# turn: false leaves such a lot YELLOW.
+red:
+  turn: true
+  # What a clear edge is misread by on a photo.
+  error_ft: 1
+  # A survey may give the least width and a photo the most of one stretch.
+  apart_ft: 4
+  # The least hose any plan needs from the truck: under the shortest (55 ft) of 1,131 GREEN lots of run 177.
+  # Where a street not surely under 20 ft is nearer than route_ft less this, the truck may serve the lot from
+  # there, so the lot is not RED. Lower is the more careful.
+  least_hose_ft: 50
+  says: A fire truck needs 20 feet, and the homes have no sprinklers
 # Lots the table cannot answer, each with who looked: held as `kind`, or let through.
 held:
   "1N2E19BA  -04100":
