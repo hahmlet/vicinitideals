@@ -473,6 +473,7 @@ looked:
   - {county: multnomah, tlid: "1N1W01CA  -00800", kind: car_business, saw: "9639 N SMITH ST; city cases: 2001-151961 scrap metal; yard, vehicles or shop seen"}
   - {county: multnomah, tlid: "1N1W01BD  -07100", kind: car_business, saw: "9808 N JAMES ST; city cases: 2016-126171 repair; yard, vehicles or shop seen"}
   - {county: multnomah, tlid: "1N2E21AD  -13200", kind: car_business, saw: "9928 NE WYGANT ST; city cases: 2009-155008 dismantling or parts; 2010-140221 repair; yard, vehicles or shop seen"}
+  - {county: multnomah, tlid: "1N2E27BC  -04401", kind: car_business, saw: "10532 NE MORRIS ST; about 20 vehicles on the lot in 2022 and 2024; a city case of 2008 names a recycling business there"}
   # The same list: past or doubtful car ground. Held until Steph rules on old car ground (FOLLOWUPS 621; rulings.yaml
   # 2026-12-30-old-car-ground-yellow-coordinator-call); all the old_cars rows come off together if she says GREEN.
   - {county: multnomah, tlid: "1N2E19DB  -11500", kind: old_cars, saw: "5275 NE MASON ST; city cases: 2002-147456 repair, tow truck; 2010-200022 scrap metal (not closed); some signs or hidden, no clear working yard"}
@@ -612,6 +613,8 @@ looked:
   - {county: multnomah, tlid: "1S3E06DC  -07600", kind: old_cars, saw: "SE 174TH AVE; city cases: 2018-138386 repair, dismantling or parts; some signs or hidden, no clear working yard"}
   - {county: multnomah, tlid: "1S2E02AA  -00400", kind: old_cars, saw: "SEC/ 141ST & SE STARK ST; city cases: 2011-157096 sales, dismantling or parts; 2011-157098 dismantling or parts; 2012-141048 sales; empty, gravelled 2025"}
   - {county: multnomah, tlid: "1S2E03AD  -02300", kind: old_cars, saw: "11739 SE MAIN ST; city cases of 2000 and 2001: scrapping by the trailer load, car parts; no active yard seen"}
+  - {county: multnomah, tlid: "1S2E02DD  -04900", kind: old_cars, saw: "2165 SE 141ST AVE; city case of 2006: about a dozen cars a day worked on and sold, engines hosed down"}
+  - {county: multnomah, tlid: "1S2E01DB  -13500", kind: old_cars, saw: "15420 SE HARRISON ST; city case of 2016: 12 vehicles and scrapping; not settled, the case may belong to the lot to the west"}
   # Batch 7 part Q, 2026-12-30.
   - {county: washington, tlid: "1S116DB11000", kind: unclear, saw: "5175 SW ERICKSON AVE, a working business building with roll-up doors and a paved yard, not named anywhere; worth more than its land"}
   - {county: multnomah, tlid: "1N2E27CA  -02100", kind: office, saw: "11134 NE SACRAMENTO ST, a 1964 church in use, with its own car park"}
