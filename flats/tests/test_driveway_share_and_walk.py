@@ -32,6 +32,7 @@ from flats.rules.resolver import Resolved, ZoneResolution  # noqa: E402
 from flats.rules.resolver import Verdict as RuleVerdict  # noqa: E402
 from flats.score.paper import court_across, drive_at_street, side_court  # noqa: E402
 from flats.geom.edges import Edge, EdgeClass, LotEdges, Tier as GeometryTier  # noqa: E402
+from flats.score import flags as flag_plan  # noqa: E402
 from flats.score.flags import Colour  # noqa: E402
 from flats.score.screen import CHECK_FIELD, LotFacts, Screening, Triage, _driveway_cap_frontages, screen  # noqa: E402
 from flats.score.slack import SlackPolicy, Verdict  # noqa: E402
@@ -552,7 +553,7 @@ def test_a_side_street_share_left_unanswered_holds_a_green() -> None:
     class Plan:
         screening: Screening
         signed: Screening
-        rules: object = None
+        design: object = DESIGN
 
     def asked(result: Screening) -> Screening:
         return quadfit.side_share_checked(Plan(result, result)).signed  # type: ignore[arg-type]
@@ -564,6 +565,7 @@ def test_a_side_street_share_left_unanswered_holds_a_green() -> None:
         green = dataclasses.replace(result, triage=Triage.green, reasons=(), flags=(), binds=())
         got = asked(green)
         assert ("MEASURE-DRIVE-STREET" in {f.code for f in got.flags}) is held
+        flag_plan.validate(got.flags)
         assert (got.triage is Triage.green) is not held
 
 

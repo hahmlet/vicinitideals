@@ -10233,23 +10233,15 @@ def side_share_checked(s: Screened) -> Screened:
     before then."""
     if SIDE_SHARE not in s.signed.unchecked or not _shown_green(s):
         return s
-    flag = flag_plan.Flag(
-        "MEASURE-DRIVE-STREET", flag_plan.LOT, FACT_UNOBSERVED,
+    flag = flag_plan.make(
+        "MEASURE-DRIVE-STREET", FACT_UNOBSERVED, {"lot": flag_plan.LOT, "design": s.design.key},
         source=(
             "the drive is within the share of the side street's yard a drive may pave on the lot's longest street "
             "and over it on the shortest, and which street it crosses was not shown"
         ),
     )
 
-    def ask(x: Screening) -> Screening:
-        return dataclasses.replace(
-            x,
-            triage=Triage.yellow if x.triage is Triage.green else x.triage,
-            reasons=x.reasons if FACT_UNOBSERVED in x.reasons else (*x.reasons, FACT_UNOBSERVED),
-            flags=x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag),
-        )
-
-    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    return _out_of_green(s, flag, FACT_UNOBSERVED)
 
 
 #: The check :func:`side_share_checked` asks after.
