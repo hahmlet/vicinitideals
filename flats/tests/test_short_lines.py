@@ -3,6 +3,7 @@ door (FOLLOWUPS 650; :mod:`flats.ingest.short_lines`)."""
 
 from __future__ import annotations
 
+import dataclasses
 import json
 
 import pytest
@@ -13,7 +14,8 @@ from flats.ingest import window_check as wc
 
 pytestmark = pytest.mark.unit
 
-RULES = wc.load_rules()
+#: Without the last home's five end windows, which answer that wall since FOLLOWUPS 629.
+RULES = dataclasses.replace(wc.load_rules(), approved=wc.load_rules().approved - {"far_end_ab"})
 ROW = {
     "TLID": "A  -1", "design": "pod80x25@3", "layer_id": "or/multnomah/portland", "zone": "R5", "colour": "green",
     "triage": "unknown", "if_signed": "green", "reasons": "", "if_signed_reasons": "", "flags": "[]", "observed": "{}",
@@ -41,7 +43,7 @@ def _ask(lot, monkeypatch, lines=()):
 def test_a_wall_facing_a_step_in_the_street_owes_windows(ft, monkeypatch):
     got = _ask(_step(ft), monkeypatch)
     assert got.state == "misses" and [m.walls for m in got.short] == [("plumbing_end",)]
-    assert wc.holds(ROW, got, RULES)
+    assert wc.holds(ROW, got, RULES) and not wc.holds(ROW, got, wc.load_rules())
 
 
 def test_a_line_shorter_than_the_maps_own_error_is_none(monkeypatch):
