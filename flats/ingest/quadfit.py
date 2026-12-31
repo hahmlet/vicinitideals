@@ -10218,6 +10218,38 @@ def court_mouth_checked(s: Screened, lot: QuadfitLot) -> Screened:
     return s if not _shown_green(s) or _mouth_open(s, lot) else _court_mouth_held(s)
 
 
+def side_share_checked(s: Screened) -> Screened:
+    """``s`` held out of GREEN where the share of its side street's yard the
+    drive may pave (``parking_side_street_yard_max_pct``, Portland
+    33.266.120.C.1.b) was left unanswered (FOLLOWUPS 654): an unchecked standard
+    alone keeps no lot out of GREEN. Asked at the end, once the kept plan's paving
+    is measured (:func:`_kept_ground`): a lot is not turned away from its place
+    before then."""
+    if SIDE_SHARE not in s.signed.unchecked or not _shown_green(s):
+        return s
+    flag = flag_plan.Flag(
+        "MEASURE-DRIVE-STREET", flag_plan.LOT, FACT_UNOBSERVED,
+        source=(
+            "the drive is within the share of the side street's yard a drive may pave on the lot's longest street "
+            "and over it on the shortest, and which street it crosses was not shown"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        return dataclasses.replace(
+            x,
+            triage=Triage.yellow if x.triage is Triage.green else x.triage,
+            reasons=x.reasons if FACT_UNOBSERVED in x.reasons else (*x.reasons, FACT_UNOBSERVED),
+            flags=x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag),
+        )
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+#: The check :func:`side_share_checked` asks after.
+SIDE_SHARE = "side_street_yard_vehicle_share"
+
+
 def _court_mouth_held(s: Screened) -> Screened:
     """``s`` out of GREEN, its drive not found to serve every stall
     (:func:`court_mouth_checked`)."""
@@ -13126,7 +13158,7 @@ def _finished(
         final = [alley_apron.checked(s, lot) for s in final]
         final = [climb.checked(s, lot, terrain, roads, tried=looked.none_gentler) for s in final]
         final = [ground_close.noted(s, lot, terrain, roads) for s in final]
-    return [stream_checked(court_mouth_checked(s, lot), lot) for s in final]
+    return [stream_checked(side_share_checked(court_mouth_checked(s, lot)), lot) for s in final]
 
 
 def _spot_holds_clear(s: Screened, lot: QuadfitLot, *, policy: SlackPolicy, relief: ReliefPolicy) -> bool:
