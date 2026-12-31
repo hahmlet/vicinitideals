@@ -763,3 +763,32 @@ lots:
   "1S2E03DB  -00701": {item: 650, why: "The end wall of the last home faces a short piece of SE 114th Pl, where the dead-end street widens. A wall facing a street needs windows, and this one has none"}
   "1S1E19CA  -08900": {item: 650, why: "The back wall faces a short piece of SW 56th Ave where the street line steps at the lot's corner. A wall facing a street needs windows, and this one has 59 of its 249 square feet"}
   "1N2E31AC  -00300": {item: 650, why: "The end wall of home 1 faces a short piece of NE 55th Ave where the street line steps. A wall facing a street needs windows, and this one has none"}
+  # Read 2026-12-31 (coordinator): 22 with a building over the line (632), 6 a neighbour uses (642).
+  "1S306AC04701": {item: 632, why: "The neighbour's building stands over the line of this lot, on ground our plan uses. A survey, or the neighbour's agreement, is needed before buying"}
+  "1N331BB03400": {item: 632, why: "The neighbour's building stands over the line of this lot, on ground our plan uses. A survey, or the neighbour's agreement, is needed before buying"}
+  "1N1E16BB  -18100": {item: 632, why: "The neighbour's building stands over the line of this lot, on ground our plan uses. A survey, or the neighbour's agreement, is needed before buying"}
+  "1S2E03DB  -00800": {item: 632, why: "The neighbour's building stands over the line of this lot, on ground our plan uses. A survey, or the neighbour's agreement, is needed before buying"}
+  "1S1E20DA  -02901": {item: 632, why: "The neighbour's building stands over the line of this lot, on ground our plan uses. A survey, or the neighbour's agreement, is needed before buying"}
+  "1N1E08BD  -13800": {item: 632, why: "The neighbour's building stands over the line of this lot, on ground our plan uses. A survey, or the neighbour's agreement, is needed before buying"}
+  "1S112BA06200": {item: 632, why: "One building stands half on this lot and half on the lot next door, on ground our plan uses. It is probably this lot's own, but that is not proven. Find out whose it is before buying"}
+  "1S2E17BD  -17300": {item: 632, why: "Not settled: the building next door may stand over the line of this lot, on ground our plan uses. A survey settles it"}
+  "1S2E17BD  -17001": {item: 632, why: "Not settled: the building next door may stand over the line of this lot, on ground our plan uses. A survey settles it"}
+  "1N1E13CA  -08600": {item: 632, why: "Not settled: the building next door may stand over the line of this lot, on ground our plan uses. A survey settles it"}
+  "1S2E07AD  -10400": {item: 632, why: "Not settled: the building next door may stand over the line of this lot, on ground our plan uses. A survey settles it"}
+  "1S1E01DA  -05700": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
+  "1S1E01DA  -05600": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
+  "1N2E31DC  -18300": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
+  "1N2E31DC  -18200": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
+  "1N1E08DD  -08200": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
+  "1S2E08DC  -03000": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
+  "1S2E08DC  -03100": {item: 632, why: "One garage or outbuilding stands on both this lot and the lot next door, and the two have different owners, so this lot cannot be cleared alone"}
+  "1S2E09BB  -07600": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
+  "1S110DD04400": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
+  "1N1E08DD  -12000": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
+  "1S2E10BA  -08400": {item: 632, why: "The neighbour's building stands 3 feet or more over the line of this lot. Our plan is clear of it, but the strip under it may be lost. A survey, or the neighbour's agreement, is needed before buying"}
+  "1N1E25AB  -00100": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1N133CD10400": {item: 642, why: "The neighbour's rear building stands about 7 feet over the line of this lot, and its trailers and truck stand in a row on this side of it. Find out what right it has before buying"}
+  "1S2E02BA  -03500": {item: 642, why: "A gravel lane to the garages and yards of the lots behind runs along the side of this lot, about 6 feet of it on this lot. Find out what right they have before buying"}
+  "1N1E24CC  -04100": {item: 642, why: "One garage stands across the line, and the neighbour reaches its half only by the drive on this lot. Find out what right it has before buying"}
+  "1N1E17AA  -12200": {item: 642, why: "Not settled: the neighbour's only drive to its rear parking runs about 2 feet, and 5 at most, over the line of this lot. Find out what right it has before buying"}
+  "1S111CC04800": {item: 642, why: "Not settled: a business's parking and building stand 15 to 18 feet inside this lot as the map draws it, and the map's line may be off. A survey settles it"}

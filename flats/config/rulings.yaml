@@ -14138,6 +14138,8 @@
     no building across it: the lot stays GREEN. Nor does one home standing on two lots of
     one owner hold the lot: both are bought together and clearing the home clears both, so
     it keeps its colour with a note, and its price per home counts both lots.
+    ADDED 2026-12-31, coordinator: a garage or outbuilding standing on two lots of two
+    owners counts as a building across the line; a garden shed does not.
   effect: >-
     Held by name in reader_holds.yaml as people read them off the aerial. It holds wherever
     our own building is drawn on the lot. scripts/flats_building_across.py finds new pairs
