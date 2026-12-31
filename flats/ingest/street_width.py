@@ -16,7 +16,8 @@ a new GREEN is asked too and a stretch read again needs no scan:
   with no narrow stretch, then no unsure, then no unread one, then the shortest. A stretch
   the table lacks is ``unread``;
 * a lot's own street is one answer: where part of it in front of the lot is unsure or
-  narrow, all of it is. Only another street, or a recorded width, gets the lot off it;
+  narrow, all of it is. Only another street, or a recorded width, gets the lot off it. (A
+  few lots seen to be served from the clear part are named in the yaml, ``by_stretch``);
 * where the hose cannot start in front of the lot and is walked back to where the truck can
   stand, it is that place's way out that is asked;
 * the lot passes where the hose reaches all round the drawn building from places that pass.
@@ -86,6 +87,8 @@ class Rules:
     held: Mapping[str, tuple[str, str]]
     passed: Mapping[str, str]
     stretches: tuple[Stretch, ...] = ()
+    #: Lots on whose own street each stretch counts for itself.
+    by_stretch: frozenset[str] = frozenset()
 
 
 @cache
@@ -104,7 +107,8 @@ def load_rules(path: Path = CONFIG) -> Rules:
     if both := set(held) & set(passed):
         raise ValueError(f"{path.name}: held and passed: {sorted(both)}")
     return Rules(d["hold"], float(d["clear_ft"]), float(d["route_ft"]), dict(d["says"]), held, passed,
-                 load_table(path.with_name(d["table"]), float(d["photo_beats_survey_ft"]), float(d["clear_ft"])))
+                 load_table(path.with_name(d["table"]), float(d["photo_beats_survey_ft"]), float(d["clear_ft"])),
+                 frozenset(str(t).rstrip() for t in d.get("by_stretch") or {}))
 
 
 def load_table(path: Path, photo_ft: float, clear_ft: float) -> tuple[Stretch, ...]:
@@ -347,9 +351,10 @@ class Places:
         return out
 
 
-def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, float]], places: Places, limit: float) -> tuple[str, tuple[Stretch | int, ...]]:
+def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, float]], places: Places, limit: float,
+          by_stretch: bool = False) -> tuple[str, tuple[Stretch | int, ...]]:
     """The kind of place a lot's ``building`` must be reached from (module docstring), and
-    the stretches that make it so."""
+    the stretches that make it so. ``by_stretch``: a lot of that name in the yaml."""
     import numpy as np
 
     from flats.fit import fire
@@ -363,7 +368,7 @@ def judge(building: Any, lot: Any, lines: Sequence[tuple[float, float, float, fl
     said = places.ask(points[live])
     street: dict[str | None, str] = {}
     for k, _by, name in said:
-        if name is not None and RANK[k] >= RANK[UNSURE]:
+        if name is not None and RANK[k] >= RANK[UNSURE] and not by_stretch:
             street[name] = max(k, street.get(name, k), key=RANK.__getitem__)
 
     def kind(k: str, name: str | None) -> str:
@@ -458,7 +463,7 @@ def plan(green: Any, table: Mapping[str, Mapping[str, Any]], outlines: Mapping[s
             if read is None:
                 continue
             lines = [tuple(map(float, e[:4])) for e in json.loads(read.get("edges_json") or "[]") if len(e) >= 5 and e[4] == "F"]
-            kind, by = judge(Polygon(ring) if ring else None, outlines.get(t), lines, cuts[id(cut)], rules.route_ft)  # type: ignore[arg-type]
+            kind, by = judge(Polygon(ring) if ring else None, outlines.get(t), lines, cuts[id(cut)], rules.route_ft, t in rules.by_stretch)  # type: ignore[arg-type]
             if kind != CLEAR and (t not in out or RANK[kind] > RANK[out[t][0]]):
                 out[t] = kind, words(kind, by, streets, rules)
     return out

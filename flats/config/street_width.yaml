@@ -28,10 +28,17 @@ held:
     kind: narrow
     why: "no record gives a width for Trona, the private road the fire truck comes by, and it looks 15 to 19 feet wide in photos, of gravel. A fire truck needs 20 feet"
     read: 2026-12-31
-passed:
-  "1S201DB02700":
-    why: "19440 SW Stacey St: Stacey and the private road Bella both look 23 feet or more in the photo"
-    read: 2026-12-31
-  "21E02DC02800":
-    why: "1250 SE Courtney Ave: the hose reaches from Courtney (140 ft), which looks 21 feet or more in 2022 and 2024; Maloy, at its side, is narrow"
-    read: 2026-12-31
+# None. A lot let through here is asked nothing: read the stretch and put it in the table first.
+passed: {}
+# Lots whose street turns narrow or unsure at one side of the lot, read on photos: the truck comes by
+# the clear side. Each stretch counts for itself, so a building the hose reaches only from the
+# narrow part is still held.
+by_stretch:
+  "12E32AC02100": 7405 SE Harmony Dr; Harmony, read 2026-12-31
+  "21E02AD03601": 1811 SE Silver Springs Rd; Silver Springs, read 2026-12-31
+  "21E11AB02100": 14611 SE Laurie Ave; Laurie, read 2026-12-31
+  "21E12BA03200": 2801 SE Laurel St; Laurel, read 2026-12-31
+  "21E12DB02700": 15729 SE Orville Ave; Orville, read 2026-12-31
+  "22E07BC08000": 15381 SE La Bonita Way; La Bonita, read 2026-12-31
+  "22E07DC02002": 16350 SE Hampshire Ln; Roethe, read 2026-12-31
+  "22E18DA01601": 17840 SE Candy Ln; Candy, read 2026-12-31
