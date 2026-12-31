@@ -114,6 +114,7 @@ lots:
   "1N2E32BC  -05300": {item: 545, why: "the grass strip behind this lot looks clear from the west street in the summer 2025 photo, where a fence panel stood in 2024, but trees close it further east; whether a car can get as far as this lot needs a second look"}
   "1S2E18AD  -03800": {item: 545, why: "two readers see its alley open, but tall evergreens leave only about 5 to 6 ft clear in the summer 2025 photo, too narrow for a car; how wide the ground is under them is not shown"}
   "1S2E16CC  -13300": {item: 545, why: "only about the first 17 ft of the alley beside this lot is open, and a fence crosses it after that; whether a car can turn in there has not been measured.", cite: ["or/multnomah/portland/33.266/33.266.120.txt#L33-L34"]}
+  "1N1E18AA  -09700": {item: 545, why: "trees hide the alley beside our parking in every photo read, so nobody has seen that a car can get through; cars stand in the back yard, but which end they come in from is not shown"}
   # Preschools and day cares that rent, car parks beside one, and ones not shown to be open, read
   # 2026-12-27 after Steph's "Preschool day care school" (roll_red.yaml preschool holds the RED ones;
   # rulings.yaml 2026-12-27-preschool-and-day-care-is-a-school). A school that only rents rooms in
@@ -376,7 +377,6 @@ lots:
   # 3021 SE 115th Ave (batch 3, 2026-12-30); its line is measured in others_ways.csv; the row goes when a reader has seen the new plan.
   "1S2E10AC  -08301": {item: 631, why: "A neighbour's paved driveway, 12 to 13 feet wide, runs along the whole north side of this lot to a home two lots back, and the drawn plan does not keep clear of it"}
   # Live GREENs with a building across the lot line (Read-Complex-2, 2026-12-30; ruling 2026-12-30-building-across-the-lot-line-yellow-coordinator-call).
-  "1N2E32CB  -13800": {item: 647, why: "The map draws this lot about 1,400 sq ft larger than the county records. Our building and parking fit on the smaller size only if each is moved by itself, and nobody has read yet which size is right"}
   "1N130BC00700": {item: 632, why: "This lot is one corner of a large apartment complex. Five of its buildings stand over the lot's lines, and its parking opens only through the lot next door, so it cannot be cleared, sold or built on alone"}
   "1S104BC00400": {item: 632, why: "One apartment building stands across the line between this lot and 14245 SW Walker Rd, about 28 feet of it on this side, so this lot cannot be cleared or sold alone without cutting that building"}
   "1S104CB02100": {item: 632, why: "One apartment building stands across the line between this lot and 14045 SW Butner Rd, most of it on this side, so this lot cannot be cleared or sold alone without cutting that building"}
@@ -530,6 +530,10 @@ lots:
   "1S136BB02103": {item: 634, why: "Cordero House, a treatment home for young people, is on the state's list of public schools; whether classes are held here is not shown. A school's land is ruled out, so this must be known first"}
   # Read in batch 7 (part Q), 2026-12-30.
   "1S103BD00100": {item: 610, why: "The drive on the west side of this lot runs on to the next property, 905 SW Cedar Hills Blvd, and other properties use it. Our building's end and its parking court are drawn on it", cite: ["or/washington/_unincorporated/408/408-11.txt#L11", "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L194"]}
+  # Put back 2026-12-31: rel42 ran out of memory on it; it comes off only once it is screened and read (with 1S113CA01002, 642).
+  "1S113CA01003": {item: 610, why: "A private road serving other homes runs along the side of this lot. The county may count it as a street, and then the end wall facing it needs more windows than the plan has", cite: ["or/washington/_unincorporated/408/408-11.txt#L11", "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L194"]}
+  # Put back 2026-12-31 for the same reason: no answer in rel42.
+  "2S109BC01000": {item: 610, why: "A private road serving other homes runs along the side of this lot. The county may count it as a street, and then the end wall facing it needs more windows than the plan has", cite: ["or/washington/_unincorporated/408/408-11.txt#L11", "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L194"]}
   # Read in batch 7 (part N), 2026-12-30: side_lanes.jsonl counts one home on that drive.
   # A drive counted as one home's that serves two, or may (639): 165 GREENs beside one read on the 2024 aerial, 2026-12-30.
   "1S136BC00201": {item: 639, why: "The paved drive stands on the shared line and this lot's own cars turn in from it, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
@@ -582,6 +586,10 @@ lots:
   "1S2E14BD  -01800": {item: 642, why: "The only drive to the garages behind the home next door on the south runs through the gap on this lot, where our drive is drawn"}
   "1S2E02CA  -00900": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S3E07BB  -07700": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S2E01CC  -06700": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S2E02CB  -07000": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S2E15BB  -01200": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S2E10AD  -07400": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E15AD  -19200": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E25CB  -10900": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E04DD  -03500": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
@@ -592,6 +600,7 @@ lots:
   "1N2E30DD  -12500": {item: 642, why: "The neighbour drives over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1S2E08DD  -07100": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
   "1N1E13DB  -13300": {item: 642, why: "The neighbour may drive over the edge of this lot to reach the back of its own lot. Find out what right it has before buying"}
+  "1S113CA01002": {item: 642, why: "The apartments next door reach their parking over this lot's drive. Find out what right they have before buying"}
   # Batch 8 part S, 2026-12-30 (FOLLOWUPS 644).
   "32E06BB03001": {item: 644, why: "A paved lane along the north line is the only way in to two homes, so it counts as a street and this is a corner lot. The building stands 8.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
   "32E07AB04500": {item: 644, why: "A lane beside this lot is shared by two or more homes, so it counts as a street and this is a corner lot. The building stands 5.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
@@ -627,6 +636,9 @@ lots:
   "1S2E08AC  -05400": {item: 632, why: "One large building stands across the line between this lot and 3051 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
   "1S2E08AC  -05401": {item: 632, why: "One large building stands across the line between this lot and 3041 SE 73rd Ave, about 100 feet of it on each side, so this lot cannot be cleared or sold alone without cutting that building"}
   "1N2E27BD  -00600": {item: 632, why: "The roof of the house next door shows 1.3 to 3 feet over the west line on three photos, and the city's building outline crosses it too. A survey settles whether it stands on this lot"}
+  "1S2E10DA  -08000": {item: 632, why: "Not settled: the main building next door may stand 3 to 4 feet over the south line of this lot, where the drive and court are drawn. A survey settles it"}
+  "1N2E27CB  -09600": {item: 632, why: "Not settled: the house next door, 10330 NE Thompson St, may stand up to 3.7 feet over the east line of this lot, where our drive runs. The city's outline and the photos do not agree. A survey settles it"}
+  "1N1E07AC  -04600": {item: 632, why: "A building put up since the 2022 photo stands across the lot line, so this lot may already be in use"}
   # Read 2026-12-30 (FOLLOWUPS 645): public ground along the side with no road on it.
   "12E31AC01400": {item: 645, why: "A 5-foot strip along the south side is public road land with no road built on it (county tax map). Read as a street, the end wall facing it needs windows, and it has none"}
   "1S111CA02600": {item: 645, why: "A 5-foot public walkway on the plat runs along the side of this lot, and the county code does not settle whether it counts as a street. If it does, the back wall is 42 square feet of windows short"}

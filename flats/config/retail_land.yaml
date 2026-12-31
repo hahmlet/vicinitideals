@@ -473,6 +473,7 @@ looked:
   - {county: multnomah, tlid: "1N1W01CA  -00800", kind: car_business, saw: "9639 N SMITH ST; city cases: 2001-151961 scrap metal; yard, vehicles or shop seen"}
   - {county: multnomah, tlid: "1N1W01BD  -07100", kind: car_business, saw: "9808 N JAMES ST; city cases: 2016-126171 repair; yard, vehicles or shop seen"}
   - {county: multnomah, tlid: "1N2E21AD  -13200", kind: car_business, saw: "9928 NE WYGANT ST; city cases: 2009-155008 dismantling or parts; 2010-140221 repair; yard, vehicles or shop seen"}
+  - {county: multnomah, tlid: "1N2E27BC  -04401", kind: car_business, saw: "10532 NE MORRIS ST; about 20 vehicles on the lot in 2022 and 2024; a city case of 2008 names a recycling business there"}
   # The same list: past or doubtful car ground. Held until Steph rules on old car ground (FOLLOWUPS 621; rulings.yaml
   # 2026-12-30-old-car-ground-yellow-coordinator-call); all the old_cars rows come off together if she says GREEN.
   - {county: multnomah, tlid: "1N2E19DB  -11500", kind: old_cars, saw: "5275 NE MASON ST; city cases: 2002-147456 repair, tow truck; 2010-200022 scrap metal (not closed); some signs or hidden, no clear working yard"}
@@ -612,6 +613,8 @@ looked:
   - {county: multnomah, tlid: "1S3E06DC  -07600", kind: old_cars, saw: "SE 174TH AVE; city cases: 2018-138386 repair, dismantling or parts; some signs or hidden, no clear working yard"}
   - {county: multnomah, tlid: "1S2E02AA  -00400", kind: old_cars, saw: "SEC/ 141ST & SE STARK ST; city cases: 2011-157096 sales, dismantling or parts; 2011-157098 dismantling or parts; 2012-141048 sales; empty, gravelled 2025"}
   - {county: multnomah, tlid: "1S2E03AD  -02300", kind: old_cars, saw: "11739 SE MAIN ST; city cases of 2000 and 2001: scrapping by the trailer load, car parts; no active yard seen"}
+  - {county: multnomah, tlid: "1S2E02DD  -04900", kind: old_cars, saw: "2165 SE 141ST AVE; city case of 2006: about a dozen cars a day worked on and sold, engines hosed down"}
+  - {county: multnomah, tlid: "1S2E01DB  -13500", kind: old_cars, saw: "15420 SE HARRISON ST; city case of 2016: 12 vehicles and scrapping; not settled, the case may belong to the lot to the west"}
   # Batch 7 part Q, 2026-12-30.
   - {county: washington, tlid: "1S116DB11000", kind: unclear, saw: "5175 SW ERICKSON AVE, a working business building with roll-up doors and a paved yard, not named anywhere; worth more than its land"}
   - {county: multnomah, tlid: "1N2E27CA  -02100", kind: office, saw: "11134 NE SACRAMENTO ST, a 1964 church in use, with its own car park"}
@@ -733,3 +736,12 @@ looked:
   - {county: multnomah, tlid: "1N2E19AC  -03500", kind: old_cars, saw: "5512 NE WYGANT ST; city cases of the kind 'Business in Wrong Zone' 2010-203044: 2010-203044 converting RVs to food carts (not closed); cluttered yard, no RVs"}
   - {county: multnomah, tlid: "1N1E24BC  -21300", kind: old_cars, saw: "2624 NE GOING ST; city cases of the kind 'Business in Wrong Zone' 2011-170318: 2011-170318 car cut up in the yard, oil and gas smells; 2011-178800 scrap metal operation; a car, a boat and sheds"}
   - {county: multnomah, tlid: "1N1W01CA  -04100", kind: car_business, saw: "9221 N SMITH ST; city cases of the kind 'Business in Wrong Zone' 2020-124239: 2020-124239 dumpster haulage, big trucks parked, grinding, pressure washing; yard packed with vehicles, trailers and debris on both photos"}
+  # FOLLOWUPS 638, the last eight: read 2026-12-30 (coordinator's call), four of them yards at work.
+  - {county: multnomah, tlid: "1S2E15CA  -03100", kind: car_business, saw: "10808 SE HAROLD ST; city cases: 2016-216425 agricultural business in a steel building, no car case; 15 to 20 vehicles, trucks and equipment in a gravel yard on both photos"}
+  - {county: multnomah, tlid: "1N2E27DB  -01701", kind: car_business, saw: "2421 NE 117TH AVE; city cases: 2002-102663 and 2007-150289 car parts, scrap metal, chemicals; 2010-122395 15 cars on the yard; 2018-229805 disabled vehicles; front and rear packed with vehicles, trailers and a bus or RV on both photos"}
+  - {county: multnomah, tlid: "1S2E01BA  -00900", kind: car_business, saw: "660 SE 151ST AVE; city cases: 2011-182660 motor home; no car case; 8 to 9 vehicles and large piles of scrap and materials 2024; about 8 vehicles and covered piles 2025"}
+  - {county: multnomah, tlid: "1S3E06CB  -09100", kind: car_business, saw: "16502 SE STEPHENS ST; city cases: 2002-126371 to 2002-136691 five dismantled or dead cars; 2003-121343 large trucks, possible business; 2025-042792 debris; 8 to 10 vehicles down the rear yard on both photos"}
+  - {county: multnomah, tlid: "1N2E22CB  -02000", kind: old_cars, saw: "4306 NE 102ND AVE; city cases: 2000 to 2004 about ten cases of dismantled cars, engines out; 2001-176741 auto parts, tires, scrap metal; gravel yard by a big garage, 4 to 6 vehicles and an equipment truck on both photos"}
+  - {county: multnomah, tlid: "1S2E20AB  -08500", kind: old_cars, saw: "6916-6924 SE 72ND AVE; city cases: 2015-257933 scrap business with a forklift and scrap stored outside; 2008-123118 machinery parts (both matched by address); apartments, no scrap seen now"}
+  - {county: multnomah, tlid: "1S2E21BA  -12500", kind: old_cars, saw: "6922 SE 87TH AVE UNIT #A; city cases: 2013-204408 recycling business, people coming to dump; tidy house now"}
+  - {county: multnomah, tlid: "1S3E06DC  -07300", kind: old_cars, saw: "17309 W/ SE DIVISION ST; city cases: touches SE 174TH AVE, held for cars; 2026-059957 cars parked on the unpaved lot; vacant grass; 2 vehicles at the rear 2025; car yard next door"}
