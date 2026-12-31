@@ -25,11 +25,8 @@ from typing import Any, Iterable, Mapping, Sequence
 BUILT, GOING_UP, APPLIED = "built", "going_up", "applied"
 #: Furthest along first: a lot's own stage is its furthest-along permit's.
 STAGES = (BUILT, GOING_UP, APPLIED)
-STAGE_SHORT = {
-    BUILT: "New homes built",
-    GOING_UP: "New homes going up",
-    APPLIED: "New homes applied for",
-}
+#: The lot is not vacant at these. A home applied for changes nothing on it yet.
+TAKES_THE_LAND = (BUILT, GOING_UP)
 #: ``homes``: a new main building with homes. ``backyard``: a second small home
 #: beside or inside a house. ``other``: a new main building with none.
 KINDS = ("homes", "backyard", "other")
@@ -41,7 +38,7 @@ _SHORT_OF_KIND = {
 _SHORT_STAGE = {BUILT: "built", GOING_UP: "going up", APPLIED: "applied for"}
 
 SINCE = date(2019, 1, 1)
-#: A finished permit asked for before this is an old building's paperwork closed
+#: A finished permit asked for or given before this is an old building's paperwork closed
 #: late (2012-144528 closed in 2023, on the county roll since 2014).
 ASKED_SINCE = date(2016, 1, 1)
 #: Our clearest aerial photos are from summer 2024; anything that moved after
@@ -254,7 +251,8 @@ def portland(row: Mapping[str, Any]) -> Permit | None:
         said, homes = "backyard", 1
     if said == "other" and _NO_BUILDING.search(re.split(r"\bWITH\b|\bW/|;", text, maxsplit=1, flags=re.I)[0]):
         return None
-    if stage == BUILT and _day(row.get("CREATEDATE")) < ASKED_SINCE.isoformat():
+    asked = min(filter(None, (_day(row.get("CREATEDATE")), _day(row.get("ISSUED")))), default="")
+    if stage == BUILT and asked < ASKED_SINCE.isoformat():
         return None
     return Permit(
         PORTLAND, "-".join(number.split("-")[:2]), said, stage, homes,
@@ -423,5 +421,4 @@ def note(stage: str, kind: str, parts: Sequence[Mapping[str, Any]]) -> dict[str,
 
 
 def takes_the_land(stage: str) -> bool:
-    """Built or going up: the lot is not vacant. Applied for changes nothing on it."""
-    return stage in (BUILT, GOING_UP)
+    return stage in TAKES_THE_LAND

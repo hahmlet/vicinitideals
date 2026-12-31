@@ -48,6 +48,16 @@
   </div>
   {% endif %}
 
+  {# New homes on the city's permits (FOLLOWUPS 635): a note, never a colour. #}
+  {% if new_homes %}
+  <div id="lot-new-homes" data-stage="{{ new_homes.stage }}" class="alert {{ 'alert-muted' if new_homes.stage == 'applied' else 'alert-warning' }}" style="font-size:13px;margin:0 0 8px">
+    <span class="badge {{ 'badge-gray' if new_homes.stage == 'applied' else 'badge-orange' }}">{{ new_homes.short|upper }}</span>
+    <strong>{{ new_homes.sentences|join(" ") }}</strong>
+    {% if new_homes.older %}{{ new_homes.older }}{% endif %}
+    <span class="muted">Permit{{ "s" if new_homes.permits|length > 1 }} {{ new_homes.permits[:3]|join(", ") }}{% if new_homes.permits|length > 3 %} and {{ new_homes.permits|length - 3 }} more{% endif %}. {{ new_homes.source|plain }}, copied {{ new_homes.as_of }}. A note, never a colour.</span>
+  </div>
+  {% endif %}
+
   {# The answer, first. Verdict, then the colour beside it -- in that order. #}
   <div id="lot-verdict" class="toolbar" style="gap:24px;flex-wrap:wrap;align-items:baseline">
     <div>

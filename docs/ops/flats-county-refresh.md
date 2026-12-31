@@ -315,6 +315,22 @@ loaded, or when the footprint layer has moved (the fetch's `data_last_edit`).
 | O2 | Build | 137 (or a laptop with the lot table) | `python scripts/flats_lot_occupancy.py build --footprints data/flats/footprints/<date> --lots data/flats/normalized/<snapshot date>/lots.parquet --out data/flats/occupancy/<snapshot date>` | ~7 min for the three counties; `summary.json` labels and disagreements per county and city; `disagreements.csv.gz` lists the lots |
 | O3 | Load | 114 api container | copy the build directory to `/root/stacks/vicinitideals/data/flats/occupancy/<snapshot date>`, then `docker compose run --rm api python scripts/flats_lot_occupancy.py load --build /app/data/flats/occupancy/<snapshot date> --snapshot <flats.snapshots id> [--dry-run]` | `written` equals the snapshot's lot count less `file_rows_without_a_lot`; the Lots page's "What stands there" filter answers |
 
+### New homes on the cities' permits (FOLLOWUPS 635) -- never a colour
+
+Portland and Oregon City publish every building permit on an open map. The copy
+in `data/flats/new_homes/permits_<date>.csv.gz` holds the new homes and main
+buildings since 2019, and the load puts each on its lot: by the lot number and by
+the house number and street, because each alone misses some, with the newest
+revision's address first (the first filing keeps the old lot after a division).
+It says so on the lot page, takes the lot out of "vacant" once building has begun,
+and gives the Lots page its "New homes on permits" filter. No scan is needed.
+
+| # | Step | Where | Command | Done when |
+|---|---|---|---|---|
+| N1 | Copy the permits (monthly, or before a buying round) | anywhere with the internet | `python scripts/flats_new_home_permits.py fetch` (~2 min), then commit the new file | the counts it prints are a little above the last copy's |
+| N2 | Load (after N1, and after each new county copy) | 114 api container | `docker compose run --rm api python scripts/flats_new_home_permits.py load --snapshot <flats.snapshots id> [--dry-run] [--matches <file>]` (~1 min) | `written` equals `lots`; the filter answers |
+| N3 | Read what is new on GREEN lots | the `--matches` file | the permit's words and the city's newest aerials, then a row in `reads.csv` for one on the wrong lot or no new home | N2 again |
+
 ### Church land, sleeping reds and lots on hold (FOLLOWUPS 293) -- never a colour
 
 Church land is a tag read off OpenStreetMap's places of worship
