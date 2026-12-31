@@ -56,6 +56,8 @@ KIND = "lane"
 LANED = "lane_street"
 #: The row's mark for a lot beside such a lane with no second row to screen.
 UNREAD = "lane_street_unread"
+#: The columns with one value a lot line, held in :data:`PATH` as the values that change.
+BY_LINE = frozenset({"edges_json", "street_across_json", "neighbour_zones_json", "park_across_json", "street_kind_json"})
 RULING = "rulings.yaml 2026-12-30-shared-lane-both-ways-coordinator-call"
 DOUBT = (
     "a private lane for two or more homes runs along another of the lot's lines, which its map lines do not show, and "
@@ -126,7 +128,7 @@ def add(tlid: str, layer: str | None, edges: Sequence[Sequence[Any]]) -> list[in
 
 @lru_cache(maxsize=2)
 def load(path: Path = PATH) -> Mapping[str, Mapping[str, Any]]:
-    """TLID (no trailing spaces) -> ``{was, columns}``."""
+    """TLID (no trailing spaces) -> ``{was, columns}`` (:func:`_whole` reads a column)."""
     out: dict[str, dict[str, Any]] = {}
     with path.open(encoding="utf-8") as fh:
         for text in fh:
@@ -144,6 +146,27 @@ def _layer(place: Any) -> str | None:
         return layer_id_for(str(place))
     except KeyError:
         return None
+
+
+def _changes(column: str, new: Any, old: Any) -> Any:
+    """A column that is one list parallel to the lot's lines (:data:`BY_LINE`) as ``{line: value}``,
+    the lines that differ alone, a line of ``edges_json`` by its letter; any other as it is."""
+    if column not in BY_LINE or not isinstance(new, str) or not isinstance(old, str):
+        return new
+    a, b = json.loads(new), json.loads(old)
+    if not isinstance(a, list) or not isinstance(b, list) or len(a) != len(b):
+        return new
+    return {str(i): x[4] if column == "edges_json" else x for i, (x, y) in enumerate(zip(a, b, strict=True)) if x != y}
+
+
+def _whole(column: str, held: Any, row: Any) -> Any:
+    """:func:`_changes` undone over ``row``, the lot table's own value."""
+    if not isinstance(held, dict):
+        return held
+    got = json.loads(row)
+    for i, x in held.items():
+        got[int(i)] = [*got[int(i)][:4], x, *got[int(i)][5:]] if column == "edges_json" else x
+    return json.dumps(got)
 
 
 def both(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) -> tuple[Any, int]:
@@ -169,7 +192,9 @@ def both(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) ->
         if not moves_yards(layer) or not streets(key, layer):
             continue
         got = readings.get(key)
-        if got is not None and got["was"] == lines_key(edges):
+        if got is not None and got["was"] == lines_key(edges) and all(
+            isinstance(frame[c].iloc[i], str) for c, x in got["columns"].items() if isinstance(x, dict) and c in frame.columns
+        ):
             at.append(i)
         elif add(key, layer, json.loads(edges)) or not any(
             side_lanes.matched(json.loads(edges), x) for x in streets(key, layer)
@@ -184,7 +209,10 @@ def both(frame: Any, readings: Mapping[str, Mapping[str, Any]] | None = None) ->
         frame[UNREAD] = _objects(marks, frame)
     if not at:
         return frame, 0
-    _laid(laned, {i: readings[str(t).rstrip()]["columns"] for i, t in enumerate(laned["TLID"])})
+    _laid(laned, {
+        i: {c: _whole(c, x, row[c]) for c, x in readings[str(row["TLID"]).rstrip()]["columns"].items() if c in row}
+        for i, row in enumerate(laned.to_dict("records"))
+    })
     return pd.concat([frame, laned], ignore_index=True), len(laned)
 
 
@@ -232,7 +260,7 @@ def build(old: Any, new: Any) -> list[dict[str, Any]]:
     was = {r["TLID"]: r for r in _records(old)}
     return [
         {"tlid": str(r["TLID"]).rstrip(), "was": lines_key(before["edges_json"]),
-         "columns": {c: r[c] for c in COLUMNS if c in r and r[c] != before.get(c)}}
+         "columns": {c: _changes(c, r[c], before.get(c)) for c in COLUMNS if c in r and r[c] != before.get(c)}}
         for r in sorted(_records(new), key=lambda r: str(r["TLID"])) for before in [was[r["TLID"]]]
         if r["edges_json"] != before["edges_json"]
     ]
