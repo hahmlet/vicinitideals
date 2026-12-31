@@ -123,6 +123,10 @@ lots:
   "32E08AC13100": {cause: record_short, saw: "the county tax map prints the sides the outline has"}
   "1N2E32CB  -13800": {cause: part_left_out, saw: "the record counts only the 46.67 by 143 ft main strip and leaves out the southeast leg on the alley; the legal description and the tax map's figures match the outline as drawn, and the plan stands on the recorded strip"}
   "1N1W01BD  -00600": {cause: record_short, saw: "the legal description makes it 52 ft wide and the tax map prints it 132.5 to 133 ft deep, as drawn; the five neighbors record 6,815 to 6,932 sq ft"}
+  "1S2E17CD  -22900": {cause: record_short, saw: "lot 27 (40 ft) and the east 19 ft of lot 28 are printed 59 by 120 ft, as drawn; the 6,060 recorded is the size of each of the two lots next door"}
+  "1S2E18DA  -16600": {cause: record_short, saw: "the east half of lot 8 (20 ft) and lot 9 (40 ft) are 60 by 120 ft, as drawn; lots of the same width on the block record 7,200"}
+  # Sound ground, but its alley is hidden by trees: held by name under 545 in reader_holds.yaml. Keep the two together.
+  "1N1E18AA  -09700": {cause: combined, saw: "lots 18 and 19 are 66.67 by 110 ft less the cut alley corner, 7,283 as drawn; the 5,500 recorded is one and a half lots"}
   # Ground in doubt: the plan must stand without it.
   "1N1E13CB  -03800": {cause: not_settled, lost: {N: 19}, saw: "the record is 58 of the 77 ft drawn: the north 17 to 19 ft, part of plat lot 5, is not in it, and no other lot has it"}
   "1N2E19CB  -12300": {cause: map_error, lost: {W: 25}, saw: "the legal description makes it 75 ft wide (W 25' of lot 31, E 50' of lot 32), the recorded area is 75 ft too, and the neighbour 12100 is drawn 25 ft narrower than it records: the line between them is drawn 25 ft too far west"}
