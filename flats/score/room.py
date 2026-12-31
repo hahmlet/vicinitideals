@@ -42,6 +42,7 @@ from flats.score.paper import (
     Alley,
     court_across,
     side_court,
+    beside_overlap_ft,
     side_yard_court_overlap_ft,
     side_yard_lane_overlap_ft,
 )
@@ -118,7 +119,7 @@ def _plan(
         return _Plan(
             base_ft=side
             + court.band_ft
-            - side_yard_court_overlap_ft(rules, court.band_ft, corner=corner)
+            - beside_overlap_ft(design, rules, court.band_ft, corner=corner)
             + design.flank_reserve_ft,
             floor_ft=0.0,
             run=lambda t: deep + t + _beside_beyond(

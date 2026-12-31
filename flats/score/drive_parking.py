@@ -47,10 +47,25 @@ WIDE_FT = 15.0
 FRONT_FT = 10.0
 REAR_FT = 5.0
 SHALLOW_FT = 4.0
+#: The side yard of :data:`BESIDE_STRIP_FT`; the least the row beside the
+#: building takes past the building (5 ft off the wall, a 20 ft aisle, an 18 ft
+#: stall); and the building's length.
+SIDE_FT = 5.0
+ROW_FT = 43.0
+LONG_FT = 80.0
 
 
-def asked(design: "Design") -> "Iterator[tuple[Design, DriveCourt]]":
-    """``design`` with each held court in turn, the best for the doors first."""
+def asked(design: "Design", *, corner: bool = False) -> "Iterator[tuple[Design, DriveCourt | None]]":
+    """``design`` with each held court in turn, the best for the doors first.
+
+    On a ``corner`` (FOLLOWUPS 664) each is asked for on the flank away from the
+    side street, and before them the row beside the building (None), which an
+    interior lot was offered long before this try; the side street's yard as the
+    code states it in all (:mod:`flats.score.corner_yard`)."""
+    if corner:
+        parking = design.parking.model_copy(update={"corner_front": True})
+        design = design.model_copy(update={"parking": parking, "corner_yard": True})
+        yield design, None
     for gap_ft, walk in STRIPS:
         for court in (c for kind in KINDS for c in held() if c.kind == kind and c.gap_ft == gap_ft):
             parking = design.parking.model_copy(
@@ -59,8 +74,18 @@ def asked(design: "Design") -> "Iterator[tuple[Design, DriveCourt]]":
             yield design.model_copy(update={"parking": parking}), court
 
 
-def worth(court: DriveCourt, width_ft: float | None, depth_ft: float | None = None) -> bool:
-    """Whether a lot this wide and deep on average could turn on ``court``."""
+def worth(
+    court: DriveCourt | None, width_ft: float | None, depth_ft: float | None = None, *, side_street_ft: float = 0.0
+) -> bool:
+    """Whether a lot this wide and deep on average could turn on ``court``
+    (None: the row beside the building), ``side_street_ft`` the yard a corner
+    keeps along its side street where another lot keeps the side yard."""
+    if width_ft is not None and side_street_ft:
+        width_ft -= max(0.0, side_street_ft - SIDE_FT)
+    if court is None:
+        return (width_ft is None or width_ft >= BESIDE_STRIP_FT + ROW_FT - UNDER_FT) and (
+            depth_ft is None or depth_ft >= FRONT_FT + LONG_FT + REAR_FT - SHALLOW_FT
+        )
     needs = FRONT_FT + max(court.long_ft, court.deep_ft + REAR_FT)
     if depth_ft is not None and depth_ft < needs - SHALLOW_FT:
         return False

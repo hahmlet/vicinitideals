@@ -380,6 +380,7 @@ from flats.rules.resource_overlays import (
 )
 from flats.score.configure import Configuration, configure
 from flats.score import cites as reason_cites
+from flats.score import corner_yard
 from flats.score import flags as flag_plan
 from flats.score.parallel_court import MAX_STALLS as PARALLEL_MAX_STALLS
 from flats.score.parallel_court import PARALLEL_FIELDS, ParallelRules, parallel_design
@@ -424,6 +425,7 @@ from flats.score.paper import (
     side_yard_stated_mode,
     side_court,
     side_courts,
+    beside_overlap_ft,
     side_yard_court_overlap_ft,
     side_yard_lane_overlap_ft,
     strip_reaches_lane,
@@ -12856,6 +12858,7 @@ def screen_lot(
     One RED through both, where the turn into its parking answered as if the
     drive were in line leaves it a plan, is then that plan, YELLOW at best
     (:func:`flats.ingest.lane_in_line.held`, FOLLOWUPS 575)."""
+    rules = corner_yard.of(rules, designs)
 
     def screened(here: QuadfitLot, some: Sequence[Design], held: Any = rules) -> list[Screened]:
         return _screen_lot_at(
@@ -14718,6 +14721,7 @@ def _screen_lot_plain(
     """:func:`screen_lot` before the foundation: both forms, the side-door
     search and the narrow-lane search, every choice between readings made
     without the six-step cap (:func:`foundation_checked`)."""
+    rules = corner_yard.of(rules, designs)
     got = _screen_lot_forms(
         lot, designs, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
         roads=roads, terrain=terrain,
@@ -15437,6 +15441,7 @@ def _screen_lot_once(
     (:func:`_bounded`) spares the search.
     """
     pool = {} if pool is None else pool
+    rules = corner_yard.of(rules, designs)
     layer_id = lot.layer_id or f"or/?/{lot.jurisdiction}"
     resolved: list[tuple[Design, Configuration, ZoneResolution]] = []
     for design in designs:
@@ -15624,6 +15629,10 @@ def _screen_lot_once(
             # The drive off the front instead, where the code lets it, on the
             # drive's own further screens only (FOLLOWUPS 318).
             plan_got = drive_elsewhere.access(plan_got, lot, plan_edges, front)
+            if design.parking.corner_front:
+                # A car park in off the front (FOLLOWUPS 664), where the front is
+                # no busier than the side street; else the plan is not offered.
+                plan_got = drive_elsewhere.fronted(got, plan_edges, front) or plan_got
             row_angles = _townhouse_row_angles(
                 here, design, got, front, angles
             )
@@ -22855,9 +22864,8 @@ def _drawn_how(
             beside_band_ft=beside.band_ft,
             beside_len_ft=beside.length_ft,
             drive_court=beside.drive_court,
-            court_overlap_ft=side_yard_court_overlap_ft(
-                s.rules, beside.band_ft, corner=corner
-            ),
+            court_overlap_ft=beside_overlap_ft(s.design, s.rules, beside.band_ft, corner=corner),
+            either_flank=s.design.parking.corner_front,
             short_ft=short,
             yard=yard,
             behind=behind,
@@ -23877,8 +23885,10 @@ def _row_answers(row: dict[str, Any], windows: Any, lines: Mapping[str, Any]) ->
             # And a Portland lot RED after all of that for want of room is all
             # of it once more with the cars across the end of the drive, or in
             # line along it (FOLLOWUPS 660).
+            # On a corner, on the flank away from its side street (FOLLOWUPS 664).
             s = drive_parking.checked(
-                s, lot, design, again=lambda here, asked: with_all(known_plan._afresh(here, Work()), asked)
+                s, lot, design, again=lambda here, asked: with_all(known_plan._afresh(here, Work()), asked),
+                ahead=court_in_front_yard,
             )
             # And one GREEN whose plan has too little window for its place is
             # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).
@@ -23888,7 +23898,7 @@ def _row_answers(row: dict[str, Any], windows: Any, lines: Mapping[str, Any]) ->
                 return end_door.asked(lot, asked, again) if end else again(lot, asked)
 
             s = window_spot.checked(
-                s, design, lines, windows, lambda one: row_for(hose_said(one)),
+                s, drive_parking.asked_as(s, design), lines, windows, lambda one: row_for(hose_said(one)),
                 there, lambda one: end_door_rule.read(one.rules, one.design).passes,
                 doors=doors_allowed_at, spent=lambda work=looking: work.done >= WORK_MAX,
             )

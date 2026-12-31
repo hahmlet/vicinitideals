@@ -1966,6 +1966,7 @@ def draw(
     swept_work: list[int] | None = None,
     yard_strip_ft: float = 0.0,
     drive_court: DriveCourt | None = None,
+    either_flank: bool = False,
 ) -> Drawing | None:
     """The fit drawn: room, building, lane and court, in world coordinates.
 
@@ -2045,6 +2046,10 @@ def draw(
     (:attr:`flats.designs.model.StairRoom.yard_ft`; the room is wide enough
     for both already).
 
+    ``either_flank`` tries the court beside the building on both its flanks
+    though it reaches into a side yard: on a corner only one of them is not the
+    side street's (FOLLOWUPS 664).
+
     ``swept_work`` collects what an ``across_sweep`` listing cost: windows
     measured, times the street points each was measured to.
     """
@@ -2100,7 +2105,7 @@ def draw(
         over = max(0.0, beside_len_ft - deep_b - max(court_beyond_ft, 0.0))
     else:
         over = max(0.0, court_depth_ft - max(court_beyond_ft, 0.0))
-    lane_outside = lane_overlap_ft > 0 or court_overlap_ft > 0
+    lane_outside = (lane_overlap_ft > 0 or court_overlap_ft > 0) and not either_flank
     yard = tuple(yard)
     behind = tuple(behind)
     setback = tuple(setback)

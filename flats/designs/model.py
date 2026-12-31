@@ -238,6 +238,10 @@ class Parking(BaseModel):
     #: as wide as :attr:`building_gap_ft`, in place of steps of their own
     #: (FOLLOWUPS 660, rulings.yaml ``2026-12-31-parking-along-the-drive``).
     drive_walk: bool = False
+    #: A corner lot's car park beside an end-on building, on the flank away from
+    #: the side street and in off the front one (FOLLOWUPS 664): the screen's
+    #: last try sets it, never the catalog.
+    corner_front: bool = False
 
     @field_validator("stalls_per_unit", mode="before")
     @classmethod
@@ -482,6 +486,10 @@ class Design(BaseModel):
     plat: Plat = Plat.one_lot
     status: DesignStatus = DesignStatus.active
     notes: str = ""
+    #: The yard along a corner's side street read as the side yard its code calls
+    #: it (FOLLOWUPS 664, :mod:`flats.score.corner_yard`): the screen's last try
+    #: sets it, never the catalog.
+    corner_yard: bool = False
     #: Values taken as product intent rather than from a drawing set. Surfaced
     #: so a result is never read as more precise than its inputs.
     assumptions: tuple[str, ...] = ()
