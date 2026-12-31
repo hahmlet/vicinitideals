@@ -14790,15 +14790,18 @@
     carries their answer of 2026-12-31 on the front-door side yard ("Green with note",
     FOLLOWUPS 630) to the doors on the drive side.
   effect: >-
-    A Portland lot RED for want of room after every other plan is screened whole once
+    A lot RED for want of room after every other plan is screened whole once
     more with each (flats/config/drive_courts.json: courts every stall of which a car was
     found to use, in and out, in four moves). The strip along the wall is 5 ft, then 4 ft
     6 in, then 3 ft with the walk, where each door on it is three steps up or fewer. No
-    corner lot, no alley-fed lot, and no place but Portland, the one whose parking text
-    was read for it. FOLLOWUPS 660.
+    corner lot, no alley-fed lot, and no place but those whose parking text was read for
+    it (flats/config/drive_parking_places.yaml: Portland, and since FOLLOWUPS 665
+    unincorporated Washington and Clackamas Counties, Beaverton, Forest Grove, Cornelius,
+    Oregon City, West Linn and Troutdale), each at its own sizes. FOLLOWUPS 660, 665.
   source: coordinator call 2026-12-31 (lane drive-660, FOLLOWUPS 660)
   encoded_in:
     - flats/ingest/drive_parking.py
     - flats/score/drive_parking.py
+    - flats/config/drive_parking_places.yaml
     - flats/fit/drive_court.py
     - flats/config/drive_courts.json

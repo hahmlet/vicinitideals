@@ -1988,9 +1988,12 @@ def side_courts(
         return ()
     if parking.drive_court is not None and corner:
         return ()
-    if not _settled_false(rules, "parking_side_prohibited"):
+    if _settled_false(rules, "parking_side_prohibited"):
+        used = ["parking_side_prohibited"]
+    elif parking.drive_court is not None and drive_parking.side_open(rules):
+        used = []  # read for these two car parks alone (FOLLOWUPS 665)
+    else:
         return ()
-    used = ["parking_side_prohibited"]
     ban = rules.get("parking_front_prohibited") is True
     if corner:
         if not _settled_false(rules, "parking_front_prohibited"):
@@ -2005,13 +2008,13 @@ def side_courts(
     if not count:
         return ()
     if parking.drive_court is not None:
-        got = drive_parking.court_for(design, rules)
+        got = drive_parking.court_for(design, rules, frontage_ft)
         if got is None or count > got.stalls:
             return ()
         aisle_ft = got.turn_ft if got.kind == drive_parking.END else got.strip_ft - got.stall_deep_ft
         return (
             Beside(
-                band_ft=got.across_ft, length_ft=got.long_ft, stalls=got.stalls, aisle_ft=aisle_ft,
+                band_ft=got.across_ft + drive_parking.edge_ft(rules), length_ft=got.long_ft, stalls=got.stalls, aisle_ft=aisle_ft,
                 drive_ft=got.drive_ft, stall_depth_ft=got.stall_deep_ft, stall_ft=got.stall_ft,
                 gap_ft=got.gap_ft, walk_ft=_number(rules, "driveway_walkway_ft") or 0.0,
                 from_code=tuple(used), turns=True, drive_court=got,

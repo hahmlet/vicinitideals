@@ -23874,9 +23874,9 @@ def _row_answers(row: dict[str, Any], windows: Any, lines: Mapping[str, Any]) ->
             s = red_reread.checked(
                 s, lot, design, first=first_pass, again=on_its_own, silent_held=_side_yard_held,
             )
-            # And a Portland lot RED after all of that for want of room is all
-            # of it once more with the cars across the end of the drive, or in
-            # line along it (FOLLOWUPS 660).
+            # And a lot RED after all of that for want of room, in a place whose
+            # text was read for it, is all of it once more with the cars across
+            # the end of the drive, or in line along it (FOLLOWUPS 660, 665).
             s = drive_parking.checked(
                 s, lot, design, again=lambda here, asked: with_all(known_plan._afresh(here, Work()), asked)
             )

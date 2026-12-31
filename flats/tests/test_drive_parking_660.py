@@ -72,13 +72,14 @@ def _screen(width: float, depth: float = 125.0, lean_deg: float = 0.0) -> q.Scre
 
 
 def test_every_held_court_is_one_the_car_was_searched_on():
-    """Two shapes were searched; the narrower strips move the wall, not the
-    paving, so each is the searched one slid sideways."""
-    held = courts.held()
-    assert {(c.kind, c.gap_ft) for c in held} == {(k, g) for k in courts.KINDS for g, _ in courts.STRIPS}
-    for kind in courts.KINDS:
-        first, *rest = [c for c in held if c.kind == kind]
-        assert len(rest) == len(courts.STRIPS) - 1
+    """One shape of each size was searched; the narrower strips move the wall,
+    not the paving, so each is the searched one slid sideways."""
+    sizes: dict[tuple, list] = {}
+    for c in courts.held():
+        sizes.setdefault((c.kind, c.strip_ft, c.stall_ft, c.stall_deep_ft, c.start_ft), []).append(c)
+    assert {k[0] for k in sizes} == set(courts.KINDS)
+    for first, *rest in sizes.values():
+        assert [first.gap_ft, *(c.gap_ft for c in rest)] == [g for g, _ in courts.STRIPS]
         for c in rest:
             slid = lambda g, c=c: shapely.transform(g, lambda xy: xy + [first.gap_ft - c.gap_ft, 0.0])  # noqa: E731
             assert slid(c.paving()).symmetric_difference(first.paving()).area < 1e-6
@@ -123,12 +124,13 @@ def test_a_lot_too_narrow_or_too_wide_is_not_asked_the_narrow_strips():
     assert any(courts.worth(c, 71.0, 99.0) for c in courts.held() if c.kind == dc.END)
 
 
-def test_no_place_but_portland_is_offered_one():
-    asked, court = next(courts.asked(POD))
+def test_a_place_nobody_read_is_offered_none():
     rules = _screen(75.0).rules
+    asked, court = next(courts.asked(POD, rules))
     assert rules.jurisdiction == "or/multnomah/portland"
     assert courts.court_for(asked, rules) == court
     assert courts.court_for(asked, dataclasses.replace(rules, jurisdiction="or/multnomah/gresham")) is None
+    assert not list(courts.asked(POD, dataclasses.replace(rules, jurisdiction="or/multnomah/gresham")))
     assert courts.court_for(POD, rules) is None
 
 

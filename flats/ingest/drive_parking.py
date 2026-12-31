@@ -2,7 +2,9 @@
 of the drive (FOLLOWUPS 660).
 
 Asked only of a plan RED for want of room, after every other plan has been
-tried, so a lot any other plan passes keeps it and no GREEN or YELLOW moves.
+tried, so a lot any other plan passes keeps it and no GREEN or YELLOW moves;
+and only where the place's parking text was read for them
+(``flats/config/drive_parking_places.yaml``, FOLLOWUPS 665).
 The lot is screened again whole with each car park (:mod:`flats.score.
 drive_parking`), every check any plan answers, and the best answer not RED is
 taken. A plan is kept only as drawn: fitting, its whole paving on the lot.
@@ -50,7 +52,7 @@ def asks(lot: Any, s: Any) -> bool:
         s.signed.colour is flag_plan.Colour.red
         and s.design.parking.drive_court is None
         and s.rules is not None
-        and s.rules.jurisdiction in drive_parking.PLACES
+        and drive_parking.read_for(s.rules) is not None
         and any(b.check in ("fit_ft", "fit_across_ft") for b in s.signed.binds)
         and not lot.facts.corner
         and not lot.facts.landlocked
@@ -116,8 +118,15 @@ def checked(s: Any, lot: Any, design: Any, *, again: Callable[[Any, Any], Any | 
     if not ON or not asks(lot, s):
         return s
     best = s
-    for asked, court in drive_parking.asked(design):
-        if not drive_parking.worth(court, lot.facts.lot_width_ft, lot.facts.lot_depth_ft) or drive_parking.court_for(asked, s.rules) is None:
+    around = drive_parking.yards(s.rules)
+    read_665 = s.rules.jurisdiction != drive_parking.PORTLAND
+    # Between two streets the turning space behind stands in a front yard, which
+    # these places keep parking out of or cap.
+    between = lot.facts.through_lot and read_665
+    for asked, court in drive_parking.asked(design, s.rules, lot.facts.cap_frontage_ft):
+        if (between and court.kind == drive_court.ALONG) or not drive_parking.worth(
+                court, lot.facts.lot_width_ft, lot.facts.lot_depth_ft, around, lot.facts.frontage_ft if read_665 else None
+        ):
             continue
         alt = again(lot, asked)
         if alt is None or _rank(alt) <= _rank(best) or not stands(alt):
