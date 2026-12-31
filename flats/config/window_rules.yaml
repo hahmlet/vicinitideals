@@ -212,6 +212,9 @@ no_street:
         quote: "The area that provides vehicular access to a site. A driveway begins at the property line and extends into the site. A driveway does not include parking, maneuvering, or circulation areas in parking areas, such as aisles."
       one_home:
         ruling: 2026-12-30-drive-to-one-home-is-no-street
+      no_tract:
+        cite: flats/provenance/docs/or/multnomah/portland/33.910/33.910.030.txt#L838
+        quote: "A right-of-way that is not dedicated or deeded to the public will be in a tract."
   ways:
     "1363166473":
       in: or/clackamas/_unincorporated
@@ -246,8 +249,8 @@ no_street:
     "898346924":
       in: or/clackamas/_unincorporated
       is: own_driveway
-      lots: [21E02DA03100]
-      saw: "this house's own drive on its own side of the fence, to its own garage; it ends there"
+      lots: [21E02DA03100, 21E02DA03000]
+      saw: "the drive of the one house at 1810 SE Torbank Rd, on its own side of the fence, to its own garage; it ends there. 1818 SE Torbank Rd is across the fence with a drive of its own on its far side"
     "363360408":
       in: or/washington/_unincorporated
       is: parking_aisle
@@ -283,6 +286,28 @@ no_street:
       is: one_home
       lots: ["1S2E09DA  -01000"]
       saw: "the drive of the one house behind, 3937 SE 102nd Ave, on that house's own strip; it ends at its garage"
+    # FOLLOWUPS 639: the count takes a drive on the shared line for both lots'. These are drawn
+    # on it and serve the one home, or nobody else.
+    "898299971":
+      in: or/clackamas/_unincorporated
+      is: own_driveway
+      lots: [22E18AA00803]
+      saw: "the drive of the one house behind, on that house's own strip beside 16565 SE Warnock Ln, whose own drive is at its north end"
+    "463119001":
+      in: or/multnomah/portland
+      is: one_home
+      lots: ["1S3E19CC  -00700"]
+      saw: "no drive is there: grass and a fence along the whole line on the 2024 photo, and OpenStreetMap has since taken the line off"
+    "817495817":
+      in: or/multnomah/portland
+      is: parking_aisle
+      lots: ["1S2E09BC  -02600"]
+      saw: "the loop round the store's own car park at 8535 SE Powell Blvd, stalls along it; nobody else uses it"
+    "749485701":
+      in: or/multnomah/portland
+      is: no_tract
+      lots: ["1N2E35DB  -07100"]
+      saw: "a gravel drive across the lot itself, 112 NE 133rd Ave, to its garage and the one house behind; the county's lot map has no tract there, the drive is on this lot"
     # `for: drive_spacing`: the way is not beside the lot; it matters to the driveway spacing
     # alone (flats/ingest/lane_mouths.py, FOLLOWUPS 628).
     "462437903":

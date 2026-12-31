@@ -19,8 +19,11 @@ ground the lane runs on touches the line: a lane one lot further off is not this
 **How many lots it serves** (:func:`served`). The lots with a building that the lane runs
 into or ends at, and the empty ones it ends on, with those of every lane that hangs off it beyond, and the lots beside it that have no
 street of their own. A branch to one house off the way in to six serves one. The lot
-itself counts where it uses the lane too. The map draws many lanes and not all, and
-counts are short where a driveway is not drawn, so the count is a least.
+itself counts where it uses the lane too: where the lane runs well inside it, or on the shared
+line itself, where two neighbours' one drive stands (FOLLOWUPS 639: half of the drive beside
+1N225BA01300 is on that lot, and it was counted as the other house's own). The map draws many
+lanes and not all, and counts are short where a driveway is not drawn or a house opens on the lane
+from its own ground, so the count is a least.
 
 **On what ground.** ``tract``: ground no building stands on, or no tax lot at all.
 ``lot``: another lot's own land, or this one's. Portland and Hillsboro call a private way a street
@@ -60,6 +63,10 @@ INSIDE_FT = 8.0
 ALONG_FT, SHARE, SHORT_FT = 40.0, 0.4, 25.0
 #: A lane serves a lot it runs into for this many ft, or ends within the second of.
 INTO_FT, END_FT = 12.0, 6.0
+#: A drive whose middle is on our land, or this near it, for this many ft stands on the shared
+#: line, and both lots use it: a 10 ft drive has 3 ft or more of its width on ours. Further off,
+#: the lane was the neighbour's own beside most of the lots read on the aerial (639).
+ON_LINE_FT, ON_LINE_ALONG_FT = 2.0, 30.0
 #: A line that turns no more than this from its first piece is one side, degrees.
 BEND_DEG = 15.0
 #: How far along a lane its lots are counted, ft from the line.
@@ -266,9 +273,15 @@ class Lots:
         return [int(i) for i in self.tree.query(shape, predicate="dwithin", distance=ft)]
 
 
+def _well_inside(line: Any, lot: Any) -> bool:
+    """Whether the lane runs well inside ``lot``: drawn some feet off, a neighbour's may clip it."""
+    inner = lot.buffer(-INSIDE_FT - 2.0)
+    return not inner.is_empty and line.intersection(inner).length > 5.0
+
+
 def served(net: Lanes, bits: Collection[tuple[int, int]], own: int | None, near: Any, lots: Lots) -> tuple[set[int], bool]:
     """The lots that the lane at ``bits`` serves, and whether the lot
-    ``own`` uses it as well."""
+    ``own`` uses it as well: it runs well inside that lot, or on the line of it."""
     from shapely.geometry import Point
 
     beyond = net.beyond(bits, near)
@@ -279,9 +292,7 @@ def served(net: Lanes, bits: Collection[tuple[int, int]], own: int | None, near:
     for i in lots.near(line, NEAR_FT):
         lot = lots.polys[i]
         if i == own:
-            # Drawn some feet off, a neighbour's lane may clip the lot: well inside it counts.
-            inner = lot.buffer(-INSIDE_FT - 2.0)
-            uses = not inner.is_empty and line.intersection(inner).length > 5.0
+            uses = _well_inside(line, lot) or line.intersection(lot.buffer(ON_LINE_FT)).length >= ON_LINE_ALONG_FT
         elif (
             line.intersection(lot).length > INTO_FT
             or any(lot.distance(p) <= END_FT for p in stops)
@@ -323,8 +334,9 @@ def common_drive(
     if ground is None or bits is None:
         return None
     line = net.line(bits)
-    homes, uses = served(net, bits, own, near, lots)
-    if uses or not homes or any(lots.condo[i] != ground for i in homes):
+    homes, _ = served(net, bits, own, near, lots)
+    # Close to our line it is still the condominium's, by the county's numbers: only one well inside us is ours too.
+    if (own is not None and _well_inside(line, lots.polys[own])) or not homes or any(lots.condo[i] != ground for i in homes):
         return None
     close = lots.near(line, GROUND_FT)
     if any(
