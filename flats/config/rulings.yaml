@@ -14173,6 +14173,11 @@
     A platted tract, a way with a name or drawn as a road, and a drive any other lot uses
     stay streets, and so does one whose way to the street the map does not draw. Both the
     window check and the parking rule read it. FOLLOWUPS 627.
+    Wider since FOLLOWUPS 649: who uses the drive is no part of the city's words, so where
+    the county's legal description shows the whole way on a condominium's common ground, or
+    on numbered plat lots, it is a driveway even if another lot goes out by it
+    (flats/config/drive_off.jsonl). A named way, a tract, and ground nobody could read stay
+    streets.
   source: coordinator call 2026-12-30 (lane lane-parking-627, FOLLOWUPS 627)
   encoded_in:
     - flats/config/window_rules.yaml

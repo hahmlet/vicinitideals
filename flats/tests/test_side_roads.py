@@ -176,10 +176,8 @@ def _held_by_name(tlid: str) -> bool:
     return f'"{tlid}"' in (ROOT / "flats" / "config" / "reader_holds.yaml").read_text(encoding="utf-8")
 
 
-#: Of the twelve lots held by name until the rule read their lanes (FOLLOWUPS 610, 627), the six beside a street.
-WERE_HELD = (
-    "1S2E05DA  -05700", "1S2E11CB  -03500", "1S1E27CD  -01700", "1S1E27CD  -01800", "1S2E03DA  -03500", "1S2E12DA  -00400",
-)
+#: Of the twelve lots held by name until the rule read their lanes (FOLLOWUPS 610, 627), the four beside a street.
+WERE_HELD = ("1S2E05DA  -05700", "1S1E27CD  -01700", "1S1E27CD  -01800", "1S2E12DA  -00400")
 
 
 @pytest.mark.parametrize("tlid", WERE_HELD)
@@ -206,12 +204,14 @@ def test_a_lot_beside_a_condominiums_drive_has_no_street_there(tlid) -> None:
     assert not side_roads.beside(tlid, PDX, "R5", "[]") and not wc.streets_beside(tlid, PDX, wc.load_rules())
 
 
-@pytest.mark.parametrize("tlid", ["1S2E11CB  -02300", "1S2E10DA  -04000"])
-def test_a_condominiums_drive_another_lot_may_go_out_by_is_still_a_street(tlid) -> None:
-    """The first ends at the line of a built lot outside the condominium, the second passes
-    one with no street of its own: neither is known to be the condominium's alone."""
-    assert not any("condo" in x for x in side_lanes.load()[tlid])
-    assert side_roads.beside(tlid, PDX, "R5", "[]") and wc.streets_beside(tlid, PDX, wc.load_rules())
+@pytest.mark.parametrize("tlid", ["1S2E11CB  -02300", "1S2E10DA  -04000", "1S2E11CB  -03500", "1S2E03DA  -03500"])
+def test_a_way_on_ground_the_county_shows_is_no_tract_is_a_driveway_whoever_uses_it(tlid) -> None:
+    """Three on a condominium's common ground another lot may go out by, one an apartment
+    lot's own drive. Portland's private street lies in a tract, whoever drives on it; the
+    county's legal description names none of these one (FOLLOWUPS 649)."""
+    lanes = side_lanes.load()[tlid]
+    assert lanes and not any("condo" in x for x in lanes)
+    assert not side_roads.beside(tlid, PDX, "R5", "[]") and not wc.streets_beside(tlid, PDX, wc.load_rules())
 
 
 def test_portlands_condominium_drive_is_a_driveway_for_the_windows_and_the_parking(monkeypatch) -> None:
