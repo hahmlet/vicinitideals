@@ -38,6 +38,9 @@ BESIDE_STRIP_FT = 5.0 + 25.0
 #: narrower strip is no help.
 UNDER_FT = 1.5
 OVER_FT = 4.0
+#: And how much wider than the plan a lot of any strip may be: one wider still
+#: holds the court beside the building (75 ft), and was RED for its depth.
+WIDE_FT = 15.0
 
 
 def asked(design: "Design") -> "Iterator[tuple[Design, DriveCourt]]":
@@ -55,7 +58,7 @@ def worth(court: DriveCourt, width_ft: float | None) -> bool:
     if width_ft is None:
         return court.gap_ft == STRIPS[0][0]
     over = width_ft - BESIDE_STRIP_FT - court.across_ft
-    return over >= -UNDER_FT and (court.gap_ft == STRIPS[0][0] or over <= OVER_FT)
+    return -UNDER_FT <= over <= (WIDE_FT if court.gap_ft == STRIPS[0][0] else OVER_FT)
 
 
 LEDGER = Path(__file__).resolve().parents[1] / "config" / "drive_courts.json"

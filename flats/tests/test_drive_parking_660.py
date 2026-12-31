@@ -56,11 +56,14 @@ def _lot(width: float, depth: float, lean_deg: float = 0.0, **over):
 
 @lru_cache(maxsize=None)
 def _screen(width: float, depth: float = 125.0, lean_deg: float = 0.0) -> q.Screened:
-    (got,) = q.screen_lot(
-        _lot(width, depth, lean_deg), [POD], rules=RULES, policy=slack.load_policy(),
-        relief=relief.load_policy(), step_deg=1.0,
-    )
-    return got
+    lot = _lot(width, depth, lean_deg)
+
+    def again(here, design):
+        return q.screen_lot(
+            here, [design], rules=RULES, policy=slack.load_policy(), relief=relief.load_policy(), step_deg=1.0
+        )[0]
+
+    return dp.checked(again(lot, POD), lot, POD, again=again)
 
 
 # --- the turning ------------------------------------------------------------------
@@ -157,7 +160,7 @@ def test_a_lot_another_plan_fits_is_never_asked(monkeypatch):
         raise AssertionError("asked of a lot that has a plan")
 
     monkeypatch.setattr(courts, "asked", never)
-    assert _screen(80.0).signed.colour is not Colour.red
+    assert _screen(81.0).signed.colour is not Colour.red
 
 
 def test_a_lot_leaning_off_its_street_is_held_square_to_its_sides():

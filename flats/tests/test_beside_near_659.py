@@ -21,7 +21,6 @@ from flats.designs.model import load_catalog
 from flats.encode.load import load_trusted
 from flats.fit import finer
 from flats.fit.rectangle import Fitter
-from flats.ingest import drive_parking
 from flats.ingest import quadfit as q
 from flats.score import relief, slack
 from flats.score import screen as sm
@@ -103,11 +102,9 @@ def test_a_lot_leaning_off_its_street_is_turned_to_fit():
     assert got.signed.colour is not Colour.red
 
 
-def test_a_width_a_drawing_cannot_hold_is_not_kept(monkeypatch):
+def test_a_width_a_drawing_cannot_hold_is_not_kept():
     """The court beside a building 0.3 ft too wide for the lot: inside the
-    tolerance by the sums, but no plan is drawn, so none is taken.
-    (The stalls across the end of the drive, FOLLOWUPS 660, do fit it: off here.)"""
-    monkeypatch.setattr(drive_parking, "ON", False)
+    tolerance by the sums, but no plan is drawn, so none is taken."""
     got = _screen(72.7, 105.0)
     assert got.signed.colour is Colour.red
 

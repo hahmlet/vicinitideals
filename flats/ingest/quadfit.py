@@ -12855,11 +12855,7 @@ def screen_lot(
 
     One RED through both, where the turn into its parking answered as if the
     drive were in line leaves it a plan, is then that plan, YELLOW at best
-    (:func:`flats.ingest.lane_in_line.held`, FOLLOWUPS 575).
-
-    And a Portland lot RED after everything for want of room is all of it once
-    more with the cars across the end of the drive, or in line along it
-    (:func:`flats.ingest.drive_parking.checked`, FOLLOWUPS 660)."""
+    (:func:`flats.ingest.lane_in_line.held`, FOLLOWUPS 575)."""
 
     def screened(here: QuadfitLot, some: Sequence[Design], held: Any = rules) -> list[Screened]:
         return _screen_lot_at(
@@ -12886,10 +12882,7 @@ def screen_lot(
         lot, designs, whole(lot, designs, first), first=first, streets=_capped_streets,
         again=lambda here, design: next(iter(whole(here, [design], screened(here, [design]))), None),
     )
-    got = lane_in_line.held(got, unshown)
-    return drive_parking.checked(
-        lot, designs, got, again=lambda here, design: next(iter(screened(here, [design])), None)
-    )
+    return lane_in_line.held(got, unshown)
 
 
 def _screen_lot_at(
@@ -23880,6 +23873,12 @@ def _row_answers(row: dict[str, Any], windows: Any, lines: Mapping[str, Any]) ->
             # lane read two ways -- is read the other way (FOLLOWUPS 641).
             s = red_reread.checked(
                 s, lot, design, first=first_pass, again=on_its_own, silent_held=_side_yard_held,
+            )
+            # And a Portland lot RED after all of that for want of room is all
+            # of it once more with the cars across the end of the drive, or in
+            # line along it (FOLLOWUPS 660).
+            s = drive_parking.checked(
+                s, lot, design, again=lambda here, asked: with_all(known_plan._afresh(here, Work()), asked)
             )
             # And one GREEN whose plan has too little window for its place is
             # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).

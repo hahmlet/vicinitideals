@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
-from typing import Any, Callable, Sequence
+from typing import Any, Callable
 
 from flats.fit import drive_court
 from flats.score import drive_parking
@@ -82,28 +82,25 @@ def stands(s: Any) -> bool:
     return all(around.contains(Polygon(d[k]).buffer(-0.05)) for k in ("building", "court", "lane") if d.get(k))
 
 
-def checked(lot: Any, designs: Sequence[Any], got: Sequence[Any], *, again: Callable[[Any, Any], Any | None]) -> list[Any]:
-    """``got``, each RED plan of :func:`asks` with its last try."""
-    out = list(got)
-    if not ON:
-        return out
-    for i, (design, s) in enumerate(zip(designs, out, strict=True)):
-        if design.parking.drive_court is not None or not asks(lot, s):
+def checked(s: Any, lot: Any, design: Any, *, again: Callable[[Any, Any], Any | None]) -> Any:
+    """``s``, the lot's finished answer, or where :func:`asks` the best answer
+    not RED that ``again(lot, design)``, every search there is, finds with one
+    of these car parks."""
+    if not ON or not asks(lot, s):
+        return s
+    best = s
+    for asked, court in drive_parking.asked(design):
+        if not drive_parking.worth(court, lot.facts.lot_width_ft) or drive_parking.court_for(asked, s.rules) is None:
             continue
-        best = s
-        for asked, court in drive_parking.asked(design):
-            if not drive_parking.worth(court, lot.facts.lot_width_ft) or drive_parking.court_for(asked, s.rules) is None:
-                continue
-            alt = again(lot, asked)
-            if alt is None or _rank(alt) <= _rank(best) or not stands(alt):
-                continue
-            best = _noted(alt, court.kind)
-            if asked.parking.drive_walk:
-                best = _noted(best, WALK)
-            if _rank(best) == 2:
-                break
-        out[i] = best
-    return out
+        alt = again(lot, asked)
+        if alt is None or _rank(alt) <= _rank(best) or not stands(alt):
+            continue
+        best = _noted(alt, court.kind)
+        if asked.parking.drive_walk:
+            best = _noted(best, WALK)
+        if _rank(best) == 2:
+            break
+    return best
 
 
 def _noted(s: Any, kind: str) -> Any:
