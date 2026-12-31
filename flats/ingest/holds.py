@@ -68,6 +68,41 @@ def held(frame: Any, holds: Mapping[str, str], flag_code: str, reason: str) -> t
     return frame, sorted(lots)
 
 
+def red(frame: Any, lots: Mapping[str, str], check: str, reason: str, *, moves_only: bool = False) -> tuple[Any, list[str]]:
+    """The assign ``frame`` with every row of a lot in ``lots`` (TLID -> why) RED on one more
+    miss, ``check``, and the lots whose colour that moved. A row already RED says this as well
+    and keeps its own misses; with ``moves_only`` it is left alone."""
+    from flats.score import cites
+    from flats.score import flags as flag_plan
+
+    here = frame.index[frame["TLID"].map(lambda t: str(t).rstrip() in lots)] if len(frame) and lots else []
+    if moves_only:
+        here = [i for i in here if frame.at[i, "colour"] != "red"]
+    if not len(here):
+        return frame, []
+    frame = frame.copy()
+    moved: set[str] = set()
+    for c in ("colour", "triage", "if_signed", "reasons", "if_signed_reasons", "binds", "forms"):
+        if c in frame:
+            frame[c] = frame[c].astype(object)
+    for i in here:
+        tlid = str(frame.at[i, "TLID"]).rstrip()
+        bind = flag_plan.Bind(check, None, None, None, source=lots[tlid])
+        if frame.at[i, "colour"] != "red":
+            moved.add(tlid)
+        for c in ("reasons", "if_signed_reasons"):
+            said = str(frame.at[i, c] or "")
+            frame.at[i, c] = ",".join(dict.fromkeys([*(r for r in said.split(",") if r), reason]))
+        held = frame.at[i, "binds"] if "binds" in frame else None
+        binds = json.loads(held) if isinstance(held, str) and held else []
+        frame.at[i, "binds"] = json.dumps(binds + json.loads(flag_plan.dumps(cites.cited([bind]))), separators=(",", ":"))
+        frame.at[i, "colour"] = flag_plan.Colour.red.value
+        frame.at[i, "triage"] = frame.at[i, "if_signed"] = "red"
+        if "forms" in frame:
+            frame.at[i, "forms"] = None  # neither form of the building works without a way in
+    return frame, sorted(moved)
+
+
 #: Portland's 90 ft of street for a deep site (PCC 33.120.206.C,
 #: ``or/multnomah/portland/33.120/33.120.206.txt#L10-L18``), asked at the scan with
 #: its exception answered from ``pdx_frontage_neighbours.csv``. The city has not settled

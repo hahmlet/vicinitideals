@@ -18,6 +18,20 @@ says:
   narrow: Street looks under 20 ft
   unsure: Street width not settled
   unread: Street not read
+# A lot whose only way in for a fire truck is a street surely under clear_ft is RED, GREEN or YELLOW
+# before (Steph 2026-12-31: "If we have good confidence it's under 20ft, it's red because we aren't doing
+# sprinklers. If it's close, it's yellow"). `under` in the table: at least two photos, or one and a
+# city's survey, no reading more than apart_ft from another, the highest plus error_ft (what a
+# clear edge is misread by) still under clear_ft, and no record of clear_ft or more.
+# on: false leaves such a lot YELLOW.
+red:
+  on: true
+  error_ft: 1
+  apart_ft: 3
+  # The least hose any plan needs from the truck (the shortest of run 177's GREENs, rounded down): where a street not
+  # known to be under 20 ft is nearer than route_ft less this, the truck may serve the lot from there.
+  least_hose_ft: 60
+  says: A fire truck needs 20 feet, and the homes have no sprinklers
 # Lots the table cannot answer, each with who looked: held as `kind`, or let through.
 held:
   "1N2E19BA  -04100":
