@@ -466,13 +466,6 @@ lots:
   "1N2E19CC  -16300": {item: 632, why: "On the building map a building stands across the line between this lot and the lot next door, which belongs to someone else, so this lot cannot be cleared alone without cutting it"}
   "1S2E15AA  -03100": {item: 632, why: "On the building map a building stands across the line between this lot and the lot next door, which belongs to someone else, so this lot cannot be cleared alone without cutting it"}
   # A neighbour's way under our plan or close to it, measured in others_ways.csv since; a row goes when a reader has seen the new plan (Read-Complex, 2026-12-30; ruling 2026-12-23-others-way-off-the-lot).
-  "1N2E31AC  -00400": {item: 632, why: "One parking aisle and one street opening serve this lot and 825 NE 55th Ave, with the line down the middle. Our drive and part of our building take this lot's half, which leaves the neighbour about 16 feet"}
-  "1S2E04DC  -00700": {item: 632, why: "The only drive to the parking of the lot next door is on this lot, and our building takes most of it"}
-  "1S2E11BC  -10100": {item: 632, why: "The cars of 3335 SE 124th Ave, another owner's lot, leave over this lot's south drive, and our parking covers about 12 feet of that drive"}
-  "1S3E07BA  -13700": {item: 632, why: "This lot shares its street opening with 2572 SE 167th Ave next door, and our drive is drawn over it"}
-  "1S3E07BA  -13800": {item: 632, why: "The only way out for 2584 SE 167th Ave, and half the way out for 2560, runs across this lot under our plan"}
-  "1N2E21CC  -07200": {item: 632, why: "The apartment complex's rear drive crosses the back of this lot for the lots on both sides, and our parking starts only about 2 to 3 feet from it. The drive is measured now, but nobody has read a plan drawn clear of it yet"}
-  "1S1E21BD  -02400": {item: 632, why: "The drive and aisle on this lot are the way to the parking of 1420 SW Bertha Blvd, and our plan is only about 4 to 14 feet clear of them. They are measured now, but nobody has read a plan drawn clear of them yet"}
   # A building across the lot line, churches, shops and care homes (Read-Crossing, 2026-12-30; ruling 2026-12-30-building-across-the-lot-line-yellow-coordinator-call).
   "1S2E21CD  -04300": {item: 632, why: "A church stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
   "1N2E21AD  -13700": {item: 632, why: "A commercial building stands across the line between this lot and the lot next door, so this lot cannot be cleared or sold alone without cutting it"}
@@ -881,3 +874,4 @@ lots:
   "1N1E16AC  -07900": {item: 632, why: "The garage of 2107 N Dekum St, another owner's, stands about 1 to 3.5 feet over the east line of this lot. Our drive is 2.2 feet from that line and our parking 0.2 feet. A survey settles the line"}
   "1S2E08BC  -18400": {item: 632, why: "A working warehouse showroom fills this lot and 6417 SE Powell Blvd next door as one business. Its hall stands about 5 feet over the west line and is joined to the other hall, so this lot cannot be cleared or sold alone"}
   "1S124DC05502": {item: 642, why: "7775 SW 74th Ave, another owner's, reaches its garage only over this lot's paved drive, where our building and front steps leave about 5 to 11 feet. Find out what right it has before buying"}
+  "1N1W01DC  -06300": {item: 545, why: "Our drive is drawn onto an alley that is full of trees and was never opened. A paved piece of it reaches only the rear corner of this lot, about 70 feet away, and a plan that enters there was not tried"}

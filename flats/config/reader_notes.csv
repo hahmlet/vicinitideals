@@ -1,0 +1,6 @@
+# Lots a person read that keep their colour, with something to know before buying: a note
+# (flats/ingest/reader_notes.py). A lot that must not be GREEN goes in reader_holds.yaml.
+tlid,item,note,read
+1S2E11DB  -05600,637,High-voltage wires cross the front yard. The building must stand farther back than drawn; the lot has room for that,2026-12-31
+1S2E11DB  -06000,637,High-voltage wires cross the front yard. The building must stand farther back than drawn; the lot has room for that,2026-12-31
+1S2E12AB  -08600,651,"The county lists this house as an adult foster home, an ordinary house with a few residents. Find out when its use would end before buying",2026-12-31

@@ -3148,6 +3148,7 @@ _REASON_WORDS = {
     "ALLEY_BLOCKED": "the lot must take its cars in from the alley behind, and no car can get through that alley — trees, hedge, lawn or a shed stand in it — so it is red until the alley is opened",
     "ALLEY_SURFACE": "the lot must take its cars in from the alley behind, and on the aerial photos that alley is unpaved, or trees hide it — drive it before buying; this changes no color",
     "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door, which seems to have the same owner — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
+    "READER_NOTE": "a person read this lot's plan and passed it, with something to know before buying; the note says what (this changes no color)",
     "MAP_SHIFT": "the county's map of this block looks shifted, so the house next door seems to stand over the line. Get a survey before buying (a note; this changes no color)",
     "PAST_CAR_WORK": "city or state records mention car work here in the past, or a building or machine yard works here now. Test the soil before buying (a note; this changes no color)",
     "ONE_HOME_TWO_LOTS": "one home stands on this lot and the lot next door, with one owner — you would buy both, so the price per home counts both; this changes no color",
@@ -4057,8 +4058,10 @@ def _flag_rows(
             what = f"A person read this lot's plan and held it: {flats_plain.held_because(f['source'])}"
             if cite:
                 cite = {**cite, "measure": cite["measure"].partition(", named with its reason")[0]}
+        if code == _READER_NOTE_FLAG and f.get("source"):
+            what = f"A person read this lot's plan and passed it: {flats_plain.held_because(f['source'])}"
         if code in (
-            _UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_PRIVATE_ROAD_FLAGS, *_STREET_UPKEEP_FLAGS, *_ACROSS_FLAGS,
+            _UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_PRIVATE_ROAD_FLAGS, *_STREET_UPKEEP_FLAGS, *_ACROSS_FLAGS, *_NOTE_FLAGS,
         ) and f.get("source"):
             said = str(f["source"])
             what = said[:1].upper() + said[1:]
@@ -5138,6 +5141,9 @@ _PRIVATE_ROAD_FLAGS = ("ACCESS-ROAD-PUBLIC-LAND", "ACCESS-ROAD-OTHER-PLAT")
 #: FOLLOWUPS 632: each names the lot next door the building stands on too.
 _ACROSS_FLAGS = ("BUILDING-ACROSS-UNREAD", "ONE-HOME-TWO-LOTS")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
+#: Notes in the lot's own words: a reader's, a shifted county map, past car work (FOLLOWUPS 632, 637, 638).
+_READER_NOTE_FLAG = "READER-NOTE"
+_NOTE_FLAGS = ("MAP-SHIFT", "PAST-CAR-WORK")
 #: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
 _STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
 _WINDOWS_CHOICES = {
