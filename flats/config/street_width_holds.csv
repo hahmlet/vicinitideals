@@ -156,6 +156,7 @@ tlid,group,why,read
 1S209AB00705,not_settled,"no record gives a width for 45th, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 1S209AB00801,not_settled,"no record gives a width for 45th, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 1S303BB09900,narrow,"no record gives a width for 16th, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
+1S304AC01601,not_settled,South Fawn Street in front looks 17.5 to 20 feet wide in photos of four years. A fire truck needs 20 feet,2026-12-31
 1S305BA02701,not_settled,"no record gives a width for Poplar, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 1S305BB01800,not_settled,"no record gives a width for 19th, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 1S305BC00600,not_settled,"no record gives a width for 17th, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
@@ -194,6 +195,7 @@ tlid,group,why,read
 21E02AD05400,narrow,"no record gives a width for Wabash, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02AD05500,narrow,"no record gives a width for Wabash, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02BB00300,not_settled,"no record gives a width for Iron Mountain, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
+21E02BB00500,not_settled,"every way to this lot has a stretch about 18 feet wide, and trees hide the street in front. A fire truck needs 20 feet",2026-12-31
 21E02BB00800,narrow,"no record gives a width for Edgecliff, the street the fire truck comes by, and it looks 18 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E02BB01700,not_settled,"no record gives a width for Edgecliff, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E02BB01800,not_settled,"no record gives a width for Edgecliff, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
@@ -238,6 +240,15 @@ tlid,group,why,read
 21E11BA00200,not_settled,"no record gives a width for Fairoaks, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 21E11BD00200,not_settled,"no record gives a width for Fairoaks, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E11CA03201,not_settled,"no record gives a width for River Forest, the street the fire truck comes by, and trees hide its edge in the photos. A fire truck needs 20 feet",2026-12-31
+21E11DA02200,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E11DA02300,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E11DA02400,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E11DA02500,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E11DA02600,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E11DA02700,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E11DA02801,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E11DA03100,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E11DA06500,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
 21E11DB01900,not_settled,"no record gives a width for Hanwood, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E11DB02200,not_settled,"no record gives a width for Dana, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E11DB02400,not_settled,"no record gives a width for Dana, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
@@ -294,6 +305,8 @@ tlid,group,why,read
 21E12BC03100,not_settled,"no record gives a width for Creighton between Sarah and Linden, on the fire truck's way in, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E12BD01900,not_settled,"no record gives a width for East, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
 21E12BD02000,not_settled,"no record gives a width for East, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
+21E12CC02300,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
+21E12CC02400,not_settled,"the street the fire truck comes by is SE Creighton Avenue, and photos never show both its edges near SE River Road. A fire truck needs 20 feet",2026-12-31
 21E12CC03300,narrow,"no record gives a width for Risley, the street the fire truck comes by, and it looks 17 feet wide in photos. A fire truck needs 20 feet",2026-12-31
 21E12CC04400,not_settled,"no record gives a width for Tarbell, the street the fire truck comes by, and its edge is hidden in the photos. A fire truck needs 20 feet",2026-12-31
 21E12CD01600,not_settled,"no record gives a width for Arista, the street the fire truck comes by, and it reads 19 to 20 feet wide in photos, too close to tell. A fire truck needs 20 feet",2026-12-31
