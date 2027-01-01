@@ -230,6 +230,19 @@ def test_a_corner_whose_cut_would_name_the_front_is_not_asked():
     assert dp.asks(lot, first) and dp.checked(first, lot, POD, again=never) is first
 
 
+def test_a_side_street_drawn_in_pieces_is_one_line():
+    # 1S2E01AB  -08200: its side street is a 49 ft piece and a 53 ft one behind it.
+    assert dp.yard_settled(_shape([(0, 0), (70, 0), (72, 49), (72, 102), (0, 102)], "FFFRS"))
+
+
+def test_a_reading_with_no_corner_leaves_nothing_to_settle():
+    # 1S1E28DD  -01600: read without its private drive it has one street.
+    import dataclasses
+
+    plain = _corner(65.0, 125.0)
+    assert dp.yard_settled(dataclasses.replace(plain, second=interior._lot(65.0, 125.0)))
+
+
 def test_a_lot_either_reading_leaves_unsettled_is_not_settled():
     import dataclasses
 

@@ -80,12 +80,16 @@ def settled(edges: Any) -> bool:
     (:func:`flats.geom.front_line.shortest`, :func:`cut_decides`), nor where the
     side street runs along two opposite lines, or along a line that meets the
     front street nowhere: "a through lot has two front lot lines regardless"
-    (33.910.030.txt#L539-L541), and each keeps the front yard.
+    (33.910.030.txt#L539-L541), and each keeps the front yard. Lines read as no
+    corner name no side street, and there is nothing to settle.
     """
+    import shapely
     from shapely.geometry import LineString
 
-    if not is_corner(edges) or cut_decides(edges):
+    if edges is None or cut_decides(edges):
         return False
+    if not is_corner(edges):
+        return True
     named = shortest(edges)
     if named.doubt:
         return False
@@ -100,7 +104,9 @@ def settled(edges: Any) -> bool:
         others = [float(b) for b in edges.front_bearings if bearing_delta(float(b), front) > BEARING_CLUSTER_TOL_DEG]
         if any(_split_ends(held, corners, b) is not None for b in others):
             return False
-        if any(min((x.distance(f) for f in fronts), default=math.inf) > CLIP_MAX_FT for x in sides):
+        # Each run of side street, its pieces that touch taken as one.
+        runs = shapely.get_parts(shapely.union_all([x.buffer(0.5) for x in sides])) if sides else ()
+        if any(min((x.distance(f) for f in fronts), default=math.inf) > CLIP_MAX_FT for x in runs):
             return False
     return True
 
