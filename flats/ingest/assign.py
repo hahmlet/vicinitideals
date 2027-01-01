@@ -87,6 +87,10 @@ for each lot it cannot colour, why:
   where the street, or the way to it, looks under 20 ft, is not settled or was never read
   (``STREET_WIDTH_NOT_PROVEN``); a GREEN or YELLOW lot whose only way in is surely under 20 ft
   is RED (``STREET_UNDER_20``, Steph 2026-12-31);
+* a lot where **the fast split into four for-sale lots cannot be had**, by its own zone or by
+  100 sq ft of it in another, is held YELLOW (:mod:`flats.ingest.fast_split`, FOLLOWUPS 614,
+  ``FAST_SPLIT_UNAVAILABLE``, Steph 2026-12-31: Portland's commercial and mixed-use land is
+  condo land from 2027-01-01);
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -1089,6 +1093,21 @@ def assign(
     both, drive_notes = county_drive.run(both, county_drive.load_rules())
     say(f"county drive width: {len(drive_notes):,} GREEN lots draw a drive narrower than the county's drawing for four homes (a note)")
 
+    # After every other check, so those that ask only what is still GREEN have asked these
+    # lots too and given their own reasons (FOLLOWUPS 614).
+    from flats.ingest import fast_split
+
+    def spelled() -> Any:
+        from flats.rules.loader import load_rules
+
+        return load_rules(strict=False, on=law_day)
+
+    in_maps = quadfit_dir is not None and (quadfit_dir / fast_split.LOTS).is_file()
+    both, unsplit = fast_split.run(both, fast_split.load_rules(), fast_split.zone_pieces(quadfit_dir, spelled) if in_maps else None)
+    say(f"fast split: {len(unsplit.lots):,} lots held YELLOW where four for-sale lots cannot be made by the fast split; "
+        f"{len(unsplit.partly):,} of them for part of the lot, {len(unsplit.unread):,} not read"
+        + ("" if in_maps else "; lots in two zones NOT CHECKED -- no quadfit lot table"))
+
     # After everything that can turn a lot RED: a note on a RED, never a colour (FOLLOWUPS 557).
     both, waivers = state_waiver.run(both, places, waiver_rules, law_day)
     say(f"state waiver: {sum(map(len, waivers['lots'].values())):,} RED lots miss only a design rule the city must waive on request")
@@ -1161,6 +1180,7 @@ def assign(
             "hose_unread_were_green": hose_green,
             "street_width_held_lots": street_held,
             "new_lot_lines": new_lots,
+            "fast_split_held": {"lots": unsplit.lots, "partly": unsplit.partly, "unread": unsplit.unread, "by_zone": unsplit.by_zone},
             "windows": windows,
             "state_waiver": waivers,
             "church_lots": church_lots,
@@ -1261,6 +1281,12 @@ def describe(meta: dict[str, Any]) -> list[str]:
         out.append(f"  - ONE_HOME_TWO_LOTS (a note, one home stands on two lots): {len(a['one_home_two_lots']):,}")
     if a.get("car_trade_held_lots"):
         out.append(f"  - GROUND_CLEANUP (held YELLOW, a car trade or fuel tank on a county or state list, or seen): {len(a['car_trade_held_lots']):,}")
+    if (a.get("fast_split_held") or {}).get("lots"):
+        held = a["fast_split_held"]
+        out.append(
+            f"  - FAST_SPLIT_UNAVAILABLE (held YELLOW, four for-sale lots cannot be made by the fast split): {len(held['lots']):,}"
+            f" ({len(held['partly']):,} for part of the lot, {len(held['unread']):,} not read)"
+        )
     if a.get("state_waiver"):
         out.append(
             "- RED only on a roof, porch or wall-offset rule the city must waive on request (a note, still RED): "

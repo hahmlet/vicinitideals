@@ -9,6 +9,7 @@ and every named lot in the config is read here as the page shows it.
 
 from __future__ import annotations
 
+import json
 import re
 from html import unescape
 
@@ -287,3 +288,26 @@ def test_a_plan_whose_new_lots_miss_the_street_says_so_in_words() -> None:
     for homes, words in ((1, "only 1 of the 4 homes' new lots"), (0, "none of the 4 homes' new lots"), (None, "was not measured")):
         said = ui._forms_words(finished_forms.with_lot_lines(both, homes))
         assert words in str(said) and "lot_lines" not in str(said), said
+
+
+@pytest.mark.unit
+def test_a_lot_without_the_fast_split_says_so_in_words() -> None:
+    """In the lot's own words, its passage and ruling left to the line beneath (FOLLOWUPS 614)."""
+    import pandas as pd
+    from flats.ingest import fast_split
+
+    words = []
+    for layer, zone in (("or/multnomah/portland", "CM2"), ("or/clackamas/estacada", "CMU"), ("or/clackamas/estacada", "NEW")):
+        row = {c: "" for c in ("triage", "if_signed", "reasons", "if_signed_reasons")}
+        frame = pd.DataFrame([{**row, "TLID": "A", "design": "d", "layer_id": layer, "zone": zone, "colour": "green", "flags": "[]"}])
+        held, _ = fast_split.run(frame, fast_split.load_rules())
+        [said] = ui._flag_rows({"flags": json.loads(held.iloc[0]["flags"])})
+        words.append(shown := plain(said["what"]))
+        assert not leftover_codes(shown) and not _OURS.findall(shown) and "#L" not in shown and "(" not in shown.replace(f"({zone})", ""), shown
+    assert words[0] == (
+        "The fast split into four for-sale lots isn't available here from January 1, 2027: the city's rules from that day "
+        "allow it only in the house zones and the apartment zones, and this lot is zoned CM2. The homes could be sold as "
+        "condos, not one by one with their land"
+    )
+    assert "2027" not in words[1] and "may not be available here" in words[2]
+    assert "isn't available here" in ui._REASON_WORDS[fast_split.REASON]

@@ -3167,6 +3167,7 @@ _REASON_WORDS = {
     "PLAN_NEEDS_UNPROVEN_GROUND": "the map draws this lot larger than the county's own records or tax map show it, and the plan needs that extra ground, which nobody has shown is the lot's — it is held yellow until the deed or the plat settles where the lot ends",
     "NEW_LOT_NO_STREET_LINE": "the plan works here only as four townhouses, each on its own new lot — the city asks each new lot to touch a street for 10 ft, and the way the building stands not all four would — so it is held yellow until a plan is drawn that gives every home its piece of street",
     "NEW_LOT_STREET_LINE_UNREAD": "the plan works here only as four townhouses, each on its own new lot, and whether each new lot would touch the street as the city asks could not be measured — so it is held yellow",
+    "FAST_SPLIT_UNAVAILABLE": "the fast split into four for-sale lots isn't available here (in Portland, from January 1, 2027), or the city's code doesn't show that it is, so the homes could be sold as condos but not one by one with their land — so it is held yellow",
     "COUNTY_ROLL_RED": "the county's records or the map rule it out — public land, a school, a mall or shopping center, a tract or common parcel, open space, or a parcel the county values at $0 — red and left out of the scan (churches and charities are still screened)",
     "STREET_LINE_LIMITED_WAY": "one side of the lot faces a freeway, a ramp or a railroad rather than a street it can use — checked both as a street side and as an ordinary side, and held yellow for a person to look at that side",
     "HOUSING_AUTHORITY_LAND": "a housing authority owns the lot — held yellow for a person to decide, not ruled out as other public land is",
@@ -4089,9 +4090,9 @@ def _flag_rows(
             what = f"A person read this lot's plan and passed it: {flats_plain.held_because(f['source'])}"
         if code in (
             _UNPROVEN_GROUND_FLAG, _NEW_LOT_FLAG, *_PRIVATE_ROAD_FLAGS, *_STREET_UPKEEP_FLAGS, *_ACROSS_FLAGS, *_NOTE_FLAGS,
-            _STREET_WIDTH_FLAG,
+            _STREET_WIDTH_FLAG, _FAST_SPLIT_FLAG,
         ) and f.get("source"):
-            said = str(f["source"])
+            said = _CITES_LAST.sub("", str(f["source"]))  # the cite has its own line under the words
             what = said[:1].upper() + said[1:]
         if code == _OUTLINE_CHANGED_FLAG and f.get("source"):
             what = f"{what}. Here: {f['source']}"
@@ -5203,6 +5204,10 @@ _NOTE_FLAGS = ("MAP-SHIFT", "MAP-SHIFT-UNREAD", "PAST-CAR-WORK", "RAISED-WALK")
 _STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
 #: FOLLOWUPS 648: names the fire truck's street and what was seen of it.
 _STREET_WIDTH_FLAG = "FIRE-STREET-WIDTH"
+#: FOLLOWUPS 614: names the lot's zone, or the part of it in another, and the place's rule.
+_FAST_SPLIT_FLAG = "FAST-SPLIT-UNAVAILABLE"
+#: The held passage and the ruling a flag's words end with, in one bracket.
+_CITES_LAST = re.compile(r"\s*\((?:or/|\d{4}-\d{2}-\d{2}-)[^()]*\)\s*$")
 _WINDOWS_CHOICES = {
     "short": ("Any wall short of window", None),
     "side-door": ("The side-door building fixes it", "WINDOWS_SIDE_DOOR"),

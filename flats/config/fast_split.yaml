@@ -1,0 +1,241 @@
+# Where the fast split into four for-sale lots can be had: the state's middle housing land
+# division (ORS 92.031), each home on its own lot with no street line, least size or
+# frontage of its own (flats/ingest/fast_split.py, FOLLOWUPS 614).
+#
+# Steph sells homes one by one, each with its land. Where that split cannot be had a lot is
+# YELLOW at best. An ordinary, slower land division does not keep it GREEN.
+#
+# Per place:
+#   ruling  who decided. Portland is Steph's own ruling; every other place is a COORDINATOR
+#           CALL that carries it over, and Steph may overrule.
+#   text    the line that says where the split is allowed, and its quote.
+#   why     the sentence on the lot's page.
+#   homes   zones this check does not hold: the place's residential zones that have it.
+#   other   residential zones without it, or whose code does not show it, each group with its
+#           own line (or the place's) and `has`: "no" where the text rules it out, "unclear"
+#           where the city's code does not show the split is there. Both are YELLOW, and the
+#           page says which. A COORDINATOR CALL of its own; Steph may overrule. `law` is a
+#           second line the reading needs.
+#   open    commercial or mixed-use zones whose own code gives the split, each with its line.
+#   held    zones read and found without it.
+#   A zone in none of these: nobody has read it, and a GREEN there is held as unread. So is
+#   a GREEN in a place not named here.
+#
+# A lot partly in another zone is held too where 100 sq ft or more of it lies in a zone
+# that is not in `homes` or `open`.
+#
+# Outside Portland the reading is the state's. ORS 92.031 gives the split where middle housing
+# "is allowed under ORS 197A.420 (2) or (3)" (or/92/92.031.txt#L5-L6), which speaks of land
+# zoned for residential use; from HB 2138 (2025) that is land "not zoned primarily for
+# commercial, industrial, agricultural or public uses" (or/hb.2138.2025.txt#L62-L67).
+#
+# ORS 197A.420 (3) asks a city outside Metro of 2,500 to 25,000 people for "a duplex on each
+# lot" and no more (or/hb.2138.2025.txt#L75-L77): Canby, Estacada, Molalla and Sandy here. The
+# state's guide to its model codes (DLCD, Housing Model Codes User's Guide, section 9.6,
+# oregon.gov/lcd/Housing/Documents/HousingModelCodes_Implementation_Guidance.pdf, read
+# 2026-12-31, not held) says the split follows that, two homes, unless the city chooses to let
+# every type be divided. (2) leaves out a Metro city of under 1,000 (#L68-L71): Johnson City
+# and Rivergrove. So in those six a fourplex has the split only where the city's own code
+# gives it.
+
+places:
+  or/multnomah/portland:
+    name: Portland
+    ruling: 2026-12-31-no-fast-split-is-condo-yellow
+    from: "January 1, 2027"
+    text: or/multnomah/portland/amended/ord192241.txt#L3749-L3750
+    quote: "Middle housing land divisions are allowed only in the R20 through R2.5 and multi -dwelling residential zones,"
+    why: "the city's rules from that day allow it only in the house zones and the apartment zones"
+    # The same zones as unit_lots.yaml's own_route; a test keeps the two the same. RMP is the
+    # manufactured-home-park zone, one of chapter 33.120's multi-dwelling zones.
+    homes: [R20, R10, R7, R5, R2.5, RM1, RM2, RM3, RM4, RX, RMP]
+    # Every other zone of the city: commercial and mixed use, employment, campus and
+    # institutional, industrial, open space, and the farm-and-forest zone RF.
+    held: [CR, CM1, CM2, CM3, CE, CX, EX, CI1, CI2, IR, EG1, EG2, IG1, IG2, IH, OS, RF]
+
+  or/clackamas/gladstone:
+    name: Gladstone
+    text: or/clackamas/gladstone/17.06.definitions.txt#L363-L364,L778-L779
+    quote: "in the R-5 or R-7.2 zone"
+    why: "the city ties it to middle housing, which its code places in the R-5 and R-7.2 house zones"
+    homes: [R7.2, R5, R10]
+    other:
+      - {zones: [MR], has: unclear, why: "the city places middle housing in the R-5 and R-7.2 zones and does not name this one"}
+    held: [C1, C2, C3, OP, LI, OS]
+
+  or/clackamas/estacada:
+    name: Estacada
+    text: or/clackamas/estacada/amended/ord2026-012.txt#L6089-L6091
+    quote: "under ORS 197A.421"
+    why: "the city gives it only where state law requires middle housing, which is land zoned mainly for homes"
+    homes: []
+    other:
+      - zones: [R-3]
+        has: "no"
+        text: or/clackamas/estacada/16.24/16.24.020.txt#L5
+        quote: "except for new single-family dwelling"
+        law: or/hb.2138.2025.txt#L62-L67
+        why: "the city gives it only where state law requires middle housing, which is land where a new house may be built, and this zone allows none"
+      # What would settle it: the city saying whether it took the state model code's wider
+      # choice, every type divided, when it adopted section 9.6 (ord2026-012.txt#L6101-L6103).
+      - zones: [R-1, R-2, NCR]
+        has: unclear
+        law: or/hb.2138.2025.txt#L75-L77
+        why: "the city gives it where state law requires middle housing, and in a city this size outside the Portland region the law requires only duplexes, not four homes"
+    held: [C-1, C-2, CMU, MMU, D, R-C, H-C, O-C, M-1, A-P, O-S]
+
+  or/washington/forest-grove:
+    name: Forest Grove
+    text: or/washington/forest-grove/17.12/17.12.210.txt#L380-L381
+    quote: "allowed under O.R.S. 197.758(2)"
+    why: "the city gives it only where state law requires middle housing, which is land zoned mainly for homes"
+    homes: [SR, R-7, R-5, RM]
+    other:
+      # Leans available: the city lets a quadplex be divided and names no zone
+      # (17.3/17.3.130.txt#L14), but defines the split by the state's test, which is land that
+      # "allows the development of a detached single-unit dwelling". What would settle it: the
+      # city saying in writing that an RH quadplex can have one, or one it has approved in RH.
+      - zones: [RH]
+        has: unclear
+        law: or/washington/forest-grove/17.3/17.3.120.txt#L104
+        why: "the city ties it to land where state law requires middle housing, which is land that allows new houses, and this zone allows them only on existing lots under 5,000 sq ft"
+    held: [CC, NC, TCC, TCT, INST, LI, GI, BIP]
+
+  or/washington/cornelius:
+    name: Cornelius
+    text: or/washington/cornelius/17.05/17.05.060.txt#L9
+    quote: "in the R-7, R-10, and CR zones"
+    why: "the city allows it in the R-7, R-10 and CR zones"
+    homes: [R-7, R-10]
+    other:
+      # A-2 allows middle housing outright and houses by permit (18.35), so state law may give
+      # it there whatever the city's line says.
+      - {zones: [A-2, MHP], has: unclear, why: "the city offers it in the R-7, R-10 and CR zones and does not name this one"}
+    open:
+      CR: {cite: "or/washington/cornelius/17.05/17.05.060.txt#L9", quote: "in the R-7, R-10, and CR zones"}
+    held: [C-2, CC, CMU, GMU, LI, M-1, NRO]
+
+  or/washington/hillsboro:
+    name: Hillsboro
+    text: or/washington/hillsboro/12.01/12.01.200.txt#L7-L8
+    quote: "\"Middle housing zones\" are identified in Table 12.01.200-1."
+    why: "the city gives it only in the zones its code lists as middle housing zones, and this is not one"
+    homes: [R-10, R-8.5, R-7, R-6, R-4.5, SCR-LD, SCR-OTC, SCR-DNC, MR-1, SCR-MD]
+    other:
+      # The split is for a lot "within a middle housing zone".
+      - {zones: [MR-2, MR-3, SCR-HD, UC-RM], has: "no", law: "or/washington/hillsboro/cdc.12.80.applications.txt#L1111-L1112"}
+    open:
+      MU-N: {cite: "or/washington/hillsboro/12.01/12.01.200.txt#L49", quote: "Mixed-Use - Neighborhood Mixed-use; Middle housing"}
+      MU-VTC: {cite: "or/washington/hillsboro/12.01/12.01.200.txt#L51-L53", quote: "Mixed-use; Middle housing"}
+      SCR-V: {cite: "or/washington/hillsboro/12.01/12.01.200.txt#L54-L56", quote: "Light rail; Middle housing"}
+    held: [SCC-DT, SCC-SC, SCC-MM, MU-C, UC-MU, UC-AC, UC-NC, UC-OR, UC-RP, C-N, C-G, I-G, I-P, I-S, SCBP, SCI, SSID, ESID, HSID, SCFI]
+
+  or/washington/beaverton:
+    name: Beaverton
+    text: or/washington/beaverton/40.45/40.45.15.txt#L402
+    quote: "RMA, RMB, RMC, or CM-RM zoning districts"
+    why: "the city allows it in the RMA, RMB, RMC and CM-RM zones alone"
+    homes: [RMA, RMB, RMC]
+    other:
+      - {zones: [MR], has: unclear, why: "the city offers it in the RMA, RMB, RMC and CM-RM zones and does not name this one"}
+    open:
+      CM-RM: {cite: "or/washington/beaverton/40.45/40.45.15.txt#L402", quote: "CM-RM"}
+    held: [CM-MR, CM-HDR, CM-CS, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S, RC-BC, RC-OT, RC-MU, RC-DT, OI, OI-NC, IND, OI-WS, C-WS, SC-E]
+
+  # Places with no commercial or mixed-use GREEN today: a GREEN in a zone not named is held
+  # as unread.
+  or/clackamas/_unincorporated:
+    name: Clackamas County
+    homes: [R2.5, R5, R7, R8.5, R10, R15, R20, R30, VR57, VR45, PMD, MR1, MR2, VA, HDR, SHD, RCHDR, RRFF5, FU10, RA1, RA2, FF10]
+  or/clackamas/canby:
+    name: Canby
+    homes: []
+    other:
+      # The land division chapters, 16.56 to 16.62, are not held; the rest says nothing of it.
+      - zones: [R-1, R-1.5, R-2]
+        has: unclear
+        text: or/hb.2138.2025.txt#L75-L77
+        quote: "development of a duplex on each lot"
+        why: "the city's code as we hold it says nothing of it, and in a city this size outside the Portland region the law requires only duplexes, not four homes"
+  or/clackamas/happy-valley:
+    name: Happy Valley
+    homes: [R40, R20, R15, R10, R8.5, R7, R5, SFA, VTH, FU10]
+  or/clackamas/johnson-city:
+    name: Johnson City
+    homes: []
+    other:
+      - zones: [MR1]
+        has: unclear
+        text: or/hb.2138.2025.txt#L68-L71
+        quote: "population of 1,000 or greater within"
+        why: "the city's code as we hold it says nothing of it, and state law requires it only in cities of 1,000 people or more"
+  or/clackamas/lake-oswego:
+    name: Lake Oswego
+    homes: [R-0, R-2, R-3, R-5, R-6, R-7.5, R-10, R-15, R-DD, R-W]
+  or/clackamas/milwaukie: {name: Milwaukie, homes: [R-MD, R-HD]}
+  or/clackamas/molalla:
+    name: Molalla
+    homes: []
+    other:
+      - zones: [R-1, R-2, R-3, R-5]
+        has: unclear
+        text: or/clackamas/molalla/17-3.6/17-3.6.030.txt#L6
+        quote: "Middle housing land divisions pursuant to ORS 92.031"
+        law: or/hb.2138.2025.txt#L75-L77
+        why: "the city's code mentions it without saying where or for how many homes, and in a city this size outside the Portland region the law requires only duplexes, not four homes"
+  or/clackamas/oregon-city: {name: Oregon City, homes: [R-10, R-8, R-6, R-5, R-3.5, R-2]}
+  or/clackamas/rivergrove:
+    name: Rivergrove
+    homes: []
+    other:
+      - zones: [R10]
+        has: unclear
+        text: or/hb.2138.2025.txt#L68-L71
+        quote: "population of 1,000 or greater within"
+        why: "the city's code as we hold it says nothing of it, and state law requires it only in cities of 1,000 people or more"
+  or/clackamas/sandy:
+    name: Sandy
+    homes: []
+    other:
+      - zones: [SFR, R-1, R-2, R-3]
+        has: "no"
+        text: or/clackamas/sandy/17.10/17.10.30.txt#L632
+        quote: "For the purposes of middle housing land division, middle housing only refers to duplexes."
+        why: "the city's code gives it to duplexes alone"
+  or/clackamas/tualatin: {name: Tualatin, homes: [RL, RML, RMH, RH, RH/HR]}
+  or/clackamas/west-linn:
+    name: West Linn
+    homes: [R-40, R-20, R-15, R-10, R-7, R-5, R-4.5, R-3, R-2.1]
+  or/clackamas/wilsonville:
+    name: Wilsonville
+    homes: [R, OTR, PDR1, PDR2, PDR3, PDR4, PDR5, PDR6, RN]
+  or/multnomah/_unincorporated:
+    name: Multnomah County
+    homes: [R20, R10, R7, R5, LR10, LR7, LR5, MR4, UF20]
+  or/multnomah/fairview:
+    name: Fairview
+    homes: [R-10, R-7.5, R-6, RM, R/SFLD, VSF, VTH, R/CSP, R/MH, AH]
+  or/multnomah/gresham:
+    name: Gresham
+    homes: [LDR-5, LDR-7, LDR/GB, TLDR, TR, LDR-PV, MDR-PV, HDR-PV, LDR-SW, VLDR-SW, THR-SW, MDR-12, MDR-24, OFR, DRL-1, DRL-2]
+  or/multnomah/troutdale:
+    name: Troutdale
+    homes: [LDR-1, LDR-2, MDR]
+    other:
+      # Inside the Town Center HDR allows both (the table's next column); no GREEN is there.
+      - zones: [HDR]
+        has: "no"
+        text: or/multnomah/troutdale/3.zoning-districts.txt#L228,L232
+        quote: "Quadplex"
+        law: or/hb.2138.2025.txt#L62-L67
+        why: "state law gives it only on land where a new house may be built, this zone allows neither a house nor a fourplex, and the city's code adds nothing"
+  or/multnomah/wood-village: {name: Wood Village, homes: [LR 7.5, LR 12, MR 2, MR 4]}
+  or/washington/_unincorporated:
+    name: Washington County
+    homes: [R-5, R-6, R-9, R-15, R-24, R-25+, R-6 NB, R-9 NB, R-15 NB, R-24 NB, R-25+ NB, "TO:R9-12", "TO:R12-18", "TO:R18-24", "TO:R24-40", "TO:R40-80", FD-10, FD-20]
+  or/washington/durham: {name: Durham, homes: [SDR, MDR, MDDO]}
+  or/washington/king-city: {name: King City, homes: [SF, AT, R-9, R-12, R-15, R-24]}
+  or/washington/sherwood:
+    name: Sherwood
+    homes: [VLDR, VLDR_PUD, LDR, LDR_PUD, MDRL, MDRL_PUD, MDRH, MDRH-PUD, HDR, HDR_PUD]
+  or/washington/tigard: {name: Tigard, homes: [RES-A, RES-B, RES-C, RES-D, RES-E]}

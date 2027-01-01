@@ -6518,6 +6518,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [MAP_SHIFT_UNREAD]
+  # FOLLOWUPS 614: raised by flats.ingest.fast_split at assign, on every lot that is not RED.
+  FAST-SPLIT-UNAVAILABLE:
+    description: "The fast split into four for-sale lots (the state's middle housing land division) isn't available on this land, or the city's code doesn't show that it is, so the homes could be sold as condos but not one by one with their land. Steph 2026-12-31 for Portland (rulings.yaml 2026-12-31-no-fast-split-is-condo-yellow); coordinator calls elsewhere (2026-12-31-no-fast-split-outside-portland-yellow-coordinator-call for business land, 2026-12-31-no-fast-split-homes-zones-yellow-coordinator-call for residential)"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Plan on condos, or ask for the lot to be rezoned; an ordinary, slower land division does not change this answer"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FAST_SPLIT_UNAVAILABLE]
   # FOLLOWUPS 638: raised by flats.ingest.car_cases at assign. A note, never a colour.
   PAST-CAR-WORK:
     description: "City or state records mention car work, junk, a machine yard or a paint booth here, or a building or machine yard works here now; nobody tested the soil"
