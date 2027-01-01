@@ -567,6 +567,20 @@ def test_a_lot_on_a_blocked_alley_goes_out_red(world, monkeypatch):
     assert meta["assign"]["alley_noted_lots"] == [MEASURED] and not meta["assign"]["blocked_alley_lots"]
 
 
+def test_a_lot_made_by_a_middle_housing_division_goes_out_red(world, monkeypatch):
+    """FOLLOWUPS 670: such a lot holds one home; an unproven one is held YELLOW."""
+    from flats.ingest import middle_parcels as mp
+
+    for status, colour, reason, key in (
+        (mp.ONE_HOME, "red", mp.RED_REASON, "one_home_parcel_lots"), (mp.UNCLEAR, "yellow", mp.UNREAD, "middle_parcel_held_lots"),
+    ):
+        monkeypatch.setattr(mp, "load", lambda status=status: (mp.Parcel(MEASURED, status, "PN2026-002", "2026-01-29"),))
+        meta = assign(world["normalized"], world["bridge"], world["out"])
+        ours = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
+        assert colour in set(ours["colour"]) and "green" not in set(ours["colour"]) and any(reason in r for r in ours["reasons"])
+        assert meta["assign"][key] == [MEASURED] and f"{reason} (" in (world["out"] / "summary.md").read_text(encoding="utf-8")
+
+
 def test_a_street_end_green_cannot_go_out_with_its_windows_unasked(world: dict[str, Path]) -> None:
     """FOLLOWUPS 187: the window check alone holds a side-door plan short of glass."""
     end = {"building": [[0, 0], [25, 0], [25, 80], [0, 80], [0, 0]],

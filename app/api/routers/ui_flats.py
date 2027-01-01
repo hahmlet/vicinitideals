@@ -2978,6 +2978,7 @@ _CHECK_WORDS = {
     # Said where no row names the reason; where one does, :func:`flats_plain.ruled_out` says that reason alone.
     "roll_red": "the county's records or the map rule it out: public land, a school, a mall or shopping center, common ground, or a parcel the county values at $0",
     "fire_street_ft": "the only street a fire truck can come by is under the 20 ft it needs, by two photos or more, and the homes have no sprinklers",
+    "one_home_parcel": "this lot was split off to hold one home of a fourplex or cottage group, and the code allows no more than one home on such a lot",
     "alley_open": "the only way in is the alley behind, and no car can get through it: trees, hedge, lawn or a shed stand in it",
     "outside_ugb": "outside the Portland-area urban growth boundary: state middle-housing and affordability rules do not apply, or (county land in a small town's growth area) do not require the county to allow fourplexes (Steph 2026-12-05)",
     "jurisdiction_off": "the city is switched off and ruled red (Lake Oswego: the Mountain Park covenants; Steph 2026-12-05)",
@@ -3151,6 +3152,8 @@ _REASON_WORDS = {
     "SHOP_BELOW_HOMES": "a shop works in the apartment building on this lot — the building is mainly homes, and an existing building changes no color",
     "CAR_PARK_IN_USE": "used by the building next door as its car park — an office, a church or homes, not a shop — so buying it means buying their parking; a parking lot counts as vacant land, so this changes no color",
     "BUILDING_IN_USE": "an office, a church or another working building that is not a shop stands on this lot — buying it means buying them out, and an existing building changes no color",
+    "ONE_HOME_PARCEL": "this lot was split off to hold one home of a fourplex or cottage group (a middle housing land division), and the code allows no more than one home on such a lot",
+    "MIDDLE_PARCEL_UNREAD": "a recent plat made this lot, or is about to split it, and it may be the kind that allows one home a lot — it is held yellow until the plat has been checked",
     "ALLEY_BLOCKED": "the lot must take its cars in from the alley behind, and no car can get through that alley — trees, hedge, lawn or a shed stand in it — so it is red until the alley is opened",
     "ALLEY_SURFACE": "the lot must take its cars in from the alley behind, and on the aerial photos that alley is unpaved, or trees hide it — drive it before buying; this changes no color",
     "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door, which seems to have the same owner — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
@@ -3407,7 +3410,7 @@ _CHECK_SHORT = {
     "side_street_yard_vehicle_share": "paving in the side-street yard", "drive_street_setback": "driveway across the street setback",
     "building_frontage_share": "building along the street", "building_frontage_other_share": "building along the other street",
     "institutional_share": "institutional land", "roll_red": "ruled out by the county's records or the map",
-    "fire_street_ft": "fire truck's street under 20 ft", "alley_open": "blocked alley", "outside_ugb": "outside the urban growth boundary", "jurisdiction_off": "city switched off",
+    "fire_street_ft": "fire truck's street under 20 ft", "alley_open": "blocked alley", "one_home_parcel": "one home allowed on this lot", "outside_ugb": "outside the urban growth boundary", "jurisdiction_off": "city switched off",
     "pod_footprint_area": "lot smaller than the building", "pod_width": "lot narrower than the building",
     "pdx_min_far": "minimum floor area", "pdx_protected_resource": "protected historic building", "historic_listed": "historic landmark",
     "entrance_grade": "entrance too high above the ground", "foundation_steps_cap": "more than six steps at a door",
@@ -5196,7 +5199,7 @@ _ACROSS_FLAGS = ("BUILDING-ACROSS-UNREAD", "ONE-HOME-TWO-LOTS")
 _OUTLINE_CHANGED_FLAG = "LOT-OUTLINE-CHANGED"
 #: In the lot's own words: a reader's note, a shifted county map (a note, and a hold until it is read), past car work, a raised walk (FOLLOWUPS 630, 632, 637, 638).
 _READER_NOTE_FLAG = "READER-NOTE"
-_NOTE_FLAGS = ("MAP-SHIFT", "MAP-SHIFT-UNREAD", "PAST-CAR-WORK", "RAISED-WALK")
+_NOTE_FLAGS = ("MAP-SHIFT", "MAP-SHIFT-UNREAD", "MIDDLE-PARCEL-UNREAD", "PAST-CAR-WORK", "RAISED-WALK")
 #: FOLLOWUPS 608: each says in the lot's own words who keeps up its street.
 _STREET_UPKEEP_FLAGS = ("ACCESS-STREET-NOT-MAINTAINED", "ACCESS-STREET-UPKEEP-UNREAD")
 #: FOLLOWUPS 648: names the fire truck's street and what was seen of it.

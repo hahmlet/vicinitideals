@@ -14815,3 +14815,28 @@
     - flats/fit/drive_court.py
     - flats/config/drive_courts.json
     - flats/config/reader_holds.yaml
+- id: 2026-12-31-middle-housing-parcel-one-home-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    A lot was itself made by a middle housing land division (ORS 92.031), which gives each
+    home of a fourplex or cottage cluster its own lot. May four homes go on it?
+  ruling: >-
+    No. The state allows such a division only with exactly one dwelling on each resulting lot
+    (or/92/92.031.txt#L27). Where the place's own code says so too, a lot of a plat on record is
+    RED: Portland (33.253.040.A), unincorporated Washington County, Beaverton, Hillsboro, Forest
+    Grove, Gladstone and Wilsonville. Where only the state's words are held it is YELLOW. So is a
+    lot whose final plat the city has signed and the county does not show yet, and one on a
+    plat of 2022 or since that no record says the kind of. An ordinary partition or subdivision
+    limits nothing and holds nothing, and a division only approved changes nothing until its plat
+    is recorded. "Lots are legal" stands: it says the lot is a legal lot, not how many homes it holds.
+  effect: >-
+    Asked by name at the assign step from flats/config/middle_parcels.csv, no scan:
+    ONE_HOME_PARCEL (RED), MIDDLE_PARCEL_UNREAD (YELLOW). scripts/flats_middle_parcels.py finds
+    new ones before a release. FOLLOWUPS 670.
+  source: 'Coordinator call 2026-12-31 (FOLLOWUPS 670): a reader found 2643 SE 115th Ave GREEN on a lot of partition plat 2026-002'
+  encoded_in:
+    - flats/ingest/middle_parcels.py
+    - flats/config/middle_parcels.csv
+    - scripts/flats_middle_parcels.py
