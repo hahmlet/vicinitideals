@@ -687,6 +687,9 @@ def alley_fed(rules: "ZoneResolution", alley: Alley | None) -> bool:
 #: ``front`` (:func:`flats.geom.street_class.measured_access`, Steph
 #: 2026-10-05), which is not in this set.
 SIDE_STREET_ACCESS = frozenset({"any", "side", "lowest_class"})
+#: And the value read where the drive comes in off the named front
+#: (:data:`flats.geom.street_class.FRONT_ACCESS`).
+CORNER_FRONT_ACCESS = "front"
 
 
 def front_lot_line_rule(rules: "ZoneResolution") -> str | None:
@@ -895,6 +898,15 @@ def side_yard_court_overlap_ft(
     if corner or side_yard_mode(rules) != "lane_and_court" or lane_ft == 0:
         return 0.0
     return min(max(0.0, court_ft), _side_yard_clearance_ft(rules))
+
+
+def beside_overlap_ft(design: Design, rules: "ZoneResolution", band_ft: float, *, corner: bool = False) -> float:
+    """:func:`side_yard_court_overlap_ft` of a court beside the building. On a
+    corner nothing says which flank a court takes, and one is the side street's
+    yard, so it is let into neither -- but for the one asked for on the other
+    flank (:attr:`flats.designs.model.Parking.corner_front`), whose drawing
+    stands it nowhere else."""
+    return side_yard_court_overlap_ft(rules, band_ft, corner=corner and not design.parking.corner_front)
 
 
 def lane_inset_ft(rules: "ZoneResolution", lane_ft: float, *, corner: bool = False) -> float:
@@ -1986,13 +1998,22 @@ def side_courts(
         return ()
     if alley_fed(rules, alley):
         return ()
-    if parking.drive_court is not None and corner:
+    # Asked of a corner on the flank away from the side street, in off the
+    # front (FOLLOWUPS 664): only where the drive may use the front, and where
+    # the code was read for it.
+    off_front = (
+        corner
+        and parking.corner_front
+        and rules.jurisdiction in drive_parking.PLACES
+        and rules.get("corner_access_street") == CORNER_FRONT_ACCESS
+    )
+    if corner and not off_front and (parking.drive_court is not None or parking.corner_front):
         return ()
     if not _settled_false(rules, "parking_side_prohibited"):
         return ()
     used = ["parking_side_prohibited"]
     ban = rules.get("parking_front_prohibited") is True
-    if corner:
+    if corner and not off_front:
         if not _settled_false(rules, "parking_front_prohibited"):
             return ()
         if rules.get("corner_access_street") == "side":
@@ -2000,6 +2021,8 @@ def side_courts(
         used += ["parking_front_prohibited", "corner_access_street"]
     elif ban:
         used.append("parking_front_prohibited")
+    if off_front:
+        used.append("corner_access_street")
     across = court_across(design, rules, alley, corner=corner, turning=False)
     count = across.stalls if stalls is None else stalls
     if not count:
@@ -2102,7 +2125,7 @@ def side_courts(
                 band_ft=gap + wide + stall,
                 length_ft=back + mouth + count * each + across.island_ends_ft + fix.dead_end_ft,
                 stalls=count,
-                within_building=ban and not corner,
+                within_building=ban and (off_front or not corner),
                 aisle_ft=wide,
                 drive_ft=drive,
                 stall_depth_ft=stall,

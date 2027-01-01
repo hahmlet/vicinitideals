@@ -178,10 +178,11 @@ def _red(**facts):
     return lot, s
 
 
-def test_only_a_red_for_want_of_room_off_a_corner_is_asked():
+def test_only_a_red_for_want_of_room_is_asked():
     lot, s = _red()
     assert dp.asks(lot, s)
-    assert not dp.asks(_red(corner=True)[0], s) and not dp.asks(_red(landlocked=True)[0], s)
+    # A corner is asked too since FOLLOWUPS 664, on its own terms.
+    assert dp.asks(_red(corner=True)[0], s) and not dp.asks(_red(landlocked=True)[0], s)
     assert not dp.asks(lot, _screen(80.0))
     other = [b for b in s.signed.binds if b.check not in ("fit_ft", "fit_across_ft")]
     assert not dp.asks(lot, dataclasses.replace(s, signed=dataclasses.replace(s.signed, binds=tuple(other))))

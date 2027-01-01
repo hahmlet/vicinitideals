@@ -124,6 +124,7 @@ from flats.score.paper import (
     side_courts,
     turns_on_the_street,
     yards_kept_clear,
+    beside_overlap_ft,
     side_yard_court_overlap_ft,
     side_yard_lane_overlap_ft,
     side_yard_mode,
@@ -5227,7 +5228,7 @@ def seats(
             extra = _beside_beyond(
                 row, deep, rules, carved_rear_ft, lot_width_ft=lot_width_ft
             )
-            overlap = side_yard_court_overlap_ft(rules, row.band_ft, corner=corner)
+            overlap = beside_overlap_ft(design, rules, row.band_ft, corner=corner)
             if math.isinf(extra) or not fitter.holds(
                 side + row.band_ft - overlap + design.flank_reserve_ft,
                 deep + extra,
@@ -5274,8 +5275,8 @@ def _searched_narrower_than(
         got = side_court(design, rules, alley, corner=corner, frontage_ft=frontage_ft, fix=_fix(fit))
         if got is None:
             return True
-        asked = side + got.band_ft - side_yard_court_overlap_ft(
-            rules, got.band_ft, corner=corner
+        asked = side + got.band_ft - beside_overlap_ft(
+            design, rules, got.band_ft, corner=corner
         ) + design.flank_reserve_ft
     elif fit.column:
         asked = side + across.lane_ft - side_yard_lane_overlap_ft(
@@ -5654,7 +5655,7 @@ def fit_for(
             yield dataclasses.replace(got, court_fix=court.fix if any(court.fix) else None), miss
 
     def beside_court(court: Beside, angles: tuple[float, ...]) -> Fit | None:
-        overlap = side_yard_court_overlap_ft(rules, court.band_ft, corner=corner)
+        overlap = beside_overlap_ft(design, rules, court.band_ft, corner=corner)
         return fitter.fit_beside(
             design.footprint.width_ft,
             design.footprint.depth_ft,
@@ -5672,9 +5673,9 @@ def fit_for(
             a for a in (*more, *fitter.angles) if any(off_bearing_deg(a, b) <= BESIDE_TURN_DEG for b in street_deg)
         ))))
 
-    if design.parking.drive_court is not None:
-        # The cars along or at the end of the drive (FOLLOWUPS 660) are the one
-        # plan asked: its own nearest miss is the answer, never the row
+    if design.parking.drive_court is not None or design.parking.corner_front:
+        # The cars along or at the end of the drive (FOLLOWUPS 660), or a corner's
+        # car park off its front street (FOLLOWUPS 664), are the one plan asked: its own nearest miss is the answer, never the row
         # behind's, and no other arrangement is looked at.
         nearest = min(
             beside_at(near_street(*square_deg)) if street_deg else (),
