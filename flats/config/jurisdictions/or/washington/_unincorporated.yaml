@@ -1698,7 +1698,7 @@ readings:
       old-cards (2026-12-04): CDC 413-4 parking standards; paving, the non-residential covered
       clearance, individual-unit and combined two-lot driveways, on-street curb face and garage
       sizes do not reach a one-lot pod with a shared court and no garage; the 5% parking-lot grade
-      is already held by the slope bands (over 5% is YELLOW);
+      is held by flats/config/parking_grade.yaml (FOLLOWUPS 667), not by the slope bands alone;
       or/washington/_unincorporated/413/413-4.txt#L12-L42; slope.yaml#L39-L43; rulings.yaml
       2026-10-04-slope-grade-bands, 2026-09-08-pod-has-no-garage
     fingerprint: 7992f43fe6b7eb67

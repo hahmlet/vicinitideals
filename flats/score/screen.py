@@ -590,6 +590,12 @@ STREET_CLIMB_NOTED = "STREET_CLIMB_NOTED"
 #: (:mod:`flats.ingest.ground_close`, FOLLOWUPS 518): confirm by survey. The
 #: colour unmoved, never among the reasons.
 GROUND_CLOSE_NOTED = "GROUND_CLOSE_NOTED"
+#: The parking stands on ground steeper than the place lets a finished parking
+#: area be (:mod:`flats.ingest.court_grade`, FOLLOWUPS 667). Under 4 ft of cut
+#: or fill meets the limit: a note, the colour unmoved, never among the reasons.
+PARKING_GRADE_NOTED = "PARKING_GRADE_NOTED"
+#: 4 ft or more, or the ground not read: never GREEN on it, never RED.
+CLOSER_LOOK_PARKING_GRADE = "CLOSER_LOOK_PARKING_GRADE"
 #: A note, not a hold: a GREEN's drive or parking court stands under a
 #: high-voltage line that is not Bonneville Power's (Steph 2026-12-24;
 #: :mod:`flats.ingest.clear_of_utility`).
@@ -8312,6 +8318,8 @@ __all__ = [
     "STREET_CLIMB_CHECK",
     "STREET_CLIMB_NOTED",
     "GROUND_CLOSE_NOTED",
+    "PARKING_GRADE_NOTED",
+    "CLOSER_LOOK_PARKING_GRADE",
     "POWER_OVER_PAVING_NOTED",
     "RECORDED_EASEMENT_NOTED",
     "PIPE_MAP_NOT_HELD",

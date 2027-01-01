@@ -2322,6 +2322,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [GROUND_CLOSE_NOTED]
+  PARKING-GRADE:
+    description: "The ground under a GREEN's drawn parking is steeper than the 5 percent Washington County, West Linn or Clackamas County lets a finished parking area be; grading it to that takes under 4 ft of cut or fill. A note only: the colour does not move (FOLLOWUPS 667; flats/config/parking_grade.yaml; rulings.yaml 2026-10-04-ignore-short-banks)"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Price grading the parking to 5 percent"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PARKING_GRADE_NOTED]
   WINDOWS-SHORT:
     description: "A wall of our building that faces a street, as the plan is drawn, has less window and door than the place's code asks of it, or the place's window rule could not be judged. A note only, the colour does not move: a building Steph has approved has enough window there, or nobody could judge it (FOLLOWUPS 187; rulings.yaml 2026-12-27-window-miss-turns-yellow). A private lane only OpenStreetMap shows counts as a street where the place's own words make it one (FOLLOWUPS 610)"
     kind: categorical
@@ -2427,6 +2442,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_STREET_CLIMB]
+  MEASURE-PARKING-GRADE:
+    description: "The ground under a plan's drawn parking is steeper than the 5 percent Washington County, West Linn or Clackamas County lets a finished parking area be, and grading it to that takes 4 ft or more of cut or fill, or its slope could not be read (FOLLOWUPS 667; flats/config/parking_grade.yaml)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Price grading the parking to 5 percent, with walls where it is cut or filled"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_PARKING_GRADE]
   MEASURE-PLAN-ON-STEEP:
     description: "A piece of the plan as drawn (building, lane, parking or driveway) stands on more than 2 sq ft of ground steeper than 15 percent, or of ground a mapped overlay keeps clear, and no other spot for the plan was found that avoids it (FOLLOWUPS 518; coordinator call 2026-12-24, rulings.yaml 2026-12-24-drawn-pieces-clear-of-steep-ground)"
     kind: categorical

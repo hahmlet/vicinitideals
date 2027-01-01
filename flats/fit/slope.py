@@ -209,6 +209,19 @@ class Grade:
     cells: int
 
 
+@dataclass(frozen=True, slots=True)
+class Regrade:
+    """What grading one piece of ground down to a limit takes."""
+
+    #: The fall across it today (:attr:`Grade.pct`) and the model that read it.
+    pct: float
+    source: str
+    #: The most earth cut or filled, feet: the deeper of the two ends' difference
+    #: where one end stays put, and the deepest cell where cut and fill balance.
+    #: 0 where the ground is inside the limit already.
+    depth_ft: float
+
+
 def _box_mean(a: Any, k: int) -> Any:
     """Each cell's mean over the k x k square centred on it (k odd), NaN
     where the square reaches past the array."""
@@ -603,6 +616,38 @@ class Terrain:
             [pad_m.__geo_interface__], out_shape=z.shape, transform=tf, invert=True, all_touched=True
         ) & ~np.isnan(z)
         return self._plane(z, tf, inside, source)
+
+    def regrade(self, ground: Any, max_pct: float) -> Regrade | None:
+        """What it takes to grade ``ground`` (a working-CRS polygon) to a plane
+        no steeper than ``max_pct``, falling the way it falls today. None where
+        no lidar covers it: the 10 m model cannot say how deep."""
+        import numpy as np
+        from rasterio.features import geometry_mask
+
+        if self._fwd is None or ground is None or ground.is_empty:
+            return None
+        pad = self._to(ground, self._fwd)
+        b = pad.bounds
+        got = self._lidar((b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1))
+        if got is None:
+            return None
+        z, tf, source = got
+        rows, cols = np.nonzero(
+            geometry_mask([pad.__geo_interface__], out_shape=z.shape, transform=tf, invert=True, all_touched=True)
+        )
+        if rows.size < 4:
+            return None
+        x, y, up = cols * tf.a, rows * tf.e, z[rows, cols]
+        a = np.column_stack([x - x.mean(), y - y.mean(), np.ones_like(x)])
+        (gx, gy, mid), *_ = np.linalg.lstsq(a, up, rcond=None)
+        pct = float(math.hypot(gx, gy) * 100.0)
+        if pct <= max_pct:
+            return Regrade(pct, source, 0.0)
+        keep = max_pct / pct
+        along = a[:, 0] * gx + a[:, 1] * gy  # today's rise at each cell, off the middle
+        one_end = float(np.ptp(along)) * (1.0 - keep)
+        deepest = float(np.abs(up - mid - along * keep).max())
+        return Regrade(pct, source, max(one_end, deepest) * FT_PER_M)
 
     def profile(self, line: Any, width_ft: float) -> tuple[tuple[float, float], ...] | None:
         """The ground along ``line`` (a working-CRS LineString: a drive's
