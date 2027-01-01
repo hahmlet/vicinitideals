@@ -51,7 +51,7 @@ def asks(lot: Any, s: Any) -> bool:
     return (
         s.signed.colour is flag_plan.Colour.red
         and s.design.parking.drive_court is None
-        and not s.design.corner_yard
+        and not last_try(s.design)
         and s.rules is not None
         and s.rules.jurisdiction in drive_parking.PLACES
         and any(b.check in FITS for b in s.signed.binds)
@@ -130,13 +130,25 @@ def front_lets(lot: Any, rules: Any) -> bool:
 def asked_as(s: Any, design: Any) -> Any:
     """``design``, as a corner's last try asked for it where ``s`` is its answer:
     what is asked of the plan after it is asked of the same one (FOLLOWUPS 664)."""
-    if not s.design.corner_yard:
+    if not last_try(s.design):
         return design
     held = s.design.parking
     parking = design.parking.model_copy(
         update={k: getattr(held, k) for k in ("corner_front", "drive_court", "building_gap_ft", "drive_walk")}
     )
-    return design.model_copy(update={"parking": parking, "corner_yard": True})
+    return design.model_copy(update={"parking": parking, "corner_yard": s.design.corner_yard})
+
+
+def last_try(design: Any) -> bool:
+    """Whether ``design`` is one a corner's last try asks for (FOLLOWUPS 664)."""
+    return design.corner_yard or design.parking.corner_front
+
+
+def yard_settled(lot: Any) -> bool:
+    """Whether the corner ``lot``'s side street is settled however its lines
+    are read (:func:`flats.score.corner_yard.settled`); else it keeps the front
+    yard along both streets."""
+    return all(corner_yard.settled(x.edges) for x in (lot, lot.second) if x is not None)
 
 
 def _yard_ft(rules: Any) -> float:
@@ -164,16 +176,17 @@ def checked(
     either street's building line (``ahead``) is no plan."""
     if not ON or not asks(lot, s):
         return s
-    best, corner, side = s, bool(lot.facts.corner), 0.0
+    best, corner, known, side = s, bool(lot.facts.corner), False, 0.0
     if corner:
-        side = _yard_ft(corner_yard.read(s.rules))
-        asked = _yard_try(s, design)
+        known = yard_settled(lot)
+        side = _yard_ft(corner_yard.read(s.rules) if known else s.rules)
+        asked = _yard_try(s, design) if known else None
         alt = None if asked is None else again(lot, asked)
         if alt is not None and _rank(alt) > _rank(best):
             best = alt
         if _rank(best) == 2 or not front_lets(lot, s.rules):
             return best
-    for asked, court in drive_parking.asked(design, corner=corner):
+    for asked, court in drive_parking.asked(design, corner=corner, side_yard=known):
         if not drive_parking.worth(court, lot.facts.lot_width_ft, lot.facts.lot_depth_ft, side_street_ft=side):
             continue
         if court is not None and drive_parking.court_for(asked, s.rules) is None:
@@ -219,4 +232,4 @@ def _noted(s: Any, kind: str) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drawing={**s.drawing, KEY: word} if word else s.drawing)
 
 
-__all__ = ["KEY", "NOTES", "ON", "as_asked", "asked_as", "asks", "checked", "front_lets", "stands"]
+__all__ = ["KEY", "NOTES", "ON", "as_asked", "asked_as", "asks", "checked", "front_lets", "last_try", "stands", "yard_settled"]

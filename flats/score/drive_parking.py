@@ -55,16 +55,17 @@ ROW_FT = 43.0
 LONG_FT = 80.0
 
 
-def asked(design: "Design", *, corner: bool = False) -> "Iterator[tuple[Design, DriveCourt | None]]":
+def asked(design: "Design", *, corner: bool = False, side_yard: bool = True) -> "Iterator[tuple[Design, DriveCourt | None]]":
     """``design`` with each held court in turn, the best for the doors first.
 
     On a ``corner`` (FOLLOWUPS 664) each is asked for on the flank away from the
     side street, and before them the row beside the building (None), which an
     interior lot was offered long before this try; the side street's yard as the
-    code states it in all (:mod:`flats.score.corner_yard`)."""
+    code states it in all (:mod:`flats.score.corner_yard`), where ``side_yard``
+    says it is known which street that is."""
     if corner:
         parking = design.parking.model_copy(update={"corner_front": True})
-        design = design.model_copy(update={"parking": parking, "corner_yard": True})
+        design = design.model_copy(update={"parking": parking, "corner_yard": side_yard})
         yield design, None
     for gap_ft, walk in STRIPS:
         for court in (c for kind in KINDS for c in held() if c.kind == kind and c.gap_ft == gap_ft):

@@ -23896,7 +23896,7 @@ def _row_answers(row: dict[str, Any], windows: Any, lines: Mapping[str, Any]) ->
 
             def there(asked: Design, end: bool, again: Any = functools.partial(on_its_own, work=looking)) -> Screened | None:
                 got = end_door.asked(lot, asked, again) if end else again(lot, asked)
-                return drive_parking.as_asked(got, asked, ahead=court_in_front_yard) if asked.corner_yard else got
+                return drive_parking.as_asked(got, asked, ahead=court_in_front_yard) if drive_parking.last_try(asked) else got
 
             s = window_spot.checked(
                 s, drive_parking.asked_as(s, design), lines, windows, lambda one: row_for(hose_said(one)),
