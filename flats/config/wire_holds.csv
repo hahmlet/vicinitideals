@@ -119,3 +119,40 @@ tlid,group,why,read
 32E08BD03200,easement,"The power line crossing this lot has a 125-foot easement on the city's map, and the building stands inside it (1,133 of its 2,000 square feet). What the easement forbids must be read first",2026-12-30
 32E18AB11000,easement,"A power-line tower stands on this lot, about 13 feet from the building. The line has a 125-foot easement on the city's map, and the building stands inside it (896 of its 2,000 square feet). What the easement forbids must be read first",2026-12-30
 1S2E04CD  -05300,high_voltage_unsure,"the foot of a high-voltage pole stands about 9.4 feet from the front wall and its wires hang nearer. The safety code asks about 9.1 feet. The building would have to stand about 8 feet farther back",2026-12-31
+1S3E06BA  -03100,seen,"Overhead main power wires run about 3 feet inside the back line, over or within 2 to 3 feet of the building's back end. 9.5 feet is needed and there is no room to move",2026-12-31
+1S3E06BA  -03000,seen,"The power pole with its crossarms stands at the back corner, and the main wires hang about 4 to 5 feet from the building's back end. 9.5 feet is needed and there is no room to move",2026-12-31
+1S2E02DA  -00400,seen,"A power pole with a crossarm stands inside the back corner, and the main wires run along the back line about 3.5 to 7 feet from the building. 9.5 feet is needed",2026-12-31
+1S2E02BA  -02200,seen,"The power pole with its transformer stands at the back corner, and the main wires hang about 4 to 6 feet from the building's back end. 9.5 feet is needed and there is no room to move",2026-12-31
+1S3E07BB  -13200,seen,"Main power wires run 2 to 3 feet beyond the back line, about 7 feet from the building's back end. 9.5 feet is needed and there is no room to move",2026-12-31
+1S2E04DD  -05500,seen,"Main power wires run just behind the back line, about 7 feet from the building's back end. 9.5 feet is needed and there is no room to move",2026-12-31
+1S2E01DB  -08900,seen,"A power pole with a crossarm stands 2 to 4 feet from the building's back corner, and the main wires run along that end, 0 to 4 feet off. 9.5 feet is needed and there is no room to move",2026-12-31
+1S3E06AC  -05500,seen,"The power pole stands about 3 feet inside the back line, and the main wires hang over or within about 2 feet of the building's back end. 9.5 feet is needed and there is no room to move",2026-12-31
+1S2E11DC  -08600,seen,"Main power wires run along the north line, about 6 to 9 feet from the building. 9.5 feet is needed and there is no room to move south",2026-12-31
+1S3E07AC  -05500,seen,"Main power wires run 6 to 7 feet inside the back line, over the building's back end. There is no room to move",2026-12-31
+1S2E02AD  -12300,seen,"Three main power wires run along the back line, about 4 to 7 feet from the building's back end. 9.5 feet is needed and there is no room to move",2026-12-31
+1S2E02AD  -12200,seen,"Main power wires run along the back line, about 5 feet from the building's back end, as seen at the lot next door. 9.5 feet is needed and there is no room to move",2026-12-31
+1S2E02DB  -06100,close_call,"The main power pole stands at the north fence, 8 to 10 feet from the building, and the wires may hang about 5.4 feet off. 9.5 feet is needed. A survey of the north line against the pole settles it",2026-12-31
+1S2E02BA  -02300,close_call,"Main power wires run 4.5 to 11 feet behind the building. 9.5 feet is needed. Where the back pole stands settles it: a large conifer hides it",2026-12-31
+1S2E02BA  -02000,close_call,"Joined pole to pole, the main power wires cross the building's back end; the utility draws them 11 feet off. Where the two back poles stand settles it: conifers hide them",2026-12-31
+1S2E02BA  -02100,close_call,"Joined pole to pole, the main power wires cross the building's back end; the utility draws them 11 feet off. Where the two back poles stand settles it: conifers hide them",2026-12-31
+1S2E03DC  -06500,close_call,"An overhead line runs about 5 feet inside the back line, over the building's back end. Whether it carries main power settles it",2026-12-31
+1S2E03DC  -07100,close_call,"Overhead wires run 4 to 11 feet from the building's back end. 9.5 feet is needed. Where the pole at the northeast back corner stands settles it",2026-12-31
+1S2E01BC  -03400,close_call,"The back power poles stand 5 to 6 feet from the building, and an overhead line shows about 5.6 feet off. Whether it carries main power settles it",2026-12-31
+1S2E01BC  -06100,close_call,"Joined pole to pole, the main power wires hang about 8 feet from the building; a faint wire on a photo reads 8 to 14 feet. 9.5 feet is needed. Where the two back poles stand settles it",2026-12-31
+1S3E07BD  -08400,close_call,"Main power wires run 2 to 5 feet beyond the back line, about 8 to 10 feet from the building. 9.5 feet is needed. A measure of the wires at the back of the building settles it",2026-12-31
+1S2E10DB  -06100,close_call,"Main power wires pass about 9 to 10 feet from the building's north wall. 9.5 feet is needed. A measure of the two poles settles it",2026-12-31
+1S2E11DB  -10500,close_call,"A power pole with a crossarm stands on the lot about 3.6 feet from the building's back corner. Whether its wires are main power or only house wires settles it",2026-12-31
+1S3E07AC  -11300,close_call,"A full-height power pole stands about 7 feet from the building's back end. Whether its wires are main power or only house and phone wires settles it",2026-12-31
+1S3E07AC  -04400,high_voltage_unsure,"a high-voltage pole stands about 19 feet from the front wall and its nearest wire hangs about 10 to 11 feet off. The safety code asks about 9.1 feet. The measured distance from the pole settles it",2026-12-31
+1S2E04DA  -01900,seen,"Overhead main power wires hang about 5 feet from the building's east end. 9.5 feet is needed",2026-12-31
+1S2E01CB  -10000,close_call,"The utility's map puts a power pole about 5 feet from the building, and trees hide the spot on every photo. Where that pole stands settles it",2026-12-31
+1S2E01DC  -16400,close_call,"A power pole stands in the back corner of the lot, and its wires run along the back line about 4 to 9 feet from the building. 9.5 feet is needed. A measure of the wires settles it",2026-12-31
+1S2E19BD  -13700,close_call,"A leaning power pole stands about 6.5 to 10 feet from the building. Whether its wires are main power, and where they hang, settles it",2026-12-31
+1S2E02BC  -04700,close_call,"The utility's map puts a power pole about 8.5 feet from the building, and trees hide the spot on every photo. Where that pole stands settles it",2026-12-31
+1S2E02DA  -11305,close_call,"A power pole with a crossarm stands about 3 to 8 feet from the building's northeast side. Whether its wires are main power, and where they hang, settles it",2026-12-31
+1S2E01BC  -14800,close_call,"Joined pole to pole, the main power wires hang about 13 feet from the building; if they follow the lot line, as most do, about 5.5 feet. Trees hide them. 9.5 feet is needed. Where the two back poles stand settles it",2026-12-31
+1S3E07CB  -00100,close_call,"Overhead main power wires hang about 9 feet from the building. 9.5 feet is needed. Moving the building a foot south, or a measure of the wires, settles it",2026-12-31
+1S2E04DA  -09900,close_call,"Main power wires run about 8 feet from the building on the utility's map. 9.5 feet is needed. A measure of the wires settles it",2026-12-31
+1S2E01BC  -12000,close_call,"A back power pole stands about 7 feet from the building. Whether its wires are main power or only house wires settles it",2026-12-31
+1S2E11DC  -02200,close_call,"The utility's map puts a power pole about 7 feet from the building, and fir trees hide the spot on every photo. Where that pole stands settles it",2026-12-31
+1S2E15BA  -05601,pole_in_cars,"A 40-foot power pole stands about 4 feet inside the east lot line, in the ground the cars turn on. Moving the pole, or a parking layout clear of it, settles it",2026-12-31

@@ -35,9 +35,16 @@ lists:
       high_voltage: {says: "The building stands too close to a high-voltage power line", hold: true}
       high_voltage_unsure: {says: "A high-voltage power line is near, and its distance could not be settled from photos", hold: true}
       mirror_untried: {says: "Overhead power wires near the building", hold: true}
+      pole_in_cars: {says: "A power pole stands in the ground the cars use", hold: true}
       # Weaker: a wire half seen, or only on the utility's own map.
       part_seen: {says: "Possible overhead power wires near the building", hold: true}
       map_only: {says: "A power line on the utility's map runs close to the building", hold: true}
+  # New GREENs near a mapped wire or pole nobody has looked at on photos (coordinator, 2026-12-31).
+  # Written by scripts/flats_wire_look.py (--hold) at each release, never by hand; a row goes when a reader clears the lot.
+  wire_unread.csv:
+    item: 637
+    groups:
+      unread: {says: "", hold: true}
   # rulings.yaml 2026-12-27-small-shop-if-the-value-is-in-the-land, on newer county figures than the screen's.
   shop_holds.csv:
     item: 651
