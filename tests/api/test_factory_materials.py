@@ -638,6 +638,38 @@ async def test_notes_are_read_by_the_editor_and_the_key_only(client, session, ap
     assert len((await client.get(db, headers={"X-API-Key": api_key})).json()["notes"]) == 1
 
 
+async def test_the_factory_key_opens_the_list_documents_and_notes_only(client, session, monkeypatch):
+    key = "f" * 40
+    monkeypatch.setattr(settings, "factory_api_key", key)
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    await _note(client, "LUM-01", "one")
+    client.cookies.clear()
+    client.headers["X-API-Key"] = key
+    base = f"/api/factory/plans/{KEY}/materials"
+    assert len((await client.get(base + "/list")).json()["items"]) == 288
+    (nid,) = (await client.get(base + "/db")).json()["notes"]
+    assert (await client.put(base + "/notes", json={"read": [nid]})).status_code == 200
+    assert (await client.put(f"{base}/notes/{nid}", json={"reply": "done"})).json()["reply"] == "done"
+
+    shut = [
+        ("PUT", base + "/list"), ("DELETE", f"{base}/notes/{nid}"), ("POST", base + "/db"), ("GET", base + "/order"),
+        ("GET", base + "/db/../../../costs"), ("GET", "/api/factory/costs"), ("PUT", "/api/factory/costs/default"),
+        ("GET", "/api/projects"), ("GET", "/api/users"), ("GET", "/api/flats/lookup?q=1"), ("GET", "/mcp"),
+    ]
+    for method, path in shut:
+        r = await client.request(method, path, json=_bundle()["list"] if method == "PUT" else None)
+        assert r.status_code in (303, 401, 403), (method, path, r.status_code)  # 303: to the sign-in page
+    page = await client.get(URL, follow_redirects=False)
+    assert page.status_code == 303 and "/login" in page.headers["location"]
+
+    for bad in ("g" * 40, key[:-1], ""):
+        assert (await client.get(base + "/list", headers={"X-API-Key": bad})).status_code == 401
+    for off in ("", "short"):  # no key, or one too short to be one, opens nothing
+        monkeypatch.setattr(settings, "factory_api_key", off)
+        assert (await client.get(base + "/list", headers={"X-API-Key": off})).status_code == 401
+
+
 # --- the API -----------------------------------------------------------------------------------
 
 

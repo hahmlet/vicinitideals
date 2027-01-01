@@ -7,6 +7,8 @@ suppliers, settings, per-item edits, added items) are changed only on the
 Materials page, by the editor account; here they are read, as the dated copy an
 agent takes when asked to re-run (DECISIONS O-pages: never a live stream).
 
+The Factory key (``FACTORY_API_KEY``) opens only the list, the documents and the notes calls below.
+
 Kept out of the OpenAPI schema, so the site's MCP server does not turn the
 publish route into a tool.
 
@@ -51,6 +53,9 @@ router = APIRouter(prefix="/api/factory", tags=["factory"], include_in_schema=Fa
 
 #: A reply is a line or two under the note, not a report.
 REPLY_MAX = 1000
+
+#: Who reads and answers the notes with a key: the full key, or the Factory key (app.api.main).
+_NOTE_KEYS = ("api_key", "factory_key")
 
 
 def _key(design_key: str) -> str:
@@ -103,13 +108,13 @@ async def read_db(request: Request, session: DBSession, design_key: str) -> dict
     The notes, which name their sender, are left out for a signed-in account that is not the editor.
     """
     docs = await store.get_docs(session, _key(design_key))
-    if getattr(request.state, "auth_via", None) != "api_key" and not is_editor(await _get_user(session, request)):
+    if getattr(request.state, "auth_via", None) not in _NOTE_KEYS and not is_editor(await _get_user(session, request)):
         docs.pop("notes", None)
     return {"design_key": design_key, "read_at": datetime.now(timezone.utc).isoformat(), **docs}
 
 
 def _key_only(request: Request) -> None:
-    if getattr(request.state, "auth_via", None) != "api_key":
+    if getattr(request.state, "auth_via", None) not in _NOTE_KEYS:
         raise HTTPException(status_code=403, detail="answering notes takes the API key")
 
 

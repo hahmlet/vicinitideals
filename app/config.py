@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     # API security
     # -------------------------------------------------------------------------
     vicinitideals_api_key: str = "changeme-generate-with-openssl-rand-hex-32"
+    # Opens only a plan's materials list, documents and feedback notes, for the
+    # Factory agent (app.api.main._has_factory_key). Empty turns it off.
+    factory_api_key: str = ""
     secret_key: str = "changeme-generate-with-openssl-rand-hex-32"
     # MCP server: user UUID injected server-side into every tool call so MCP
     # clients cannot spoof identity by sending a different X-User-ID header.
