@@ -42,10 +42,9 @@ lists:
   across_holds.csv:
     item: 669
     groups:
-      # The neighbour's building, one building on both lots, or this lot's own 5 ft or more over.
+      # The neighbour's building, one building on both lots, one whose owner the photos leave in doubt, or this
+      # lot's own 5 ft or more over. This lot's own 3 to 5 ft over is a note in reader_notes.csv, not a hold.
       across: {says: "", hold: true}
-      # This lot's own building, 3 to 5 ft over: GREEN if "its owner can clear it" is enough.
-      own: {says: "", hold: true}
       # Trees hide the line on every photo; 3 ft or more over by the building map.
       hidden: {says: "", hold: true}
   # rulings.yaml 2026-12-27-small-shop-if-the-value-is-in-the-land, on newer county figures than the screen's.

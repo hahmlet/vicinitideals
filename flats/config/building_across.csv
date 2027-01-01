@@ -97,7 +97,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N1E08DD  -14400,1N1E08DD  -14500,16.9,clear,2026-12-31,two owners; read under 632
 1N1E08DD  -14500,1N1E08DD  -14400,16.9,clear,2026-12-31,two owners; read under 632
 1N1E09BB  -08600,1N1E09BB  -08500,9.1,clear,2026-12-31,two owners; read under 632
-1N1E09BC  -00500,1N1E09BC  -00303,4.7,held,2026-12-31,two owners; one owner can clear it
+1N1E09BC  -00500,1N1E09BC  -00303,4.7,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N1E09BC  -00500,1N1E09BC  -00400,4.6,clear,2026-12-31,two owners; read under 632
 1N1E09BC  -04600,1N1E09BC  -04700,6.4,clear,2026-12-31,two owners; read under 632
 1N1E09CA  -21200,1N1E09CA  -21100,3.4,clear,2026-12-31,two owners; read under 632
@@ -238,9 +238,9 @@ tlid,neighbour,depth_ft,status,seen,note
 1N1E16BD  -09300,1N1E16BD  -09200,2,clear,2026-12-31,
 1N1E16BD  -10100,1N1E16BD  -08600,3.7,held,2026-12-31,two owners
 1N1E16BD  -10100,1N1E16BD  -10000,3.7,held,2026-12-31,two owners
-1N1E16CA  -01100,1N1E16CA  -01200,3.1,held,2026-12-31,two owners; one owner can clear it
+1N1E16CA  -01100,1N1E16CA  -01200,3.1,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N1E16CA  -03700,1N1E16CA  -03600,6.5,held,2026-12-31,two owners
-1N1E16CA  -16200,1N1E16CA  -16100,3.5,held,2026-12-31,two owners; one owner can clear it
+1N1E16CA  -16200,1N1E16CA  -16100,3.5,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N1E16CA  -18600,1N1E16CA  -18700,4.8,clear,2026-12-31,two owners; read under 632
 1N1E16CA  -19300,1N1E16CA  -19100,3.1,clear,2026-12-31,two owners; read under 632
 1N1E16CA  -19300,1N1E16CA  -19200,3.1,clear,2026-12-31,two owners; read under 632
@@ -508,7 +508,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N1W01CA  -07600,1N1W01CA  -07500,4.7,clear,2026-12-31,two owners
 1N1W01CA  -08200,1N1W01CA  -08300,3.4,clear,2026-12-31,two owners
 1N1W01CA  -08300,1N1W01CA  -08200,3.4,clear,2026-12-31,two owners
-1N1W01CA  -11900,1N1W01BD  -03000,3.9,held,2026-12-31,two owners; one owner can clear it
+1N1W01CA  -11900,1N1W01BD  -03000,3.9,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N1W01CB  -03200,1N1W01CB  -03100,5.5,clear,2026-12-31,two owners
 1N1W01CB  -16900,1N1W01CB  -16800,4,clear,2026-12-31,two owners
 1N1W01CC  -01400,1N1W01CC  -01300,3.7,clear,2026-12-31,two owners
@@ -671,7 +671,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N2E19BC  -10600,1N2E19BC  -10700,3.8,clear,2026-12-31,two owners
 1N2E19BC  -13400,1N2E19BC  -13500,3,clear,2026-12-31,two owners
 1N2E19BC  -13500,1N2E19BC  -13400,3,clear,2026-12-31,two owners
-1N2E19BC  -13500,1N2E19BC  -13600,3.9,held,2026-12-31,two owners; one owner can clear it
+1N2E19BC  -13500,1N2E19BC  -13600,3.9,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N2E19BC  -13600,1N2E19BC  -13500,3.9,held,2026-12-31,two owners
 1N2E19BC  -14000,1N2E19BC  -14100,4.7,clear,2026-12-31,two owners; read under 632
 1N2E19BC  -14100,1N2E19BC  -14000,4.7,clear,2026-12-31,two owners; read under 632
@@ -993,7 +993,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N2E29AB  -11200,1N2E29AB  -11300,27.8,clear,2026-12-31,two owners; read under 632
 1N2E29AC  -02300,1N2E29AC  -01400,3,clear,2026-12-31,two owners; read under 632
 1N2E29AC  -02300,1N2E29AC  -01401,3,clear,2026-12-31,two owners; read under 632
-1N2E29AC  -02300,1N2E29AC  -02200,6.3,clear,2026-12-31,two owners; read under 632
+1N2E29AC  -02300,1N2E29AC  -02200,6.3,held,2026-12-31,two owners
 1N2E29AC  -04300,1N2E29AC  -04000,3.1,clear,2026-12-31,two owners
 1N2E29AC  -04300,1N2E29AC  -04100,4.1,clear,2026-12-31,two owners
 1N2E29AC  -04400,1N2E29AC  -03900,4,clear,2026-12-31,two owners
@@ -1116,7 +1116,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N2E31DC  -18500,1N2E31DC  -15900,3.8,clear,2026-12-31,two owners; read under 632
 1N2E31DC  -18500,1N2E31DC  -18600,4.2,clear,2026-12-31,two owners; read under 632
 1N2E31DD  -05300,1N2E31DD  -06200,5.4,clear,2026-12-31,two owners
-1N2E32AB  -03100,1N2E32AB  -02500,4.7,held,2026-12-31,two owners; one owner can clear it
+1N2E32AB  -03100,1N2E32AB  -02500,4.7,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N2E32AB  -16500,1N2E32AB  -16300,4,clear,2026-12-31,two owners; read under 632
 1N2E32AB  -16500,1N2E32AB  -16600,4.7,clear,2026-12-31,two owners; read under 632
 1N2E32AC  -01500,1N2E32AD  -10500,15,held,2026-12-30,
@@ -1152,7 +1152,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N2E33CD  -00600,1N2E33CD  -00700,3.1,clear,2026-12-31,two owners
 1N2E33CD  -17700,1N2E33CD  -17800,33.4,clear,2026-12-31,two owners; read under 632
 1N2E33DC  -01200,1N2E33DC  -09200,4.1,clear,2026-12-31,
-1N2E34AA  -09500,1N2E34AA  -09600,3.6,held,2026-12-31,two owners; one owner can clear it
+1N2E34AA  -09500,1N2E34AA  -09600,3.6,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N2E34AB  -06200,1N2E34AB  -06300,3.7,clear,2026-12-31,two owners; read under 632
 1N2E34AB  -06300,1N2E34AB  -06200,3.7,clear,2026-12-31,two owners; read under 632
 1N2E34AB  -06600,1N2E34AB  -06700,3.3,clear,2026-12-31,two owners
@@ -1173,7 +1173,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N2E34BA  -04100,1N2E34BA  -03800,3.7,clear,2026-12-31,two owners
 1N2E34BA  -04100,1N2E34BA  -04000,3.7,clear,2026-12-31,two owners
 1N2E34BA  -10600,1N2E34BA  -11300,3.8,held,2026-12-31,two owners
-1N2E34BA  -11300,1N2E34BA  -10600,3.8,held,2026-12-31,two owners; one owner can clear it
+1N2E34BA  -11300,1N2E34BA  -10600,3.8,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N2E34BC  -03400,1N2E34BC  -04400,4.2,clear,2026-12-31,two owners
 1N2E34BC  -03400,1N2E34BC  -04500,4.2,clear,2026-12-31,two owners
 1N2E34BC  -04500,1N2E34BC  -03400,4.3,clear,2026-12-31,two owners
@@ -1234,7 +1234,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N2E36CC  -02800,1N2E36CC  -02700,4,clear,2026-12-31,two owners; read under 632
 1N2E36DA  -04300,1N2E36DA  -04000,15,held,2026-12-30,
 1N2E36DB  -05900,1N2E36DB  -06200,3.2,clear,2026-12-31,two owners
-1N331CB04100,1N331CB04200,6,held,2026-12-31,two owners; one owner can clear it
+1N331CB04100,1N331CB04200,6,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1N331CB04200,1N331CB04100,6,held,2026-12-31,two owners
 1N331CC05900,1N331CC05800,6,held,2026-12-30,
 1N332CC04900,1N332CC02200,15,held,2026-12-30,
@@ -1245,7 +1245,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1S109AD02500,1S110BC03401,10,held,2026-12-31,
 1S109BA03601,1S109BA02700,3.6,clear,2026-12-31,two owners; read under 632
 1S110DD04500,1S110DD04400,3.2,clear,2026-12-31,two owners; read under 632
-1S110DD04500,1S110DD04600,9.5,clear,2026-12-31,two owners; read under 632
+1S110DD04500,1S110DD04600,9.5,held,2026-12-31,two owners
 1S111AB01401,1S111AB01500,6.5,held,2026-12-31,two owners
 1S111CB00400,1S111CB00500,4.3,clear,2026-12-31,two owners; read under 632
 1S111CB00500,1S111CB00400,4.3,clear,2026-12-31,two owners; read under 632
@@ -1342,7 +1342,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1S1E11CD  -03500,1S1E11CD  -03600,4.5,clear,2026-12-31,two owners
 1S1E11CD  -03600,1S1E11CD  -03500,4.5,clear,2026-12-31,two owners
 1S1E11CD  -07600,1S1E11CD  -07700,6.3,clear,2026-12-31,two owners
-1S1E12AA  -05900,1S1E12AA  -06000,5,held,2026-12-31,two owners; one owner can clear it
+1S1E12AA  -05900,1S1E12AA  -06000,5,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S1E12AA  -07700,1S1E12AA  -07800,5.5,clear,2026-12-31,two owners
 1S1E12AA  -12300,1S1E12AA  -12400,4,clear,2026-12-31,two owners
 1S1E12AB  -24200,1S1E12BA  -16800,3.1,clear,2026-12-31,two owners
@@ -1443,7 +1443,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1S1E23CA  -19600,1S1E23CA  -18800,5.2,clear,2026-12-31,two owners
 1S1E23CA  -19600,1S1E23CA  -19700,4.9,clear,2026-12-31,two owners
 1S1E23CB  -09600,1S1E23CB  -09700,3.8,clear,2026-12-31,two owners
-1S1E23CC  -05400,1S1E23CC  -05100,5.6,held,2026-12-31,two owners; one owner can clear it
+1S1E23CC  -05400,1S1E23CC  -05100,5.6,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S1E23CC  -05400,1S1E23CC  -05300,3.4,clear,2026-12-31,two owners
 1S1E23CC  -05400,1S1E23CC  -05500,4.4,clear,2026-12-31,two owners
 1S1E23CD  -01500,1S1E23CD  -01600,15,held,2026-12-30,
@@ -1479,7 +1479,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1S1E29AB  -06700,1S1E29AB  -07300,3.2,clear,2026-12-31,two owners
 1S1E29CB  -01800,1S1E29CB  -01900,3.3,clear,2026-12-31,two owners
 1S1E29DB  -09700,1S1E29DC  -01000,3.2,clear,2026-12-31,
-1S1E30AC  -17200,1S1E30AC  -17101,4,held,2026-12-31,two owners; one owner can clear it
+1S1E30AC  -17200,1S1E30AC  -17101,4,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S1E30BA  -01100,1S1E30BA  -01200,12.5,clear,2026-12-31,two owners
 1S1E30BA  -01200,1S1E30BA  -01100,12.5,clear,2026-12-31,two owners
 1S1E30DB  -09500,1S1E30DB  -09400,8,clear,2026-12-30,
@@ -1516,7 +1516,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E01BC  -09200,1S2E01BC  -09201,2,clear,2026-12-31,
 1S2E01BC  -10300,1S2E01BC  -10400,3.7,clear,2026-12-31,two owners
 1S2E01BC  -10400,1S2E01BC  -10300,3.7,clear,2026-12-31,two owners
-1S2E01BD  -03600,1S2E01BD  -03500,5.8,held,2026-12-31,two owners; one owner can clear it
+1S2E01BD  -03600,1S2E01BD  -03500,5.8,held,2026-12-31,two owners
 1S2E01BD  -03600,1S2E01BD  -03700,5.7,clear,2026-12-31,two owners
 1S2E01BD  -03700,1S2E01BD  -03600,5.7,clear,2026-12-31,two owners
 1S2E01BD  -03700,1S2E01BD  -03800,4.6,clear,2026-12-31,two owners
@@ -1585,9 +1585,9 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E02CD  -11000,1S2E02CD  -10900,4.1,clear,2026-12-31,two owners
 1S2E02DA  -03000,1S2E02DA  -02900,4.3,clear,2026-12-31,two owners; read under 632
 1S2E02DA  -06100,1S2E02DA  -05000,3.4,clear,2026-12-31,two owners
-1S2E02DA  -10100,1S2E02DA  -10000,3.2,held,2026-12-31,two owners; one owner can clear it
+1S2E02DA  -10100,1S2E02DA  -10000,3.2,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S2E02DA  -10200,1S2E02DA  -10300,6.4,held,2026-12-31,two owners
-1S2E02DA  -12200,1S2E02DA  -12000,3.3,held,2026-12-31,two owners; one owner can clear it
+1S2E02DA  -12200,1S2E02DA  -12000,3.3,held,2026-12-31,two owners
 1S2E02DA  -12500,1S2E02DA  -12400,3.4,held,2026-12-31,two owners; hidden by trees
 1S2E02DB  -00100,1S2E02AC  -03300,3,clear,2026-12-31,two owners
 1S2E02DB  -01300,1S2E02DB  -01400,3.5,clear,2026-12-31,two owners
@@ -1634,9 +1634,9 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E04DB  -05400,1S2E04DB  -05500,22,clear,2026-12-31,two owners; read under 632
 1S2E04DB  -05500,1S2E04DB  -05400,42.1,clear,2026-12-31,two owners; read under 632
 1S2E04DC  -00100,1S2E04DD  -08600,3.2,clear,2026-12-31,two owners
-1S2E04DD  -06600,1S2E04DD  -06700,3.2,held,2026-12-31,two owners; one owner can clear it
+1S2E04DD  -06600,1S2E04DD  -06700,3.2,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S2E04DD  -06900,1S2E04DD  -07000,4.7,held,2026-12-31,two owners
-1S2E04DD  -07000,1S2E04DD  -06900,4.7,held,2026-12-31,two owners; one owner can clear it
+1S2E04DD  -07000,1S2E04DD  -06900,4.7,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S2E05AA  -02900,1S2E05AA  -02300,3,clear,2026-12-31,
 1S2E05AA  -13400,1S2E05AA  -13300,3.2,clear,2026-12-31,two owners
 1S2E05AB  -00900,1S2E05AA  -16901,4.4,clear,2026-12-31,two owners; read under 632
@@ -1652,9 +1652,9 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E05CD  -06700,1S2E08BA  -03800,4.1,clear,2026-12-31,two owners
 1S2E05DA  -12000,1S2E05DA  -11900,4.1,clear,2026-12-31,two owners
 1S2E05DA  -12900,1S2E05DA  -12800,9.9,clear,2026-12-31,two owners; read under 632
-1S2E05DB  -10900,1S2E05AC  -04200,4.1,held,2026-12-31,two owners; one owner can clear it
-1S2E05DB  -10900,1S2E05AC  -04300,7.2,held,2026-12-31,two owners; one owner can clear it
-1S2E05DB  -10900,1S2E05DB  -11000,7.5,held,2026-12-31,two owners; one owner can clear it
+1S2E05DB  -10900,1S2E05AC  -04200,4.1,clear,2026-12-31,two owners; its own building 3 to 5 ft over
+1S2E05DB  -10900,1S2E05AC  -04300,7.2,clear,2026-12-31,two owners; its own building 3 to 5 ft over
+1S2E05DB  -10900,1S2E05DB  -11000,7.5,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S2E05DB  -17400,1S2E05DB  -17500,6,held,2026-12-31,
 1S2E05DB  -17500,1S2E05DB  -17400,6,held,2026-12-31,
 1S2E05DC  -06800,1S2E05DC  -06900,18.3,clear,2026-12-31,two owners; read under 632
@@ -1739,11 +1739,11 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E08BA  -08700,1S2E08BA  -08800,3.1,clear,2026-12-31,two owners
 1S2E08BA  -08800,1S2E08BA  -08700,3.1,clear,2026-12-31,two owners
 1S2E08BB  -04800,1S2E08BB  -04701,3.6,clear,2026-12-31,two owners
-1S2E08BB  -07800,1S2E08BB  -07700,4.2,held,2026-12-31,two owners; one owner can clear it
+1S2E08BB  -07800,1S2E08BB  -07700,4.2,held,2026-12-31,two owners
 1S2E08BB  -12400,1S2E08BB  -12300,4.8,clear,2026-12-31,two owners
 1S2E08BB  -15000,1S2E08BB  -14600,4.3,held,2026-12-31,two owners
 1S2E08BB  -15000,1S2E08BB  -14700,4.3,held,2026-12-31,two owners
-1S2E08BC  -07701,1S2E08BC  -07600,6.3,held,2026-12-31,two owners; one owner can clear it
+1S2E08BC  -07701,1S2E08BC  -07600,6.3,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S2E08BC  -08000,1S2E08BC  -07900,5.3,clear,2026-12-31,two owners; read under 632
 1S2E08BC  -18300,1S2E08BC  -18400,15,held,2026-12-30,
 1S2E08BD  -01000,1S2E08BD  -00900,3.3,clear,2026-12-31,two owners
@@ -1766,7 +1766,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E09AA  -01100,1S2E09AA  -01200,5.4,clear,2026-12-31,two owners
 1S2E09AA  -07300,1S2E09AA  -06100,3.8,clear,2026-12-31,two owners
 1S2E09BA  -01500,1S2E09BA  -01700,5.6,clear,2026-12-31,two owners; read under 632
-1S2E09BB  -08200,1S2E09BB  -08103,3.9,held,2026-12-31,two owners; one owner can clear it
+1S2E09BB  -08200,1S2E09BB  -08103,3.9,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S2E09BC  -09000,1S2E09BC  -11000,14,clear,2026-12-31,two owners; read under 632
 1S2E09BC  -12500,1S2E09BC  -12400,58.6,clear,2026-12-31,two owners; read under 632
 1S2E09BC  -12500,1S2E09BC  -12600,49.5,clear,2026-12-31,two owners; read under 632
@@ -1775,8 +1775,8 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E09CA  -08200,1S2E09CA  -08300,15,held,2026-12-30,
 1S2E09CA  -08300,1S2E09CA  -08200,15,held,2026-12-30,
 1S2E09CB  -00103,1S2E09CB  -00101,15,held,2026-12-30,
-1S2E09CB  -00600,1S2E09CB  -00400,3.1,held,2026-12-31,two owners; one owner can clear it
-1S2E09CB  -00600,1S2E09CB  -00500,3,held,2026-12-31,two owners; one owner can clear it
+1S2E09CB  -00600,1S2E09CB  -00400,3.1,clear,2026-12-31,two owners; its own building 3 to 5 ft over
+1S2E09CB  -00600,1S2E09CB  -00500,3,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S2E09CB  -03100,1S2E09CB  -03000,22.3,held,2026-12-31,two owners
 1S2E09CD  -03100,1S2E09CD  -03200,4.6,clear,2026-12-31,two owners; read under 632
 1S2E09CD  -03200,1S2E09CD  -03100,4.6,clear,2026-12-31,two owners; read under 632
@@ -1812,7 +1812,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E10AC  -00500,1S2E10AC  -00400,3.2,clear,2026-12-31,two owners; read under 632
 1S2E10AC  -03600,1S2E10AC  -03800,5.5,clear,2026-12-31,two owners
 1S2E10AC  -03800,1S2E10AC  -03600,5.5,clear,2026-12-31,two owners
-1S2E10AC  -07700,1S2E10AC  -07600,8,clear,2026-12-31,two owners; read under 632
+1S2E10AC  -07700,1S2E10AC  -07600,8,held,2026-12-31,two owners
 1S2E10AD  -03500,1S2E10AD  -03403,3.6,clear,2026-12-31,two owners
 1S2E10AD  -06500,1S2E10AD  -06400,29,clear,2026-12-31,two owners; read under 632
 1S2E10AD  -10200,1S2E10AD  -08500,3.3,held,2026-12-31,hidden by trees
