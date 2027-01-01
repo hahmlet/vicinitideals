@@ -192,6 +192,20 @@ def test_a_lot_red_for_itself_too_is_not_screened_again():
     assert not dp.asks(*_red(*at, "fit_ft", corner=True))
 
 
+def test_a_lot_nobody_measured_the_depth_of_is_read_by_its_area():
+    place, zone = "or/clackamas/_unincorporated", "R10"
+    seen = []
+
+    def tried(depth):
+        seen.clear()
+        lot = _lot(place, zone, 78.0, depth, (15.0, 5.0, 20.0), lot_width_ft=None, lot_depth_ft=None)
+        red = _red(place, zone, "fit_ft")[1]
+        dp.checked(red, lot, POD, again=lambda here, asked: seen.append(asked.parking.drive_court) or None)
+        return seen
+
+    assert tried(140.0) and not tried(100.0)
+
+
 # --- the screen -------------------------------------------------------------------
 
 

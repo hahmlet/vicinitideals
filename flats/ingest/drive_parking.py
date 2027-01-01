@@ -132,9 +132,12 @@ def checked(s: Any, lot: Any, design: Any, *, again: Callable[[Any, Any], Any | 
     # Between two streets the turning space behind stands in a front yard, which
     # these places keep parking out of or cap.
     between = lot.facts.through_lot and read_665
+    depth, across = lot.facts.lot_depth_ft, lot.facts.lot_width_ft or lot.facts.frontage_ft
+    if read_665 and depth is None and across:
+        depth = lot.facts.lot_sqft / across  # the code gave nobody a reason to measure it
     for asked, court in drive_parking.asked(design, s.rules, lot.facts.cap_frontage_ft):
         if (between and court.kind == drive_court.ALONG) or not drive_parking.worth(
-                court, lot.facts.lot_width_ft, lot.facts.lot_depth_ft, around, lot.facts.frontage_ft if read_665 else None
+                court, lot.facts.lot_width_ft, depth, around, lot.facts.frontage_ft if read_665 else None
         ):
             continue
         alt = again(lot, asked)
