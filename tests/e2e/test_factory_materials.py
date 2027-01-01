@@ -6,7 +6,9 @@ search, and the Suppliers tab, each swapped in place by HTMX. A plan version
 with nothing published says there is nothing to adjust.
 
 Read-only on purpose: the E2E account may be the editor's on some instance, and
-these are Steph's real buying choices, so nothing here saves. Skips where the
+these are Steph's real buying choices, so nothing here saves. The one exception,
+filling in a first option under "No buying option yet", runs only against an
+instance on this computer where the test account is the editor. Skips where the
 plan's list has not been loaded (``scripts/factory_materials_import.py``).
 
 Run:
@@ -17,6 +19,7 @@ Run:
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -86,3 +89,54 @@ def test_another_plan_version_has_nothing_to_adjust(logged_in_page: Page, base_u
     page.goto(f"{base_url}/flats/plans/pod80x25@2/materials")
     expect(page.locator("#mat-none")).to_contain_text("Nothing to adjust")
     expect(page.locator("#mat-ws")).to_have_count(0)
+
+
+def test_an_item_stays_listed_while_its_first_option_is_filled_in(logged_in_page: Page, base_url: str) -> None:
+    """Steph: "When I filter by No Buying Option Yet and then click Add option on an item, the item
+    disappears from the filter before I can enter it." """
+    if urlsplit(base_url).hostname not in ("localhost", "127.0.0.1"):
+        pytest.skip("it saves, so it runs only against an instance on this computer")
+    page = logged_in_page
+    _open(page, base_url)
+    if page.locator("#mat-ws").get_attribute("data-can-write") != "yes":
+        pytest.skip("the test account may not edit here")
+    with page.expect_response(lambda r: "filter=none" in r.url):
+        page.select_option("#filter", "none")
+    _settled(page)
+    codes = page.locator("tr.item").evaluate_all("rows => rows.map(r => r.dataset.code)")
+    code = codes[len(codes) // 2]
+    row = page.locator(f"tr.item[data-code='{code}']")
+    add = row.get_by_role("button", name="Add a buying option for")
+    add.scroll_into_view_if_needed()
+    top = row.bounding_box()["y"]
+    add.click()
+
+    # still listed, open, where it was, with the cursor in the new option's first field
+    detail = row.locator("xpath=following-sibling::tr[1][@class='detail']")
+    supplier = detail.get_by_label("Supplier", exact=True)
+    expect(supplier).to_be_focused()
+    _settled(page)
+    assert abs(row.bounding_box()["y"] - top) < 3, "the page jumped away from the item"
+    try:
+        for field, value in (("Supplier", 1), ("Price", "12.5"), ("Supplier's item number or link", "https://example.com/part")):
+            box = detail.get_by_label(field, exact=True)
+            with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/materials/ws")):
+                if field == "Supplier":
+                    box.select_option(index=value)
+                else:
+                    box.click()
+                    page.keyboard.type(value)
+                    page.keyboard.press("Tab")
+            _settled(page)
+            expect(row).to_be_visible()
+            assert abs(row.bounding_box()["y"] - top) < 3, f"the page moved after {field}"
+        expect(detail.get_by_label("Price", exact=True)).to_have_value("12.5")
+        expect(detail.get_by_role("link", name="Open the supplier's page")).to_have_attribute("href", "https://example.com/part")
+        expect(row.locator(".chip.warn")).to_have_count(0)
+        assert page.locator("tr.item").evaluate_all("rows => rows.map(r => r.dataset.code)") == codes
+    finally:
+        # leave the instance as it was
+        if detail.count():
+            detail.get_by_role("button", name="Remove", exact=True).click()
+            expect(detail).to_contain_text("No buying options yet")
+    expect(row).to_be_visible()

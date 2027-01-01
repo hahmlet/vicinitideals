@@ -13,8 +13,11 @@ from __future__ import annotations
 import json
 from functools import cmp_to_key
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
+from app.factory.domains import domains_of
 from app.factory.materials import (
     DAYS,
     EXTRAS,
@@ -38,6 +41,7 @@ from app.factory.materials import (
     truthy,
     whole,
 )
+from app.factory.store import new_doc_id
 
 _FILTER_KEYS = {k for k, _ in FILTERS}
 
@@ -51,6 +55,10 @@ class State:
     q: str = ""
     open: list[str] = field(default_factory=list)
     order: dict[str, list[str]] = field(default_factory=dict)
+    #: Items edited under this view, filter and search: they stay listed until one of the three changes.
+    held: list[str] = field(default_factory=list)
+    #: Items whose feedback box is open.
+    notes: list[str] = field(default_factory=list)
 
     @classmethod
     def read(cls, params: Any) -> State:
@@ -65,19 +73,38 @@ class State:
         flt = params.get("filter") or "all"
         opened = [str(c) for c in loads(params.get("open"), list)]
         order = {str(k): [str(i) for i in v] for k, v in loads(params.get("order"), dict).items() if isinstance(v, list)}
-        return cls(
+        state = cls(
             view=view if view in ("items", "sup") else "items",
             filter=flt if flt in _FILTER_KEYS else "all",
             q=str(params.get("q") or "")[:200],
             open=list(dict.fromkeys(opened)),
             order=order,
+            notes=list(dict.fromkeys(str(c) for c in loads(params.get("notes"), list))),
         )
+        held = loads(params.get("held"), dict)
+        if held.get("for") == state._shows() and isinstance(held.get("codes"), list):
+            state.held = list(dict.fromkeys(str(c) for c in held["codes"]))
+        return state
+
+    def _shows(self) -> list[str]:
+        """What the held items were held under; the browser sends the new filter with the old hold."""
+        return [self.view, self.filter, self.q]
+
+    def hold(self, code: str) -> None:
+        """Keep an edited item listed, so its row cannot vanish under the person typing in it."""
+        if code not in self.held:
+            self.held.append(code)
 
     def open_item(self, book: Book, code: str) -> None:
         """openItem: open it and fix its options' order for as long as it stays open."""
         if code not in self.open:
             self.open.append(code)
         self.order[code] = [o.get("id") for o in book.sort_opts(book.opts_for(code))]
+
+    def added(self, code: str, oid: str) -> None:
+        """A new option or bulk price goes last and stays there while its item is open."""
+        if code in self.order:
+            self.order[code].append(oid)
 
     def toggle(self, book: Book, code: str) -> None:
         if code in self.open:
@@ -87,7 +114,65 @@ class State:
             self.open_item(book, code)
 
     def dumps(self) -> dict[str, str]:
-        return {"open": json.dumps(self.open), "order": json.dumps(self.order)}
+        return {
+            "open": json.dumps(self.open),
+            "order": json.dumps(self.order),
+            "notes": json.dumps(self.notes),
+            "held": json.dumps({"for": self._shows(), "codes": self.held}),
+        }
+
+
+def _day(at: Any) -> str:
+    """A kept UTC time as the day it was where Steph is."""
+    try:
+        t = datetime.fromisoformat(str(at).replace("Z", "+00:00")).astimezone(ZoneInfo("America/Los_Angeles"))
+    except ValueError:
+        return ""
+    return f"{t.day} {t:%b %Y}"
+
+
+def _notes(book: Book, code: Any, state: State) -> dict:
+    """An item's feedback: whether any is unread, and its notes, newest first, when the box is open."""
+    mine = [d for d in book.notes if d.get("code") == code]
+    out: dict[str, Any] = {"unread": any(not d.get("readAt") for d in mine), "open": code in state.notes, "list": []}
+    if out["open"]:
+        out["id"] = new_doc_id()
+        for d in sorted(mine, key=lambda d: str(d.get("createdAt") or ""), reverse=True):
+            text = str(d.get("text") or "")
+            short = " ".join(text.split())
+            out["list"].append({
+                "day": _day(d.get("createdAt")),
+                "text": text,
+                "short": short[:140].rstrip() + "…" if len(short) > 140 else "",
+                "reply": str(d.get("reply") or ""),
+            })
+    return out
+
+
+def shown_now(book: Book, code: str, state: State) -> dict[str, Any] | None:
+    """What an item's row says at this moment, for a note about it; None when there is no such item."""
+    items = book.all_items()
+    it = next((i for i in items if i.get("code") == code), None)
+    if it is None:
+        it = next((i for i in book.dormant if i.get("code") == code), None)
+        if it is None:
+            return None
+        return {"n": it.get("n"), "item": js_str(it.get("item") or code), "shown": {"dormant": True, "left": js_str(it.get("left") or "")}}
+    row = _item_row(book, it, book.choose(items).get(code), state)
+    shown: dict[str, Any] = {
+        "need": row["need"],
+        "buy": f"{row['buy']['sup']}, {row['buy']['how']}" if row["buy"] else "",
+        "cost": row["cost"],
+    }
+    if row["detail"]:
+        shown["options"] = [
+            {"id": r["id"], "bulk": True, "qty": r["qty"], "price": r["price"], "status": r["status"][1], "notes": r["notes"]}
+            if r["bulk"] else
+            {"id": r["id"], "supplier": book.sup_name(r["supplier"]), "kind": js_str(r["kind"]), "chosen": r["best"]}
+            | {k: r[k] for k in ("pack", "price", "per", "cost", "sku", "notes")}
+            for r in row["detail"]["rows"]
+        ]
+    return {"n": it.get("n"), "item": row["item"], "shown": shown}
 
 
 def _chip_stage(stage: Any) -> str | None:
@@ -173,7 +258,7 @@ def _detail(book: Book, it: dict, x: Choice | None, state: State) -> dict:
             v = js_number(b.get("bulkQty"))
             return v if truthy(v) else float("inf")
 
-        return sorted(kids, key=lambda b: (qty(b), js_str(b.get("createdAt") or "")))
+        return sorted(kids, key=lambda b: (pos(b), qty(b), js_str(b.get("createdAt") or "")))
 
     rows: list[dict] = []
     for o in os_:
@@ -250,6 +335,7 @@ def _item_row(book: Book, it: dict, x: Choice | None, state: State) -> dict:
         "n_opts": n,
         "open": is_open,
         "detail": _detail(book, it, x, state) if is_open else None,
+        "fb": _notes(book, code, state),
     }
 
 
@@ -323,6 +409,7 @@ def _suppliers(book: Book, by_sup: dict[str, float]) -> dict:
         {
             "id": s.get("id"),
             "name": js_str(s.get("name")),
+            "website": ", ".join(domains_of(s)),
             "rank": js_str(s.get("rank")),
             "day": s.get("day"),
             "win": js_str(s.get("win")),
@@ -378,12 +465,13 @@ def workspace(book: Book, state: State, *, can_write: bool) -> dict[str, Any]:
                 "cat": js_str(it.get("cat") or ""),
                 "left": js_str(it.get("left") or ""),
                 "saved": len(book.opts_for(it.get("code"))),
+                "fb": _notes(book, it.get("code"), state),
             }
             for it in book.shown_dormant(q)
         ]
         return ctx
     groups = []
-    for cat, its in book.shown(items, state.filter, q).items():
+    for cat, its in book.shown(items, state.filter, q, keep=state.held).items():
         sub = 0.0
         for it in its:
             sub = sub + (pick[it.get("code")].cost.cost if it.get("code") in pick else 0)

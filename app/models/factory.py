@@ -15,7 +15,8 @@ no choice carries across versions (Steph 2026-11-28).
 * :class:`FactoryMaterialDoc` -- Steph's documents for a plan, one row per
   document, in the collections the old page kept: ``options`` (ways to buy an
   item), ``suppliers``, ``settings`` (``main``), ``items`` (per-item edits,
-  keyed by item code) and ``custom`` (items added by hand). The document body
+  keyed by item code), ``custom`` (items added by hand) and ``notes`` (feedback
+  sent from an item's row, with what the row showed). The document body
   is JSONB in the old page's own field names, so a dated copy reads the same.
 * :class:`FactoryCostInputs` -- the running-cost inputs Factory-Sim published
   for the Factory tab (the old Running Costs page's data: settings by case,
@@ -39,7 +40,7 @@ from app.models.base import Base
 SCHEMA = "factory"
 
 #: The collections a plan's documents fall in (the old page's database).
-COLLECTIONS = ("options", "suppliers", "settings", "items", "custom")
+COLLECTIONS = ("options", "suppliers", "settings", "items", "custom", "notes")
 
 
 class FactoryMaterialList(Base):
@@ -66,7 +67,7 @@ class FactoryMaterialDoc(Base):
     __tablename__ = "material_docs"
     __table_args__ = (
         CheckConstraint(
-            "collection IN ('options', 'suppliers', 'settings', 'items', 'custom')",
+            "collection IN ('options', 'suppliers', 'settings', 'items', 'custom', 'notes')",
             name="ck_factory_material_docs_collection",
         ),
         {"schema": SCHEMA},

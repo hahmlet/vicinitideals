@@ -16,9 +16,13 @@ account (``settings.factory_editor_email``) may change anything; every other
 signed-in account sees the page read-only.
 
 HTMX: the workspace (``#mat-ws``) is one server-rendered partial. Viewing
-changes (tab, filter, search, opening an item) are GETs; edits are POSTs. The
+changes (tab, filter, search, opening an item) are GETs; edits are POSTs. They
+go one at a time, in order, and the page's script (``_materials_js.html``)
+puts only what changed in place, so nothing moves and no typing is lost. The
 view state the old page held in memory (which items are open and their
-options' order) rides in a small hidden form and comes back with every swap.
+options' order) rides in a small hidden form and comes back with every swap. So
+do the items edited under the current filter and search, which stay listed until
+the filter, the search or the tab changes.
 
 Routes: /flats/plans/{design_key}/materials, /flats/plans/{design_key}/materials/ws
 (GET view, POST edit), /flats/plans/{design_key}/materials.csv
@@ -26,7 +30,9 @@ Routes: /flats/plans/{design_key}/materials, /flats/plans/{design_key}/materials
 
 from __future__ import annotations
 
+import hashlib
 import math
+import re
 from functools import lru_cache
 from typing import Any
 
@@ -38,6 +44,7 @@ from app.api.deps import DBSession
 from app.api.routers.ui_helpers import _base_ctx, _get_counts, _get_user, templates
 from app.factory import store
 from app.factory.access import is_editor
+from app.factory.domains import read_website, supplier_for, taken_by
 from app.factory.materials import (
     DAYS,
     MODES,
@@ -49,7 +56,7 @@ from app.factory.materials import (
     new_option,
     number_or_none,
 )
-from app.factory.view import State, workspace
+from app.factory.view import State, shown_now, workspace
 
 router = APIRouter(include_in_schema=False)
 
@@ -57,7 +64,10 @@ READ_ONLY = "You can view this page but not change it."
 SAVES = "Changes save when you leave a field."
 _OPT_FIELDS = {"supplier", "kind", "pack", "price", "sku", "notes", "bulkQty"}
 _OPT_NUMBERS = {"pack", "price", "bulkQty"}
-_SUP_FIELDS = {"name", "rank", "day", "win", "notes"}
+_SUP_FIELDS = {"name", "website", "rank", "day", "win", "notes"}
+#: A note's length, and the id its form came with.
+NOTE_MAX = 4000
+_NOTE_FORM = re.compile(r"[a-z0-9]{20}")
 _ITEM_FIELDS = {"where", "stage", "stops", "extras", "route"}
 
 
@@ -91,7 +101,7 @@ def _ws_response(
     ctx = workspace(book, state, can_write=can_write)
     ctx.update(
         urls=_urls(design_key), status=status or (SAVES if can_write else READ_ONLY),
-        status_err=err, focus=focus,
+        status_err=err, status_say=bool(status), focus=focus,
     )
     return templates.TemplateResponse(request, "factory/_materials_ws.html", ctx)
 
@@ -134,7 +144,14 @@ async def materials_view(request: Request, session: DBSession, design_key: str) 
     toggle = params.get("toggle")
     if toggle and any(it.get("code") == toggle for it in book.all_items()):
         state.toggle(book, toggle)
-    return _ws_response(request, design_key, book, state, can_write=is_editor(user))
+    can_write, note, focus = is_editor(user), params.get("note"), ""
+    if note in state.notes:
+        state.notes.remove(note)
+    elif note and can_write and any(it.get("code") == note for it in [*book.all_items(), *book.dormant]):
+        state.notes.append(note)
+        state.hold(note)
+        focus = f"fb-{note}-text"
+    return _ws_response(request, design_key, book, state, can_write=can_write, focus=focus)
 
 
 @router.post("/flats/plans/{design_key}/materials/ws", response_class=HTMLResponse)
@@ -147,8 +164,11 @@ async def materials_edit(request: Request, session: DBSession, design_key: str) 
     form = await request.form()
     state = State.read(form)
     can_write = is_editor(user)
+    code = _edited_item(book, form) if can_write else None
+    if code is not None:
+        state.hold(code)
     try:
-        status, err, focus = await _apply(session, design_key, book, state, form, can_write)
+        status, err, focus = await _apply(session, design_key, book, state, form, can_write, user)
         await session.commit()
     except Exception:  # noqa: BLE001 -- the page says it did not save; the log has the cause
         await session.rollback()
@@ -160,6 +180,32 @@ async def materials_edit(request: Request, session: DBSession, design_key: str) 
     return _ws_response(
         request, design_key, book, state, can_write=can_write, status=status, err=err, focus=focus
     )
+
+
+def _edited_item(book: Book, form: Any) -> str | None:
+    """The item an edit belongs to: named outright, or the one its buying option is for."""
+    act, code = form.get("act"), None
+    if act in ("item", "site", "addopt"):
+        code = form.get("code")
+    elif act in ("opt", "addbulk", "delopt"):
+        code = next((o.get("code") for o in book.options if o.get("id") == form.get("id")), None)
+    return code if any(it.get("code") == code for it in book.all_items()) else None
+
+
+def _plain(text: str) -> str:
+    """Typed text as kept: one kind of line end, no characters a database refuses."""
+    return text.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "").strip()
+
+
+def _website(text: str, suppliers: list[dict], but: str | None = None) -> tuple[str, str]:
+    """A Website field as it is kept (domains only), and why it is refused ("" when it is not)."""
+    domains, bad = read_website(text)
+    if bad is not None:
+        return "", f"{bad[:80]} is not a website."
+    taken = taken_by(domains, suppliers, but)
+    if taken:
+        return "", f"{taken[1].get('name') or 'Another supplier'} already has {taken[0]}."
+    return ", ".join(domains), ""
 
 
 def _stamp(body: dict) -> dict:
@@ -176,7 +222,7 @@ async def _save_settings(session: AsyncSession, key: str, book: Book) -> None:
 
 
 async def _apply(
-    session: AsyncSession, key: str, book: Book, state: State, form: Any, can_write: bool
+    session: AsyncSession, key: str, book: Book, state: State, form: Any, can_write: bool, user: Any
 ) -> tuple[str, bool, str]:
     """Carry out one edit, as the old page's handlers did. Returns (status, is_error, focus id)."""
     act = form.get("act") or ""
@@ -198,6 +244,28 @@ async def _apply(
     if not can_write:
         return READ_ONLY, True, ""
 
+    if act == "note":
+        code, text = str(form.get("code") or ""), _plain(str(form.get("text") or ""))
+        now = shown_now(book, code, state)
+        if now is None:
+            return "", False, ""
+        if not text:
+            return "Write the note first.", True, f"fb-{code}-text"
+        if len(text) > NOTE_MAX:
+            return f"A note can be {NOTE_MAX:,} characters; this one is {len(text):,}.", True, f"fb-{code}-text"
+        sent = str(form.get("nid") or "")
+        if not _NOTE_FORM.fullmatch(sent):
+            sent = store.new_doc_id()
+        at = store.now_iso()
+        # the same words from the same box are the same note, however often they arrive
+        nid = hashlib.sha256(f"{sent}\n{code}\n{text}".encode()).hexdigest()[:20]
+        await store.add_doc(session, key, "notes", nid, {
+            "code": code, "design_key": key, **now, "text": text, "filter": state.filter, "q": state.q,
+            "by": user.email, "createdAt": at, "updatedAt": at, "readAt": None, "reply": "", "repliedAt": None,
+        })
+        if code in state.notes:
+            state.notes.remove(code)
+        return "Sent.", False, ""
     if act == "tol":
         v = js_number(value)
         if math.isnan(v) or v < 0:
@@ -226,6 +294,8 @@ async def _apply(
         o[f] = v
         if f == "kind" and v != "pack":
             o["pack"] = 1
+        if f == "sku" and o.get("kind") != "bulk" and not o.get("supplier"):
+            o["supplier"] = supplier_for(value, book.suppliers) or ""
         await store.put_doc(session, key, "options", oid, _stamp(_body(o)))
         return "", False, ""
     if act == "sup":
@@ -236,6 +306,10 @@ async def _apply(
         if f == "rank":
             r = number_or_none(value)
             s[f] = None if r is None or not math.isfinite(r) else r
+        elif f == "website":
+            s[f], why = _website(value, book.suppliers, but=sid)
+            if why:
+                return why, True, ""
         elif f == "day":
             s[f] = value if value in DAYS else ""
         else:
@@ -270,6 +344,7 @@ async def _apply(
             state.open_item(book, code)
         oid = store.new_doc_id()
         await store.put_doc(session, key, "options", oid, new_option(it, store.now_iso()))
+        state.added(code, oid)
         return "Option added. Fill in the supplier and price.", False, f"o-{oid}-supplier"
     if act == "addbulk":
         line = next((o for o in book.options if o.get("id") == form.get("id")), None)
@@ -277,6 +352,7 @@ async def _apply(
             return "", False, ""
         oid = store.new_doc_id()
         await store.put_doc(session, key, "options", oid, new_bulk(line, store.now_iso()))
+        state.added(line.get("code"), oid)
         return "Bulk price added. Fill in how many and the price.", False, f"o-{oid}-bulkQty"
     if act == "delopt":
         oid = form.get("id")
@@ -295,6 +371,9 @@ async def _apply(
         name = str(form.get("ns_name") or "").strip()
         if not name:
             return "Fill in the supplier's name.", True, ""
+        website, why = _website(str(form.get("ns_website") or ""), book.suppliers)
+        if why:
+            return why, True, ""
         rank = number_or_none(str(form.get("ns_rank") or "").strip())
         day = str(form.get("ns_day") or "").strip()
         body = {
@@ -304,6 +383,8 @@ async def _apply(
             "win": str(form.get("ns_win") or "").strip(),
             "notes": "",
         }
+        if website:  # left blank, a known supplier starts with its own
+            body["website"] = website
         await store.put_doc(session, key, "suppliers", store.new_doc_id(), _stamp(body))
         return "Supplier added.", False, ""
     if act == "additem":

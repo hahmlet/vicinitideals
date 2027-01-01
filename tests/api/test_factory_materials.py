@@ -55,7 +55,7 @@ async def _loaded(session: AsyncSession) -> None:
 def _state(html: str) -> dict[str, str]:
     """The hidden view state a swap hands back (open items, their option order)."""
     out = {}
-    for name in ("view", "open", "order"):
+    for name in ("view", "open", "order", "held", "notes"):
         m = re.search(rf'name="{name}" value="([^"]*)"', html)
         out[name] = m.group(1).replace("&#34;", '"').replace("&quot;", '"') if m else ""
     return out
@@ -229,6 +229,30 @@ async def test_editor_adds_and_removes_options_and_bulk_prices(client, session):
     assert oid not in left and bulk[0] not in left and len(left) == 544
 
 
+async def test_options_and_bulk_prices_keep_their_order_while_the_item_is_open(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+
+    def rows(html: str) -> list[str]:
+        return re.findall(r'data-opt="([a-z0-9]+)"', html)
+
+    html = await _post(client, {"act": "addopt", "code": "LUM-01"})
+    line = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+    bulks = []
+    for _ in range(2):
+        html = await _post(client, {"act": "addbulk", "id": line}, _state(html))
+        bulks.append(re.search(r'data-focus="o-([a-z0-9]{20})-bulkQty"', html).group(1))
+    was = rows(html)
+    assert was[-3:] == [line, *bulks], "new ones go last, in the order they were added"
+    # a lower quantity on the second, and the cheapest price of all on the new line: nothing trades places
+    for oid, f, v in ((bulks[0], "bulkQty", "50"), (bulks[1], "bulkQty", "10"), (line, "price", "0.01")):
+        html = await _post(client, {"act": "opt", "id": oid, "f": f, "value": v}, _state(html))
+        assert rows(html) == was
+    # opened afresh, they are sorted
+    html = await _get(client, toggle="LUM-01")
+    assert rows(html) != was and rows(html).index(bulks[1]) < rows(html).index(bulks[0])
+
+
 async def test_editor_edits_items_site_stock_suppliers_and_adds_items(client, session):
     await _loaded(session)
     await _user(client, session, editor=True)
@@ -265,6 +289,198 @@ async def test_editor_edits_items_site_stock_suppliers_and_adds_items(client, se
     assert added["qtyPod"] == 12 and book.need(added) == 12
 
 
+def _listed(html: str) -> list[str]:
+    return re.findall(r'<tr class="item" data-code="([^"]*)"', html)
+
+
+async def _get(client: AsyncClient, **params: str) -> str:
+    r = await client.get(URL + "/ws", params=params, headers=HX)
+    assert r.status_code == 200
+    return r.text
+
+
+async def test_an_item_stays_listed_in_its_place_while_its_first_option_is_filled_in(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    none = {"filter": "none", "q": ""}
+    html = await _get(client, **none)
+    before = _listed(html)
+    priced = re.search(r'id="s-priced">([^<]*)<', html).group(1)
+    first, second = before[3], before[5]
+
+    html = await _post(client, {"act": "addopt", "code": first}, {**none, **_state(html)})
+    assert _listed(html) == before, "the item keeps its place in the list"
+    oid = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+    assert f'id="o-{oid}-supplier"' in html, "the field that takes the cursor is on the page"
+    assert re.search(r'id="s-priced">([^<]*)<', html).group(1) == priced, "no price yet, so not counted"
+
+    for f, v in (("supplier", "hd"), ("price", "12.5"), ("sku", "https://example.com/part")):
+        html = await _post(client, {"act": "opt", "id": oid, "f": f, "value": v}, {**none, **_state(html)})
+        assert _listed(html) == before and f'id="o-{oid}-{f}"' in html
+    assert re.search(r'id="s-priced">([^<]*)<', html).group(1) == "213 / 288"
+    assert 'href="https://example.com/part"' in html
+
+    # a second item held beside it, and the first one closed: both stay until the filter changes
+    html = await _post(client, {"act": "addopt", "code": second}, {**none, **_state(html)})
+    assert _listed(html) == before and json.loads(_state(html)["open"]) == [first, second]
+    html = await _get(client, **{**none, **_state(html), "toggle": first})
+    assert _listed(html) == before and json.loads(_state(html)["open"]) == [second]
+
+    # the CSV never followed the filter: every item, the new option in its row
+    lines = (await client.get(URL + ".csv")).text.split("\n")
+    assert len(lines) == 289 and "12.5" in next(x for x in lines if f'"{first}"' in x)
+
+    # another filter and back: the filter tells the truth again
+    html = await _get(client, **{**none, **_state(html), "filter": "all"})
+    assert len(_listed(html)) == 288
+    html = await _get(client, **{**none, **_state(html)})
+    assert _listed(html) == [c for c in before if c not in (first, second)]
+
+
+async def test_what_ends_a_hold(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    none = {"filter": "none", "q": ""}
+    html = await _get(client, **none)
+    before = _listed(html)
+    code = before[0]
+    held = {**none, **_state(await _post(client, {"act": "addopt", "code": code}, {**none, **_state(html)}))}
+    gone = [c for c in before if c != code]
+    assert code in _listed(await _get(client, **held))
+    # a search, or the other tab and back
+    html = await _get(client, **{**held, "q": "a"})
+    assert code not in _listed(html)
+    html = await _get(client, **{**held, **_state(html), "q": ""})
+    assert _listed(html) == gone
+    html = await _get(client, **{**held, "view": "sup"})
+    html = await _get(client, **{**held, **_state(html), "view": "items"})
+    assert _listed(html) == gone
+    # a hold that does not read is no hold
+    for bad in ("", "x", "[]", "{}", '{"for": ["items", "none", ""], "codes": 7}'):
+        assert _listed(await _get(client, **{**held, "held": bad})) == gone
+    html = await _get(client, **{**held, "held": '{"for": ["items", "none", ""], "codes": ["nosuch", 7, null]}'})
+    assert _listed(html) == gone
+
+
+async def test_removing_the_new_option_leaves_the_item_listed(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    none = {"filter": "none", "q": ""}
+    html = await _get(client, **none)
+    before = _listed(html)
+    html = await _post(client, {"act": "addopt", "code": before[1]}, {**none, **_state(html)})
+    oid = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+    html = await _post(client, {"act": "delopt", "id": oid}, {**none, **_state(html)})
+    assert _listed(html) == before and "No buying options yet" in html
+    assert _listed(await _get(client, **none)) == before
+
+
+async def test_every_edit_holds_its_item_and_opening_one_does_not(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    # "Used in": changing what the filter filters on
+    flt = {"filter": "factory", "q": ""}
+    before = _listed(await _get(client, **flt))
+    html = await _post(client, {"act": "item", "code": before[2], "f": "where", "value": "site"}, flt)
+    assert _listed(html) == before
+    assert before[2] not in _listed(await _get(client, **flt))
+    # the supplier, under "No supplier yet"
+    await _post(client, {"act": "addopt", "code": before[0]})
+    docs = await _docs(session, "options")
+    for oid, d in docs.items():
+        if d["code"] == before[0] and d.get("supplier"):
+            await store.put_doc(session, KEY, "options", oid, {**d, "supplier": ""})
+    await session.commit()
+    flt = {"filter": "nosup", "q": ""}
+    html = await _get(client, **{**flt, "toggle": before[0]})
+    was = _listed(html)
+    assert before[0] in was
+    st = {**flt, **_state(html)}
+    oid = next(i for i, d in docs.items() if d["code"] == before[0] and d["kind"] != "bulk")
+    html = await _post(client, {"act": "opt", "id": oid, "f": "supplier", "value": "hd"}, st)
+    assert _listed(html) == was
+    # the same change made elsewhere: an item that is only open follows the filter
+    assert before[0] not in _listed(await _get(client, **st))
+    # site stock and a bulk price hold too
+    site = next(iter(_bundle()["list"]["site"]["lines"]))
+    for act in ({"act": "site", "code": site, "value": "3"}, {"act": "addbulk", "id": oid}):
+        want = site if act["act"] == "site" else before[0]
+        assert json.loads(_state(await _post(client, act))["held"])["codes"] == [want]
+
+
+async def test_a_refused_reader_holds_nothing(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=False)
+    html = await _post(client, {"act": "addopt", "code": "LUM-01"}, {"filter": "none", "q": ""})
+    assert "LUM-01" not in _listed(html) and json.loads(_state(html)["held"])["codes"] == []
+
+
+async def test_a_pasted_link_picks_its_supplier_when_none_is_chosen(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    uline = next(i for i, d in (await _docs(session, "suppliers")).items() if d["name"] == "ULINE")
+
+    async def paste(link: str, **first: str) -> dict:
+        html = await _post(client, {"act": "addopt", "code": "LUM-01"})
+        oid = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+        for f, v in {**first, "sku": link}.items():
+            html = await _post(client, {"act": "opt", "id": oid, "f": f, "value": v}, _state(html))
+        doc = (await _docs(session, "options"))[oid]
+        chosen = re.search(rf'id="o-{oid}-supplier".*?</select>', html, re.S).group(0)
+        assert (f'value="{doc["supplier"]}" selected' in chosen) == bool(doc["supplier"])
+        return doc
+
+    d = await paste("https://www.homedepot.com/p/2x6/123")
+    assert d["supplier"] == "hd" and d["sku"] == "https://www.homedepot.com/p/2x6/123"
+    assert (await paste("www.uline.com/Product/S-1", price="4", notes="x"))["supplier"] == uline
+    assert (await paste("https://homedepot.com/p/1", supplier=uline))["supplier"] == uline  # chosen: left alone
+    for no in ("https://nothomedepot.com/p", "https://homedepot.com.evil.com/p", "https://www.mcmaster.com/91251A", "GV0388"):
+        assert (await paste(no))["supplier"] == ""  # McMaster is known but not on the list
+    assert len(await _docs(session, "suppliers")) == 5
+    # the supplier cleared again, then the link saved once more
+    oid = next(i for i, o in (await _docs(session, "options")).items() if o.get("sku") == d["sku"] and o["createdAt"] == d["createdAt"])
+    await _post(client, {"act": "opt", "id": oid, "f": "supplier", "value": ""})
+    await _post(client, {"act": "opt", "id": oid, "f": "price", "value": "3"})
+    assert (await _docs(session, "options"))[oid]["supplier"] == ""
+
+
+async def test_supplier_websites(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+
+    def shown(html: str, sid: str) -> str:
+        return re.search(rf'id="s-{sid}-website"[^>]* value="([^"]*)"', html).group(1)
+
+    sup = {"view": "sup"}
+    html = await _get(client, **sup)
+    assert shown(html, "hd") == "homedepot.com" and "cfmfloors.com" in html and "supplyhouse.com" in html
+    # another field saved does not fix the known website in place
+    await _post(client, {"act": "sup", "id": "hd", "f": "rank", "value": "1"}, sup)
+    assert "website" not in (await _docs(session, "suppliers"))["hd"]
+
+    options = await _docs(session, "options")
+    html = await _post(client, {"act": "sup", "id": "hd", "f": "website", "value": "https://www.HomeDepot.com/p/1, hdsupply.com"}, sup)
+    assert shown(html, "hd") == "homedepot.com, hdsupply.com"
+    assert await _docs(session, "options") == options, "options already there are left alone"
+    html = await _post(client, {"act": "sup", "id": "hd", "f": "website", "value": "home depot"}, sup)
+    assert "home is not a website." in html and shown(html, "hd") == "homedepot.com, hdsupply.com"
+    other = next(i for i, d in (await _docs(session, "suppliers")).items() if d["name"] == "Undecided")
+    html = await _post(client, {"act": "sup", "id": other, "f": "website", "value": "hdsupply.com"}, sup)
+    assert "HD already has hdsupply.com." in html and shown(html, other) == ""
+
+    # blank is an answer too
+    html = await _post(client, {"act": "sup", "id": "hd", "f": "website", "value": ""}, sup)
+    assert shown(html, "hd") == "" and (await _docs(session, "suppliers"))["hd"]["website"] == ""
+
+    html = await _post(client, {"act": "addsup", "ns_name": "Yard", "ns_website": "<b>"}, sup)
+    assert "&lt;b&gt; is not a website." in html and len(await _docs(session, "suppliers")) == 5
+    await _post(client, {"act": "addsup", "ns_name": "Yard", "ns_website": "http://www.yard.com/"}, sup)
+    await _post(client, {"act": "addsup", "ns_name": "McMaster-Carr"}, sup)
+    docs = {d["name"]: d for d in (await _docs(session, "suppliers")).values()}
+    assert docs["Yard"]["website"] == "yard.com" and "website" not in docs["McMaster-Carr"]
+    assert 'value="mcmaster.com"' in await _get(client, **sup)
+
+
 async def test_csv_has_a_row_per_item(client, session):
     await _loaded(session)
     await _user(client, session, editor=False)
@@ -275,6 +491,136 @@ async def test_csv_has_a_row_per_item(client, session):
     assert lines[0].startswith("item_no,code,category,item,spec,single_unit,need_exact")
     assert len(lines) == 289
     assert lines[1].startswith('"1","LUM-01","lumber"')
+
+
+# --- feedback on an item -------------------------------------------------------------------------
+
+
+async def _note(client: AsyncClient, code: str, text: str, nid: str = "a" * 20, **more: str) -> str:
+    return await _post(client, {"act": "note", "code": code, "text": text, "nid": nid, **more})
+
+
+async def test_a_note_keeps_what_was_typed_and_what_the_row_showed(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    order = [u async for u in _order(session)]
+    csv = (await client.get(URL + ".csv")).text
+    html = await _get(client, filter="none", q="", note="HVAC-RET-ELL-8x10")
+    code = "HVAC-RET-ELL-8x10"
+    assert f'data-focus="fb-{code}-text"' in html and 'aria-label="Feedback on Elbow 8 x 10 in"' in html
+    assert json.loads(_state(html)["held"])["codes"] == [code]
+    nid = re.search(r'name="nid" value="([a-z0-9]{20})"', html).group(1)
+    html = await _note(client, code, "Wrong size?\r\n<script>x</script>", nid, filter="none", q="", **_state(html))
+    assert 'id="status" role="status">Sent.<' in html and "<textarea" not in html and 'class="dot"' in html
+    (i, d), = (await _docs(session, "notes")).items()
+    assert d["text"] == "Wrong size?\n<script>x</script>" and d["code"] == code and d["n"] == 309
+    assert d["item"] == "Elbow 8 x 10 in" and d["design_key"] == KEY and d["by"] == settings.factory_editor_email
+    assert d["filter"] == "none" and d["q"] == "" and d["readAt"] is None and d["createdAt"].endswith("Z")
+    assert d["shown"] == {"need": "4 piece", "buy": "", "cost": "—"}
+    # shown again, escaped
+    html = await _get(client, note=code)
+    assert "Wrong size?\n&lt;script&gt;x&lt;/script&gt;" in html and "<script>x" not in html
+    # an open item's options go with it
+    html = await _get(client, toggle="LUM-01")
+    await _note(client, "LUM-01", "dear", **_state(html))
+    d = next(d for d in (await _docs(session, "notes")).values() if d["code"] == "LUM-01")
+    assert d["shown"]["buy"] == "HD, 480 × piece" and d["shown"]["cost"] == "$2,558.40"
+    assert [o["chosen"] for o in d["shown"]["options"] if not o.get("bulk")].count(True) == 1
+    # nothing else changed
+    assert [u async for u in _order(session)] == order and (await client.get(URL + ".csv")).text == csv
+
+
+async def _order(session: AsyncSession):
+    book = await _book(session)
+    total, by = book.totals(book.choose())
+    yield total, by, book.next_number()
+
+
+async def test_the_same_note_twice_is_kept_once(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    for _ in range(2):
+        assert "Sent." in await _note(client, "LUM-01", "hello")
+    (i, d), = (await _docs(session, "notes")).items()
+    await store.put_doc(session, KEY, "notes", i, {**d, "reply": "done", "readAt": "x"})
+    await session.commit()
+    await _note(client, "LUM-01", "hello")  # a late repeat does not undo the answer
+    assert (await _docs(session, "notes"))[i]["reply"] == "done"
+    await _note(client, "LUM-01", "hello, more")  # changed after a send that was never answered
+    await _note(client, "LUM-01", "hello", nid="b" * 20)  # said again on purpose
+    assert len(await _docs(session, "notes")) == 3
+
+
+async def test_notes_that_are_refused(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    html = await _note(client, "LUM-01", "x" * 4001, notes='["LUM-01"]')
+    assert "A note can be 4,000 characters; this one is 4,001." in html and "<textarea" in html
+    assert "Write the note first." in await _note(client, "LUM-01", "  \n ")
+    await _note(client, "nosuch", "x")
+    assert await _docs(session, "notes") == {}
+    await _note(client, "LUM-01", "\r\n".join(["x" * 1999] * 2) + "\x00y")  # 4,000 once line ends are one character
+    assert len(next(iter((await _docs(session, "notes")).values()))["text"]) == 4000
+    # an account that may not edit: no button, no note
+    await _user(client, session, editor=False)
+    html = await _get(client, note="LUM-01")
+    assert 'class="fb"' not in html and "<textarea" not in html
+    assert "You can view this page but not change it." in await _note(client, "LUM-02", "x")
+    # nobody signed in
+    client.cookies.clear()
+    client.headers.pop("X-API-Key", None)
+    r = await client.post(URL + "/ws", data={"act": "note", "code": "LUM-01", "text": "x"}, headers=HX, follow_redirects=False)
+    assert "Sent." not in r.text
+    assert len(await _docs(session, "notes")) == 1
+
+
+async def test_a_note_on_an_item_not_needed_now(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    code = _bundle()["list"]["dormant"][0]["code"]
+    html = await _get(client, filter="dormant", note=code)
+    assert f'id="fb-{code}-text"' in html
+    html = await _note(client, code, "why gone?", filter="dormant", **_state(html))
+    assert 'class="dot"' in html
+    (d,) = (await _docs(session, "notes")).values()
+    assert d["shown"]["dormant"] is True and d["shown"]["left"]
+
+
+async def test_notes_are_read_and_answered_with_the_key(client, session, api_key):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    await _note(client, "LUM-01", "one")
+    await _note(client, "LUM-01", "two")
+    await _note(client, "LUM-02", "w" * 200)
+    base = f"/api/factory/plans/{KEY}/materials"
+    client.headers.pop("X-API-Key", None)
+    notes = (await client.get(base + "/db")).json()["notes"]
+    ids = {d["text"][:3]: i for i, d in notes.items()}
+    one = f"{base}/notes/{ids['one']}"
+    assert (await client.put(one, json={"read": True})).status_code == 403  # the page's own account is not the key
+
+    cookies = dict(client.cookies)
+    client.cookies.clear()
+    key = {"X-API-Key": api_key}
+    r = await client.put(one, json={"read": True, "reply": "Fixed <b>now</b>"}, headers=key)
+    assert r.status_code == 200 and r.json()["readAt"] and r.json()["text"] == "one"
+    for bad in ({}, {"read": "yes"}, {"reply": 3}, {"reply": "x" * 1001}, {"text": "mine"}):
+        assert (await client.put(one, json=bad, headers=key)).status_code == 422
+    assert (await client.put(base + "/notes/nosuch", json={"read": True}, headers=key)).status_code == 404
+    assert (await client.put(base + "/notes", json={"read": [ids["two"], "nosuch"]}, headers=key)).status_code == 404
+    assert (await client.put(base + "/notes", json={"read": "x"}, headers=key)).status_code == 422
+    assert not (await _docs(session, "notes"))[ids["two"]]["readAt"], "all or none"
+
+    client.cookies.update(cookies)
+    dot = re.compile(r'id="fb-LUM-01".*?</button>', re.S)
+    assert "dot" in dot.search(await _get(client)).group(0)
+    client.cookies.clear()
+    assert (await client.put(base + "/notes", json={"read": [ids["two"]]}, headers=key)).status_code == 200
+    client.cookies.update(cookies)
+    html = await _get(client, note="LUM-01")
+    assert "dot" not in dot.search(html).group(0)
+    assert "Fixed &lt;b&gt;now&lt;/b&gt;" in html and html.index(">two<") < html.index(">one<")
+    assert "<summary>" + "w" * 140 + "…" in await _get(client, note="LUM-02")
 
 
 # --- the API -----------------------------------------------------------------------------------
