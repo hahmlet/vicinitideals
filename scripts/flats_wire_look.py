@@ -33,7 +33,7 @@ again when the building has moved over 1 ft. A row whose ``kind`` is ``court`` a
 nothing else, and only such a row does. ``look.csv`` keeps both, told apart by its column ``read``.
 ``--hold`` writes the lots not read and not GREEN on the same plan in the live folder: the assign step
 holds them YELLOW until someone has looked (``flats/config/reader_holds.yaml``). A lot that IS GREEN in
-the live folder is held too where ``lot_line`` or ``same_line`` is among its reasons. A lot in the
+the live folder is held too where ``lot_line``, ``same_line`` or ``court`` is among its reasons. A lot in the
 ``wire_holds.csv`` beside that file is left out: a person has held it already.
 """
 
@@ -85,7 +85,7 @@ SAME_SPOT_FT = 1.0
 EDGE_FT, BACK_FT, OFF_STREET_POLE_FT, OFF_STREET_WIRE_FT = 10.0, 45.0, 50.0, 40.0
 #: The reasons that hold a lot GREEN today as well, and the groups of ``wire_holds.csv`` that say
 #: nothing of a main line on the lot line.
-HOLDS_LIVE = ("same_line", "lot_line")
+HOLDS_LIVE = ("same_line", "lot_line", "court")
 NOT_A_RUN = ("pole_in_cars", "high_voltage", "high_voltage_unsure", "easement", "map_only")
 #: What a reader writes of who has looked for wires.
 SPEAKS = re.compile(r"wire|power line|overhead|voltage|\bpoles?\b", re.I)
