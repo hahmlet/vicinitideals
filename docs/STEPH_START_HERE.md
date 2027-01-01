@@ -16,7 +16,7 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 
 ## Waiting on your answer
 
-- **Selling the homes one by one on Portland's commercial land.** You asked why this changes. State law requires the quick split into four for-sale lots only on land zoned for homes. Portland had offered it on commercial land too, and ends that January 1 because it wants that land kept in larger pieces for mixed-use buildings. You can still build the four homes and sell them as condos, or use the ordinary, slower split on many of the lots. 360 greens are affected, 11 of them at $100,000 a home or less. Add a note and a filter for them? Pick: yes, no colour change.
+Nothing right now.
 
 ## For you to do, when you like
 
@@ -46,6 +46,7 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 
 - New parking layouts for a building end-on to the street: four cars in line along the driveway, or four side by side across its back end. Both approved.
 - A raised walk on the back-door side: green, with the same note as the front doors.
+- Portland commercial land, where the fast split into four for-sale lots ends January 1: treated as condo, so yellow with a flag. About 360 greens, 11 of them at $100,000 a home or less, turn yellow in the next release.
 - Care homes, shelters and retirement communities: yellow.
 - Streets we are confident are under 20 ft wide: red, because we aren't putting in sprinklers. Close calls: yellow.
 - Gresham stays parked. I won't bring it up again until you do.

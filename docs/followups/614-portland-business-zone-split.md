@@ -11,3 +11,5 @@
 **Read further 2026-12-30 (Codes-West).** The filing date of the land division decides, not the building permit; staff may already refuse. Condominium: open (ORS 100.022; 33.920, 33.130). Ordinary division: open but slower, with public notice; each new lot needs 10 ft on a street (33.613.100): 428 GREENs stand side-on and could meet it, 141 stand end-on and mostly could not. State law sets the same limit elsewhere; only 9 commercial GREENs lie outside Portland.
 
 **Why, read 2026-12-31** (`../vicinitideals-worktrees/church-614-read.md`): state law asks for the quick split only on residential land; Portland had offered more, and now wants commercial land kept in larger pieces for mixed-use buildings. An application filed by 2026-12-31 keeps the old rule. Still open: condominium, ordinary split. 360 GREENs in run 177, 11 at $100k a home or less. Note and filter: Steph has not answered.
+
+**Steph 2026-12-31, in chat:** "We are going to treat it as condo, so unavailable for home sales. Yellow with flag". The regular, slower split does not keep a lot GREEN.
