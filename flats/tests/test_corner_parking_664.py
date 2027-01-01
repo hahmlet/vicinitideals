@@ -162,3 +162,15 @@ def test_a_miss_the_yard_cannot_make_up_is_not_searched_again():
 def test_the_row_beside_is_worth_asking_by_its_own_size():
     assert courts.worth(None, 76.0, 95.0, side_street_ft=5.0) and not courts.worth(None, 76.0, 95.0, side_street_ft=10.0)
     assert not courts.worth(None, 70.0, 95.0) and not courts.worth(None, 80.0, 85.0)
+
+
+def test_a_plan_moved_for_its_windows_is_held_to_the_same_car_park():
+    # 1S1E30DB  -08901 was moved after the last try and lost the note of its car park.
+    lot, _, got = _both(65.0, 125.0)
+    asked = dp.asked_as(got, POD)
+    moved = _again(lot, asked)
+    assert dp.KEY not in moved.drawing and "CARS_ALONG_DRIVE" not in moved.signed.reasons
+    held = dp.as_asked(moved, asked, ahead=q.court_in_front_yard)
+    assert held.drawing[dp.KEY] == "drive_along" and "CARS_ALONG_DRIVE" in held.signed.reasons
+    assert dp.as_asked(moved, asked, ahead=lambda _s: True) is None and dp.as_asked(None, asked, ahead=q.court_in_front_yard) is None
+    assert dp.as_asked(moved, POD, ahead=lambda _s: True) is moved

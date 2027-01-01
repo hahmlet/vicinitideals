@@ -179,14 +179,29 @@ def checked(
         if court is not None and drive_parking.court_for(asked, s.rules) is None:
             continue
         alt = again(lot, asked)
-        if alt is None or _rank(alt) <= _rank(best) or not stands(alt) or (corner and ahead(alt)):
+        if alt is None or _rank(alt) <= _rank(best):
             continue
-        best = alt if court is None else _noted(alt, court.kind)
-        if asked.parking.drive_walk:
-            best = _noted(best, WALK)
+        held = as_asked(alt, asked, ahead=ahead if corner else lambda s: False)
+        if held is None:
+            continue
+        best = held
         if _rank(best) == 2:
             break
     return best
+
+
+def as_asked(s: Any, asked: Any, *, ahead: Callable[[Any], bool]) -> Any | None:
+    """``s``, an answer to ``asked``, with the notes of its car park; None where
+    that is drawn off the lot, in from behind or in front of a building line. A
+    plan moved for its windows is held to it as the first was (FOLLOWUPS 664)."""
+    parking = asked.parking
+    if parking.drive_court is None and not parking.corner_front:
+        return s
+    if s is None or not stands(s) or ahead(s):
+        return None
+    if parking.drive_court is not None:
+        s = _noted(s, parking.drive_court)
+    return _noted(s, WALK) if parking.drive_walk else s
 
 
 def _noted(s: Any, kind: str) -> Any:
@@ -204,4 +219,4 @@ def _noted(s: Any, kind: str) -> Any:
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drawing={**s.drawing, KEY: word} if word else s.drawing)
 
 
-__all__ = ["KEY", "NOTES", "ON", "asked_as", "asks", "checked", "front_lets", "stands"]
+__all__ = ["KEY", "NOTES", "ON", "as_asked", "asked_as", "asks", "checked", "front_lets", "stands"]
