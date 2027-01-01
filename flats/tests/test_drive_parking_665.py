@@ -130,7 +130,7 @@ def test_each_zone_read_is_a_zone_and_gets_a_court_at_its_own_sizes(place, zone)
     ("or/multnomah/troutdale", "LDR-2", (0, 0), 0),
 ])
 def test_the_cars_in_line_have_the_space_the_code_prints(place, zone, stall, aisle):
-    court = next(c for _, c in _asked(place, zone) if c.kind == dc.ALONG)
+    court = next(c for _, c in _asked(place, zone, 200.0) if c.kind == dc.ALONG)
     assert court.stall_ft >= stall[0] and court.stall_deep_ft >= stall[1]
     assert court.strip_ft - court.stall_deep_ft >= aisle
 
