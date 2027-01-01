@@ -10,14 +10,12 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 - **First release today:** 412 lots turned green and 562 greens turned yellow or red.
 - **Best-priced lots:** all 175 greens at $100,000 a home or less on empty or teardown ground were read one by one. 136 are right, 30 are right but unlikely to be for sale.
 - **Prices:** recent sales now count, and parking lots show the county value when it is higher. About 1,200 greens are at $100,000 a home or less. Every one has been read. About 90% were right; the doubtful ones are yellow now.
-- **Next release, being built now:** up to about 60 lots should come back to green because we were too careful with them, near power lines (55, of which 14 are at $100,000 a home or less) or where the county map is drawn in the wrong place (7). About 55 to 70 more should turn green from five windows in the far end wall (36) and from trying a mirrored plan (20 to 35). Two lots turn yellow for the map reason, and 26 more turn red on narrow streets.
-- **Also being built, for the same release or the one after:** a fix for how we judge the parking beside the building (200 to 250 likely greens, 35 to 45 at $100,000 a home or less). Two new parking layouts for Portland are built and tested on 164 lots: I expect 1,000 to 1,500 new greens, 250 to 375 of them at $100,000 a home or less, before each one is read.
+- **Next release, being checked now:** about 90 lots should come back to green where we were too careful. About 100 more should turn green with a side door plus five windows in the far end wall, which the factory says it can build. The new parking layouts you approved should add 1,000 to 1,500 greens in Portland (250 to 375 at $100,000 a home or less), and a fix for parking beside the building 200 to 250. Each new green is read before it counts.
+- **The release after that:** the same parking layouts on Portland corner lots, 800 to 1,000 likely greens, about 125 at $100,000 a home or less. Other cities are being looked at now.
 - **New rules on January 1:** the state law change opens no new lots for us. City and county codes adopted this fall are read, except one from Oregon City (see below).
 
 ## Waiting on your answer
 
-- **Four cars parked in line along the driveway.** The building stands end-on to the street with the driveway beside it. Cars park along one side of the driveway, and each can leave without moving another. All of the 1,000 to 1,500 expected greens depend on you being fine with this or with the same four spaces side by side at the back end of the driveway. Pick: yes to both.
-- **A raised walk on the back-door side.** You approved one raised walk for the front doors on a narrow side yard, green with a note. On about 4 in 10 of these new lots the back doors would need the same walk, between the building and the driveway. Pick: yes, green with the same note.
 - **Selling the homes one by one on Portland's commercial land.** You asked why this changes. State law requires the quick split into four for-sale lots only on land zoned for homes. Portland had offered it on commercial land too, and ends that January 1 because it wants that land kept in larger pieces for mixed-use buildings. You can still build the four homes and sell them as condos, or use the ordinary, slower split on many of the lots. 360 greens are affected, 11 of them at $100,000 a home or less. Add a note and a filter for them? Pick: yes, no colour change.
 
 ## For you to do, when you like
@@ -46,6 +44,8 @@ Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with thi
 
 ## Decided 2026-12-31
 
+- New parking layouts for a building end-on to the street: four cars in line along the driveway, or four side by side across its back end. Both approved.
+- A raised walk on the back-door side: green, with the same note as the front doors.
 - Care homes, shelters and retirement communities: yellow.
 - Streets we are confident are under 20 ft wide: red, because we aren't putting in sprinklers. Close calls: yellow.
 - Gresham stays parked. I won't bring it up again until you do.

@@ -8,3 +8,5 @@ From Levers-31 (`../vicinitideals-worktrees/levers-176.md`, ranks 2, 3 and 3b).
 
 **Sellable?** Coordinator call 2026-12-31: yes, GREEN with a note. Every car leaves without another moving, so it is the parallel parking Steph approved on 2026-12-13, not the nose-to-tail parking they refused. Steph may overrule.
 **Must be checked on each:** door steps, the walk, the outdoor square, paving share, hose. Only the turning tool has been used so far.
+
+**Steph 2026-12-31, in chat:** "Yes" to both layouts; "Yes" to the raised walk on the back-door side, green with the same note as the front doors.
