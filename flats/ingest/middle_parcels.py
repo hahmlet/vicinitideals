@@ -31,7 +31,8 @@ from typing import Any
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "middle_parcels.csv"
 FIELDS = ("tlid", "status", "plat", "filed", "case", "read", "note")
 ONE_HOME, UNCLEAR, ORDINARY = STATUSES = ("one_home", "unclear", "ordinary")
-RED_REASON, CHECK = "ONE_HOME_PARCEL", "one_home_parcel"
+RED_REASON = "ONE_HOME_PARCEL"
+CHECK = "one_home_parcel"
 UNREAD, UNREAD_FLAG = "MIDDLE_PARCEL_UNREAD", "MIDDLE-PARCEL-UNREAD"
 
 #: Applications under ORS 92.031 were taken from June 30, 2022: no older plat can be one.
