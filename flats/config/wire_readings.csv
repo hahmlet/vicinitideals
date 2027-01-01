@@ -83,3 +83,70 @@ tlid,address,x,y,found,by,read
 1S2E15AB  -00400,11510 SE HOLGATE BLVD,7677932.1,671203.5,The recorded poles are too near; the real poles along Holgate are 14 ft or more (west) and 17 to 18 ft (east) from the front wall.,wires reader (Read-45W),2026-12-31
 1N2E22BC  -08100,4646 NE 102ND AVE,7675131.0,695872.6,"Read on the building as it stands live: no wire over the open paving, only signal and sign posts; the real pole line is across the street, about 32 ft away.",wires reader (Read-45W),2026-12-31
 1S2E09DC  -04900,9211 SE HOLGATE BLVD,7671825.7,671600.9,Read on the building as it stands live: the real pole feet are 14.5 and 14.8 ft from the building.,wires reader (Read-45W),2026-12-31
+1S2E10CC  -06500,10632 SE CORA ST,7675554.6,671640.8,"Real pole stands at the street corner, about 23 ft from the building.",plan reader (Read-46a),2026-12-31
+1N2E26BC  -12400,12414 NE RUSSELL ST,7680756.9,689911.2,Wires cross the back: foot of the pole is about 12.5 ft from the building on two photos.,plan reader (Read-46a),2026-12-31
+1S2E02BA  -02400,612 SE 130TH AVE,7681867.2,681442.8,"Real pole is about 12 ft off the building, just past the south-west corner.",plan reader (Read-46a),2026-12-31
+1N2E28CA  -06000,9128 NE THOMPSON ST,7672096.4,689183.2,"The real pole is by the sidewalk, about 20 ft from the building, on two photos.",plan reader (Read-46a),2026-12-31
+1S2E03AD  -02600,1320 SE 117TH AVE,7678573.5,680095.9,Wires on SE Main are about 12 to 14 ft from the building on three photos.,plan reader (Read-46a),2026-12-31
+1S2E10CD  -05000,4210 SE 107TH AVE,7675681.0,671932.2,Real pole at the street corner is about 16 ft from the building. Next door's garage is about 3 ft outside the line.,plan reader (Read-46a),2026-12-31
+1S2E02BA  -03000,641 SE 131ST PL,7682301.7,681347.6,The pole the map puts on the building is not there in either 2024 photo.,plan reader (Read-46a),2026-12-31
+1N2E34BC  -03100,10363 NE PACIFIC ST,7675309.4,685703.4,"Pacific Power's line is drawn 7.7 ft from the building, under the 9.5 ft rule, but the winter photo shows the wires about 14 ft off on poles across the street.",plan reader (Read-46a),2026-12-31
+1S2E10DC  -12200,4433 SE 115TH AVE,7677746.8,671333.0,"Only a street light pole stands on the SE Holgate side, about 10 ft from the building, with no main wires seen on it.",plan reader (Read-46a),2026-12-31
+1S2E09DD  -12900,4309 SE 99TH AVE,7673271.8,671712.9,"Main line drawn 11 ft off; the photos show the wires and pole farther out, in SE 99th.",plan reader (Read-46a),2026-12-31
+1S3E06BC  -10000,16622 SE MAIN ST,7691593.8,679612.2,Poles on SE Main about 18 ft from the building.,plan reader (Read-46a),2026-12-31
+1S2E12CA  -08600,14815 SE RHONE ST,7686635.9,673439.6,The pole and light the map puts in the mouth are not there in either photo.,plan reader (Read-46a),2026-12-31
+1S2E09DD  -10700,4235 SE 100TH AVE,7673614.0,671843.3,The pole the map puts on the building is not there on the photos.,plan reader (Read-46a),2026-12-31
+1S3E07BA  -11900,16751 SE TAGGART ST UNIT #A,7691951.3,675509.4,Wires are about 17 ft off on SE Taggart and the real pole about 25 ft off.,plan reader (Read-46a),2026-12-31
+1N2E27AB  -07400,3150 NE 111TH DR,7677654.2,691610.7,The real pole stands about 11.7 ft from the building's north-east corner and the main wire is across the street.,plan reader (Read-46a),2026-12-31
+1S2E10DC  -13900,4434 SE 115TH AVE,7677906.8,671325.4,"Only light and short poles stand on SE Holgate, 9 to 12 ft from the building; no main wire is nearer.",plan reader (Read-46a),2026-12-31
+1S2E01BB  -04500,737 SE 146TH AVE,7686022.1,680977.0,Poles about 16 ft off.,plan reader (Read-46a),2026-12-31
+1S2E20CD  -07200,8330 SE 67TH AVE,7664859.4,661999.3,The pole the map puts on the building is not there on the photos.,plan reader (Read-46a),2026-12-31
+1S3E06BD  -15000,17148 SE MARKET ST,7693011.1,679018.7,A light pole stands at the west edge of the mouth: keep to the present drive. The poles the map puts on the building are not there.,plan reader (Read-46a),2026-12-31
+1S2E09DD  -13000,4235 SE 99TH AVE,7673276.7,671863.6,"The pole the map puts under the building is not there; the real one is at the street corner, about 15 ft off, with arms of about 4 ft, so wires are about 11 ft away.",plan reader (Read-46a),2026-12-31
+1S2E03AA  -14000,1108 SE 117TH AVE,7678548.7,680567.4,The pole the map puts on the lot is not there; the real poles on SE 117th are about 17 to 24 ft from the building.,plan reader (Read-46a),2026-12-31
+1S2E09DD  -11000,4236 SE 99TH AVE,7673363.4,671858.6,Wires on SE 99th are across the street.,plan reader (Read-46a),2026-12-31
+1S2E20DB  -07000,7541 SE CRYSTAL SPRINGS BLVD,7666997.5,662640.4,Real pole stands at the street corner about 22 ft from the building. Large trees and a light pole at the corner.,plan reader (Read-46b),2026-12-31
+1S2E10DC  -10400,4431 SE 114TH AVE,7677456.9,671348.0,"The mapped pole behind is not the wire line; the line is at the Holgate curb, about 14 ft from the building.",plan reader (Read-46b),2026-12-31
+1S3E07CA  -10600,3912 SE 171ST AVE,7692765.2,672444.6,No pole at the mapped back corner on three photos.,plan reader (Read-46b),2026-12-31
+1S2E09DD  -10600,4215 SE 100TH AVE,7673620.4,671988.6,"Real pole stands on the SE 100th verge, wires 14 ft or more from the building.",plan reader (Read-46b),2026-12-31
+1S2E10DC  -10300,4472 SE 113TH AVE,7677326.9,671352.0,Main wires run on the far (south) side of Holgate; only a light pole at the SW corner about 16 ft off.,plan reader (Read-46b),2026-12-31
+1S2E10DC  -14000,4431 SE 116TH AVE,7678036.8,671324.0,"Wire drawn over the west yard, about 13-14 ft off the building, and no wood poles seen there.",plan reader (Read-46b),2026-12-31
+1N2E28CA  -06900,9127 NE EUGENE ST,7672095.3,689082.9,"Wires on NE 92nd really stand over the verge, about 19 ft off.",plan reader (Read-46b),2026-12-31
+1S2E01AB  -11500,656 SE 156TH AVE,7688872.2,681114.6,Real pole on SE Alder about 13-16 ft off the building.,plan reader (Read-46b),2026-12-31
+1S3E06BD  -03500,1206 SE 169TH AVE,7692233.0,679836.0,"Real pole at the back SE corner, its line 11 ft or more off.",plan reader (Read-46b),2026-12-31
+1N1W01CB  -03200,9665 N KELLOGG ST,7623784.5,711730.9,High-voltage line on N St Johns: true poles about 20 ft off the building.,plan reader (Read-46b),2026-12-31
+1S2E20BC  -01600,7135 SE 66TH AVE,7664601.5,664853.1,"No main wire near: the real poles stand on the south side of Ogden and over 66th, 13 ft or more off the building.",plan reader (Read-46b),2026-12-31
+1S2E09DC  -03300,4304 SE 96TH AVE,7672642.0,671787.8,Nearest pole about 35 ft off.,plan reader (Read-46b),2026-12-31
+1S2E20BD  -15200,7108 SE OGDEN ST,7665999.6,664743.3,Real pole and line on the Ogden kerb about 15 ft off.,plan reader (Read-46b),2026-12-31
+1S2E21BB  -01400,6604 SE 86TH AVE,7670004.5,666006.6,Real pole on the 86th verge about 26 ft off; the pole mapped at the mouth edge is not in the way.,plan reader (Read-46b),2026-12-31
+1S2E20BC  -06000,7210 SE 62ND AVE,7663594.2,664752.7,Line on Ogden 18 ft or more off; light pole near the mouth to clear.,plan reader (Read-46b),2026-12-31
+1S2E02CD  -09600,12814 SE LINCOLN ST,7681361.8,677796.1,Line on Lincoln about 17 ft off; next door's roof ends at the line.,plan reader (Read-46b),2026-12-31
+1S2E12CA  -12500,14816 SE RHINE CT,7686638.8,673538.8,"Main wire runs only east from the back SE corner pole; none past the building, pole 40 ft off. Light pole and trees at the mouth.",plan reader (Read-46b),2026-12-31
+1S2E20BB  -01703,6743 SE 66TH AVE,7664624.6,665723.6,Real pole on the 66th kerb about 18 ft off.,plan reader (Read-46b),2026-12-31
+1S2E01CB  -00600,14510 SE MARKET CT,7685962.8,679163.8,Main line from the kerb pole about 12 ft north of the building.,plan reader (Read-46b),2026-12-31
+1S3E07BA  -11300,2805 SE 168TH AVE,7691949.2,675424.1,Line on 168th 20 ft or more off; next door's (2821) garage at the line.,plan reader (Read-46b),2026-12-31
+1S2E15AD  -07000,5439-5443 SE 120TH AVE,7678870.7,668891.4,Line on Harold about 15-17 ft off.,plan reader (Read-46b),2026-12-31
+1N2E28CA  -17600,8737 NE THOMPSON ST,7671066.0,689340.9,"Real pole at the 88th/Thompson corner, lines 11.5-14 ft or more off.",plan reader (Read-46b),2026-12-31
+1S2E20DC  -03200,8312 SE 75TH PL,7666968.8,661986.9,75th Pl pole-to-pole line 11.7 ft off: never move west.,plan reader (Read-46b),2026-12-31
+1N2E22CB  -00800,10505-10511 NE SKIDMORE ST,7675901.1,694660.4,Pole on the Skidmore kerb 13-16 ft off.,plan reader (Read-46b),2026-12-31
+1S2E14CB  -03400,5585 SE 128TH AVE,7680863.8,668507.3,"The poles mapped in the lot really stand across 128th, about 45 ft off.",plan reader (Read-46b),2026-12-31
+1S2E03DD  -02500,11909 SE GRANT ST,7679039.5,677384.1,119th pole line about 21 ft and Grant about 16 ft off. Real wood pole at the north edge of the mouth: bend the mouth about 3 ft south.,plan reader (Read-46b),2026-12-31
+1S2E20BD  -05700,7204 SE 67TH AVE,7664999.6,664760.4,Line on Ogden about 19 ft off.,plan reader (Read-46b),2026-12-31
+1S2E01DB  -04000,1628 SE 152ND AVE,7687798.0,678968.3,"Main line crosses over the parking, 28 ft off the building.",plan reader (Read-46b),2026-12-31
+1S2E01AC  -02500,1600 SE 152ND AVE,7687801.5,679128.3,"Line 38 ft off; light pole at the mouth, shift it.",plan reader (Read-46b),2026-12-31
+1S2E11DA  -07101,13812 SE BUSH ST,7683900.7,673035.5,The pole the map puts on the lot is not there.,plan reader (Read-46c),2026-12-31
+1S2E21AB  -06600,6740 SE 92ND AVE,7671556.6,665402.9,The pole mapped on the lot is not there; the real poles stand across SE 92nd.,plan reader (Read-46c),2026-12-31
+1N2E32AA  -03400,1436-1442 NE 77TH AVE,7668231.6,687473.6,"High-voltage line on NE Halsey: the true pole foot is about 11.6 ft from the building on two photos, insulators on the street side only (10 ft needed).",plan reader (Read-46c),2026-12-31
+1N2E22BC  -10500,10435 NE PRESCOTT ST,7675757.1,695329.8,Real poles about 17 ft from the building (the map says 8 to 13).,plan reader (Read-46c),2026-12-31
+1N2E21BC  -16200,8309 NE PRESCOTT ST,7670055.6,695488.4,Its south wall stands on the line. High-voltage pole stands 18 ft from the building (the map says 7.8).,plan reader (Read-46c),2026-12-31
+1N2E26DC  -04500,1798 NE 134TH PL,7683497.7,687787.7,Wires on NE Schuyler about 12 to 15 ft from the building on the winter photo; the pole mapped on the shed is not there.,plan reader (Read-46c),2026-12-31
+1S2E20CB  -15400,7805 SE 66TH AVE,7664421.3,663391.7,The pole mapped in the parking court is not on either photo.,plan reader (Read-46c),2026-12-31
+1N2E33CD  -11100,8810 E BURNSIDE ST,7670944.4,683449.5,"High-voltage line on E Burnside: pole foot about 17 ft from the building on three photos, enough for every arm type.",plan reader (Read-46c),2026-12-31
+1N2E28CA  -07900,9127 NE TILLAMOOK ST,7672081.1,688786.8,Wires on NE 92nd are about 29 ft from the building: the map draws its line across the lot.,plan reader (Read-46c),2026-12-31
+1S3E07BC  -01900,16207 SE TIBBETTS ST,7690223.1,674821.6,The pole mapped at the building's corner is not there; the real poles stand in SE 162nd.,plan reader (Read-46c),2026-12-31
+1S3E07BD  -10300,16939 SE KELLY ST,7692370.3,674439.5,No pole near the building.,plan reader (Read-46c),2026-12-31
+1N2E26BC  -14100,12216 NE STANTON ST,7680206.0,690474.9,"Poles on NE 122nd are at least 10 ft, likely 20 ft, from the building; back wires about 17 ft.",plan reader (Read-46c),2026-12-31
+1S2E02BA  -03700,13002 SE ALDER ST,7681861.2,681192.7,A real pole stands in the back yard about 3 ft from the parking and 26 ft from the building.,plan reader (Read-46c),2026-12-31
+1S2E03CD  -00500,11141 SE GRANT CT,7677054.8,677553.9,Real pole on SE 112th is about 12.6 ft from the building. The pole mapped inside the building is not there.,plan reader (Read-46c),2026-12-31
+1N2E35BD  -08600,12812 NE IRVING ST,7681669.2,684893.9,"High-voltage line on NE 128th: the real poles are about 16 ft from the building, drawn 23 ft; 9.1 ft is needed on this line.",plan reader (Read-46c),2026-12-31
+1S3E06BD  -06600,1030 SE 168TH AVE,7692023.5,680277.3,"The street light at the east corner carries no main wire, and the pole mapped inside the parking really stands about 3 ft outside it, 38 ft from the building.",plan reader (Read-46c),2026-12-31

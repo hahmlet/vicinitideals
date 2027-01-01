@@ -177,7 +177,7 @@ def test_the_finding_reaches_the_lots_row(snap: Path, monkeypatch) -> None:
 
 def test_the_findings_say_who_and_what_and_a_doubled_lot_is_refused(tmp_path: Path) -> None:
     held = wire_readings.load()
-    assert len(held) == 78 and "1S2E02DC  -00100" in held
+    assert len(held) == 145 and "1S2E02DC  -00100" in held
     head = "tlid,address,x,y,found,by,read\n"
     row = "A1,1 Elm,1,2,No wire,a reader,2026-12-30\n"
     for text in (head + row + row, head + row.replace("a reader", "")):

@@ -275,3 +275,13 @@ tlid,group,why,read
 1S2E04DA  -05900,close_call,"the pole stands about 1 foot behind the back line, so the wires are 9.2 to 11 feet from the building. The building can stand 2 to 4 feet nearer the street, and that plan was not checked",2026-12-31
 1N2E21CC  -04300,high_voltage_unsure,"the high-voltage wires on the street are about 13 to 16 feet from the building by the map. The building can stand up to 9.5 feet further back, and that plan was not checked",2026-12-31
 1S2E01BB  -02800,close_call,"the building is clear of the wires only if it is moved about 3 feet east of where it is drawn",2026-12-31
+1N2E22CC  -04800,high_voltage,"the real pole stands about 9.5 feet from the building, with arms toward it, so the wires pass about 6 feet away; about 9 are needed. The building has no room to move",2026-12-31
+1S3E07AC  -03500,high_voltage_unsure,"the real poles are 16 feet from the building and their arms reach toward it, so the nearest wire may be 8 to 10 feet away; about 9 are needed. The plan can stand 4 feet further east, and that plan was not checked",2026-12-31
+1S2E01DD  -04900,seen,"the line runs along the north lot line, about 7.5 feet from the building; 9.5 are needed",2026-12-31
+1S3E06BA  -03300,seen,"the line runs along the east lot line, about 5 feet from the building; 9.5 are needed",2026-12-31
+1S2E16BC  -03500,seen,"the line between the two real poles on SE Raymond passes 5 to 8 feet from the building; 9.5 are needed",2026-12-31
+1S2E11CA  -10900,seen,"the line on SE 130th runs 9.8 feet from the building pole to pole, and its wires show at 9.4 to 9.7 feet; 9.5 are needed from a wire",2026-12-31
+1S3E07BB  -13300,seen,"the back-yard line passes about 6 feet from the building; 9.5 are needed",2026-12-31
+1N2E32AB  -03200,high_voltage_unsure,"the real poles stand 11 to 12 feet from the building and the voltage is not known. The building is clear only if it is moved about 4 feet south of where it is drawn",2026-12-31
+1S2E10CC  -08400,close_call,"a real pole stands 9 to 10 feet from the building. The building is clear of the wires only if it is moved a few feet north of where it is drawn",2026-12-31
+1S2E01DB  -02900,pole_in_cars,"a power pole is mapped 6 to 7 feet inside the parking, where the drive enters, and trees hide the spot on every photo",2026-12-31

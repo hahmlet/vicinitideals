@@ -835,3 +835,21 @@ looked:
   - {county: multnomah, tlid: "1S2E10DC  -15500", kind: old_cars, saw: "4262 SE 116TH AVE; one city case of 2018 for a car repair shop here, closed; 2 or 3 tidy cars"}
   - {county: multnomah, tlid: "1S2E03AD  -02800", kind: old_cars, saw: "11730 SE MAIN ST; city case 2003-104031: car repair on the lot, with a work tent; a garden now"}
   - {county: multnomah, tlid: "1S2E20DA  -11400", kind: old_cars, saw: "7828 SE MALDEN ST; city case 2014-231762: vehicle repair for pay, with an engine hoist; trailers and stored goods over the yard on both 2024 photos"}
+  - {county: multnomah, tlid: "1S2E03DB  -02500", kind: old_cars, saw: "1909 SE 117TH AVE; City case 2026-073210, open: possible car repair and sales; 2008: a car on unpaved ground"}
+  - {county: multnomah, tlid: "1N2E36AB  -00900", kind: old_cars, saw: "1326 NE 155TH AVE; City case 2015-207750: car repair business with body work and painting"}
+  - {county: multnomah, tlid: "1S2E20BB  -13700", kind: old_cars, saw: "6807 SE 64TH AVE; City case 2021-026995: repair of big and commercial vehicles; 2020: vehicles and a trailer"}
+  - {county: multnomah, tlid: "1N2E27DA  -17000", kind: cars_unclear, saw: "12131 NE SAN RAFAEL ST; City cases 2007 to 2013: many vehicles, disabled ones, five on dirt, a construction business. A bus and motor homes in the winter 2024 photo"}
+  - {county: multnomah, tlid: "1S2E10CD  -05900", kind: old_cars, saw: "10712 SE CORA ST; City case 2003-107986: many cars in the yard and a business taking cars apart. The yard is still full in 2024"}
+  - {county: multnomah, tlid: "1S3E07BA  -12500", kind: old_cars, saw: "16706 SE CLINTON ST; City case 2001-158114: car repair and sales, and a floor business with trucks"}
+  - {county: multnomah, tlid: "1S2E08AD  -08900", kind: old_cars, saw: "3229 SE 79TH AVE; City cases 2022-190265 and 2026-058046, open: several cars that do not run, on dirt. Cars line the north side in both 2024 photos"}
+  - {county: multnomah, tlid: "1N2E27AB  -03900", kind: old_cars, saw: "11211 NE FARGO ST; City case 2013-221434: a car carrier loading cars, and a vehicle repair or resale business"}
+  - {county: multnomah, tlid: "1S3E07BA  -12900", kind: old_cars, saw: "2641 SE 168TH AVE; City case 2016-277865: vehicles in disrepair, perhaps a car repair business"}
+  - {county: multnomah, tlid: "1N2E28CA  -01600", kind: old_cars, saw: "8805 NE BRAZEE ST UNIT #A; City noise case 2010-171729: metal grinding and loud car repair. Cars, parts and a boat in the yard in 2024"}
+  - {county: multnomah, tlid: "1S2E01CA  -07700", kind: old_cars, saw: "1805 SE 148TH AVE UNIT #A; City case 2014-109837: vehicles in the yard, some being torn down; 2014-197447: cars on unpaved ground"}
+  - {county: multnomah, tlid: "1N2E23CA  -08600", kind: old_cars, saw: "13120 NE PRESCOTT DR; City case 2021-024944: car repair and sales"}
+  - {county: multnomah, tlid: "1S2E21BA  -03000", kind: old_cars, saw: "6506 SE 89TH AVE; City case 2002-118934: tires and car parts in the back yard, and two disabled vehicles in 2002"}
+  - {county: multnomah, tlid: "1S2E20CB  -02500", kind: old_cars, saw: "7725 SE 66TH AVE; City case 2017-149226: car repair and trucking business, vehicles and trailers on the lawn; 2009: disabled vehicles"}
+  - {county: multnomah, tlid: "1N2E27CA  -17500", kind: old_cars, saw: "2525 NE 108TH AVE; City cases 2008-141748 and 2008-141751: car repair outdoors, parts over the back yard. The yard is still full in 2024"}
+  - {county: multnomah, tlid: "1N2E34BC  -04900", kind: old_cars, saw: "10634 NE PACIFIC ST UNIT #A; City cases 2003-118871, 2005-142071 and 2006-129319: car repair, and cars, campers and boats sold from the lot"}
+  - {county: multnomah, tlid: "1S2E01BD  -07701", kind: old_cars, saw: "1525 SE 148TH AVE; City cases 2012-218351 and 2018-179767: cars bought, repaired and sold here, 15 or more vehicles. Main wires stand about 7.5 ft from the building too"}
+  - {county: multnomah, tlid: "1S2E07DA  -17000", kind: cars_unclear, saw: "5931 SE FRANCIS ST; City cases 2004 to 2025: race cars worked on, cars on bare ground, disabled vehicles. Parts and scrap fill the yard on all three 2024 photos"}
