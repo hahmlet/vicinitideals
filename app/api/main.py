@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import ipaddress
 import logging
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -164,6 +165,26 @@ def _has_valid_api_key(request: Request) -> bool:
     presented = request.headers.get("X-API-Key")
     expected = settings.vicinitideals_api_key
     if not presented or not expected:
+        return False
+    return hmac.compare_digest(presented.encode(), expected.encode())
+
+
+#: All that the Factory key opens: reading a plan's list and documents, and
+#: marking or answering the feedback notes. Publishing takes the full key.
+_FACTORY_KEY_OPENS = {
+    "GET": re.compile(r"/api/factory/plans/[^/]+/materials/(list|db)"),
+    "PUT": re.compile(r"/api/factory/plans/[^/]+/materials/notes(/[^/]+)?"),
+}
+
+
+def _has_factory_key(request: Request) -> bool:
+    """The X-API-Key is the Factory key and this request is one it opens."""
+    import hmac
+
+    presented = request.headers.get("X-API-Key")
+    expected = settings.factory_api_key
+    opens = _FACTORY_KEY_OPENS.get(request.method)
+    if not presented or len(expected) < 32 or opens is None or not opens.fullmatch(request.url.path):
         return False
     return hmac.compare_digest(presented.encode(), expected.encode())
 
@@ -377,6 +398,8 @@ def create_app() -> FastAPI:
         Identity rules (read by ``app.api.deps.get_current_user_id``):
         - Valid X-API-Key (MCP, scripts, smoke checks): ``request.state.auth_via``
           is ``"api_key"`` and the X-User-ID header is trusted.
+        - The Factory key, on the few paths it opens: ``"factory_key"``; it
+          names no user.
         - Signed session cookie: ``request.state.user_id`` is the session's
           user. Any X-User-ID header is ignored, so a browser cannot act as
           another user by sending one.
@@ -407,6 +430,9 @@ def create_app() -> FastAPI:
         # /api/ and /mcp; UI pages still require a session.
         if (is_api or path.startswith("/mcp")) and _has_valid_api_key(request):
             request.state.auth_via = "api_key"
+            return await call_next(request)
+        if is_api and _has_factory_key(request):
+            request.state.auth_via = "factory_key"
             return await call_next(request)
 
         from app.api.auth import COOKIE_NAME, decode_session_email_verified, decode_session_token
