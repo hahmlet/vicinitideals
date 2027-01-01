@@ -2675,6 +2675,23 @@ code:
   nth: 2
   end: "130.4.3 Utility Placement Permit"
   allow_thin: true
+# The Development Permit's conditions and the section its plans follow
+# (FOLLOWUPS 672: does 140.1.1(c)'s two feet from a property line reach a
+# quadplex's car park?). 140.2 sends an entrance permit elsewhere. Stored
+# 2027-01-01; no rule value cites them.
+- id: roadway.130.4.1
+  url: https://dochub.clackamas.us/documents/drupal/fc5951b3-7eab-424c-a4d2-b484220a3ffb
+  title: Clackamas County Roadway Standards Section 130.4.1 - Development Permit
+  start: "130.4.1 Development Permit"
+  nth: 2
+  end: "130.4.2 Entrance (Entry) Permit"
+  allow_thin: true
+- id: roadway.140
+  url: https://www.clackamas.us/engineering/roadway140
+  title: Clackamas County Roadway Standards Section 140 - Submittal Requirements
+  start: "140.1 Development Permit Submittal"
+  end: "A part of the Roadway Standards"
+  allow_thin: true
 # And Section 320 hands them on again, to two CAD sheets. Both are stored and
 # both store three lines, because a drawing's only extractable text is its
 # title block. That title block is not nothing -- it carries the stall size,

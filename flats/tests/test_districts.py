@@ -85,6 +85,12 @@ MUST_CITE = frozenset(
 
 RULINGS: dict[str, dict[str, str]] = {
     "or/clackamas/_unincorporated": {
+        # 2027-01-01 (FOLLOWUPS 672), with Roadway Standards section 140.
+        "OCRS-PDX": (
+            "not-a-zone: the Oregon Coordinate Reference System's Portland map "
+            "grid, which a Development Permit's plans are drawn on "
+            "(roadway.140.txt#L21)."
+        ),
         # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
         # the reader's next-sentence rule, which gives back the paragraph a cut
         # split.
