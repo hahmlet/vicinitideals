@@ -14815,3 +14815,48 @@
     - flats/fit/drive_court.py
     - flats/config/drive_courts.json
     - flats/config/reader_holds.yaml
+- id: 2026-12-31-no-fast-split-is-condo-yellow
+  kind: ruling
+  date: 2026-12-31
+  scope: {county: multnomah, city: portland}
+  question: >-
+    From January 1, 2027 Portland gives the fast split into four for-sale lots (the middle
+    housing land division) only in its house zones and its apartment zones (PCC 33.644.020,
+    Ordinance 192241). What becomes of a fourplex on the city's commercial and mixed-use
+    land, where that split is lost?
+  ruling: >-
+    "We are going to treat it as condo, so unavailable for home sales. Yellow with flag"
+  effect: >-
+    Every lot outside zones R20 to R2.5, RM1 to RM4, RX and RMP is YELLOW at best, with flag
+    FAST-SPLIT-UNAVAILABLE, and so is a lot with 100 sq ft or more of its ground outside them.
+    A RED stays RED. An ordinary, slower land division does not keep such a lot GREEN. Applied
+    at the assign step, no scan, from release 45. Portland only; the places outside it rest on
+    2026-12-31-no-fast-split-outside-portland-yellow-coordinator-call. FOLLOWUPS 614.
+  source: Steph, chat 2026-12-31 (FOLLOWUPS 614)
+  encoded_in:
+    - flats/config/fast_split.yaml
+    - flats/ingest/fast_split.py
+- id: 2026-12-31-no-fast-split-outside-portland-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    Outside Portland, state law gives the fast split into four for-sale lots only on land
+    zoned for homes (ORS 92.031, 197A.420). Is a fourplex on commercial or mixed-use land
+    there YELLOW too?
+  ruling: >-
+    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. Yes, where the
+    place's own code does not give the split on that land. It carries Steph's Portland ruling
+    of the same day (2026-12-31-no-fast-split-is-condo-yellow) to the other places. Where the
+    place's own code names the zone, the lot keeps its colour: Cornelius CR, Hillsboro MU-N,
+    MU-VTC and SCR-V, Beaverton CM-RM.
+  effect: >-
+    Flag FAST-SPLIT-UNAVAILABLE at the assign step, no scan. Zones read and held: Gladstone,
+    Estacada, Forest Grove, Cornelius, Hillsboro and Beaverton, listed in fast_split.yaml. In
+    every other place a GREEN outside the residential zones is held as unread. Residential
+    land that may miss the split for another reason is not held: nobody has ruled on it.
+    FOLLOWUPS 614.
+  source: coordinator call 2026-12-31 (lane split-614, FOLLOWUPS 614)
+  encoded_in:
+    - flats/config/fast_split.yaml
+    - flats/ingest/fast_split.py

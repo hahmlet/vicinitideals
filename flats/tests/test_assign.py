@@ -304,11 +304,11 @@ def test_a_pocket_lot_measured_under_another_zone_than_the_lot_table_is_set_asid
     wash = "or/washington/_unincorporated"
     rows = [
         # agrees: measured under the layer and zone normalize reads
-        *(_bridge_row("AGREE", d, jurisdiction="washington_unincorporated", zone="TO:BUS", layer_id=wash) for d in DESIGNS),
-        # quadfit read TO:BUS, normalize TO:R24-40
-        *(_bridge_row("ZONE", d, jurisdiction="washington_unincorporated", zone="TO:BUS", layer_id=wash) for d in DESIGNS),
+        *(_bridge_row("AGREE", d, jurisdiction="washington_unincorporated", zone="TO:R18-24", layer_id=wash) for d in DESIGNS),
+        # quadfit read TO:R18-24, normalize TO:R24-40
+        *(_bridge_row("ZONE", d, jurisdiction="washington_unincorporated", zone="TO:R18-24", layer_id=wash) for d in DESIGNS),
         # normalize read no district at all (left a pocket)
-        *(_bridge_row("POCKET", d, jurisdiction="washington_unincorporated", zone="TO:BUS", layer_id=wash) for d in DESIGNS),
+        *(_bridge_row("POCKET", d, jurisdiction="washington_unincorporated", zone="TO:R18-24", layer_id=wash) for d in DESIGNS),
         # not a pocket: never compared
         *(_bridge_row("HOUSE", d) for d in DESIGNS),
     ]
@@ -318,7 +318,7 @@ def test_a_pocket_lot_measured_under_another_zone_than_the_lot_table_is_set_asid
     normalized.mkdir()
     beav = "or/washington/beaverton"
     pd.DataFrame([
-        {"county": "washington", "tlid": "AGREE", "jurisdiction": beav, "zone": "TO:BUS", "zone_raw": "WAcnty", "area_sqft": 9000.0, "gate": None, "rules_layer": wash},
+        {"county": "washington", "tlid": "AGREE", "jurisdiction": beav, "zone": "TO:R18-24", "zone_raw": "WAcnty", "area_sqft": 9000.0, "gate": None, "rules_layer": wash},
         {"county": "washington", "tlid": "ZONE", "jurisdiction": beav, "zone": "TO:R24-40", "zone_raw": "WAcnty", "area_sqft": 9000.0, "gate": None, "rules_layer": wash},
         {"county": "washington", "tlid": "POCKET", "jurisdiction": beav, "zone": None, "zone_raw": "WAcnty", "area_sqft": 9000.0, "gate": "ZONE_POCKET", "rules_layer": None},
         {"county": "multnomah", "tlid": "HOUSE", "jurisdiction": "or/multnomah/portland", "zone": "R5", "zone_raw": "R5", "area_sqft": 5000.0, "gate": None, "rules_layer": None},
@@ -377,7 +377,10 @@ def test_a_green_that_needs_new_lots_is_asked_their_street_line(world):
         out = pd.read_parquet(world["out"] / "lots.parquet").query("TLID == @MEASURED")
         said = (world["out"] / "summary.md").read_text(encoding="utf-8")
         if reason is None:
-            assert "green" in set(out["colour"]) and meta["assign"]["new_lot_lines"]["passed"] == [MEASURED]
+            # It passes, and is YELLOW only for having no fast split into for-sale lots (FOLLOWUPS 614).
+            assert "FAST_SPLIT_UNAVAILABLE" in set(out["reasons"]) and "green" not in set(out["colour"])
+            assert meta["assign"]["fast_split_held"]["by_zone"] == {"or/multnomah/portland/CM2": 1}
+            assert meta["assign"]["new_lot_lines"]["passed"] == [MEASURED] and "FAST_SPLIT_UNAVAILABLE (held YELLOW" in said
             assert "NEW_LOT" not in said
         else:
             assert "green" not in set(out["colour"]) and meta["assign"]["new_lot_lines"][reason] == [MEASURED]
