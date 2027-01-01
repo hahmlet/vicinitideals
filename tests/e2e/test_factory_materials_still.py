@@ -260,3 +260,182 @@ def test_a_save_that_fails_keeps_what_was_typed_and_says_so(editor: Page) -> Non
     notes.fill(old)
     page.keyboard.press("Tab")
     quiet(page)
+
+
+# --- a press or an edit is never left unsent ---
+
+LATE = """ms => {
+  window.ms = ms;
+  const send = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.send = function (body) { setTimeout(() => send.call(this, body), window.ms); };
+}"""
+
+
+def new_option(page: Page) -> tuple[str, str]:
+    """An item in the middle with a new option: its code and the option's id."""
+    code = open_items(page, "middle")
+    page.locator(f"tr.item[data-code='{code}'] + tr.detail").get_by_role("button", name="Add a buying option").click()
+    expect(page.locator("select[id$='-supplier']:focus")).to_have_count(1)
+    oid = page.evaluate("document.activeElement.id").split("-")[1]
+    quiet(page)
+    page.evaluate(LATE, 300)
+    return code, oid
+
+
+def saved_site(page: Page, code: str) -> None:
+    """The site stock just typed has reached the server; then it is cleared again."""
+    site = page.locator(f"[id='ss-{code}']")
+    expect(site).to_have_class("mine")
+    site.fill("")
+    page.keyboard.press("Tab")
+    expect(site).not_to_have_class("mine")
+    quiet(page)
+
+
+def remove(page: Page, oid: str) -> None:
+    page.locator(f"tr[data-opt='{oid}']").first.get_by_role("button", name="Remove").click()
+    expect(page.locator(f"tr[data-opt='{oid}']")).to_have_count(0)
+
+
+@pytest.mark.parametrize("button", ["Remove", "+ Bulk price", "close the item"])
+def test_a_button_pressed_twice_does_not_hold_up_the_next_save(editor: Page, button: str) -> None:
+    page = editor
+    code, oid = new_option(page)
+    page.evaluate(
+        """([oid, code, name]) => {
+          const b = name.startsWith('close') ? document.getElementById('t-' + code)
+            : [...document.querySelectorAll(`tr[data-opt='${oid}'] button`)].find(x => x.textContent === name);
+          const s = document.getElementById('ss-' + code);
+          b.click(); b.click(); s.value = '4'; s.dispatchEvent(new Event('change', {bubbles: true}));
+        }""",
+        [oid, code, button],
+    )
+    saved_site(page, code)
+    if button == "+ Bulk price":
+        expect(page.locator(f"tr[data-opt='{oid}'] + tr.bulkrow")).to_have_count(1)
+        expect(page.locator(f"tr[data-opt='{oid}'] + tr.bulkrow + tr.bulkrow")).to_have_count(0)
+    if button == "close the item":
+        expect(page.locator(f"tr[data-opt='{oid}']")).to_have_count(0)
+        page.evaluate("code => document.getElementById('t-' + code).click()", code)
+    if button != "Remove":
+        remove(page, oid)
+
+
+@pytest.mark.parametrize("away", ["filter", "tab", "parent"])
+def test_what_is_pressed_or_typed_as_its_row_goes_is_still_sent(editor: Page, away: str) -> None:
+    """The row is leaving the list (another filter, the other tab, its line removed) when the edit is made."""
+    page = editor
+    code, oid = new_option(page)
+    page.evaluate(
+        """([oid, code, away]) => {
+          const s = document.getElementById('ss-' + code), set = (el, v) => { el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); };
+          const buttons = [...document.querySelectorAll(`tr[data-opt='${oid}'] button`)];
+          if (away === 'filter') set(document.getElementById('filter'), 'none');
+          if (away === 'tab') document.getElementById('tab-sup').click();
+          if (away === 'parent') buttons.pop().click();
+          set(document.getElementById(`o-${oid}-notes`), 'typed late');
+          set(s, '9'); set(s, '');  // and back again: nothing looks changed, yet two saves wait
+          set(s, '4');
+        }""",
+        [oid, code, away],
+    )
+    if away == "tab":
+        expect(page.locator("#sup-view")).to_be_visible()
+        quiet(page)
+        page.click("#tab-items")
+    quiet(page)
+    if away != "parent":
+        page.select_option("#filter", "all")
+        quiet(page)
+        expect(page.locator(f"#o-{oid}-notes")).to_have_value("typed late")
+        remove(page, oid)
+    saved_site(page, code)
+
+
+def test_pack_size_survives_a_change_of_mind_about_how_it_is_sold(editor: Page) -> None:
+    page = editor
+    _, oid = new_option(page)
+    kind, pack = page.locator(f"#o-{oid}-kind"), page.locator(f"#o-{oid}-pack")
+    kind.select_option("pack")
+    kind.select_option("measure")
+    kind.select_option("pack")
+    pack.click()
+    page.keyboard.type("48", delay=250)  # the answers to the first two arrive meanwhile
+    page.keyboard.press("Tab")
+    quiet(page)
+    expect(pack).to_have_value("48")
+    remove(page, oid)
+
+
+def test_after_a_failed_save_the_next_press_sends_it_again(editor: Page) -> None:
+    page = editor
+    code, oid = new_option(page)
+    notes = page.locator(f"#o-{oid}-notes")
+    page.route("**/materials/ws", lambda route: route.abort())
+    notes.fill("kept")
+    page.keyboard.press("Tab")
+    expect(page.locator("#status")).to_contain_text("did not save")
+    expect(notes).to_have_class("unsaved")
+    page.unroute("**/materials/ws")
+    page.click("#tab-sup")
+    expect(page.locator("#sup-view")).to_be_visible()
+    expect(page.locator("#status")).not_to_contain_text("did not save")
+    page.click("#tab-items")
+    expect(notes).to_have_value("kept")
+    remove(page, oid)
+
+
+def test_a_request_that_never_returns_lets_the_next_one_go(editor: Page) -> None:
+    page = editor
+    code, oid = new_option(page)
+    page.evaluate("document.getElementById('mat-ws').setAttribute('hx-request', '{\"timeout\": 1500}')")
+    page.evaluate("window.ms = 0")
+    page.route("**/materials/ws", lambda route: None, times=1)  # no answer, ever
+    page.locator(f"#o-{oid}-notes").fill("into the void")
+    site = page.locator(f"[id='ss-{code}']")
+    site.fill("4")
+    page.keyboard.press("Tab")
+    expect(page.locator("#status")).to_contain_text("did not save")
+    saved_site(page, code)
+    remove(page, oid)
+
+
+def test_leaving_with_something_unsent_asks_first(editor: Page) -> None:
+    page = editor
+    code, oid = new_option(page)
+    asks = "() => !window.dispatchEvent(new Event('beforeunload', {cancelable: true}))"
+    assert page.evaluate(asks) is False
+    page.evaluate("window.ms = 1500")
+    notes = page.locator(f"#o-{oid}-notes")
+    notes.fill("x")
+    assert page.evaluate(asks) is True, "typed, not yet left the field"
+    page.keyboard.press("Tab")
+    assert page.evaluate(asks) is True, "on its way"
+    quiet(page)
+    assert page.evaluate(asks) is False
+    remove(page, oid)
+
+
+@pytest.mark.parametrize("hurry", [False, True])
+def test_a_value_typed_after_a_double_remove_is_there_after_a_reload(editor: Page, hurry: bool) -> None:
+    """Remove pressed twice, a value typed in another field, then the page left: at once, the browser
+    asks first; either way the value has been saved."""
+    page = editor
+    code, oid = new_option(page)
+    site = page.locator(f"[id='ss-{code}']")
+    page.locator(f"tr[data-opt='{oid}']").get_by_role("button", name="Remove").dblclick()
+    site.click()
+    page.keyboard.type("6")
+    page.keyboard.press("Tab")
+    if hurry:
+        asked = []
+        page.once("dialog", lambda d: (asked.append(d.type), d.dismiss()))  # "stay on this page"
+        page.evaluate("setTimeout(() => location.reload(), 0)")
+        page.wait_for_timeout(200)
+        assert asked == ["beforeunload"]
+    quiet(page)
+    page.wait_for_timeout(500)
+    page.reload()
+    expect(page.locator(f"tr[data-opt='{oid}']")).to_have_count(0)
+    expect(site).to_have_value("6")
+    saved_site(page, code)
