@@ -59,6 +59,8 @@ class Yards(NamedTuple):
     #: The building's side yard, and what the paving keeps off the far line.
     side_ft: float = BESIDE_STRIP_FT - 25.0
     kept_ft: float = 0.0
+    #: The same where the drive to the street runs down the far line (``end``).
+    end_kept_ft: float = 0.0
     #: What the code keeps clear behind the paving.
     back_ft: float = 0.0
     #: Whether the court beside the building is tried here too, so that a lot
@@ -74,12 +76,14 @@ def yards(rules: "ZoneResolution") -> Yards:
     if rules.jurisdiction == PORTLAND:
         return Yards()
     side = max(_number(rules, "setback_side_ft"), _number(rules, "setback_side_total_ft") / 2)
+    beside = side - side_yard_court_overlap_ft(rules, side)
     return Yards(
         front_ft=_number(rules, "setback_front_ft"),
         rear_ft=(rear := _number(rules, "setback_rear_ft")),
         back_ft=behind_wall_ft(500.0, rear, rules) - 500.0,
         side_ft=side,
-        kept_ft=side - side_yard_court_overlap_ft(rules, side) + edge_ft(rules),
+        kept_ft=beside + edge_ft(rules, ALONG),
+        end_kept_ft=beside + edge_ft(rules, END),
         beside="parking_side_prohibited" in rules.exempted or rules.get("parking_side_prohibited") is False,
     )
 
@@ -111,7 +115,7 @@ def worth(court: DriveCourt, width_ft: float | None, depth_ft: float | None = No
         if court.gap_ft == STRIPS[0][0] or frontage_ft is None:
             return court.gap_ft == STRIPS[0][0]
         width_ft = frontage_ft
-    over = width_ft - around.side_ft - 25.0 - court.across_ft - around.kept_ft
+    over = width_ft - around.side_ft - 25.0 - court.across_ft - (around.end_kept_ft if court.kind == END else around.kept_ft)
     most = OVER_FT if court.gap_ft != STRIPS[0][0] else WIDE_FT if around.beside else float("inf")
     return -UNDER_FT <= over <= most
 
@@ -151,11 +155,21 @@ def side_open(rules: "ZoneResolution") -> bool:
     return place is not None and "side" in place and rules.get("parking_side_prohibited") is None
 
 
-def edge_ft(rules: "ZoneResolution") -> float:
-    """How much further off the side line than the side yard the planted strip
-    keeps a parked car (Beaverton: 6 ft in a 5 ft yard)."""
+def edge_ft(rules: "ZoneResolution", kind: str) -> float:
+    """How much further off the side line than the side yard lets it the plan
+    keeps its far edge: for the planted strip (Beaverton: 6 ft in a 5 ft yard),
+    and, where the drive to the street runs down that line (``end``), for the
+    most the code keeps a driveway off one (``flats/config/driveway_lot_line.
+    yaml``: Oregon City 5 ft, unincorporated Clackamas County 2 ft)."""
+    from flats.geom.driveway_lot_line import place_for
+    from flats.score.paper import side_yard_court_overlap_ft
+
     side = max(_number(rules, "setback_side_ft"), _number(rules, "setback_side_total_ft") / 2)
-    return max(0.0, _number(rules, "parking_lot_line_buffer_ft") - side)
+    strip = max(0.0, _number(rules, "parking_lot_line_buffer_ft") - side)
+    line = place_for(rules.jurisdiction, rules.zone) if kind == END else None
+    if line is None:
+        return strip
+    return max(strip, line.figures_ft[-1] - (side - side_yard_court_overlap_ft(rules, side)))
 
 
 @lru_cache(maxsize=1)

@@ -2014,7 +2014,7 @@ def side_courts(
         aisle_ft = got.turn_ft if got.kind == drive_parking.END else got.strip_ft - got.stall_deep_ft
         return (
             Beside(
-                band_ft=got.across_ft + drive_parking.edge_ft(rules), length_ft=got.long_ft, stalls=got.stalls, aisle_ft=aisle_ft,
+                band_ft=got.across_ft + drive_parking.edge_ft(rules, got.kind), length_ft=got.long_ft, stalls=got.stalls, aisle_ft=aisle_ft,
                 drive_ft=got.drive_ft, stall_depth_ft=got.stall_deep_ft, stall_ft=got.stall_ft,
                 gap_ft=got.gap_ft, walk_ft=_number(rules, "driveway_walkway_ft") or 0.0,
                 from_code=tuple(used), turns=True, drive_court=got,

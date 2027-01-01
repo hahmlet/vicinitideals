@@ -135,10 +135,24 @@ def test_the_raised_walk_is_not_offered_where_the_strip_is_planted():
 
 def test_beaverton_keeps_a_foot_more_off_the_side_line_and_the_cars_off_the_street():
     rules = _rules("or/washington/beaverton", "RMC")
-    assert courts.edge_ft(rules) == 1.0
+    assert courts.edge_ft(rules, dc.ALONG) == courts.edge_ft(rules, dc.END) == 1.0
     design, court = next(x for x in _asked("or/washington/beaverton", "RMC") if x[1].kind == dc.ALONG)
     assert paper.side_courts(design, rules, frontage_ft=100.0)[0].band_ft == court.across_ft + 1.0
     assert court.start_ft + rules.get("setback_front_ft") >= 20.0
+
+
+@pytest.mark.parametrize("place, zone, off_ft", [("or/clackamas/oregon-city", "R-8", 5.0), ("or/clackamas/_unincorporated", "R7", 2.0)])
+def test_a_drive_down_the_side_line_stands_off_it_what_the_code_asks(place, zone, off_ft):
+    """``driveway_lot_line.yaml``: the cars across the end have their drive on
+    the outer edge, the cars in line have theirs beside the building."""
+    rules = _rules(place, zone)
+    assert (courts.edge_ft(rules, dc.END), courts.edge_ft(rules, dc.ALONG)) == (off_ft, 0.0)
+    for design, court in _asked(place, zone):
+        extra = off_ft if court.kind == dc.END else 0.0
+        assert paper.side_courts(design, rules, frontage_ft=100.0)[0].band_ft == court.across_ft + extra
+    end, around = next(c for _, c in _asked(place, zone) if c.kind == dc.END), courts.yards(rules)
+    least = around.side_ft + 25.0 + end.across_ft + off_ft
+    assert courts.worth(end, least, 150.0, around) and not courts.worth(end, least - 2.0, 150.0, around)
 
 
 def test_a_paved_share_of_the_street_caps_the_court():
