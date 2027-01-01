@@ -1,0 +1,145 @@
+# Where the cars may park along the drive, or side by side at its back end,
+# beside a building stood end-on (FOLLOWUPS 660, 665). Read by
+# flats/score/drive_parking.py for those two car parks alone: nothing here
+# answers for any other plan. A place not named is not offered either: not
+# Milwaukie, Fairview, Wilsonville, Sherwood, Hillsboro, Tigard, Wood Village or
+# Canby, whose entrance rules one front door on the street end does not meet
+# (flats/config/end_door.yaml) or is not known to, so no lot there could open;
+# not Gladstone, whose figure for a parallel space is a drawing not held.
+#
+# not_asked  why a place that was read is not asked for them all the same.
+# kinds   which of the two the place's text lets stand there.
+# walk    whether the 3 ft strip with one raised walk is offered too, or the
+#         zones it is. No where the code asks planting between the parking and
+#         the building.
+# side    where the text lets parking stand beside the building, for a place
+#         whose own file has not settled `parking_side_prohibited`.
+# parallel  what the code prints for a parallel space, where the place's file
+#         does not hold it. A figure left out is one the code does not print.
+# stall_width_ft, stall_depth_ft, aisle_ft  a figure the file leaves out, of the
+#         code's own drawing or a wider one kept to.
+# row_from_street_ft  how far from the street the first parked car stands.
+#
+# Yards, planted strips, widths at the street and every other standard are the
+# zone's own, asked by the screen as of any plan.
+places:
+  or/multnomah/portland:
+    # The 9 ft stall 660 was scanned on. Four homes each on its own lot may have
+    # 8.5 ft (33.266.130), 2 ft less of lot; that is not asked here.
+    kinds: [end, along]
+    walk: true
+    stall_width_ft: 9
+    cite: >-
+      Portland 33.266.120 C.1.a, C.1.b, D.1: spaces and the drive to them stand
+      behind the front building line; no line keeps either out of a side or
+      rear yard
+  or/washington/_unincorporated:
+    # 407-6.4's 5 ft strip runs along every parking lot boundary, access roads
+    # included: the zones hold it, and it is as wide as the side yard. A walk
+    # alone is no planting (407-6.3), so the 3 ft strip is not offered.
+    zones: [R-5, R-6, R-9, R-15, R-24]
+    kinds: [end, along]
+    walk: false
+    side:
+      cite: >-
+        Washington County CDC 106-221: a yard is kept clear of structures, and
+        structures do not include paved areas; only the front yard is barred to
+        townhouse parking (430-84)
+      quote: or/washington/_unincorporated/cdc.106.definitions.txt#L1076-L1080,L1165-L1168,L1192-L1193
+    cite: Washington County CDC 413-3.2 and 413-3.4, 407-6.3, 407-6.4
+    quote: or/washington/_unincorporated/413/413-3.txt#L41,L44-L46
+  or/washington/beaverton:
+    # Note 8.a and b name this very plan: parallel spaces "located within the
+    # driveway", the driveway then as wide as the aisle. The Engineering Design
+    # Manual keeps stalls 20 ft from the street on a parking lot's driveway
+    # (210.21.I.3); a home's drive is not one (rulings.yaml
+    # 2026-11-28-beaverton-parking-lot-driveway), and the row stands past it all
+    # the same.
+    not_asked: >-
+      2026-12-31: of 27 lots tried, the widest among them, none came out GREEN.
+      The steps at the back doors may not stand in the 5 ft side yard, so a lot
+      needs about 84 ft where nearly all are 80, and each took the screen most
+      of a minute
+    zones: [RMA, RMB, RMC, CM-RM]
+    kinds: [end, along]
+    walk: true
+    row_from_street_ft: 20
+    side:
+      cite: Beaverton BDC 60.30.10.9.B, parking for middle housing may be located in side and rear yards
+      quote: or/washington/beaverton/60.30/60.30.10.txt#L404
+    cite: Beaverton BDC 60.30.15 Note 8.a to c; EDM 210.21.I.3
+    quote: or/washington/beaverton/60.30/60.30.15.txt#L26-L32
+  or/washington/forest-grove:
+    # The sizes are drawn, not written: Figures 8-11 and 8-12 (17.8.535 D),
+    # pages 170 and 171 of the city's code as filed. Parallel: 9 ft wide, 23 ft
+    # long, aisle "Min. ... 20-24' Two Way", the 24 taken. Square to the aisle:
+    # 23 ft of aisle, and a 20 ft stall in Figure 8-11.
+    zones: [R-7, R-5, RM, RH]
+    kinds: [end, along]
+    walk: true
+    side:
+      cite: >-
+        Forest Grove FGDC Table 3-5 holds parking 20 ft off the front lot line and
+        17.8.425 B.2 holds it out of a buffer; no line keeps it out of the rest
+        of a side or rear yard
+      quote: or/washington/forest-grove/17.8/17.8.425.txt#L9-L11
+    parallel: {length_ft: 23, width_ft: 9, aisle_ft: 24}
+    stall_depth_ft: 20
+    aisle_ft: 23
+    cite: Forest Grove FGDC 17.8.535 D, Figures 8-11 and 8-12
+    quote: or/washington/forest-grove/17.8/17.8.535.txt#L9-L10,L39,L41
+  or/clackamas/oregon-city:
+    # The table's 12 ft aisle at 0 degrees is not marked one-way or two-way; the
+    # court's is 20.
+    zones: [R-10, R-8, R-6, R-3.5, R-2]
+    kinds: [end, along]
+    walk: true
+    parallel: {length_ft: 20, width_ft: 9, aisle_ft: 12}
+    cite: >-
+      Oregon City OCMC 17.52.030.D parking standard table, 0 degrees;
+      17.16.060.D caps parking in the front yard alone
+    quote: or/clackamas/oregon-city/17.zoning.txt#L5418-L5426,L15117-L15122
+  or/clackamas/west-linn:
+    # No parallel figure in 46.150: the standard space's 9 by 18 is owed.
+    zones: [R-10, R-7, R-5, R-4.5, R-3, R-2.1]
+    kinds: [end, along]
+    walk: true
+    parallel: {length_ft: 18, width_ft: 9}
+    cite: West Linn CDC 46.150 A.1, A.5; 54.020(B)(3)(h)
+    quote: or/clackamas/west-linn/46/46.150.txt#L7-L10
+  or/multnomah/troutdale:
+    zones: [LDR-1, LDR-2, MDR]
+    kinds: [end, along]
+    walk: true
+    cite: Troutdale TDC 9.115 A.4 and B.4; 9.095 A keeps parking out of the yards
+    quote: or/multnomah/troutdale/9/9.115.txt#L13,L22
+  or/clackamas/_unincorporated:
+    # Table 1001-1 sends a quadplex in these zones to 1015.02(A)(2) and (4)
+    # alone, so not to (A)(3)'s quarter of the spaces at 16 ft, which a row of
+    # parallel ones 22 ft long could not hold. The other zones are sent to it,
+    # and are left out. Drawing P100 was opened 2026-12-31: parallel, 22 ft by
+    # 8 ft, aisle 12 ft one way and 18 ft two; the ordinance asks 8.5 ft across.
+    zones: [R5, R7, R8.5, R10, R15, R20, R30]
+    kinds: [end, along]
+    walk: true
+    parallel: {length_ft: 22, width_ft: 8.5, aisle_ft: 18}
+    cite: >-
+      Clackamas ZDO 1015.02(A)(2) and (4); Roadway Standard Drawing P100,
+      parallel parking (drawn); Table 1001-1, quadplexes
+    quote: or/clackamas/_unincorporated/1015/1015.02.txt#L9,L14
+  or/washington/cornelius:
+    # A space is 9 by 20 whichever way it lies, and the aisle "of sufficient
+    # width for all vehicles turning", no figure. A-2 plants 5 ft around a
+    # parking lot (18.35.060), so no 3 ft strip there; the side yards, 5 ft and
+    # more and barred to parking, hold the rest of it.
+    zones: [R-7, R-10, A-2]
+    kinds: [end, along]
+    walk: [R-7, R-10]
+    side:
+      cite: >-
+        Cornelius CMC 18.145.010(B) keeps parking out of required yards, and no
+        line keeps it from beside the building past them
+      quote: or/washington/cornelius/18.145/18.145.010.txt#L13
+    parallel: {length_ft: 20, width_ft: 9}
+    cite: Cornelius CMC 18.145.050(A) and (E)
+    quote: or/washington/cornelius/18.145/18.145.050.txt#L5,L22

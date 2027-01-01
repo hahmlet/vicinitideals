@@ -266,7 +266,7 @@ def test_an_unsettled_corner_keeps_the_larger_yard_along_both_streets(monkeypatc
 
 def test_a_car_park_on_the_larger_yard_is_still_the_last_try():
     lot = _corner(95.0, 125.0)
-    design = next(d for d, _ in courts.asked(POD, corner=True, side_yard=False))
+    design = next(d for d, _ in courts.asked(POD, RULES.resolve(PORTLAND, "R7", frozenset()), corner=True, side_yard=False))
     got = _again(lot, design)
     assert dp.last_try(got.design) and not got.design.corner_yard
     again = dp.asked_as(got, POD)
@@ -304,7 +304,7 @@ def test_a_district_whose_yard_is_not_stored_is_never_green(zone, fact):
     import dataclasses
 
     lot = _corner(81.0, 97.0, zone=zone)
-    design = next(d for d, _ in courts.asked(POD, corner=True))
+    design = next(d for d, _ in courts.asked(POD, RULES.resolve(PORTLAND, zone, frozenset()), corner=True))
     got = _again(dataclasses.replace(lot, observed={**lot.observed, fact: True}), design)
     assert got.signed.colour is not Colour.green
     assert q.flag_plan.fact_code(fact) in {f.code for f in got.signed.flags}
@@ -322,3 +322,19 @@ def test_the_side_street_yards_paving_is_held_to_the_codes_twenty_percent():
     assert shapely.Polygon(beside.drawing["court"]).distance(line) > shapely.Polygon(beside.drawing["building"]).distance(line)
     share = [c for c in own.signed.checks if c.check == "side_street_yard_vehicle_share"]
     assert share and share[0].shortfall == 0.0
+
+
+def test_a_corner_outside_portland_is_not_asked():
+    """665 reads other places' text for an interior lot only: what their code
+    says of a corner's side street is not read."""
+    from types import SimpleNamespace
+
+    def red(place, zone, corner):
+        rules = RULES.resolve(place, zone, frozenset())
+        signed = SimpleNamespace(colour=Colour.red, binds=[SimpleNamespace(check="fit_ft")])
+        s = SimpleNamespace(signed=signed, design=POD, rules=rules)
+        return dp.asks(SimpleNamespace(facts=SimpleNamespace(corner=corner, landlocked=False)), s)
+
+    for place, zone in (("or/washington/_unincorporated", "R-5"), ("or/clackamas/oregon-city", "R-8")):
+        assert red(place, zone, False) and not red(place, zone, True)
+    assert red(PORTLAND, "R7", True) and red(PORTLAND, "R7", False)

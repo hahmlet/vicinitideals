@@ -2,7 +2,9 @@
 of the drive (FOLLOWUPS 660).
 
 Asked only of a plan RED for want of room, after every other plan has been
-tried, so a lot any other plan passes keeps it and no GREEN or YELLOW moves.
+tried, so a lot any other plan passes keeps it and no GREEN or YELLOW moves;
+and only where the place's parking text was read for them
+(``flats/config/drive_parking_places.yaml``, FOLLOWUPS 665).
 The lot is screened again whole with each car park (:mod:`flats.score.
 drive_parking`), every check any plan answers, and the best answer not RED is
 taken. A plan is kept only as drawn: fitting, its whole paving on the lot.
@@ -39,6 +41,13 @@ STARTS_FT = 1.0
 #: A side line shorter than this says nothing about the way the lot runs.
 SIDE_FT = 20.0
 
+#: What a lot is RED for whichever plan stands on it: more parking is no help,
+#: and it is not screened again to find that out (Portland's are, as released).
+LOT_ALONE = frozenset({
+    "min_lot_area_sqft", "min_lot_width_ft", "min_average_lot_width_ft", "min_frontage_ft", "density_du_per_acre",
+    "use", "mapped_open_space", "historic_listed", "public_sewer_service",
+})
+
 _RANK = {flag_plan.Colour.green: 2, flag_plan.Colour.yellow: 1}
 
 
@@ -48,13 +57,17 @@ def _rank(s: Any) -> int:
 
 def asks(lot: Any, s: Any) -> bool:
     """Whether ``s`` is RED for want of room in a place read for these."""
+    checks = {b.check for b in s.signed.binds}
     return (
         s.signed.colour is flag_plan.Colour.red
         and s.design.parking.drive_court is None
         and not last_try(s.design)
         and s.rules is not None
-        and s.rules.jurisdiction in drive_parking.PLACES
-        and any(b.check in FITS for b in s.signed.binds)
+        and drive_parking.read_for(s.rules) is not None
+        and not checks.isdisjoint(FITS)
+        and (checks.isdisjoint(LOT_ALONE) or s.rules.jurisdiction == drive_parking.PORTLAND)
+        # A corner is asked where its side street's yard was read (FOLLOWUPS 664).
+        and (not lot.facts.corner or s.rules.jurisdiction == drive_parking.PORTLAND)
         and not lot.facts.landlocked
     )
 
@@ -195,10 +208,18 @@ def checked(
             best = alt
         if _rank(best) == 2 or not front_lets(lot, s.rules):
             return best
-    for asked, court in drive_parking.asked(design, corner=corner, side_yard=known):
-        if not drive_parking.worth(court, lot.facts.lot_width_ft, lot.facts.lot_depth_ft, side_street_ft=side):
-            continue
-        if court is not None and drive_parking.court_for(asked, s.rules) is None:
+    around = drive_parking.yards(s.rules)
+    read_665 = s.rules.jurisdiction != drive_parking.PORTLAND
+    # Between two streets the turning space behind stands in a front yard, which
+    # these places keep parking out of or cap.
+    between = lot.facts.through_lot and read_665
+    depth, across = lot.facts.lot_depth_ft, lot.facts.lot_width_ft or lot.facts.frontage_ft
+    if read_665 and depth is None and across:
+        depth = lot.facts.lot_sqft / across  # the code gave nobody a reason to measure it
+    for asked, court in drive_parking.asked(design, s.rules, lot.facts.cap_frontage_ft, corner=corner, side_yard=known):
+        if (between and court is not None and court.kind == drive_court.ALONG) or not drive_parking.worth(
+                court, lot.facts.lot_width_ft, depth, around, lot.facts.frontage_ft if read_665 else None, side_street_ft=side
+        ):
             continue
         alt = again(lot, asked)
         if alt is None or _rank(alt) <= _rank(best):
