@@ -39,6 +39,7 @@ NAME = {
     "or/washington/cornelius": "cornelius",
     "or/clackamas/oregon-city": "oregon_city",
     "or/clackamas/west-linn": "west_linn",
+    "or/clackamas/gladstone": "gladstone",
     "or/clackamas/_unincorporated": "clackamas_unincorporated",
     "or/multnomah/troutdale": "troutdale",
 }
@@ -130,7 +131,7 @@ def test_each_zone_read_is_a_zone_and_gets_a_court_at_its_own_sizes(place, zone)
     ("or/multnomah/troutdale", "LDR-2", (0, 0), 0),
 ])
 def test_the_cars_in_line_have_the_space_the_code_prints(place, zone, stall, aisle):
-    court = next(c for _, c in _asked(place, zone) if c.kind == dc.ALONG)
+    court = next(c for _, c in _asked(place, zone, 200.0) if c.kind == dc.ALONG)
     assert court.stall_ft >= stall[0] and court.stall_deep_ft >= stall[1]
     assert court.strip_ft - court.stall_deep_ft >= aisle
 
@@ -172,10 +173,61 @@ def test_a_paved_share_of_the_street_caps_the_court():
     assert not _asked("or/washington/beaverton", "RMC", 50.0)
 
 
+@pytest.mark.parametrize(("place", "zone"), [("or/washington/forest-grove", "R-7"), ("or/multnomah/troutdale", "LDR-2")])
+def test_ground_to_turn_on_behind_the_building_counts_in_the_share_of_the_street(place, zone):
+    """Forest Grove 17.8.710 F.5.c, Troutdale 8.120 C.4.d: parking and
+    maneuvering areas, wherever they stand. The cars in line turn behind the
+    building, so what is paved is wider than the strip beside it."""
+    court = next(c for _, c in _asked(place, zone, 200.0) if c.kind == dc.ALONG)
+    left, _, right, _ = court.paving().bounds
+    assert right - left == court.strip_ft + court.gap_ft + court.behind_ft
+    enough = 2 * min(c.paving().bounds[2] - c.paving().bounds[0] for _, c in _asked(place, zone, 200.0) if c.kind == dc.ALONG)
+    assert dc.ALONG in {c.kind for _, c in _asked(place, zone, enough)}
+    assert dc.ALONG not in {c.kind for _, c in _asked(place, zone, enough - 1.0)}
+    for frontage in (70.0, 80.0, 95.0):
+        for _, c in _asked(place, zone, frontage):
+            assert c.paving().bounds[2] - c.paving().bounds[0] <= frontage / 2
+
+
+@pytest.mark.parametrize("zone", ["R7.2", "R5"])
+def test_gladstones_drive_to_the_cars_across_the_back_runs_beside_the_building(zone):
+    """PWDS 5.0070(D)(5) holds a curb cut 5 ft and its wing off the side line
+    (GREEN needs 11 ft), so the drive stands at the building's side of the strip
+    and owes that line nothing more. No figure is printed for a parallel space,
+    so the cars in line are not offered (17.48.040(2)(f), Figure 1)."""
+    place = "or/clackamas/gladstone"
+    got, rules = _asked(place, zone), _rules(place, zone)
+    assert [(d.parking.building_gap_ft, c.kind, c.near) for d, c in got] == [(g, dc.END, True) for g, _ in courts.STRIPS]
+    assert courts.edge_ft(rules, dc.END) == 0.0
+    for design, court in got:
+        lane = court.drawn()[1].bounds
+        assert lane[0] == court.gap_ft and lane[2] == court.gap_ft + court.drive_ft and lane[1] == 0.0
+        assert court.across_ft - lane[2] + 5.0 >= 11.0
+        assert court.approach().bounds[0] == court.gap_ft
+        assert court.stall_ft >= 9.5 and court.stall_deep_ft >= 18 and court.turn_ft >= 24
+        assert paper.side_courts(design, rules, frontage_ft=100.0)[0].band_ft == court.across_ft
+    assert not any(c.near for p in READ if p != place for z in READ[p]["zones"][:1] for _, c in _asked(p, z))
+
+
+def test_a_cap_on_the_front_alone_counts_the_strip_beside_the_building():
+    for place, zone in (("or/clackamas/oregon-city", "R-8"), ("or/clackamas/_unincorporated", "R7")):
+        assert READ[place]["cap_on_front"] and dc.ALONG in {c.kind for _, c in _asked(place, zone, 80.0)}
+
+
+def test_oregon_city_r2_keeps_the_planted_strip_outside_the_paving():
+    """17.52.060.C is waived for a quadplex in the lower zones (rulings.yaml
+    2026-12-05-oar-strip-same-as-house) and held in R-2, where the 5 ft side
+    yard is as wide and no paving may reach into it."""
+    rules = _rules("or/clackamas/oregon-city", "R-2")
+    assert rules.get("parking_lot_line_buffer_ft") == 5 and rules.get("setback_side_ft") >= 5
+    assert paper.side_yard_court_overlap_ft(rules, rules.get("setback_side_ft")) == 0
+    assert "parking_lot_line_buffer_ft" in _rules("or/clackamas/oregon-city", "R-8").exempted
+
+
 def test_a_zone_or_a_place_not_read_is_offered_none():
     rules = _rules("or/clackamas/_unincorporated", "R7")
     assert not list(courts.asked(POD, dataclasses.replace(rules, zone="MR1"), 100.0))
-    assert not list(courts.asked(POD, dataclasses.replace(rules, jurisdiction="or/clackamas/gladstone"), 100.0))
+    assert not list(courts.asked(POD, dataclasses.replace(rules, jurisdiction="or/clackamas/milwaukie"), 100.0))
 
 
 def test_a_place_switched_off_is_offered_none(monkeypatch):

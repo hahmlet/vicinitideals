@@ -9,7 +9,8 @@ line, entirely behind the building's street end:
   building. Every car drives in nose first, turns behind and leaves nose first.
 * ``end``: the stalls side by side across the back of the strip, nose in, with
   the ground in front of them to turn on, and a narrow drive to the street down
-  the strip's outer edge.
+  the strip's outer edge, or (``near``) down its edge on the building's side,
+  where the code keeps a drive well off the lot line (Gladstone, FOLLOWUPS 665).
 
 Each car on its own, as every court here (rulings.yaml
 ``2026-12-13-tandem-not-sellable``): the ground a car may use while stall ``i``
@@ -84,11 +85,18 @@ class DriveCourt(NamedTuple):
     off_back_ft: float = 5.0
     #: ``end``: the room to turn in front of the row.
     turn_ft: float = 0.0
+    #: ``end``: whether the drive runs down the building's side of the strip.
+    near: bool = False
 
     @property
     def across_ft(self) -> float:
         """The strip of lot beside the building: the gap and the paving."""
         return self.gap_ft + self.strip_ft
+
+    @property
+    def _drive_left_ft(self) -> float:
+        """The drive's edge on the building's side."""
+        return self.gap_ft if self.near or self.kind == ALONG else self.across_ft - self.drive_ft
 
     def stall(self, i: int) -> BaseGeometry:
         """Stall ``i``: from the street end (``along``), from the drive (``end``)."""
@@ -110,8 +118,9 @@ class DriveCourt(NamedTuple):
                 shapely.box(-self.behind_ft, self.deep_ft + self.off_back_ft, far, self.long_ft),
             ])
         front = self.long_ft - self.stall_deep_ft - self.turn_ft
+        left = self._drive_left_ft
         return shapely.union_all([
-            shapely.box(far - self.drive_ft, 0.0, far, max(front, 0.0) + _TOUCH_FT),
+            shapely.box(left, 0.0, left + self.drive_ft, max(front, 0.0) + _TOUCH_FT),
             shapely.box(self.gap_ft, max(front, 0.0), far, self.long_ft),
         ])
 
@@ -124,11 +133,12 @@ class DriveCourt(NamedTuple):
             return court, shapely.box(self.gap_ft, 0.0, self.gap_ft + self.drive_ft, self.deep_ft)
         front = max(self.long_ft - self.stall_deep_ft - self.turn_ft, 0.0)
         far = self.across_ft
-        return shapely.box(0.0, front, far, self.long_ft), shapely.box(far - self.drive_ft, 0.0, far, front)
+        left = self._drive_left_ft
+        return shapely.box(0.0, front, far, self.long_ft), shapely.box(left, 0.0, left + self.drive_ft, front)
 
     def approach(self) -> BaseGeometry:
         """The drive between the building's street end and the street."""
-        left = self.gap_ft if self.kind == ALONG else self.across_ft - self.drive_ft
+        left = self._drive_left_ft
         return shapely.box(left, -APPROACH_FT, left + self.drive_ft, _TOUCH_FT)
 
     def ground(self, i: int) -> BaseGeometry:

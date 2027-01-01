@@ -4,8 +4,7 @@
 # answers for any other plan. A place not named is not offered either: not
 # Milwaukie, Fairview, Wilsonville, Sherwood, Hillsboro, Tigard, Wood Village or
 # Canby, whose entrance rules one front door on the street end does not meet
-# (flats/config/end_door.yaml) or is not known to, so no lot there could open;
-# not Gladstone, whose figure for a parallel space is a drawing not held.
+# (flats/config/end_door.yaml) or is not known to, so no lot there could open.
 #
 # not_asked  why a place that was read is not asked for them all the same.
 # kinds   which of the two the place's text lets stand there.
@@ -18,6 +17,12 @@
 #         does not hold it. A figure left out is one the code does not print.
 # stall_width_ft, stall_depth_ft, aisle_ft  a figure the file leaves out, of the
 #         code's own drawing or a wider one kept to.
+# cap_on_front  true where the code's cap on how wide parking may be counts only
+#         what stands between the building and the street, or in the front yard.
+#         Elsewhere a cap counts all the paving, behind the building too.
+# end_drive  building: the drive to the cars across the back runs beside the
+#         building, not down the far lot line, where the code keeps a curb cut
+#         well off that line.
 # row_from_street_ft  how far from the street the first parked car stands.
 #
 # Yards, planted strips, widths at the street and every other standard are the
@@ -74,6 +79,9 @@ places:
     # pages 170 and 171 of the city's code as filed. Parallel: 9 ft wide, 23 ft
     # long, aisle "Min. ... 20-24' Two Way", the 24 taken. Square to the aisle:
     # 23 ft of aisle, and a 20 ft stall in Figure 8-11.
+    # 17.8.710 F.5.c holds all parking and maneuvering to half the street
+    # frontage wherever it stands; Figure 8-25 (page 193) adds up each parking
+    # width over the whole frontage.
     zones: [R-7, R-5, RM, RH]
     kinds: [end, along]
     walk: true
@@ -95,10 +103,21 @@ places:
     kinds: [end, along]
     walk: true
     parallel: {length_ft: 20, width_ft: 9, aisle_ft: 12}
+    cap_on_front: true  # 17.16.060.D: "off-street parking areas in the front yard"
     cite: >-
       Oregon City OCMC 17.52.030.D parking standard table, 0 degrees;
       17.16.060.D caps parking in the front yard alone
     quote: or/clackamas/oregon-city/17.zoning.txt#L5418-L5426,L15117-L15122
+  or/clackamas/gladstone:
+    # The stalls square to their aisle alone: Table 2 prints no parallel space
+    # and Figure 1, as the code is published, is titles with no drawing. A curb
+    # cut stands 5 ft and its wing off the side line (PWDS 5.0070(D)(5)).
+    zones: [R7.2, R5]
+    kinds: [end]
+    end_drive: building
+    walk: true
+    cite: Gladstone GMC 17.48.040(2)(e) and (f), Standard Parking Dimensions in Feet, 90 degrees
+    quote: or/clackamas/gladstone/17.48/17.48.040.txt#L5,L49,L55,L91
   or/clackamas/west-linn:
     # No parallel figure in 46.150: the standard space's 9 by 18 is owed.
     zones: [R-10, R-7, R-5, R-4.5, R-3, R-2.1]
@@ -123,6 +142,7 @@ places:
     kinds: [end, along]
     walk: true
     parallel: {length_ft: 22, width_ft: 8.5, aisle_ft: 18}
+    cap_on_front: true  # 845.02(2): "located between a building and a public street"
     cite: >-
       Clackamas ZDO 1015.02(A)(2) and (4); Roadway Standard Drawing P100,
       parallel parking (drawn); Table 1001-1, quadplexes

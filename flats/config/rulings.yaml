@@ -14809,10 +14809,10 @@
     corner lot, no alley-fed lot, and no place but those whose parking text was read for
     it (flats/config/drive_parking_places.yaml: Portland, and since FOLLOWUPS 665
     unincorporated Washington and Clackamas Counties, Forest Grove, Cornelius,
-    Oregon City, West Linn and Troutdale), each at its own sizes. A Portland corner is
-    asked too since FOLLOWUPS 664, on the flank away from its side street. Each of the three
-    can be held YELLOW as a whole in reader_holds.yaml, `plans`, with no scan.
-    FOLLOWUPS 660, 664, 665.
+    Oregon City, West Linn, Troutdale and, across the back alone, Gladstone), each at
+    its own sizes. A Portland corner is asked too since FOLLOWUPS 664, on the flank
+    away from its side street. Each of the three can be held YELLOW as a whole in
+    reader_holds.yaml, `plans`, with no scan. FOLLOWUPS 660, 664, 665.
   source: Steph in chat 2026-12-31, FOLLOWUPS 660
   encoded_in:
     - flats/ingest/drive_parking.py

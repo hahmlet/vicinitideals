@@ -197,7 +197,7 @@ def edge_ft(rules: "ZoneResolution", kind: str) -> float:
 
     side = max(_number(rules, "setback_side_ft"), _number(rules, "setback_side_total_ft") / 2)
     strip = max(0.0, _number(rules, "parking_lot_line_buffer_ft") - side)
-    line = place_for(rules.jurisdiction, rules.zone) if kind == END else None
+    line = place_for(rules.jurisdiction, rules.zone) if kind == END and not _near(places().get(rules.jurisdiction)) else None
     if line is None:
         return strip
     return max(strip, line.figures_ft[-1] - (side - side_yard_court_overlap_ft(rules, side)))
@@ -215,6 +215,20 @@ def held() -> tuple[DriveCourt, ...]:
 def _number(rules: "ZoneResolution", name: str) -> float:
     value = rules.get(name)
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0.0
+
+
+def _near(place: dict[str, Any] | None) -> bool:
+    """Whether the ``end`` court's drive runs beside the building there."""
+    return bool(place) and place.get("end_drive") == "building"
+
+
+def counted_ft(court: DriveCourt, place: dict[str, Any]) -> float:
+    """How wide ``court`` is under a cap on the width of parking and manoeuvring
+    ground: all it paves, the ground to turn on behind the building too, or the
+    strip beside the building where the place's cap is on the front alone
+    (``cap_on_front``)."""
+    left, _, right, _ = court.paving().bounds
+    return court.strip_ft if place.get("cap_on_front") else right - left
 
 
 def court_for(design: "Design", rules: "ZoneResolution", frontage_ft: float | None = None) -> DriveCourt | None:
@@ -245,7 +259,7 @@ def court_for(design: "Design", rules: "ZoneResolution", frontage_ft: float | No
     meet = []
     for court in held():
         wide = max(court.drive_ft, drive)
-        if court.kind != kind or court.gap_ft != gap or court.strip_ft > cap:
+        if court.kind != kind or court.gap_ft != gap or court.near != (kind == END and _near(place)) or counted_ft(court, place) > cap:
             continue
         if kind == ALONG:
             aisle = court.strip_ft - court.stall_deep_ft
