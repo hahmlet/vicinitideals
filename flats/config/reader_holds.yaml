@@ -14,19 +14,13 @@
 #   tlid, group, why, read. A row taken out lifts that lot; `hold: false` on a group lifts the
 #   group. A lot that also stands below, or in two lists, gives both reasons.
 lists:
-  # rulings.yaml 2026-12-31-street-with-no-recorded-width-yellow-coordinator-call.
-  street_width_holds.csv:
-    item: 648
-    cite: ["or/ofc.2025.applications-guide.txt#L171-L173"]
-    groups:
-      narrow: {says: "Street looks under 20 ft", hold: true}
-      # These wait for a second reading.
-      not_settled: {says: "Street width not settled", hold: true}
-  # rulings.yaml 2026-12-31-institution-at-work-on-the-lot-yellow-coordinator-call; Steph is asked.
+  # rulings.yaml 2026-12-31-institution-at-work-on-the-lot-yellow (Steph 2026-12-31: "Yellow").
   institution_holds.csv:
     item: 651
     groups:
       care_sites: {says: "Care home or other institution", hold: true}
+      # rulings.yaml 2026-12-31-church-car-park-in-its-approved-site-yellow-coordinator-call (FOLLOWUPS 614).
+      church_parking: {says: "", hold: true}
   # rulings.yaml 2026-12-30-overhead-wires-over-the-building-yellow-coordinator-call.
   wire_holds.csv:
     item: 637
@@ -37,6 +31,9 @@ lists:
       easement: {says: "", hold: true}
       close_call: {says: "Not proven clear of the wires", hold: true}
       seen: {says: "Overhead power wires near the building", hold: true}
+      # Measured on photos by a reader; the screen reads the map line, up to 15 ft off, so its new plan alone does not lift one.
+      high_voltage: {says: "The building stands too close to a high-voltage power line", hold: true}
+      high_voltage_unsure: {says: "A high-voltage power line is near, and its distance could not be settled from photos", hold: true}
       mirror_untried: {says: "Overhead power wires near the building", hold: true}
       # Weaker: a wire half seen, or only on the utility's own map.
       part_seen: {says: "Possible overhead power wires near the building", hold: true}
@@ -58,6 +55,11 @@ lists:
       not_agreed: {says: "Not settled", hold: true}
       # Still over the line when the shift is taken out: stays held whatever a survey says of the shift.
       still_over: {says: "Not settled", hold: true}
+  # The side-door building with the five far-end windows. Lifts when the factory has it.
+  design_holds.csv:
+    item: 629
+    groups:
+      side_door_far_end: {says: "", hold: true}
 lots:
   # Left after rel32 (its lanes settle the other 568): nothing merged answers these.
   "1S101DD01500": {item: 336, why: "a paved driveway that serves other homes crosses the lot under the drawn parking"}
@@ -287,8 +289,8 @@ lots:
   # A neighbour's driveway on the lot that nobody has measured: YELLOW by ruling 2026-12-23-others-way-off-the-lot. 576 measures them.
   # The ones whose why says a reader measured it have a row in others_ways.csv since 2026-12-30: the plan is redrawn clear of the way, and
   # the hold comes off when a second reader agrees with the width and the lot has been screened again.
+  # Where the county shows one owner for both lots the hold came off with a note (Steph 2026-12-31, reader_notes.csv; owners checked that day).
   "1S127CC04900": {item: 576, why: "a paved driveway shared with the homes next door runs along the south edge of this lot and is the only way seen to their rear parking, about 15 ft of it on this lot. Two readers have measured it and that ground is set aside; the lot has to be screened again and read with it"}
-  "1S1E01DA  -07000": {item: 576, why: "the parking behind the house next door is reached only across this lot, as far as a photo shows, and the drawn parking and building stand on the way in. One owner may hold both lots, which nobody has checked"}
   "1S2E08DD  -11900": {item: 576, why: "the home next door has only about 5 ft beside its house, and its concrete driveway runs up to about 6 ft onto this lot. Two readers have measured it and that ground is set aside; the lot has to be screened again and read with it"}
   "1N1W01CA  -09700": {item: 576, why: "one concrete driveway sits across the line with the home next door and is the way to both rear garages, 4.5 to 14 ft of it on this lot. Two readers do not agree on the width, and the home next door may have another drive"}
   "1S2E18AD  -02100": {item: 576, why: "one driveway sits across the line with the home next door, which has no other driveway seen, about 7 ft of it on this lot, though trees hide the front part. Two readers have measured it and that ground is set aside; the lot has to be screened again and read with it"}
@@ -307,30 +309,14 @@ lots:
   "1N2E32DA  -06900": {item: 576, why: "a row of the church's parking spaces next door sits across the line and is reached from this lot's pavement, where the parking is drawn; the church has another entrance, so this is not settled"}
   "1N2E35DA  -05300": {item: 576, why: "the paved driveway to the house behind sits across the line and bends about 10 ft onto this lot. Two readers have measured it and that ground is set aside; the lot has to be screened again and read with it"}
   "1N2E36DA  -04500": {item: 576, why: "a driveway from the street crosses this lot into the back of the lot next door, and the building and parking are drawn on it; whether next door needs it is not settled"}
-  "1S2E15DA  -00600": {item: 576, why: "the front driveway of the building next door runs on across this lot to the street, and the building and parking are drawn on it; the other building may be the same property; not settled"}
   "22E17DA01200": {item: 576, why: "the only driveway seen to the house on the southwest side crosses the rear of this lot, a strip about 16 ft wide. Two readers agree on its width but not on where it lies on this lot, up to 5 ft apart"}
   # GREENs beside a neighbour that has a street of its own and still drives over them: read 2026-12-30 on the city's winter 2024 photos.
   # The depths are one reader's; none has a row in others_ways.csv yet.
-  "1N1E15AC  -05700": {item: 576, why: "one parking court sits across the line with the building next door, and cars from both back out over it; the plan does not allow for it"}
-  "1N1E15AC  -05600": {item: 576, why: "one parking court sits across the line with the building next door, and cars from both back out over it; the plan does not allow for it"}
-  "1N1E16BD  -09600": {item: 576, why: "one paved court sits across the line with the building next door, about 25 ft of it on this lot, and both park on it; the plan does not allow for it"}
-  "1N1E16BD  -09500": {item: 576, why: "one paved court sits across the line with the building next door, about 15 ft of it on this lot, and both park on it; the plan does not allow for it"}
-  "1N2E29DA  -03400": {item: 576, why: "one parking court and driveway sit across the line with the apartments next door, about 15 ft of it on this lot; the plan does not allow for it"}
-  "1N2E29DA  -03300": {item: 576, why: "one parking court and driveway sit across the line with the apartments next door, about 10 ft of it on this lot; the plan does not allow for it"}
   "1N2E31DC  -18801": {item: 576, why: "the marked parking of the building next door, 5231 SE Stark St, covers about 25 ft of this lot along its east line; the plan does not allow for it"}
-  "22E09CB01100": {item: 576, why: "the whole lot is the marked parking of the building next door, 15655 SE Johnson Rd, whose two-way aisle crosses the line; the plan does not allow for it"}
-  "12E29CA00101": {item: 576, why: "one parking aisle sits across the line with the building next door, about 15 ft of it on this lot; the plan does not allow for it"}
-  "1S1E12AB  -05900": {item: 576, why: "one driveway and court sit across the line with the home next door and are the way to both rear parkings, about 14 ft of it on this lot; the plan does not allow for it"}
-  "1S1E12AB  -05800": {item: 576, why: "one driveway and court sit across the line with the home next door and are the way to both rear parkings, about 10 ft of it on this lot; the plan does not allow for it"}
   "1S2E18AC  -00400": {item: 576, why: "one driveway and court sit across the line with the home next door, about 15 ft of it on this lot; the plan does not allow for it"}
   "1S2E18AC  -00300": {item: 576, why: "one driveway and court sit across the line with the home next door, about 5 ft of the driveway and more of the court on this lot; the plan does not allow for it"}
   "1S2E08DD  -06600": {item: 576, why: "the garage and shop next door are reached only over the paved driveway on this lot, about 14 ft wide, as far as a photo shows; the plan does not allow for it"}
-  "1S2E14CA  -01200": {item: 576, why: "the one-way driveway of the church lot behind runs along the whole east side of this lot, about 14 ft wide; the plan does not allow for it"}
-  "1S127CC07200": {item: 576, why: "a paved lane shared with the home next door runs along the whole north line, about 10 ft of it on this lot; the plan does not allow for it"}
-  "1N2E18CC  -08100": {item: 576, why: "one parking aisle sits across the line with the building next door, about 9 ft of it on this lot; the plan does not allow for it"}
   "1N2E35BB  -00600": {item: 576, why: "a mapped driveway runs through this lot's parking to the lots on both sides, and the building next door stands across the line; not settled; the plan does not allow for it"}
-  "1S2E15AA  -00700": {item: 576, why: "one driveway on the line serves the front parking of this lot and of 12012 SE Holgate Blvd next door, and a roof joins the two buildings across the line. One owner may hold both lots, which nobody has checked, and the plan does not allow for it"}
-  "1S2E15AA  -00800": {item: 576, why: "one driveway on the line serves the front parking of this lot and of 12014 SE Holgate Blvd next door, and a roof joins the two buildings across the line. One owner may hold both lots, which nobody has checked, and the plan does not allow for it"}
   # Measured in others_ways.csv 2026-12-30, so the plan is redrawn on less ground; a GREEN on a width needs a second reader.
   "1S2E03DD  -10001": {item: 576, why: "a driveway shared with the home next door runs along the north line, about 10 ft of it on this lot. Two readers have measured it and that ground is set aside, but the lot line on the tax map looks about 10 to 12 ft out here, and only a survey or plat settles that"}
   "1S2E19AB  -03901": {item: 576, why: "a paved lane used by other homes runs through the rear of this lot, about 24 ft wide. Two readers have measured it and that ground is set aside; the lot has to be screened again and read with it"}
@@ -367,8 +353,6 @@ lots:
   "34E29AB01700": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
   "34E29AB01300": {item: 612, why: "From January 13, 2027 the city no longer allows four homes in this zone.", cite: ["or/clackamas/estacada/amended/ord2026-012.txt#L923-L929", "or/clackamas/estacada/amended/ord2026-012.txt#L936-L941"]}
   # Read 2026-12-31: comes off when the plan is drawn again about 3 feet farther west (rel43).
-  "22E09CB05800": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street. They face the gravel lane, 19.1 feet away, and SE Johnson Rd is nearer, 16.8 feet"}
-  "21E02CD05100": {item: 612, why: "From January 1, 2027 the county asks the front doors to face the nearest street. They face the private lane, 25.0 feet away, and SE Fairoaks Ln is nearer, 22.2 feet"}
   # Drawn larger than the county's own tax map prints them, with a plan that has no room for the difference (FOLLOWUPS 542, 2026-12-30). The rest are held by flats/config/printed_area.csv; this one also waits on its front doors.
   "21E01DC08400": {item: 542, why: "The county's tax map prints 91 ft of street line, the lot is drawn 92.3 ft wide, and the plan has only 0.3 to 0.6 ft to spare. From January 1, 2027 the county also asks the front doors to face the nearest street."}
   # A neighbour's drive or parking lies on these (second reading, FOLLOWUPS 576, 2026-12-30). The first five: another owner, or not to be told. The rest: one owner
@@ -377,15 +361,7 @@ lots:
   "1S2E03AD  -08600": {item: 576, why: "A fenced parking pad behind the house next door, which belongs to someone else, has no way in from its own side and can only be reached across this lot."}
   "1N231AC00124": {item: 576, why: "The house next door, which belongs to someone else, has one driveway, and it runs about 3 to 5 ft onto this lot along the west side."}
   "1S2E11DA  -01100": {item: 576, why: "The house next door has only about 6 to 7 ft beside it on the way to its rear garage, so a car may need a foot or more of this lot. The photos do not settle it."}
-  "1S2E14CA  -05300": {item: 576, why: "The yard runs without a break into the yard next door, where vehicles stand. It is not known whether that home needs this lot to reach them."}
-  "1S2E04CD  -05300": {item: 576, why: "Cars parked for the homes next door stand about 5 ft over the line onto this lot. The same owner holds both, and nobody has said whether that parking may move."}
-  "1S2E17AA  -09500": {item: 576, why: "The garage next door is reached only by the wheel tracks on this lot. The same owner holds both, and nobody has said whether that way in may close."}
-  "1S2E02AD  -04800": {item: 576, why: "The house behind shows no other way in than across this lot, as far as the trees let a photo show. The same owner holds both, and nobody has said whether that way in may close."}
-  "1S2E21CB  -00600": {item: 576, why: "The garage at the back stands over the line onto the lot behind and is reached by this lot's driveway. The same owner holds both, and nobody has said whether they may be separated."}
-  "1S1E14DB  -11000": {item: 576, why: "This lot shares one car park and one lane with the building behind it, and each would keep about 12 ft. The same owner holds both, and nobody has said whether they may be separated."}
-  "1S1E14DB  -11800": {item: 576, why: "This lot shares one car park and one lane with the building behind it, and each would keep about 12 ft. The same owner holds both, and nobody has said whether they may be separated."}
   "1N2E21AD  -03400": {item: 576, why: "The two car park lots behind have their only visible entrance across a corner of this lot. One owner seems to hold them all, and nobody has said whether that entrance may close."}
-  "1S2E03BD  -02800": {item: 576, why: "The parking spaces on the lot next door are reached only across this lot's car park. The same owner holds both, and nobody has said whether that way in may close."}
   # Found while the lowest-priced GREENs were read one by one (FOLLOWUPS 618, 2026-12-30).
   "1S2E12DA  -01300": {item: 618, why: "The only street line this lot has is a gated road into Powell Butte park, and nobody has checked that a home may use it."}
   "1S2E16CB  -11500": {item: 618, why: "This is a church's lawn beside the playground on the same land. A school's land is ruled out, so it must be known first whether a school uses this lawn."}
@@ -394,19 +370,19 @@ lots:
   "1N1E03AD  -06700": {item: 618, why: "The drive has to climb the river levee, and nobody has checked that it may."}
   # A drive that opens onto a road of someone else (FOLLOWUPS 619): this lot has no public street line, so the rule ROAD_OF_ANOTHER_PLAT does not reach it.
   "2S130AC00500": {item: 619, why: "The drive opens onto a condominium's own road, and this lot is not part of that condominium."}
-  # Once a car lot, or fuel tanks on the state list (FOLLOWUPS 621, 2026-12-30). The first eleven wait for Steph's answer. The other twelve were seen
+  # Once a car lot, or fuel tanks on the state list (FOLLOWUPS 621, 2026-12-30): YELLOW, as Steph ruled 2026-12-31. The last twelve were seen
   # as car trades on old photos or lists; flats/config/car_trade.yaml carries them from rel43 on.
-  "1N1E26CC  -03300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
-  "1N1E36CB  -12500": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
-  "1N1W12AA  -15000": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
-  "1N2E33CD  -18800": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
-  "1N1W12AA  -14700": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
-  "1N1E07BC  -02300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
-  "1S2E14AD  -02200": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
-  "1S2E14AD  -02300": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
-  "1N1E22DA  -13900": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
-  "1S2E17BA  -12700": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. Whether the ground may need cleaning up is an open question"}
-  "1S2E08DD  -00100": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. Whether the ground may need cleaning up is an open question"}
+  "1N1E26CC  -03300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. The ground may need cleaning up, and nobody has tested it"}
+  "1N1E36CB  -12500": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. The ground may need cleaning up, and nobody has tested it"}
+  "1N1W12AA  -15000": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. The ground may need cleaning up, and nobody has tested it"}
+  "1N2E33CD  -18800": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. The ground may need cleaning up, and nobody has tested it"}
+  "1N1W12AA  -14700": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. The ground may need cleaning up, and nobody has tested it"}
+  "1N1E07BC  -02300": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. The ground may need cleaning up, and nobody has tested it"}
+  "1S2E14AD  -02200": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. The ground may need cleaning up, and nobody has tested it"}
+  "1S2E14AD  -02300": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. The ground may need cleaning up, and nobody has tested it"}
+  "1N1E22DA  -13900": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. The ground may need cleaning up, and nobody has tested it"}
+  "1S2E17BA  -12700": {item: 621, why: "the state's list has fuel tanks here, though it was no gas station. The ground may need cleaning up, and nobody has tested it"}
+  "1S2E08DD  -00100": {item: 621, why: "cars were sold or repaired here once, and something else stands here now. The ground may need cleaning up, and nobody has tested it"}
   "1N1E15AD  -11300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: rows of parked cars on the 1996 photo where the building is now; 3 tanks on the state list."}
   "1N1E15BD  -09100": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: 20 or more cars packed round the building on the 2012 photo, a bicycle shop now; the county calls it a shop or garage; 4 tanks on the state list."}
   "1N1E21BA  -01300": {item: 621, why: "This may have been a car business or fuel station, and then its ground may need cleaning up: laid out as a gas station on a corner on the 1975 photo, apartments now; 5 tanks on the state list."}
@@ -433,8 +409,6 @@ lots:
   "32E06DC01201": {item: 628, why: "No spot for the drive clears a private lane beside the lot that four lots use. The city asks 100 feet from a corner on Pease Road, and the best spot reaches about 96", cite: ["or/clackamas/oregon-city/16.12/16.12.035.txt#L13-L14", "or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22"]}
   "32E07A 00217": {item: 628, why: "No spot for the drive clears both the private lane on one side, which two lots use, and the street corner on the other. The city asks 100 feet from each on Central Point Road, and the best spot reaches about 99", cite: ["or/clackamas/oregon-city/16.12/16.12.035.txt#L13-L14", "or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22"]}
   "32E06DD01300": {item: 628, why: "The drive needs the city engineer's approval. The city asks 175 feet from a corner on Leland Road, and the best spot is about 165 feet from a private lane one lot north that two lots use. The lot is narrower than 175 feet, so the drive goes as far away as it can, where the engineer approves it", cite: ["or/clackamas/oregon-city/16.12/16.12.035.txt#L9-L12", "or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22", "or/clackamas/oregon-city/16.12/16.12.035.txt#L23"]}
-  "1N331CB04200": {item: 628, why: "No spot for the drive clears a private lane across B Street that two lots use. The city asks 50 feet from a street, and the best spot reaches about 26", cite: ["or/washington/forest-grove/17.8/17.8.130.txt#L14-L19"]}
-  "1S2E14DC  -02300": {item: 628, why: "No spot for the drive clears a private lane on the next lot that two lots use, and Portland counts such a lane as a street corner. The city asks 50 feet from a corner on 136th Avenue, and the best spot reaches about 47", cite: ["or/multnomah/portland/trn-10.40.txt#L44", "or/multnomah/portland/trn-10.40.txt#L52-L60"]}
   "1S2E06AA  -12000": {item: 628, why: "No spot for the drive clears a private lane along the west line that four lots use, and Portland counts such a lane as a street corner. The city asks 50 feet from a corner on Belmont Street, and the best spot reaches about 46", cite: ["or/multnomah/portland/trn-10.40.txt#L44", "or/multnomah/portland/trn-10.40.txt#L52-L60"]}
   # Live GREENs with a building across the lot line (Read-Complex, 2026-12-30; ruling 2026-12-30-building-across-the-lot-line-yellow-coordinator-call).
   "1N1E29DD  -06400": {item: 632, why: "One apartment building stands across the line between this lot and the lot next door, a good part of it on each, so this lot cannot be cleared or sold alone without cutting it"}
@@ -571,9 +545,6 @@ lots:
   "2S109BC01000": {item: 610, why: "A private road serving other homes runs along the side of this lot. The county may count it as a street, and then the end wall facing it needs more windows than the plan has", cite: ["or/washington/_unincorporated/408/408-11.txt#L11", "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L186-L194"]}
   # Read in batch 7 (part N), 2026-12-30: side_lanes.jsonl counts one home on that drive.
   # A drive counted as one home's that serves two, or may (639): 165 GREENs beside one read on the 2024 aerial, 2026-12-30.
-  "1S136BC00201": {item: 639, why: "The paved drive stands on the shared line and this lot's own cars turn in from it, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
-  "1S116DC02501": {item: 639, why: "The gravel way in stands on the shared line with the house next door, and this lot is entered from it, so the drive serves two homes. The city may count it as a street, and then the walls facing it need more windows than the plan has"}
-  "1N225BA02400": {item: 639, why: "The paved drive stands on the shared line with the house next door and both garages are reached from it, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "21E11DA02802": {item: 639, why: "This house's own paved parking opens onto the drive along its side, which goes on to a house behind, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "1N120DA02000": {item: 639, why: "This house is reached from the lane along its side, which goes on to another house, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "22E02DB02400": {item: 639, why: "This lot's cars park and turn off the drive along its side, which goes on to the house behind, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
@@ -582,20 +553,14 @@ lots:
   "1S123DA04402": {item: 639, why: "Cars park on this lot straight off the lane along its side, which serves the houses across it, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "22E07BB01401": {item: 639, why: "The drive stands on the shared line and this lot's garage is at its end, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "21E12DB03101": {item: 639, why: "A path and a car stand on this lot straight off the drive along its side, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
-  "1S208BC00500": {item: 639, why: "The nursery's service lane stands on the shared line and its buildings on both lots open on it, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "21E12BD02000": {item: 639, why: "Not settled from the photo: whether this house's cars use the lane along its south side, which goes on to a lot behind. If two homes use it, the county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "22E19AC00700": {item: 639, why: "Not settled from the photo: vehicles stand on this lot beside the lane along its side, which serves another house. If two homes use it, the county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "1S113CB00301": {item: 639, why: "Not settled from the photo: a worn track runs from the neighbor's drive over the shared line into this lot. If two homes use it, the county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "1S110AB01700": {item: 639, why: "Two other homes' cars turn in from the drive along this lot's side. We had counted one home. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
-  "1S125CC00301": {item: 639, why: "Both houses across the drive have garages that open on it. We had counted one home. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
-  "1S126BB05900": {item: 639, why: "Three houses open on the paved drive beside this lot. We had counted one home. The city may count it as a street, and then the walls facing it need more windows than the plan has"}
-  "1S126BB06500": {item: 639, why: "Three houses open on the paved drive beside this lot. We had counted one home. The city may count it as a street, and then the walls facing it need more windows than the plan has"}
   "1S136AC01000": {item: 639, why: "The drive beside this lot serves the house behind and the house at the street. We had counted one home. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "1S201CC11700": {item: 639, why: "The drive beside this lot serves the garages of two houses across it. We had counted one home. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "21E12BB07100": {item: 639, why: "The drive beside this lot serves the house behind and the parking of the house at the corner. We had counted one home. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
-  "1S107CD02800": {item: 639, why: "The gravel way beside this lot serves two or more other homes. We had counted one home. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "1S111CD00500": {item: 639, why: "The paved drive beside this lot serves the house behind, and the garage of the house across it opens on it too. We had counted one home. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
-  "1S125CB00500": {item: 639, why: "The drive beside this lot serves the shop and yard of the house next door and goes on to another lot behind. We had counted one home. The county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "21E12BD01900": {item: 639, why: "Not settled from the photo: whether the house across the lane at 15111 SE East Ave uses it as well as the lot behind. If two homes use it, the county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "1N134DB00200": {item: 639, why: "Not settled from the photo: the drive beside this lot serves a house behind, and a paved court on the open lot across it also opens on it. If two homes use it, the county may count it as a street, and then the walls facing it need more windows than the plan has"}
   "1S125CA02300": {item: 639, why: "Not settled from the photo: a second house's concrete parking pad may open on the drive beside this lot. If two homes use it, the county may count it as a street, and then the walls facing it need more windows than the plan has"}
@@ -609,9 +574,7 @@ lots:
   "1N2E29DA  -02500": {item: 632, why: "The house next door at 2147 NE 81st Ave stands about 6.5 feet over the north line, under the edge of our building. The tax map may be off by about that much; only a survey or the plat settles it"}
   "1N2E29DA  -02200": {item: 632, why: "The apartment building on this lot stands about 7 feet over the south line, and the house next door at 2223 stands about 9 feet over the north line, under the corner of our building. The tax map may be off by about that much; only a survey or the plat settles it"}
   "21E02AD03601": {item: 632, why: "This lot was cleared and graded in 2024 together with four lots beside it as one building site. New buildings, drives and parking may stand across the lot lines, and no newer photo shows them"}
-  "1N2E27BC  -05500": {item: 576, why: "This lot is half of the car park next door, whose south aisle is reached only by a loop across this lot. Our building and drive cover all but about 11 feet of that loop"}
   "1S2E07CA  -02100": {item: 576, why: "The driveway of 3946 SE 51st Ave, the only way in seen to that home, runs 4 to 6 feet inside the south line of this lot, under our drive and parking"}
-  "1S2E04AC  -08500": {item: 576, why: "About 10 parking stalls of the business next door, at 9204 SE Hawthorne Blvd, lie across the west line, about 9 feet of each on this lot. Our drive and parking are drawn on the ends of them"}
   "1N1E16BD  -09100": {item: 576, why: "The church car park next door runs about 5 to 6 feet over the south line for the full width, and our parking covers about 4.5 feet of that strip. The tax map may be off by about 5 feet; only a survey or the plat settles it"}
   "1S2E03DD  -09900": {item: 576, why: "The pool and fence of the home next door, 2356 SE 117th Ave, stand about 8.5 feet over the north line, where our building and parking start about 7 feet in. The tax map looks 10 to 12 feet off here; only a survey or the plat settles it"}
   "1S118BD01400": {item: 632, why: "The apartment office stands about 15 feet over the lot line and the rear row of apartments about 11 feet, and one car park serves this lot and the one next door, so this lot cannot be cleared or sold alone"}
@@ -653,8 +616,6 @@ lots:
   "1S124CD02700": {item: 642, why: "Not settled: the neighbour's rear yard fence and vehicles stand about 5 feet inside this lot. Find out what right it has to that strip before buying"}
   # Batch 8 part S, 2026-12-30 (FOLLOWUPS 644).
   "32E06BB03001": {item: 644, why: "A paved lane along the north line is the only way in to two homes, so it counts as a street and this is a corner lot. The building stands 8.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
-  "32E07AB04500": {item: 644, why: "A lane beside this lot is shared by two or more homes, so it counts as a street and this is a corner lot. The building stands 5.6 feet from the lane, and the city asks for 10 feet there", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4147-L4148"]}
-  "22E21CC01000": {item: 644, why: "A lane beside this lot is shared by two or more homes, so it counts as a street, and that side is the front of the lot. The building stands 16.9 feet from it, and the city asks for 20 feet", cite: ["or/clackamas/oregon-city/17.zoning.txt#L1702-L1705", "or/clackamas/oregon-city/17.zoning.txt#L4138-L4139"]}
   "31E12DB09700": {item: 644, why: "A lane beside this lot is shared by two or more homes, so it counts as a street, and that side is the front of the lot. The building stands 14.0 feet from it, and the city asks for 20 feet", cite: ["or/clackamas/oregon-city/17.zoning.txt#L1702-L1705", "or/clackamas/oregon-city/17.zoning.txt#L4138-L4139"]}
   "32E07BB00400": {item: 644, why: "A lane beside this lot is shared by two or more homes, so it counts as a street and this is a corner lot. The building stands 12.0 feet from the line opposite the lane, and the city asks for 20 feet if that line is the rear. The drive is about 5 feet from the lane, and the city asks for 100 feet from a corner", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4149-L4152", "or/clackamas/oregon-city/16.12.streets.txt#L1001-L1002"]}
   "32E07BB03300": {item: 644, why: "A lane beside this lot is shared by two or more homes, so it counts as a street and this is a corner lot. The building stands 11.1 feet from the line opposite the lane, and the city asks for 20 feet if that line is the rear. The drive is about 5 feet from the lane, and the city asks for 100 feet from a corner", cite: ["or/clackamas/oregon-city/17.zoning.txt#L2082-L2083", "or/clackamas/oregon-city/17.zoning.txt#L4149-L4152", "or/clackamas/oregon-city/16.12.streets.txt#L1001-L1002"]}
@@ -698,7 +659,6 @@ lots:
   "1N2E20BD  -01600": {item: 634, why: "The city approved a day care at this address, 4735 NE 72nd Ave (LU 22-108225 CU, 2022); whether it opened is not confirmed. A preschool or day care counts as a school, and a school's land is ruled out"}
   "1N2E20BC  -02500": {item: 634, why: "The city approved a day care at this address, 6405 NE Wygant St (LU 26-020805 CU, August 2026); it still needs a building permit and street work, and whether it has opened is not confirmed. A preschool or day care counts as a school, and a school's land is ruled out"}
   "1S2E10AB  -02300": {item: 632, why: "Not settled: this lot's own fence stands about 8 feet inside its south line for 45 feet or more, and the neighbor at 2736 seems to hold the strip outside it, where our drive runs. There is only 3.5 feet of room to move. A survey settles it"}
-  "1S2E03DB  -00701": {item: 650, why: "The end wall of the last home faces a short piece of SE 114th Pl, where the dead-end street widens. A wall facing a street needs windows, and this one has none"}
   "1S1E19CA  -08900": {item: 650, why: "The back wall faces a short piece of SW 56th Ave where the street line steps at the lot's corner. A wall facing a street needs windows, and this one has 59 of its 249 square feet"}
   "1N2E31AC  -00300": {item: 650, why: "The end wall of home 1 faces a short piece of NE 55th Ave where the street line steps. A wall facing a street needs windows, and this one has none"}
   # Read 2026-12-31 (coordinator): 22 with a building over the line (632), 6 a neighbour uses (642).
@@ -871,3 +831,16 @@ lots:
   "1S2E08BC  -18400": {item: 632, why: "A working warehouse showroom fills this lot and 6417 SE Powell Blvd next door as one business. Its hall stands about 5 feet over the west line and is joined to the other hall, so this lot cannot be cleared or sold alone"}
   "1S124DC05502": {item: 642, why: "7775 SW 74th Ave, another owner's, reaches its garage only over this lot's paved drive, where our building and front steps leave about 5 to 11 feet. Find out what right it has before buying"}
   "1N1W01DC  -06300": {item: 545, why: "Our drive is drawn onto an alley that is full of trees and was never opened. A paved piece of it reaches only the rear corner of this lot, about 70 feet away, and a plan that enters there was not tried"}
+  "1S2E11AC  -01400": {item: 637, why: "A utility pole stands where the building is drawn. The hold can come off when a plan clear of the pole is drawn"}
+  "22E21DC02400": {item: 646, why: "The parking court and the drive stand on a recorded easement that others may use to get in and out. What the easement forbids must be read, or the parking moved, first"}
+  "1S109AD02500": {item: 632, why: "This lot is one part of an apartment complex, and one of its buildings stands about 10 feet over the line onto the lot next door, so it cannot be cleared or sold alone"}
+  "1S2E17BC  -16700": {item: 632, why: "The house next door, 6430 SE Steele St, stands about 3 to 5 feet over the east line of this lot, where our plan is drawn. A survey settles the line"}
+  "1S2E17BC  -07900": {item: 632, why: "A home-like building in its own fenced yard stands inside the west side of this lot and about 4 feet over the line onto 6315 SE Steele St. Our building is about 1 foot from that fence. Whose ground it is must be known first; a survey settles it"}
+  "1N1E07AC  -03500": {item: 642, why: "The side driveway of 8970 N Fortune Ave runs 4 to 5 feet inside the south line of this lot, with cars on it, where our parking is drawn. The county's map of this block is also off by about 12 to 16 feet. A survey settles the line"}
+  "1S2E20AC  -14000": {item: 546, why: "The front doors face SE 74th Ave, which beside this lot is only a footpath and dirt track through trees on three photos. The doors need a street that a car can pass"}
+  "1S3E07DC  -00300": {item: 621, why: "About 6 large trucks stood on this lot in summer 2025, a working truck yard on the ground our plan uses. A building permit of December 2026 with a fuel system also carries this address. Find out what is being built and test the soil first"}
+  "22E09CB01100": {item: 614, why: "The whole lot is the marked car park of the church next door, 15655 SE Johnson Rd, same owner. Whether the county's approval of the church lets this parking go has not been read"}
+  "1S2E15AA  -00700": {item: 632, why: "Two apartment wings stand under one roof across the line to 12012 SE Holgate Blvd, same owner, so this lot cannot be cleared or sold alone"}
+  "1S2E15AA  -00800": {item: 632, why: "Two apartment wings stand under one roof across the line to 12014 to 12016 SE Holgate Blvd, same owner, so this lot cannot be cleared or sold alone"}
+  "1S2E14CA  -05300": {item: 632, why: "A building the size of a garage, about 20 by 23 feet, stands about 6 feet over the west line, half of it on 13016 SE Ramona St, which has another owner. A survey settles the line"}
+  "1S208BC00500": {item: 639, why: "The nursery's service lane stands on the shared line and its buildings on both lots open on it, so the drive serves two homes. The county may count it as a street, and then the walls facing it need more windows than the plan has"}

@@ -1,4 +1,4 @@
-"""Past car work in the city's or the state's records: a note, never a colour (FOLLOWUPS 638).
+"""Past car work, junk or a machine yard in the records or the photos: a note, never a colour (FOLLOWUPS 621, 638).
 
 The city's complaint cases or a register name car repair, sales or parts on a lot where no
 yard is seen today, and say too little to call the ground car ground (those lots are held,
@@ -19,9 +19,15 @@ from typing import Any
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "car_cases.csv"
 REASON, FLAG = "PAST_CAR_WORK", "PAST-CAR-WORK"
 WORDS = "City or state records mention car work here in the past. Test the soil before buying"
-#: A row that starts so was seen, not found in the records: a yard at work, whose colour Steph is asked (621).
+#: How a row starts, and what the note says then instead of :data:`WORDS`. A construction or machine
+#: yard, past or present, stays GREEN with the note (Steph 2026-12-31, FOLLOWUPS 621).
 YARD = "yard: "
-YARD_WORDS = "A building or machine yard works here. Test the soil before buying"
+KINDS = {
+    YARD: "A building or machine yard works here. Test the soil before buying",
+    "past yard: ": "City records mention a building or machine business here. Test the soil before buying",
+    "junk: ": "City records mention junk, scrap or stored vehicles here. Test the soil before buying",
+    "paint booth: ": "The city has an old spray paint booth on record here. Test the soil for solvents before buying",
+}
 
 
 def load(path: Path = CONFIG) -> dict[str, str]:
@@ -37,7 +43,10 @@ def load(path: Path = CONFIG) -> dict[str, str]:
 
 
 def _words(saw: str) -> str:
-    return f"{YARD_WORDS}: {saw.removeprefix(YARD)}" if saw.startswith(YARD) else f"{WORDS}: {saw}"
+    for start, words in KINDS.items():
+        if saw.startswith(start):
+            return f"{words}: {saw.removeprefix(start)}"
+    return f"{WORDS}: {saw}"
 
 
 def run(frame: Any, lots: Mapping[str, str]) -> tuple[Any, list[str]]:

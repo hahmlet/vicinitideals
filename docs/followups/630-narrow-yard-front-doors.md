@@ -11,3 +11,5 @@ Found 2026-12-30 by Read-42E (../vicinitideals-worktrees/rel42.reading/batch2.re
 - One raised concrete walk along the wall with a landing at each door (22 in high at most) gives 3 ft on every lot. Turned steps clear 570, moving the building about 555 (rough).
 - Codes: no width for the way to a door; 36 in from a bedroom escape window (whether one faces this yard is not checked). Portland asks a 3 ft walk only in RM zones over 10,000 sq ft.
 **Asked Steph:** green with a note (pick), yellow until drawn, or no note. If the walk is wanted: ask the factory agent for the design and price, and check the bedroom windows.
+
+**STEPH 2026-12-31:** "Green with note". **Factory, same day:** one walk about 44 ft long, 22 in high, 3 ft wide costs about $1,300 to $2,250 in materials against $650 to $1,150 for separate steps (low confidence, no labour). Upstairs bedroom escape windows face that wall, sills about 11 ft up. Open: whether the code's 36 in may hold a raised walk (Answers-31 reads it); how the back doors on the other long wall are reached; the engineer's word on fill against the foundation.

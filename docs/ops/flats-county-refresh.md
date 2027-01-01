@@ -371,6 +371,16 @@ With no church reading nothing is put on hold.
 | C5 | Splice | 137 | `python -m flats.ingest.splice ...` as usual: a bridge run with `--asleep` carries the sleepers' base rows | lineage `asleep_kept` equals the `asleep.txt` lots in the base |
 | C6 | Load | 114 api container | copy the reading to `/root/stacks/vicinitideals/data/flats/church/<snapshot>`, then `docker compose run --rm api python scripts/flats_lot_church.py load --church /app/data/flats/church/<snapshot> --snapshot <flats.snapshots id> [--dry-run]` | `written` plus `file_rows_without_a_lot` equals the reading's rows; the Lots page's "Only church land" and "Only on hold" filters answer |
 
+### The type of owner (FOLLOWUPS 620) -- a filter, never a colour
+
+Churches, nonprofits and public owners, off the county's records, by type and
+never by name (`flats/config/owner_types.yaml`). Not a stage of the screen.
+
+| # | Step | Where | Command | Done when |
+|---|---|---|---|---|
+| O1 | Redraw | anywhere with the internet, about 5 minutes | `python scripts/flats_owner_types.py fetch`, then set `retrieved` in the config and commit | `lots` near the last count (21,174 on 2026-12-31) |
+| O2 | Load | 114 api container, once per county copy | `docker compose run --rm api python scripts/flats_owner_types.py load --snapshot <flats.snapshots id> [--dry-run]` | `written` near `listed`; the Lots page's filter shows no "not loaded" note |
+
 ### The soil under the lot (FOLLOWUPS 196) -- a note, never a colour
 
 Each lot's USDA NRCS soil survey (SSURGO) map units, with square feet and share,

@@ -1,0 +1,81 @@
+# The TYPE of owner a lot has, for the Lots page's "leave out churches, nonprofits
+# and public owners" filter (Steph 2026-12-31, FOLLOWUPS 620). A FILTER, never a
+# colour: the scan does not read this file. TYPE ONLY: no name is ever written
+# (the repository is on GitHub), and flats/config/owner_types.csv, the list this
+# makes, holds a lot number and a type.
+#
+# scripts/flats_owner_types.py redraws the list; run it at each county refresh
+# and after a pattern below changes. Two public layers, both already used here:
+#   * the region's tax lots (scripts/flats_owner_records.py), the assessor's
+#     owner of record, all three counties; and
+#   * Multnomah County's own tax lots (flats/ingest/county_accounts.py), whose
+#     numbered exemptions say why a lot is not taxed. The other two counties
+#     publish no such code.
+#
+# A lot is listed only where the record SAYS what the owner is. A name that says
+# nothing, a person's, a company's, or two records that disagree: not listed,
+# and the lot stays on the page.
+
+version: 1
+list: owner_types.csv
+retrieved: 2026-12-31
+
+# Sorted first by the owner kinds already read for the scan
+# (owner_records.yaml `kinds`). A homeowners' association, a utility company and
+# a railroad are none of the three Steph asked for: they stay on the page.
+same_as:
+  public: public
+  public_school: public
+  public_utility: public
+  housing_authority: housing_authority
+  school: school
+  hospital: hospital
+
+# A person, a family trust or a company: never a church or a nonprofit by a word
+# in the name. (Christian, Bishop, Church and Temple are people's names.) Multnomah
+# writes a person as LAST,FIRST; the other two write CHURCH JUDITH K.
+not_an_organisation:
+  - ','
+  - '\b(LLC|L L C|LP|L P|LLP|LTD|LIMITED PARTNERSHIP|PARTNERS|PARTNERSHIP|PROPERTIES|INVESTMENTS?|HOLDINGS|CONSTRUCTION|REALTY|APARTMENTS|BANK|CREDIT UNION|C U)\b'
+  - '\b(TR|TRUSTEES?|(REV|LIV|LIVING|FAMILY)( LIV)? TRUST)\b'
+  - '(^|& ?)CHURCH (?!OF\b|IN\b|ON\b|AT\b|EXTENSION\b|&)'
+
+types:
+  church:
+    # The county's own code for a religious organisation's exempt land.
+    exemptions: ['13']
+    words:
+      - '\bCHURCH(ES|E)?\b'
+      - '\b(CHRCH|CHRUCH|CHUR|CHURC)$'
+      - '\b(UNTD|UTD|UN|UNITED|METH|METHDST|LUTH|EVANG|EVANGELICAL|PENTECOSTAL|ORTH|ORTHDX|COMM|CHRIST|MEMORIAL|MENNONITE|FIRST|INTL) CH\b'
+      - '\bCH (OF|CHRIST|JESUS|NAZARENE)\b'
+      - '\bBAPTISTS?\b(?! (&|[A-Z]$))'
+      - '\b(METHODIST|LUTHERAN|PRESBYTERIAN|PRESBYTERY|EPISCOPAL|PENTECOSTALS?|ADVENTIST|NAZARENE|FOURSQUARE|MENNONITE|WESLEYAN|UNITARIAN|CHRISTADELPHIANS)\b'
+      - '\b(ARCHDIOCESE|ARCHBISHOP|DIOCESE|PRESIDING BISHOP|PRES BSHP|CATHOLIC|CTHLC|SISTERS OF|MONASTERY|BENEDICTINE|JESUIT)\b'
+      - '\b(CONGREGATION|SYNAGOGUE|CHABAD|HAVURAH|TORAH|MASJID|ISLAMIC|MUSLIM|JEHOVAH\w*|BUDDHIST|BUDDHI DHARMA|DHAMMA|VEDANTA|BAHA''?IS?)\b'
+      - '\b(MINISTRY|MINISTRIES|TABERNACLE|IGLESIAS DE|ASSEMBL(Y|IES) OF GOD|HOUSE OF (GOD|PRAYER|PRAISE)|GOSPEL|BIBLE (CHAPEL|FELLOWSHIP)|FOLLOWERS OF CHRIST)\b'
+      # Iglesia, Sangha and Mosque(da) are also surnames.
+      - '(?<!\bLA )\bIGLESIA\b'
+      - '\w SANGHA\b'
+      - '(?<!& )\bMOSQUE\b'
+  nonprofit:
+    # 11 a charity or literary or scientific body, 12 a lodge, 29 land leased to
+    # or by one of these. (17 and 18 are veterans, 28 a landlord who leases to an
+    # exempt tenant, 44 and up housing and downtown programs open to companies,
+    # 73 a home on land-trust ground: none says the OWNER is a nonprofit.)
+    exemptions: ['11', '12', '29']
+    words:
+      - '\b(NON-?PROFIT|CHARITIES|FOUNDATION|CONSERVANCY)\b'
+      - '\b(HABITAT FOR|PROUD GROUND|(COLUMBIA|COMM?UNITY|OREGON|AG) LAND TRUST|HUMAN SOLUTIONS|NEW NARRATIVE|YMCA|YWCA|BOYS (&|AND) GIRLS|GOODWILL IND\w*|SALVATION ARMY|VOLUNTEERS OF AMERICA|RED CROSS|RESCUE MISSION|GOSPEL MISSION|HUMANE SOCIETY|TEEN CHALLENGE|GIRL SCOUTS?|BOY SCOUTS?|CENTRAL CITY CONCERN|LITTLE LEAGUE)\b'
+      - '\bCOMMUNITY (REINVEST\w*|DEVEL\w*|HOUSING|ACTION|PARTNERS FOR)\b'
+      - '\b(HISTORICAL|HIST) SOC\w*'
+      - '\b(MASONIC|AMERICAN LEGION|VFW|VETERANS OF FOREIGN|GRANGE (#|NO\b|HALL|\d).*|ORDER OF ELKS|LOYAL ORDER|FRATERNAL ORDER|KNIGHTS OF|ODD ?FELLOWS)\b'
+
+# What the page says of the owner, by type.
+words:
+  public: a public body
+  housing_authority: a housing authority
+  school: a private school or college
+  hospital: a hospital
+  church: a church or other religious organization
+  nonprofit: a nonprofit

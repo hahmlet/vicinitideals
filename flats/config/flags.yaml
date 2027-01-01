@@ -675,6 +675,51 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [TWO_ROW_COURT]
+  PARKING-DRIVE-ALONG:
+    description: "A note only, the colour does not move: the building stands end-on to the street and its four cars park in line along the drive beside it, like street parking, with a space behind to turn round in (FOLLOWUPS 660; the screen's last try, flats/ingest/drive_parking.py), at the code's stall and aisle or larger, each car in and out in four moves with every other stall taken (flats/config/drive_courts.json)"
+    kind: categorical
+    risk: unlikely
+    severity: 2
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Nothing to answer: the car's paths were searched and the code's stall and aisle are read"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CARS_ALONG_DRIVE]
+  PARKING-DRIVE-END:
+    description: "A note only, the colour does not move: the building stands end-on to the street and its four stalls stand side by side at the back end of a wide drive beside it, with room in front of them to turn round (FOLLOWUPS 660; the screen's last try, flats/ingest/drive_parking.py), at the code's stall and aisle or larger, each car in and out in four moves with every other stall taken (flats/config/drive_courts.json)"
+    kind: categorical
+    risk: unlikely
+    severity: 2
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Nothing to answer: the car's paths were searched and the code's stall and aisle are read"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CARS_AT_DRIVE_END]
+  RAISED-WALK-DRIVE:
+    description: "A note only, the colour does not move: the strip between the building and the drive is 3 ft, too narrow for steps at each door on that side; one raised concrete walk along the wall, a landing at each door and its steps down at the end, solves it (FOLLOWUPS 660, 630)"
+    kind: categorical
+    risk: possible
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Draw one raised walk along that wall, and keep that side clear of railings, meters and heat pumps"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [RAISED_WALK_DRIVE]
   SIGHT-CORNER-CURB:
     description: "Check where the curb is: the building clears the corner clear-vision area only if the curb stands back from the lot line, and the code measures that area from the curb, which the maps do not hold (FOLLOWUPS 161; middle way, Steph 2026-11-09)"
     kind: categorical
@@ -6429,7 +6474,7 @@ types:
     raised_from: [MAP_SHIFT]
   # FOLLOWUPS 638: raised by flats.ingest.car_cases at assign. A note, never a colour.
   PAST-CAR-WORK:
-    description: "City or state records mention car work here in the past, or a building or machine yard works here now; nobody tested the soil"
+    description: "City or state records mention car work, junk, a machine yard or a paint booth here, or a building or machine yard works here now; nobody tested the soil"
     kind: categorical
     risk: possible
     severity: 1
@@ -6443,6 +6488,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PAST_CAR_WORK]
+  # FOLLOWUPS 630: raised by flats.ingest.shared_walk at assign, on a GREEN lot. A note, never a colour.
+  RAISED-WALK:
+    description: "The front doors stand on a narrow side yard, and their steps leave under 3 ft to walk past; one raised concrete walk along the wall solves it"
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Draw one raised walk along that wall with a landing at each door, and keep that side clear of railings, meters and heat pumps"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [RAISED_WALK]
   # FOLLOWUPS 350: raised by flats.ingest.county_drive at assign, on a GREEN lot. A note, never a colour.
   COUNTY-DRIVE-WIDTH:
     description: "The plan's drive is the width the county asks of a house (12 ft); a county drawing shows 20 ft for a private drive serving four homes or more. State law holds four homes to the house's standard"
@@ -6459,6 +6520,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [COUNTY_DRIVE_WIDTH]
+  # FOLLOWUPS 648: raised by flats.ingest.street_width at assign, on a GREEN lot.
+  FIRE-STREET-WIDTH:
+    description: "The street the fire truck comes by, or the way to it, has no recorded width and is not shown to be 20 ft wide: it looks narrower on the photos, the photos cannot settle it, a city survey says less, or nobody has read it; the flag's own words say which"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Measure the street's pavement at the narrowest place between the lot and the first wide street; 20 ft or more clears it (flats/config/street_widths.csv, where the stretch is then marked)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [STREET_WIDTH_NOT_PROVEN]
   # FOLLOWUPS 503: raised by flats.ingest.reader_holds at assign, on a lot that is not RED;
   # and by flats.ingest.known_plan on a lot standing on a past plan a person held (538).
   READER-HOLD:

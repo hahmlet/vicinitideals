@@ -79,6 +79,11 @@ for each lot it cannot colour, why:
   ``BUILDING_ACROSS_UNREAD``); one home on two lots is a note;
 * a GREEN lot whose drawn plan stands on **ground a neighbour drives over** is held YELLOW
   (:mod:`flats.ingest.way_beside`, FOLLOWUPS 642); a plan clear of it carries a note;
+* a GREEN lot whose **fire truck comes by a street no record gives a width for** is asked
+  the streets read on photos (:mod:`flats.ingest.street_width`, FOLLOWUPS 648): held YELLOW
+  where the street, or the way to it, looks under 20 ft, is not settled or was never read
+  (``STREET_WIDTH_NOT_PROVEN``); a GREEN or YELLOW lot whose only way in is surely under 20 ft
+  is RED (``STREET_UNDER_20``, Steph 2026-12-31);
 * a **measured lot the county roll values at $0** in a block that is not new,
   or that the state values: held YELLOW, it may be common or utility land
   (``MAY_BE_COMMON_LAND``, :func:`flats.geom.roll.unsold_hold`);
@@ -637,6 +642,7 @@ def assign(
     retail_land: Path | None = None,
     shop_marks_dir: Path | None = None,
     car_trade: Path | None = None,
+    fire_roads: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -659,6 +665,8 @@ def assign(
     ``flats/config/cemetery.yaml`` names is read when none is given.
     ``retail_land`` is :mod:`flats.ingest.retail_land`'s layer, on the same terms, and
     ``shop_marks_dir`` its marks'. ``car_trade`` is :mod:`flats.ingest.car_trade`'s, too.
+    ``fire_roads`` is the scan's own ``fire_roads.parquet``; without it the one in the
+    bridge folder or beside quadfit's tables (:func:`flats.ingest.street_width.fire_roads_file`).
     """
     import pandas as pd
 
@@ -997,6 +1005,18 @@ def assign(
     both, hose_held, hose_green = hose_unread.held(both)
     say(f"fire hose: {len(hose_held):,} YELLOW lots say it was not measured; {len(hose_green):,} of them were GREEN")
 
+    # After every hold above: it asks only what is still GREEN.
+    from flats.ingest import street_width
+
+    both, street_held, off_map = street_width.run(
+        both, quadfit_dir, *(Path(meta[k]) if meta.get(k) else None for k in ("roads", "curbs")),
+        street_width.fire_roads_file(fire_roads, bridge, quadfit_dir),
+    )
+    say("street width: NOT CHECKED, switched off in street_width.yaml" if street_held is None
+        else "street width: GREEN lots held YELLOW, their fire truck's street " + ", ".join(f"{k} {len(street_held[k]):,}" for k in street_width.HOLDS)
+        + f"; RED, the only way in surely under 20 ft: {len(street_held[street_width.RED]):,} lots"
+        + (f"; {off_map:,} stretches of the table lie on no street of the map" if off_map else ""))
+
     from datetime import date
 
     from flats.ingest import state_waiver, window_check
@@ -1020,11 +1040,13 @@ def assign(
 
     # After every hold: it asks only what is still GREEN (FOLLOWUPS 187).
     windows: dict[str, Any] | None = None
+    walks: dict[str, list[str]] | None = None
     if quadfit_dir is not None and (quadfit_dir / window_check.LOTS).is_file():
         green = {str(t).rstrip() for t in both.loc[both["colour"] == "green", "TLID"]}
         window_rules = window_check.load_rules()
+        green_lines = window_check.street_table(quadfit_dir, green)
         both, windows = window_check.run(
-            both, window_check.street_table(quadfit_dir, green), window_rules, window_check.load_glass(),
+            both, green_lines, window_rules, window_check.load_glass(),
             window_check.ground_at(meta.get("dem")), window_check.swap_at(meta.get("dem")), waiver_rules.windows,
             lambda row, doors, on: state_waiver.window_words(
                 row, places.get(str(row["TLID"]).rstrip()), waiver_rules, law_day, doors, on),
@@ -1034,6 +1056,17 @@ def assign(
             f"({', '.join(f'{k} {v:,}' for k, v in windows['held_by_place'].items()) or 'none'})")
         for why, lots_ in windows["not_judged"].items():
             say(f"windows: {len(lots_):,} not judged, {why}")
+
+        # After the windows: a note on what is still GREEN (FOLLOWUPS 630).
+        from flats.ingest import shared_walk
+
+        if (steps := shared_walk.reader_at(meta.get("dem"))) is not None:
+            both, walks = shared_walk.run(both, green_lines, steps, window_rules)
+            say(f"raised walk: {len(walks['lots']):,} GREEN lots say their front doors share a narrow side yard (a note); "
+                f"{len(walks['unread']):,} plans' steps were not read"
+                + (f"; UNDER 3 FT FROM WALL TO LOT LINE, look before it goes live: {', '.join(walks['narrow'])}" if walks["narrow"] else ""))
+        else:
+            say("raised walk: NOT CHECKED -- no elevation models to read the steps from")
     else:
         # A street-end GREEN rests on this check alone, so one cannot go unasked.
         if "drawing" in both and (unasked := window_check.side_door_greens(both)):
@@ -1101,6 +1134,7 @@ def assign(
             "alley_noted_lots": alley_noted,
             "alley_unread_lots": alley_unread,
             "county_drive_lots": drive_notes,
+            "raised_walk": walks,
             "reader_held_lots": reader_held,
             "car_trade_held_lots": cars_held,
             "recorded_area_held_lots": ground_held,
@@ -1116,6 +1150,7 @@ def assign(
             "way_beside_noted_lots": way_noted,
             "hose_unread_lots": len(hose_held),
             "hose_unread_were_green": hose_green,
+            "street_width_held_lots": street_held,
             "new_lot_lines": new_lots,
             "windows": windows,
             "state_waiver": waivers,
@@ -1190,12 +1225,17 @@ def describe(meta: dict[str, Any]) -> list[str]:
             out.append(f"  - {reason} ({how}, shops and car businesses): {len(lots):,}")
     if a.get("blocked_alley_lots"):
         out.append(f"  - ALLEY_BLOCKED (RED, no car can get through the alley): {len(a['blocked_alley_lots']):,}")
+    if (a.get("street_width_held_lots") or {}).get("red"):
+        out.append(f"  - STREET_UNDER_20 (RED, the fire truck's only way in is surely under 20 ft): {len(a['street_width_held_lots']['red']):,}")
     if a.get("alley_noted_lots"):
         out.append(f"  - ALLEY_SURFACE (a note, the alley is not paved or could not be seen): {len(a['alley_noted_lots']):,}")
     if a.get("alley_unread_lots"):
         out.append(f"  - ALLEY NOT READ (GREEN, look before it goes live; all are in alley_unread_lots): {len(a['alley_unread_lots']):,}")
     if a.get("county_drive_lots"):
         out.append(f"  - COUNTY_DRIVE_WIDTH (a note, Clackamas County's drawing for four homes): {len(a['county_drive_lots']):,}")
+    if walks := a.get("raised_walk"):
+        out.append(f"  - RAISED_WALK (a note, front doors on a narrow side yard): {len(walks['lots']):,}; steps not read: {len(walks['unread']):,}"
+                   + (f"; YARD UNDER 3 FT, look before it goes live: {len(walks['narrow']):,}" if walks["narrow"] else ""))
     if a.get("reader_held_lots"):
         out.append(f"  - READER_HOLD (held YELLOW, a person read the plan): {len(a['reader_held_lots']):,}")
     for reason, lots in (a.get("street_upkeep_lots") or {}).items():
@@ -1294,6 +1334,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="flats.ingest.retail_land's layer (default: the committed one flats/config/retail_land.yaml names)",
     )
+    ap.add_argument(
+        "--fire-roads",
+        type=Path,
+        default=None,
+        help="the scan's fire_roads.parquet (default: the one in the bridge folder, or beside quadfit's tables)",
+    )
     args = ap.parse_args(argv)
     # Before anything is read: a table older than the rules answers "city not
     # encoded" for a city we hold (FOLLOWUPS 356).
@@ -1313,6 +1359,7 @@ def main(argv: list[str] | None = None) -> int:
         lot_map=args.lot_map,
         cemeteries=args.cemeteries,
         retail_land=args.retail_land,
+        fire_roads=args.fire_roads,
     )
     print()
     for line in describe(meta):

@@ -40,9 +40,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from flats.designs.model import Design, Orientation, ParkingConfig, Plat
+from flats.fit.drive_court import DriveCourt
 from flats.geom.edges import bearing_delta
 from flats.score.turns import AS_DRAWN, UNSEARCHED, Fix, Shape, Unsearched, fixes
-from flats.score import drive_mouth, two_rows as _two_rows
+from flats.score import drive_mouth, drive_parking, two_rows as _two_rows
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from flats.fit.rectangle import Fit
@@ -1845,6 +1846,9 @@ class Beside:
     #: Aisle run on past the row at the street end, for a drive narrower than
     #: the aisle to widen over where the front yard is too short for it.
     mouth_ft: float = 0.0
+    #: One of the car parks of :mod:`flats.fit.drive_court`, whose shape this
+    #: is; None for the row above.
+    drive_court: DriveCourt | None = None
 
     @property
     def steps_ft(self) -> float:
@@ -1855,6 +1859,8 @@ class Beside:
     def overhang_ft(self, deep_ft: float) -> float:
         """How far past the building's rear wall the court runs, for a
         building ``deep_ft`` deep; ``inf`` where it may not run past it."""
+        if self.drive_court is not None and deep_ft < self.drive_court.deep_ft - 1e-6:
+            return math.inf  # laid out along the building's long side only
         past = max(0.0, self.length_ft - deep_ft)
         if past > 1e-9 and self.within_building:
             return math.inf
@@ -1980,6 +1986,8 @@ def side_courts(
         return ()
     if alley_fed(rules, alley):
         return ()
+    if parking.drive_court is not None and corner:
+        return ()
     if not _settled_false(rules, "parking_side_prohibited"):
         return ()
     used = ["parking_side_prohibited"]
@@ -1996,6 +2004,19 @@ def side_courts(
     count = across.stalls if stalls is None else stalls
     if not count:
         return ()
+    if parking.drive_court is not None:
+        got = drive_parking.court_for(design, rules)
+        if got is None or count > got.stalls:
+            return ()
+        aisle_ft = got.turn_ft if got.kind == drive_parking.END else got.strip_ft - got.stall_deep_ft
+        return (
+            Beside(
+                band_ft=got.across_ft, length_ft=got.long_ft, stalls=got.stalls, aisle_ft=aisle_ft,
+                drive_ft=got.drive_ft, stall_depth_ft=got.stall_deep_ft, stall_ft=got.stall_ft,
+                gap_ft=got.gap_ft, walk_ft=_number(rules, "driveway_walkway_ft") or 0.0,
+                from_code=tuple(used), turns=True, drive_court=got,
+            ),
+        )
     gap = parking.building_gap_ft
     stall = parking.stall_depth_ft
     aisle = parking.aisle_ft
@@ -2192,6 +2213,8 @@ def paved(
         front = _yard(rules, "setback_front_ft")
         if front is None:
             return None
+        if beside.drive_court is not None:
+            return drive_parking.paved_sqft(beside.drive_court, front, stalls=stalls)
         cells = beside.stalls * beside.stall_ft * beside.stall_depth_ft if stalls else 0.0
         return cells + beside.aisle_ft * beside.length_ft + beside.drive_ft * front
     across = court_across(design, rules, alley, corner=corner, fix=fix)
@@ -2635,7 +2658,7 @@ def drive_at_street(
     this design would draw always has a width.
     """
     if beside is not None:
-        return beside.aisle_ft
+        return beside.aisle_ft if beside.drive_court is None else beside.drive_ft
     parking = design.parking
     if not parking.court_depth_ft or parking.config not in _COURT_CONFIGS:
         return 0.0

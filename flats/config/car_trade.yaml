@@ -26,8 +26,8 @@ looked:
   - {county: multnomah, tlid: "1S2E08DD  -00100", cars: true, saw: "3905 SE 82nd Ave, food carts now; the county still calls it a car dealership; 1 tank on the state list for a car dealer"}
   - {county: multnomah, tlid: "1S2E16CC  -09700", cars: true, saw: "8308 SE Woodstock Blvd, a workshop with four trucks lined up on the 1990 photo; the county calls it a shop or garage"}
   - {county: multnomah, tlid: "1S2E20BC  -02500", cars: true, saw: "7107 SE 65th Ave, a workshop with a few old vehicles and scrap in the yard on the 2006, 2012 and 2024 photos; the county calls it a shop or garage"}
-  # Once a car trade by the county's code or the state list; Steph is asked about these
-  # (reader_holds.yaml, item 621). If she lets them go, change both.
+  # Once a car trade by the county's code or the state list: YELLOW, as Steph ruled
+  # 2026-12-31 (FOLLOWUPS 621; the same lots stand in reader_holds.yaml).
   - {county: multnomah, tlid: "1N1E07BC  -02300", cars: true, saw: "7220 WI/ N Lombard St, a worn-out car park, once a tire and car service center; 1 tank on the state list"}
   - {county: multnomah, tlid: "1N1E26CC  -03300", cars: true, saw: "1900 NE MLK Blvd, a marked car park on an old slab; the county calls it a car dealership"}
   - {county: multnomah, tlid: "1N1E36CB  -12500", cars: true, saw: "2646 NE Glisan St, food carts; the county calls it a car dealership"}
