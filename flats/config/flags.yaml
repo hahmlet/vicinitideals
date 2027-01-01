@@ -6488,6 +6488,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [MAP_SHIFT_UNREAD]
+  # FOLLOWUPS 670: raised by flats.ingest.middle_parcels at assign, on a lot that is not RED.
+  MIDDLE-PARCEL-UNREAD:
+    description: "The city has signed a plat that gives each home here its own lot and it is not on record yet, or a plat since 2022 made this lot and no record says of which kind. A lot made by a middle housing land division may hold one home. Coordinator 2026-12-31 (rulings.yaml 2026-12-31-middle-housing-parcel-one-home-coordinator-call): held until the plat is known"
+    kind: categorical
+    risk: possible
+    severity: 8
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the recorded plat at the county surveyor's office or the city's land division case, and set the lot's row in middle_parcels.csv"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [MIDDLE_PARCEL_UNREAD]
   # FOLLOWUPS 614: raised by flats.ingest.fast_split at assign, on every lot that is not RED.
   FAST-SPLIT-UNAVAILABLE:
     description: "The fast split into four for-sale lots (the state's middle housing land division) isn't available on this land, or the city's code doesn't show that it is, so the homes could be sold as condos but not one by one with their land. Steph 2026-12-31 for Portland (rulings.yaml 2026-12-31-no-fast-split-is-condo-yellow); coordinator calls elsewhere (2026-12-31-no-fast-split-outside-portland-yellow-coordinator-call for business land, 2026-12-31-no-fast-split-homes-zones-yellow-coordinator-call for residential)"
