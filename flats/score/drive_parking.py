@@ -187,6 +187,15 @@ def _number(rules: "ZoneResolution", name: str) -> float:
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0.0
 
 
+def counted_ft(court: DriveCourt, place: dict[str, Any]) -> float:
+    """How wide ``court`` is under a cap on the width of parking and manoeuvring
+    ground: all it paves, the ground to turn on behind the building too, or the
+    strip beside the building where the place's cap is on the front alone
+    (``cap_on_front``)."""
+    left, _, right, _ = court.paving().bounds
+    return court.strip_ft if place.get("cap_on_front") else right - left
+
+
 def court_for(design: "Design", rules: "ZoneResolution", frontage_ft: float | None = None) -> DriveCourt | None:
     """The narrowest held court ``design`` asks for that meets ``rules``, or None."""
     kind = design.parking.drive_court
@@ -215,7 +224,7 @@ def court_for(design: "Design", rules: "ZoneResolution", frontage_ft: float | No
     meet = []
     for court in held():
         wide = max(court.drive_ft, drive)
-        if court.kind != kind or court.gap_ft != gap or court.strip_ft > cap:
+        if court.kind != kind or court.gap_ft != gap or counted_ft(court, place) > cap:
             continue
         if kind == ALONG:
             aisle = court.strip_ft - court.stall_deep_ft
