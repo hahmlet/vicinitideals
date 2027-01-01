@@ -6410,7 +6410,7 @@ types:
     raised_from: [ALLEY_SURFACE]
   # FOLLOWUPS 632: both raised by flats.ingest.building_across at assign, on a GREEN lot.
   BUILDING-ACROSS-UNREAD:
-    description: "The building map draws a building over the line between this lot and one next door that appears to have the same owner, and nobody has looked at the photo yet. Coordinator 2026-12-30 (rulings.yaml 2026-12-30-building-across-the-lot-line-yellow-coordinator-call): such a lot cannot be cleared or sold alone, so it is held until somebody has"
+    description: "The building map draws a building over the line between this lot and the one next door, whoever owns that, and nobody has looked at the photo yet. Coordinator 2026-12-30 (rulings.yaml 2026-12-30-building-across-the-lot-line-yellow-coordinator-call): such a lot cannot be cleared or sold alone, so it is held until somebody has"
     kind: categorical
     risk: possible
     severity: 6

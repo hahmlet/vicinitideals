@@ -74,8 +74,8 @@ for each lot it cannot colour, why:
 * a GREEN lot with a street of its own whose drive as drawn opens onto **another plat's
   private road** is held YELLOW (:mod:`flats.ingest.plat_road`, FOLLOWUPS 619,
   ``ROAD_OF_ANOTHER_PLAT``);
-* a GREEN lot with a **building over the line** to a lot of the same owner is held YELLOW
-  until a person has looked (:mod:`flats.ingest.building_across`, FOLLOWUPS 632,
+* a GREEN lot with a **building over the line** to the lot next door is held YELLOW
+  until a person has looked (:mod:`flats.ingest.building_across`, FOLLOWUPS 632 and 669,
   ``BUILDING_ACROSS_UNREAD``); one home on two lots is a note;
 * a GREEN lot in a block where the **county's lot map looks shifted** is held YELLOW until its
   plan has been checked on the true ground (:mod:`flats.ingest.map_shift`, FOLLOWUPS 662,
@@ -1274,7 +1274,7 @@ def describe(meta: dict[str, Any]) -> list[str]:
     if a.get("plat_road_held_lots"):
         out.append(f"  - ROAD_OF_ANOTHER_PLAT (held YELLOW, the drive as drawn opens onto a private road made for other homes): {len(a['plat_road_held_lots']):,}")
     if a.get("building_across_held_lots"):
-        out.append(f"  - BUILDING_ACROSS_UNREAD (held YELLOW, a building over the line to a lot of the same owner, nobody has looked): {len(a['building_across_held_lots']):,}")
+        out.append(f"  - BUILDING_ACROSS_UNREAD (held YELLOW, a building over the line to the lot next door, nobody has looked): {len(a['building_across_held_lots']):,}")
     if a.get("map_shift_unread_lots"):
         out.append(f"  - MAP_SHIFT_UNREAD (held YELLOW, the county's map of the block looks shifted and nobody has looked): {len(a['map_shift_unread_lots']):,}")
     if a.get("one_home_two_lots"):

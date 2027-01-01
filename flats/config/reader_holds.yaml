@@ -38,6 +38,15 @@ lists:
       # Weaker: a wire half seen, or only on the utility's own map.
       part_seen: {says: "Possible overhead power wires near the building", hold: true}
       map_only: {says: "A power line on the utility's map runs close to the building", hold: true}
+  # rulings.yaml 2026-12-30-building-across-the-lot-line-yellow-coordinator-call; the pairs are in building_across.csv.
+  across_holds.csv:
+    item: 669
+    groups:
+      # The neighbour's building, one building on both lots, one whose owner the photos leave in doubt, or this
+      # lot's own 5 ft or more over. This lot's own 3 to 5 ft over is a note in reader_notes.csv, not a hold.
+      across: {says: "", hold: true}
+      # Trees hide the line on every photo; 3 ft or more over by the building map.
+      hidden: {says: "", hold: true}
   # rulings.yaml 2026-12-27-small-shop-if-the-value-is-in-the-land, on newer county figures than the screen's.
   shop_holds.csv:
     item: 651

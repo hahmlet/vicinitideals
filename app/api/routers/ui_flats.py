@@ -3153,7 +3153,7 @@ _REASON_WORDS = {
     "BUILDING_IN_USE": "an office, a church or another working building that is not a shop stands on this lot — buying it means buying them out, and an existing building changes no color",
     "ALLEY_BLOCKED": "the lot must take its cars in from the alley behind, and no car can get through that alley — trees, hedge, lawn or a shed stand in it — so it is red until the alley is opened",
     "ALLEY_SURFACE": "the lot must take its cars in from the alley behind, and on the aerial photos that alley is unpaved, or trees hide it — drive it before buying; this changes no color",
-    "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door, which seems to have the same owner — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
+    "BUILDING_ACROSS_UNREAD": "a building on this lot appears to stand over the line to the lot next door — such a lot cannot be cleared or sold alone, so it is held yellow until a person has looked at the photo",
     "READER_NOTE": "a person read this lot's plan and passed it, with something to know before buying; the note says what (this changes no color)",
     "MAP_SHIFT": "the county's map of this block looks shifted, so the lot lines drawn here may not be the real ones. Get a survey before buying (a note; this changes no color)",
     "MAP_SHIFT_UNREAD": "the county's map of this block, or of one near it, looks shifted, so the plan drawn here may stand on a neighbor's ground — it is held yellow until a person has checked it on the photos",

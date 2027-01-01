@@ -1,9 +1,9 @@
-"""A building that stands today over the line between two lots of one owner (FOLLOWUPS 632).
+"""A building that stands today over the line to the lot next door (FOLLOWUPS 632, 669).
 
-An apartment complex or a house may lie over two tax lots. The one lot cannot be cleared
-or sold alone, so a GREEN there is wrong (rulings.yaml
+An apartment complex or a house may lie over two tax lots, and a garage over the line between
+two owners. The one lot cannot be cleared or sold alone, so a GREEN there is wrong (rulings.yaml
 ``2026-12-30-building-across-the-lot-line-yellow-coordinator-call``), unless the building is
-**one home on both lots**: a buyer gets the two together and clearing the home clears both.
+**one home on both lots of one owner**: a buyer gets the two together and clearing the home clears both.
 Such a lot keeps its colour, says so, and its price per home counts both lots
 (:mod:`flats.ingest.lot_prices`).
 
@@ -13,7 +13,7 @@ neighbour, each with a ``status``:
 * ``look``: found by ``scripts/flats_building_across.py`` and read by nobody. The lot is
   **held YELLOW until a person has read it** (``BUILDING_ACROSS_UNREAD``);
 * ``one_home``: read; the note above, no colour (``ONE_HOME_TWO_LOTS``);
-* ``held``: read, and the lot is held by name in ``reader_holds.yaml``;
+* ``held``: read, and the lot is held by name in ``reader_holds.yaml`` or its list ``across_holds.csv``;
 * ``clear``: read, and nothing but a shed or an eave is over the line, or the outline is wrong.
 
 Asked at the assign step, so a new pair needs no scan.
@@ -30,6 +30,7 @@ from typing import Any
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "building_across.csv"
 FIELDS = ("tlid", "neighbour", "depth_ft", "status", "seen", "note")
 LOOK, ONE_HOME, HELD, CLEAR = STATUSES = ("look", "one_home", "held", "clear")
+TWO_OWNERS = "two owners"
 UNREAD, UNREAD_FLAG = "BUILDING_ACROSS_UNREAD", "BUILDING-ACROSS-UNREAD"
 TWO_LOTS, TWO_LOTS_FLAG = "ONE_HOME_TWO_LOTS", "ONE-HOME-TWO-LOTS"
 
@@ -83,7 +84,8 @@ def run(frame: Any, pairs: Iterable[Pair]) -> tuple[Any, list[str], list[str]]:
         if p.status == LOOK and p.tlid in green:
             unread[p.tlid] = (
                 f"The building map draws a building across the line to the lot next door ({p.neighbour}), {p.depth_ft:g} ft "
-                "or more into each, and the two lots appear to have one owner. Nobody has looked at it yet"
+                f"or more into each, and the two lots appear to have {TWO_OWNERS if p.note == TWO_OWNERS else 'one owner'}. "
+                "Nobody has looked at it yet"
             )
     frame, lots = held(frame, unread, UNREAD_FLAG, UNREAD)
     both: Mapping[str, tuple[str, ...]] = one_home(pairs)

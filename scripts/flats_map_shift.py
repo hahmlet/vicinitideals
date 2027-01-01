@@ -35,12 +35,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from flats.ingest import block_shift, map_shift  # noqa: E402
-from scripts.flats_building_across import features, ground  # noqa: E402
+from scripts.flats_building_across import NUDGE_FT, features, ground  # noqa: E402
 
 #: Everything this near an asked lot is read: its houses are used up to 350 ft, and their lots reach further.
 NEAR_FT, FIRST_CORNER_FT = 450.0, 900.0
-#: Multnomah's outlines from other sources than Metro's lie this far off its lot map as a whole.
-NUDGE_FT = (3.6, -2.1)
 MIN_OUTLINE_SQFT = 100.0
 _NO_LOT = re.compile(r"ROW|ROAD|STR|RAIL|WATER")
 _CORNER = re.compile(r"\[\s*(-?[\d.]+),\s*(-?[\d.]+)")
