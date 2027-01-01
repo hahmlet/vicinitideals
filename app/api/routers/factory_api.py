@@ -15,6 +15,10 @@ Routes:
   GET /api/factory/plans/{design_key}/materials/list   the published list
   GET /api/factory/plans/{design_key}/materials/db     Steph's documents, by collection and id
   GET /api/factory/plans/{design_key}/materials/order  the order the page shows (mode, homes, tol)
+  PUT /api/factory/plans/{design_key}/materials/notes       mark notes read, ``{"read": [ids]}`` (key only)
+  PUT /api/factory/plans/{design_key}/materials/notes/{id}  one note: ``read`` true or false, ``reply`` (key only)
+
+The feedback notes sent from the page come with the other documents, under ``notes``.
 
 The Factory tab's running costs (pages-2), keyed by the Factory-Sim run config the inputs were
 built for (``default`` for the one in force) and dated on each publish:
@@ -40,6 +44,10 @@ from app.factory import costs_store, store
 from app.factory.materials import MODES, Book, js_number
 
 router = APIRouter(prefix="/api/factory", tags=["factory"], include_in_schema=False)
+
+
+#: A reply is a line or two under the note, not a report.
+REPLY_MAX = 1000
 
 
 def _key(design_key: str) -> str:
@@ -90,6 +98,60 @@ async def read_db(session: DBSession, design_key: str) -> dict[str, Any]:
     """Every document, ``{collection: {id: doc}}`` -- the old page database's own shape."""
     docs = await store.get_docs(session, _key(design_key))
     return {"design_key": design_key, "read_at": datetime.now(timezone.utc).isoformat(), **docs}
+
+
+def _key_only(request: Request) -> None:
+    if getattr(request.state, "auth_via", None) != "api_key":
+        raise HTTPException(status_code=403, detail="answering notes takes the API key")
+
+
+@router.put("/plans/{design_key}/materials/notes")
+async def read_notes(
+    request: Request, session: DBSession, design_key: str, payload: dict[str, Any] = Body(...)
+) -> dict[str, Any]:
+    """Mark several notes read at once; one id that is not there and none is marked."""
+    _key_only(request)
+    ids = payload.get("read")
+    if set(payload) != {"read"} or not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        raise HTTPException(status_code=422, detail='the body is {"read": [note ids]}')
+    notes = (await store.get_docs(session, _key(design_key)))["notes"]
+    missing = [i for i in ids if i not in notes]
+    if missing:
+        raise HTTPException(status_code=404, detail=f"no note {missing[0][:80]} for {design_key}")
+    now = store.now_iso()
+    for i in dict.fromkeys(ids):
+        if not notes[i].get("readAt"):
+            await store.put_doc(session, design_key, "notes", i, {**notes[i], "readAt": now, "updatedAt": now})
+    await session.commit()
+    return {"design_key": design_key, "read": list(dict.fromkeys(ids))}
+
+
+@router.put("/plans/{design_key}/materials/notes/{note_id}")
+async def answer_note(
+    request: Request, session: DBSession, design_key: str, note_id: str, payload: dict[str, Any] = Body(...)
+) -> dict[str, Any]:
+    """Mark one note read or unread, or answer it: the reply is shown under the note."""
+    _key_only(request)
+    read, reply = payload.get("read"), payload.get("reply")
+    if not payload or set(payload) - {"read", "reply"}:
+        raise HTTPException(status_code=422, detail="give read, reply or both, and nothing else")
+    if "read" in payload and not isinstance(read, bool):
+        raise HTTPException(status_code=422, detail="read must be true or false")
+    if "reply" in payload and (not isinstance(reply, str) or len(reply) > REPLY_MAX or "\x00" in reply):
+        raise HTTPException(status_code=422, detail=f"reply must be text of at most {REPLY_MAX} characters")
+    note = (await store.get_docs(session, _key(design_key)))["notes"].get(note_id)
+    if note is None:
+        raise HTTPException(status_code=404, detail=f"no note {note_id[:80]} for {design_key}")
+    now = store.now_iso()
+    if "read" in payload:
+        note["readAt"] = (note.get("readAt") or now) if read else None
+    if "reply" in payload:
+        note["reply"] = reply.strip()
+        note["repliedAt"] = now if note["reply"] else None
+    note["updatedAt"] = now
+    await store.put_doc(session, design_key, "notes", note_id, note)
+    await session.commit()
+    return {"id": note_id, **note}
 
 
 @router.get("/plans/{design_key}/materials/order")

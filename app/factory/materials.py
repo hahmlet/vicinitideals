@@ -299,6 +299,7 @@ class Book:
         suppliers: list[dict] | None = None,
         custom: list[dict] | None = None,
         over: dict[str, dict] | None = None,
+        notes: list[dict] | None = None,
         settings: dict | None = None,
     ) -> None:
         self.data = data
@@ -310,6 +311,7 @@ class Book:
         self.suppliers = list(suppliers or [])
         self.custom = list(custom or [])
         self.over = dict(over or {})
+        self.notes = list(notes or [])  # feedback; no sum reads it
         self.settings = dict(DEFAULT_SETTINGS)
         self.settings.update(settings or {})
         self._data_by_code: dict[str, dict] = {}

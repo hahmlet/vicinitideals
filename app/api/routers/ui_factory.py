@@ -30,7 +30,9 @@ Routes: /flats/plans/{design_key}/materials, /flats/plans/{design_key}/materials
 
 from __future__ import annotations
 
+import hashlib
 import math
+import re
 from functools import lru_cache
 from typing import Any
 
@@ -54,7 +56,7 @@ from app.factory.materials import (
     new_option,
     number_or_none,
 )
-from app.factory.view import State, workspace
+from app.factory.view import State, shown_now, workspace
 
 router = APIRouter(include_in_schema=False)
 
@@ -63,6 +65,9 @@ SAVES = "Changes save when you leave a field."
 _OPT_FIELDS = {"supplier", "kind", "pack", "price", "sku", "notes", "bulkQty"}
 _OPT_NUMBERS = {"pack", "price", "bulkQty"}
 _SUP_FIELDS = {"name", "website", "rank", "day", "win", "notes"}
+#: A note's length, and the id its form came with.
+NOTE_MAX = 4000
+_NOTE_FORM = re.compile(r"[a-z0-9]{20}")
 _ITEM_FIELDS = {"where", "stage", "stops", "extras", "route"}
 
 
@@ -139,7 +144,14 @@ async def materials_view(request: Request, session: DBSession, design_key: str) 
     toggle = params.get("toggle")
     if toggle and any(it.get("code") == toggle for it in book.all_items()):
         state.toggle(book, toggle)
-    return _ws_response(request, design_key, book, state, can_write=is_editor(user))
+    can_write, note, focus = is_editor(user), params.get("note"), ""
+    if note in state.notes:
+        state.notes.remove(note)
+    elif note and can_write and any(it.get("code") == note for it in [*book.all_items(), *book.dormant]):
+        state.notes.append(note)
+        state.hold(note)
+        focus = f"fb-{note}-text"
+    return _ws_response(request, design_key, book, state, can_write=can_write, focus=focus)
 
 
 @router.post("/flats/plans/{design_key}/materials/ws", response_class=HTMLResponse)
@@ -156,7 +168,7 @@ async def materials_edit(request: Request, session: DBSession, design_key: str) 
     if code is not None:
         state.hold(code)
     try:
-        status, err, focus = await _apply(session, design_key, book, state, form, can_write)
+        status, err, focus = await _apply(session, design_key, book, state, form, can_write, user)
         await session.commit()
     except Exception:  # noqa: BLE001 -- the page says it did not save; the log has the cause
         await session.rollback()
@@ -178,6 +190,11 @@ def _edited_item(book: Book, form: Any) -> str | None:
     elif act in ("opt", "addbulk", "delopt"):
         code = next((o.get("code") for o in book.options if o.get("id") == form.get("id")), None)
     return code if any(it.get("code") == code for it in book.all_items()) else None
+
+
+def _plain(text: str) -> str:
+    """Typed text as kept: one kind of line end, no characters a database refuses."""
+    return text.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "").strip()
 
 
 def _website(text: str, suppliers: list[dict], but: str | None = None) -> tuple[str, str]:
@@ -205,7 +222,7 @@ async def _save_settings(session: AsyncSession, key: str, book: Book) -> None:
 
 
 async def _apply(
-    session: AsyncSession, key: str, book: Book, state: State, form: Any, can_write: bool
+    session: AsyncSession, key: str, book: Book, state: State, form: Any, can_write: bool, user: Any
 ) -> tuple[str, bool, str]:
     """Carry out one edit, as the old page's handlers did. Returns (status, is_error, focus id)."""
     act = form.get("act") or ""
@@ -227,6 +244,28 @@ async def _apply(
     if not can_write:
         return READ_ONLY, True, ""
 
+    if act == "note":
+        code, text = str(form.get("code") or ""), _plain(str(form.get("text") or ""))
+        now = shown_now(book, code, state)
+        if now is None:
+            return "", False, ""
+        if not text:
+            return "Write the note first.", True, f"fb-{code}-text"
+        if len(text) > NOTE_MAX:
+            return f"A note can be {NOTE_MAX:,} characters; this one is {len(text):,}.", True, f"fb-{code}-text"
+        sent = str(form.get("nid") or "")
+        if not _NOTE_FORM.fullmatch(sent):
+            sent = store.new_doc_id()
+        at = store.now_iso()
+        # the same words from the same box are the same note, however often they arrive
+        nid = hashlib.sha256(f"{sent}\n{code}\n{text}".encode()).hexdigest()[:20]
+        await store.add_doc(session, key, "notes", nid, {
+            "code": code, "design_key": key, **now, "text": text, "filter": state.filter, "q": state.q,
+            "by": user.email, "createdAt": at, "updatedAt": at, "readAt": None, "reply": "", "repliedAt": None,
+        })
+        if code in state.notes:
+            state.notes.remove(code)
+        return "Sent.", False, ""
     if act == "tol":
         v = js_number(value)
         if math.isnan(v) or v < 0:

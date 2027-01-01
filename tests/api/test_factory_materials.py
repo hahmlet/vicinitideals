@@ -55,7 +55,7 @@ async def _loaded(session: AsyncSession) -> None:
 def _state(html: str) -> dict[str, str]:
     """The hidden view state a swap hands back (open items, their option order)."""
     out = {}
-    for name in ("view", "open", "order", "held"):
+    for name in ("view", "open", "order", "held", "notes"):
         m = re.search(rf'name="{name}" value="([^"]*)"', html)
         out[name] = m.group(1).replace("&#34;", '"').replace("&quot;", '"') if m else ""
     return out
@@ -491,6 +491,136 @@ async def test_csv_has_a_row_per_item(client, session):
     assert lines[0].startswith("item_no,code,category,item,spec,single_unit,need_exact")
     assert len(lines) == 289
     assert lines[1].startswith('"1","LUM-01","lumber"')
+
+
+# --- feedback on an item -------------------------------------------------------------------------
+
+
+async def _note(client: AsyncClient, code: str, text: str, nid: str = "a" * 20, **more: str) -> str:
+    return await _post(client, {"act": "note", "code": code, "text": text, "nid": nid, **more})
+
+
+async def test_a_note_keeps_what_was_typed_and_what_the_row_showed(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    order = [u async for u in _order(session)]
+    csv = (await client.get(URL + ".csv")).text
+    html = await _get(client, filter="none", q="", note="HVAC-RET-ELL-8x10")
+    code = "HVAC-RET-ELL-8x10"
+    assert f'data-focus="fb-{code}-text"' in html and 'aria-label="Feedback on Elbow 8 x 10 in"' in html
+    assert json.loads(_state(html)["held"])["codes"] == [code]
+    nid = re.search(r'name="nid" value="([a-z0-9]{20})"', html).group(1)
+    html = await _note(client, code, "Wrong size?\r\n<script>x</script>", nid, filter="none", q="", **_state(html))
+    assert 'id="status" role="status">Sent.<' in html and "<textarea" not in html and 'class="dot"' in html
+    (i, d), = (await _docs(session, "notes")).items()
+    assert d["text"] == "Wrong size?\n<script>x</script>" and d["code"] == code and d["n"] == 309
+    assert d["item"] == "Elbow 8 x 10 in" and d["design_key"] == KEY and d["by"] == settings.factory_editor_email
+    assert d["filter"] == "none" and d["q"] == "" and d["readAt"] is None and d["createdAt"].endswith("Z")
+    assert d["shown"] == {"need": "4 piece", "buy": "", "cost": "—"}
+    # shown again, escaped
+    html = await _get(client, note=code)
+    assert "Wrong size?\n&lt;script&gt;x&lt;/script&gt;" in html and "<script>x" not in html
+    # an open item's options go with it
+    html = await _get(client, toggle="LUM-01")
+    await _note(client, "LUM-01", "dear", **_state(html))
+    d = next(d for d in (await _docs(session, "notes")).values() if d["code"] == "LUM-01")
+    assert d["shown"]["buy"] == "HD, 480 × piece" and d["shown"]["cost"] == "$2,558.40"
+    assert [o["chosen"] for o in d["shown"]["options"] if not o.get("bulk")].count(True) == 1
+    # nothing else changed
+    assert [u async for u in _order(session)] == order and (await client.get(URL + ".csv")).text == csv
+
+
+async def _order(session: AsyncSession):
+    book = await _book(session)
+    total, by = book.totals(book.choose())
+    yield total, by, book.next_number()
+
+
+async def test_the_same_note_twice_is_kept_once(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    for _ in range(2):
+        assert "Sent." in await _note(client, "LUM-01", "hello")
+    (i, d), = (await _docs(session, "notes")).items()
+    await store.put_doc(session, KEY, "notes", i, {**d, "reply": "done", "readAt": "x"})
+    await session.commit()
+    await _note(client, "LUM-01", "hello")  # a late repeat does not undo the answer
+    assert (await _docs(session, "notes"))[i]["reply"] == "done"
+    await _note(client, "LUM-01", "hello, more")  # changed after a send that was never answered
+    await _note(client, "LUM-01", "hello", nid="b" * 20)  # said again on purpose
+    assert len(await _docs(session, "notes")) == 3
+
+
+async def test_notes_that_are_refused(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    html = await _note(client, "LUM-01", "x" * 4001, notes='["LUM-01"]')
+    assert "A note can be 4,000 characters; this one is 4,001." in html and "<textarea" in html
+    assert "Write the note first." in await _note(client, "LUM-01", "  \n ")
+    await _note(client, "nosuch", "x")
+    assert await _docs(session, "notes") == {}
+    await _note(client, "LUM-01", "\r\n".join(["x" * 1999] * 2) + "\x00y")  # 4,000 once line ends are one character
+    assert len(next(iter((await _docs(session, "notes")).values()))["text"]) == 4000
+    # an account that may not edit: no button, no note
+    await _user(client, session, editor=False)
+    html = await _get(client, note="LUM-01")
+    assert 'class="fb"' not in html and "<textarea" not in html
+    assert "You can view this page but not change it." in await _note(client, "LUM-02", "x")
+    # nobody signed in
+    client.cookies.clear()
+    client.headers.pop("X-API-Key", None)
+    r = await client.post(URL + "/ws", data={"act": "note", "code": "LUM-01", "text": "x"}, headers=HX, follow_redirects=False)
+    assert "Sent." not in r.text
+    assert len(await _docs(session, "notes")) == 1
+
+
+async def test_a_note_on_an_item_not_needed_now(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    code = _bundle()["list"]["dormant"][0]["code"]
+    html = await _get(client, filter="dormant", note=code)
+    assert f'id="fb-{code}-text"' in html
+    html = await _note(client, code, "why gone?", filter="dormant", **_state(html))
+    assert 'class="dot"' in html
+    (d,) = (await _docs(session, "notes")).values()
+    assert d["shown"]["dormant"] is True and d["shown"]["left"]
+
+
+async def test_notes_are_read_and_answered_with_the_key(client, session, api_key):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    await _note(client, "LUM-01", "one")
+    await _note(client, "LUM-01", "two")
+    await _note(client, "LUM-02", "w" * 200)
+    base = f"/api/factory/plans/{KEY}/materials"
+    client.headers.pop("X-API-Key", None)
+    notes = (await client.get(base + "/db")).json()["notes"]
+    ids = {d["text"][:3]: i for i, d in notes.items()}
+    one = f"{base}/notes/{ids['one']}"
+    assert (await client.put(one, json={"read": True})).status_code == 403  # the page's own account is not the key
+
+    cookies = dict(client.cookies)
+    client.cookies.clear()
+    key = {"X-API-Key": api_key}
+    r = await client.put(one, json={"read": True, "reply": "Fixed <b>now</b>"}, headers=key)
+    assert r.status_code == 200 and r.json()["readAt"] and r.json()["text"] == "one"
+    for bad in ({}, {"read": "yes"}, {"reply": 3}, {"reply": "x" * 1001}, {"text": "mine"}):
+        assert (await client.put(one, json=bad, headers=key)).status_code == 422
+    assert (await client.put(base + "/notes/nosuch", json={"read": True}, headers=key)).status_code == 404
+    assert (await client.put(base + "/notes", json={"read": [ids["two"], "nosuch"]}, headers=key)).status_code == 404
+    assert (await client.put(base + "/notes", json={"read": "x"}, headers=key)).status_code == 422
+    assert not (await _docs(session, "notes"))[ids["two"]]["readAt"], "all or none"
+
+    client.cookies.update(cookies)
+    dot = re.compile(r'id="fb-LUM-01".*?</button>', re.S)
+    assert "dot" in dot.search(await _get(client)).group(0)
+    client.cookies.clear()
+    assert (await client.put(base + "/notes", json={"read": [ids["two"]]}, headers=key)).status_code == 200
+    client.cookies.update(cookies)
+    html = await _get(client, note="LUM-01")
+    assert "dot" not in dot.search(html).group(0)
+    assert "Fixed &lt;b&gt;now&lt;/b&gt;" in html and html.index(">two<") < html.index(">one<")
+    assert "<summary>" + "w" * 140 + "…" in await _get(client, note="LUM-02")
 
 
 # --- the API -----------------------------------------------------------------------------------

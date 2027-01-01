@@ -36,7 +36,18 @@
 .mat-cathead h3 { margin: 0; font-size: 17px; text-transform: capitalize; }
 .mat .table-wrap { overflow-x: auto; }
 .mat table.data-table { min-width: 860px; }
-.mat table.items { table-layout: fixed; min-width: 1000px; }
+.mat table.items { table-layout: fixed; min-width: 1044px; }
+.mat .data-table .fbc { width: 44px; padding: 6px 0 6px 8px; }
+.mat .fb { position: relative; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; background: none; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--text-muted); cursor: pointer; }
+.mat .fb:hover, .mat .fb[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.mat .fb .dot { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.mat tr.note > td { background: var(--surface-alt); padding: 10px 12px; }
+.mat .fbform { display: grid; gap: 8px; max-width: 720px; }
+.mat .fbform textarea { font: inherit; font-size: 15px; width: 100%; resize: vertical; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; }
+.mat .fblist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; max-width: 720px; font-size: 14px; }
+.mat .fblist li { display: grid; grid-template-columns: 90px 1fr; gap: 10px; }
+.mat .fblist .said { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mat .fblist .reply { margin-top: 4px; padding-left: 10px; border-left: 3px solid var(--accent); }
 .mat table.items > tbody > tr.item > td.num { white-space: normal; }
 .mat td.buy .sup { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mat td.buy small { display: block; min-height: 2lh; }

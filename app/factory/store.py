@@ -71,6 +71,7 @@ def book_from(lst: FactoryMaterialList, docs: dict[str, dict[str, dict]]) -> Boo
         suppliers=with_ids("suppliers"),
         custom=with_ids("custom"),
         over=dict(docs.get("items") or {}),
+        notes=with_ids("notes"),
         settings=settings,
     )
 
@@ -97,6 +98,15 @@ async def put_doc(
         set_={"data": stmt.excluded.data, "updated_at": datetime.now(timezone.utc)},
     )
     await session.execute(stmt)
+
+
+async def add_doc(session: AsyncSession, design_key: str, collection: str, doc_id: str, data: dict) -> None:
+    """Write a document unless one with this id is already there, which is left as it is."""
+    await session.execute(
+        insert(FactoryMaterialDoc)
+        .values(design_key=design_key, collection=collection, doc_id=doc_id, data=data)
+        .on_conflict_do_nothing(index_elements=["design_key", "collection", "doc_id"])
+    )
 
 
 async def delete_docs(session: AsyncSession, design_key: str, collection: str, ids: list[str]) -> None:
