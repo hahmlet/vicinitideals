@@ -61,27 +61,33 @@ def _cut_ft(edges: Any) -> float:
     )
 
 
+def cut_decides(edges: Any) -> bool:
+    """Whether a corner's two streets are nearer in length than its own cut or
+    rounded corner, which belongs to neither: counted to one street or the other
+    it would name the front, so nobody can say which street that is."""
+    lines = street_lines_ft(edges) if is_corner(edges) else ()
+    if not lines or not all(lines):
+        return False
+    cut = _cut_ft(edges)
+    apart = (abs(min(x[k] for x in lines[0]) - min(x[k] for x in lines[1])) for k in (0, 2))
+    return cut > EQUAL_LINE_FT and min(apart) <= cut
+
+
 def settled(edges: Any) -> bool:
     """Whether a corner lot's lines say which street line is its side one.
 
     Not where nobody can say which street's is the shortest
-    (:func:`flats.geom.front_line.shortest`), nor where the two are nearer in
-    length than the corner's own cut, which belongs to neither: the cut would
-    decide. Not where the side street runs along two opposite lines, or along a
-    line that meets the front street nowhere: "a through lot has two front lot
-    lines regardless" (33.910.030.txt#L539-L541), and each keeps the front yard.
+    (:func:`flats.geom.front_line.shortest`, :func:`cut_decides`), nor where the
+    side street runs along two opposite lines, or along a line that meets the
+    front street nowhere: "a through lot has two front lot lines regardless"
+    (33.910.030.txt#L539-L541), and each keeps the front yard.
     """
     from shapely.geometry import LineString
 
-    if not is_corner(edges):
+    if not is_corner(edges) or cut_decides(edges):
         return False
     named = shortest(edges)
-    lines = street_lines_ft(edges)
-    if named.doubt or not all(lines):
-        return False
-    cut = _cut_ft(edges)
-    apart = (abs(min(x[k] for x in lines[0]) - min(x[k] for x in lines[1])) for k in (0, 2))
-    if cut > EQUAL_LINE_FT and min(apart) <= cut:
+    if named.doubt:
         return False
     streets = [e for chain in street_chains(edges) for e in chain]
     held = [(e.x1, e.y1, e.x2, e.y2) for e in streets]
@@ -126,4 +132,4 @@ def of(rules: Any, designs: Any) -> Any:
     return Rules(rules) if not isinstance(rules, Rules) and any(d.corner_yard for d in designs) else rules
 
 
-__all__ = ["STATED", "Rules", "of", "read", "settled"]
+__all__ = ["STATED", "Rules", "cut_decides", "of", "read", "settled"]

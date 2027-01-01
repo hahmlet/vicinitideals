@@ -216,7 +216,18 @@ def test_a_side_street_along_two_opposite_lines_is_two_fronts():
     (65.0, 125.0, 15.0, True), (90.0, 100.0, 15.0, False), (90.0, 90.0, 15.0, False), (90.0, 125.0, 15.0, True),
 ])
 def test_two_streets_nearer_in_length_than_the_cut_corner_are_not_settled(width, depth, cut, known):
-    assert dp.yard_settled(_cut_corner(width, depth, cut)) is known
+    lot = _cut_corner(width, depth, cut)
+    assert dp.yard_settled(lot) is known and corner_yard.cut_decides(lot.edges) is not known
+
+
+def test_a_corner_whose_cut_would_name_the_front_is_not_asked():
+    lot = _cut_corner(81.0, 97.0, 20.0)
+
+    def never(*_a, **_k):
+        raise AssertionError("asked where nobody can say which street is the front")
+
+    first = _again(lot, POD)
+    assert dp.asks(lot, first) and dp.checked(first, lot, POD, again=never) is first
 
 
 def test_a_lot_either_reading_leaves_unsettled_is_not_settled():

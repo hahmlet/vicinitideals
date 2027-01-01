@@ -144,11 +144,16 @@ def last_try(design: Any) -> bool:
     return design.corner_yard or design.parking.corner_front
 
 
+def _readings(lot: Any) -> tuple[Any, ...]:
+    """``lot``, and as its doubtful drive's line would have it read."""
+    return (lot,) if lot.second is None else (lot, lot.second)
+
+
 def yard_settled(lot: Any) -> bool:
     """Whether the corner ``lot``'s side street is settled however its lines
     are read (:func:`flats.score.corner_yard.settled`); else it keeps the front
     yard along both streets."""
-    return all(corner_yard.settled(x.edges) for x in (lot, lot.second) if x is not None)
+    return all(corner_yard.settled(x.edges) for x in _readings(lot))
 
 
 def _yard_ft(rules: Any) -> float:
@@ -178,6 +183,10 @@ def checked(
         return s
     best, corner, known, side = s, bool(lot.facts.corner), False, 0.0
     if corner:
+        if any(corner_yard.cut_decides(x.edges) for x in _readings(lot)):
+            # Which street is the front is no one's to say: the drive off it may
+            # be off the side street, which may be paved half as much (C.1.b).
+            return s
         known = yard_settled(lot)
         side = _yard_ft(corner_yard.read(s.rules) if known else s.rules)
         asked = _yard_try(s, design) if known else None
