@@ -83,3 +83,35 @@ tlid,address,x,y,found,by,read
 1S2E15AB  -00400,11510 SE HOLGATE BLVD,7677932.1,671203.5,The recorded poles are too near; the real poles along Holgate are 14 ft or more (west) and 17 to 18 ft (east) from the front wall.,wires reader (Read-45W),2026-12-31
 1N2E22BC  -08100,4646 NE 102ND AVE,7675131.0,695872.6,"Read on the building as it stands live: no wire over the open paving, only signal and sign posts; the real pole line is across the street, about 32 ft away.",wires reader (Read-45W),2026-12-31
 1S2E09DC  -04900,9211 SE HOLGATE BLVD,7671825.7,671600.9,Read on the building as it stands live: the real pole feet are 14.5 and 14.8 ft from the building.,wires reader (Read-45W),2026-12-31
+1N134DB05300,835 NW 114TH AVE,7614145.6,686142.3,"Wires seen along the drawn line south of the gravel drive, about 16 ft; yard pole stays east of them.",wires reader (Wires-637b),2026-12-31
+1N1E07AB  -04500,9038 N FORTUNE AVE,7631278.2,708557.8,"Main wires show in the winter tree shadow about 28 ft east of the building, where the map draws them.",wires reader (Wires-637b),2026-12-31
+1N1E08DD  -03700,7710 N WASHBURNE AVE,7637551.5,705095.1,Wires seen about 28 ft north of the building.,wires reader (Wires-637b),2026-12-31
+1N1E16CD  -12400,5621 N ATLANTIC AVE,7639507.4,699409.7,"The true pole stands on the far side of the alley, 35 ft from the building, with wires about 31 ft off.",wires reader (Wires-637b),2026-12-31
+1N1E22AA  -03600,5406 NE CLEVELAND AVE,7647528.1,698514.5,The main wires are about 25 to 30 ft from the building.,wires reader (Wires-637b),2026-12-31
+1N2E18DD  -11900,5725 NE KILLINGSWORTH ST,7663363.7,698370.4,"Wires seen along the drawn line, about 16 ft north.",wires reader (Wires-637b),2026-12-31
+1N2E27BC  -10300,2701 NE 105TH AVE,7675592.7,690281.1,Back-line run drawn 18 ft off; wire shadows over the neighbour's lawn and wires seen in three years put the nearest wire about 11 ft west.,wires reader (Wires-637b),2026-12-31
+1N2E27BC  -10500,2633 NE 105TH AVE,7675587.8,690136.3,"The true pole two lots north stands about 5 ft behind the back line, so the back wires pass about 10 to 12 ft from the building.",release 45 lot reader,2026-12-31
+1N2E27CB  -02000,2514 NE 102ND AVE,7674941.3,689946.3,"The pole line stands across the street, over 70 ft off.",wires reader (Wires-637b),2026-12-31
+1N2E34BD  -07100,10750 NE OREGON ST,7676221.2,685438.2,The rear wires are about 16 ft from the building.,release 45 lot reader,2026-12-31
+1S1E13AC  -00800,5201 SE 36TH PL,7656935.0,670196.2,"Main wires run on the north lot line, about 38 ft from the building.",wires reader (Wires-637b),2026-12-31
+1S1E26AA  -08500,1830 SE LINN ST,7651719.5,660784.8,Wires over SE Linn are 13 to 15 ft north of the building (drawn 32 ft); the line to the south is 30 ft off as drawn.,wires reader (Wires-637b),2026-12-31
+1S1E30DB  -09200,9900 SW 55TH AVE,7629138.8,659523.2,"Wires run along the far side of the alley, 20 to 24 ft south.",wires reader (Wires-637b),2026-12-31
+1S2E01BC  -13900,1515 SE 146TH PL,7686102.0,679355.0,The wires on the north and east sides are about 11.5 to 13 ft from the building.,release 45 lot reader,2026-12-31
+1S2E01CB  -06900,14523 SE HARRISON ST,7685957.8,678107.4,True pole line or nearest wire about 22 ft from the building.,wires reader (Wires-637b),2026-12-31
+1S2E01CB  -10300,2011 SE 143RD AVE,7685346.5,677894.9,"True pole is on the north fence at the side lot corner, 17 ft off; wires run about 14 ft or more north.",wires reader (Wires-637b),2026-12-31
+1S2E01CB  -13200,1821 SE 143RD AVE,7685414.1,678449.2,The wires are about 16 to 20 ft from the building; the poles stand at the street corner and off the rear corner.,release 45 lot reader,2026-12-31
+1S2E02DA  -00500,14102 SE MARKET ST,7684731.0,679031.7,The main wires behind are about 14 ft or more from the building.,release 45 lot reader,2026-12-31
+1S2E03CA  -00700,11040 SE MARKET ST,7676714.4,679161.6,"The wires shadow on the lawn puts them where they are drawn, about 14 ft from the building.",release 45 lot reader,2026-12-31
+1S2E04DA  -05700,9815 SE LINCOLN ST,7673494.8,678158.2,The main wires behind run about 13 ft or more from the building.,release 45 lot reader,2026-12-31
+1S2E07DD  -10500,5933 SE HOLGATE BLVD,7663208.5,671926.0,True pole line or nearest wire about 30 ft from the building.,wires reader (Wires-637b),2026-12-31
+1S2E09DD  -00802,4125 SE 102ND AVE,7674252.7,672236.1,"True pole stands about 20 ft west, as recorded, where the line ends.",wires reader (Wires-637b),2026-12-31
+1S2E10CB  -02100,10611 SE FRANCIS ST,7675512.3,672748.6,The main is drawn 41 ft west over the neighbor's house; no wire or pole was seen nearer.,wires reader (Wires-637b),2026-12-31
+1S2E10CB  -02800,3822 SE 105TH AVE,7675401.6,673112.6,The wires are about 24 ft from the building.,release 45 lot reader,2026-12-31
+1S2E10DB  -05300,3917 SE 116TH AVE,7678076.0,672738.1,"The true back poles stand on the back line, the wires about 28 ft from the building.",release 45 lot reader,2026-12-31
+1S2E12BC  -05000,3040 SE 143RD AVE,7685215.9,674878.8,True pole stands behind the north fence about 12 ft from the building and the wires run west from it about 13 ft off; mapped 16.7 ft.,wires reader (Wires-637b),2026-12-31
+1S2E12CA  -08800,14849 SE RHONE ST,7686776.0,673435.7,"The main wires run along the back fence, about 10.5 to 12 ft from the building.",release 45 lot reader,2026-12-31
+1S2E12DA  -04100,3603 SE 160TH AVE,7689501.8,673502.6,"The true poles stand about 4 ft north of the north line, the main wire about 12 ft from the building.",release 45 lot reader,2026-12-31
+1S2E12DB  -06300,15437 SE FRANCIS ST,7688269.8,672697.2,"Wires show along and past the back fence, about 14 to 18 ft north of the building; mapped 12.3 to 17.3 ft.",wires reader (Wires-637b),2026-12-31
+21E01DC07900,3408 SE PINEHURST AVE,7655810.7,646730.2,"Real wires cross the front corner from the street pole to the pole across the lane, about 14 ft off the building's north-west corner; along the lane they are over 20 ft off.",wires reader (Wires-637b),2026-12-31
+21E02DC02800,1250 SE COURTNEY AVE,7650260.0,647398.6,"Wires seen 10.5 to 18 ft east of the building on four photos, the poles about 13.",wires reader (Wires-637b),2026-12-31
+22E07BD07400,15244 SE LA CRESCENTA WAY,7658994.2,643682.2,True poles stand at the street edge and just outside the north lot corner; the wire between them passes 10.5 ft from the building's north-west end (mapped 23 ft). Tight but over the limit.,wires reader (Wires-637b),2026-12-31
