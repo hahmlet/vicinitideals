@@ -70,13 +70,13 @@ def test_every_pair_in_the_file_was_read_and_a_held_one_is_held_by_name() -> Non
 
 
 def test_the_neighbours_garage_over_the_line_holds_and_the_lots_own_is_a_note() -> None:
-    """1343 SE 115th Ave (the neighbour's, 12 ft over) and 9824 SE Grant Ct (its own, 3.5 ft over), FOLLOWUPS 669."""
+    """1343 SE 115th Ave (the neighbour's, 12 ft over) and 9805 SE Steele St (its own, about 5 ft over), FOLLOWUPS 669."""
     holds, notes = reader_holds.load(), reader_notes.load()
-    theirs, own = "1S2E03AC  -06300", "1S2E04DD  -06600"
+    theirs, own = "1S2E03AC  -06300", "1S2E16AD  -02300"
     assert _listed()[theirs] == "across" and "FOLLOWUPS 669" in holds[theirs] and "another owner" in holds[theirs]
     assert own not in _listed() and "survey before buying" in notes[own]
     # Its own 5 ft or more over, or one whose owner the photos leave in doubt, still holds.
-    assert {"1S110DD04500", "1S2E01BD  -03600"} <= set(_listed())
+    assert {"1S110DD04500", "1S2E01BD  -03600", "1S2E04DD  -06600"} <= set(_listed())
 
 
 def test_a_lot_noted_for_its_own_building_is_cleared_and_never_held() -> None:

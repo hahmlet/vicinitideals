@@ -1634,7 +1634,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E04DB  -05400,1S2E04DB  -05500,22,clear,2026-12-31,two owners; read under 632
 1S2E04DB  -05500,1S2E04DB  -05400,42.1,clear,2026-12-31,two owners; read under 632
 1S2E04DC  -00100,1S2E04DD  -08600,3.2,clear,2026-12-31,two owners
-1S2E04DD  -06600,1S2E04DD  -06700,3.2,clear,2026-12-31,two owners; its own building 3 to 5 ft over
+1S2E04DD  -06600,1S2E04DD  -06700,3.2,held,2026-12-31,two owners; held by a plan reader
 1S2E04DD  -06900,1S2E04DD  -07000,4.7,held,2026-12-31,two owners
 1S2E04DD  -07000,1S2E04DD  -06900,4.7,clear,2026-12-31,two owners; its own building 3 to 5 ft over
 1S2E05AA  -02900,1S2E05AA  -02300,3,clear,2026-12-31,
