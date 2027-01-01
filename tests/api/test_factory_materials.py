@@ -623,6 +623,21 @@ async def test_notes_are_read_and_answered_with_the_key(client, session, api_key
     assert "<summary>" + "w" * 140 + "…" in await _get(client, note="LUM-02")
 
 
+async def test_notes_are_read_by_the_editor_and_the_key_only(client, session, api_key):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    await _note(client, "LUM-01", "private")
+    client.headers.pop("X-API-Key", None)
+    db = f"/api/factory/plans/{KEY}/materials/db"
+    assert len((await client.get(db)).json()["notes"]) == 1
+    await _user(client, session, editor=False)
+    other = await client.get(db)
+    assert other.status_code == 200 and "private" not in other.text and "notes" not in other.json()
+    assert len(other.json()["options"]) == 544
+    client.cookies.clear()
+    assert len((await client.get(db, headers={"X-API-Key": api_key})).json()["notes"]) == 1
+
+
 # --- the API -----------------------------------------------------------------------------------
 
 
