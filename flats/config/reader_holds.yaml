@@ -58,7 +58,7 @@ lists:
       # Still over the line when the shift is taken out: stays held whatever a survey says of the shift.
       still_over: {says: "Not settled", hold: true}
 # A whole kind of plan, by the note it carries: `hold: true` turns every GREEN on such a plan YELLOW at the next
-# assign, with no scan (rulings.yaml 2026-12-31-parking-along-the-drive, asked of Steph 2026-12-31; FOLLOWUPS 660).
+# assign, with no scan (rulings.yaml 2026-12-31-parking-along-the-drive, Steph said yes to all three 2026-12-31; FOLLOWUPS 660).
 plans:
   CARS_ALONG_DRIVE: {item: 660, hold: false, why: "The four cars park in line along the drive beside the building. Whether that parking is good enough to sell has not been decided"}
   CARS_AT_DRIVE_END: {item: 660, hold: false, why: "The four cars park side by side at the back end of the drive. Whether that parking is good enough to sell has not been decided"}

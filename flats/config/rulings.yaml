@@ -14795,9 +14795,10 @@
     side across the drive's back end? And where the lot is about 2 ft too narrow for
     steps at the doors on the drive side, can those doors share one raised walk?
   ruling: >-
-    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. Yes, GREEN with
-    a note: every car leaves without another moving, so it is the parallel parking Steph
-    approved 2026-12-13 and not the nose-to-tail parking they refused. The raised walk
+    Steph: "Yes" to both, in chat 2026-12-31: GREEN with a note, for the two parking
+    layouts and for the raised walk on the back-door side, with the same note as at the
+    front doors. Every car leaves without another moving, so it is the parallel parking
+    Steph approved 2026-12-13 and not the nose-to-tail parking they refused. The raised walk
     carries their answer of 2026-12-31 on the front-door side yard ("Green with note",
     FOLLOWUPS 630) to the doors on the drive side.
   effect: >-
@@ -14807,7 +14808,7 @@
     6 in, then 3 ft with the walk, where each door on it is three steps up or fewer. No
     corner lot, no alley-fed lot, and no place but Portland, the one whose parking text
     was read for it. Each of the three can be held YELLOW as a whole in reader_holds.yaml, `plans`, with no scan. FOLLOWUPS 660.
-  source: coordinator call 2026-12-31 (lane drive-660, FOLLOWUPS 660)
+  source: Steph in chat 2026-12-31, FOLLOWUPS 660
   encoded_in:
     - flats/ingest/drive_parking.py
     - flats/score/drive_parking.py
