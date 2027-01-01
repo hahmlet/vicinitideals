@@ -6634,6 +6634,21 @@ code:
     start: "17.32.030 Protection of the City Sewer and Drainage System."
     end: "Filters"
     allow_thin: true
+  # Title 11, Trees: what guards a Heritage Tree, and how much of a tree's roots
+  # a plan may cover. Read for the lots held or noted by name in reader_holds.yaml
+  # and reader_notes.csv (FOLLOWUPS 671); no rule of the screen rests on them.
+  - id: "11.20.060"
+    url: https://www.portland.gov/code/11/20/060
+    title: "11.20.060 Heritage Trees"
+    start: "11.20.060 Heritage Trees."
+    end: "Filters"
+    allow_thin: true
+  - id: "11.60.030"
+    url: https://www.portland.gov/code/11/60/030
+    title: "11.60.030 Tree Protection Specifications"
+    start: "11.60.030 Tree Protection Specifications."
+    end: "Filters"
+    allow_thin: true
   # PBOT administrative rule TRN-10.40, Driveways - Operation and Location,
   # the rule 17.28.110.G names (FOLLOWUPS 227, 2026-11-29). Its page on
   # portland.gov carries the full text (the PDF is the same). Read for D.1
