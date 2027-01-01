@@ -1,0 +1,174 @@
+{#- The Materials page's script, inline so the page and its script always come from the same release. -#}
+{% raw %}<script>
+// The Materials view under a plan: put a reply on the page without moving or losing anything.
+//
+// Every request (an edit, a filter, a search, opening an item) brings back the whole workspace.
+// Swapping it whole made the page jump and dropped what was being typed, so here the reply is
+// compared with the page and only what differs is changed, in place. Requests go one at a time
+// (hx-sync on #mat-ws), and each reads the page when its turn comes, so replies cannot overtake
+// each other. A field whose value is not the one last saved (its value attribute) is being worked
+// on: no reply touches it, and its row is not taken away.
+(function () {
+  'use strict';
+  var WS = 'mat-ws', asked = new WeakMap(), later = null;
+  function ws() { return document.getElementById(WS); }
+  function attr(el, n) { return el.getAttribute(n); }
+  function saves(el) { return el.matches('[hx-post]') && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName); }
+
+  // --- what a field was last given by the server, and whether it has been changed since ---
+  function given(el) {
+    if (el.tagName !== 'SELECT') return el.defaultValue;
+    var on = Array.prototype.filter.call(el.options, function (o) { return o.defaultSelected; });
+    return on.length ? on[on.length - 1].value : el.options.length ? el.options[0].value : '';
+  }
+  function changed(el) { return el.value !== given(el); }
+  function busy(node) {
+    return Array.prototype.some.call(node.querySelectorAll('input, select, textarea'), function (el) { return saves(el) && changed(el); });
+  }
+
+  // --- comparing and changing in place ---
+  var OURS = /^(htmx-|unsaved$)/;
+  function classes(el, ours) {
+    return (attr(el, 'class') || '').split(/\s+/).filter(function (c) { return c && OURS.test(c) === ours; });
+  }
+  function attrs(el, nu) {
+    Array.prototype.slice.call(el.attributes).forEach(function (a) {
+      if (nu.hasAttribute(a.name) || a.name === 'class') return;
+      if (a.name === 'open' && el.tagName === 'DETAILS') return;      // opened by the reader
+      if (a.name === 'style' && el.id === WS) return;                 // the page's height, below
+      el.removeAttribute(a.name);
+    });
+    Array.prototype.forEach.call(nu.attributes, function (a) {
+      if (a.name !== 'class' && attr(el, a.name) !== a.value) el.setAttribute(a.name, a.value);
+    });
+    var want = classes(nu, false).concat(classes(el, true)).join(' ');
+    if ((attr(el, 'class') || '') !== want) { if (want) el.setAttribute('class', want); else el.removeAttribute('class'); }
+  }
+  function field(el, nu) {
+    var mine = changed(el), value = el.value;
+    attrs(el, nu);
+    if (el.tagName === 'SELECT') children(el, nu);
+    var want = mine ? value : given(el);
+    if (el.value !== want) el.value = want;
+  }
+  function key(n) { return n.nodeType === 1 ? attr(n, 'data-k') || n.id || '' : ''; }
+  function real(n) { return n.nodeType === 1 || (n.nodeType === 3 && /\S/.test(n.data)); }
+  function kids(n) { return Array.prototype.filter.call(n.childNodes, real); }
+  function alike(a, b) { return a.nodeType === b.nodeType && a.nodeName === b.nodeName && key(a) === key(b); }
+
+  // Take away what the reply no longer has; a row being worked on stays. True when something stayed.
+  function drop(node) {
+    if (node.nodeType !== 1 || !busy(node)) { node.remove(); return false; }
+    if (node.matches('tr.detail, tr.item')) return true;
+    Array.prototype.slice.call(node.querySelectorAll('tr.item')).forEach(function (row) {
+      var d = row.nextElementSibling; d = d && d.matches('tr.detail') ? d : null;
+      if (busy(row) || (d && busy(d))) return;
+      row.remove(); if (d) d.remove();
+    });
+    return true;
+  }
+  function children(el, nu) {
+    var want = kids(nu), names = {}, old;
+    want.forEach(function (n) { if (key(n)) names[key(n)] = true; });
+    old = kids(el).filter(function (n) {
+      if (!key(n) || names[key(n)]) return true;
+      var d = n.nodeType === 1 && n.matches('tr.item') ? n.nextElementSibling : null;
+      if (d && d.matches('tr.detail') && busy(d)) return false;       // its open part is being worked on
+      drop(n); return false;
+    });
+    want.forEach(function (n) {
+      var k = key(n), at = -1;
+      if (k) { for (var i = 0; i < old.length; i++) if (key(old[i]) === k) { at = i; break; } }
+      else if (old.length && alike(old[0], n)) at = 0;
+      if (at >= 0 && alike(old[at], n)) {
+        var had = old.splice(at, 1)[0];
+        if (at > 0) el.insertBefore(had, old[0]);
+        patch(had, n);
+        return;
+      }
+      var add = document.importNode(n, true);
+      el.insertBefore(add, old[0] || null);
+      if (add.nodeType === 1 && window.htmx) window.htmx.process(add);
+    });
+    old.forEach(function (n) { drop(n); });
+  }
+  function patch(el, nu) {
+    if (el.nodeType !== 1) { if (el.data !== nu.data) el.data = nu.data; return; }
+    if (el.isEqualNode(nu)) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) { field(el, nu); return; }
+    attrs(el, nu);
+    children(el, nu);
+  }
+
+  // --- requests ---
+  function say(text) {
+    var s = document.getElementById('status'); if (!s) return;
+    s.textContent = text; s.className = 'mat-status err say';
+  }
+  function failed(e) {
+    var el = e.detail.elt;
+    if (!el || !el.closest || !el.closest('#' + WS)) return;
+    if (el.matches('input, select')) el.classList.add('unsaved');
+    say(attr(ws(), 'data-can-write') === 'yes' && el.hasAttribute('hx-post')
+      ? 'A change did not save. Check your connection and try again.' : 'The page did not answer. Check your connection and try again.');
+  }
+  ['htmx:sendError', 'htmx:responseError', 'htmx:timeout'].forEach(function (n) { document.body.addEventListener(n, failed); });
+
+  // What each request sends, so its reply can tell a field left alone from one typed in again.
+  document.body.addEventListener('htmx:configRequest', function (e) {
+    var el = e.detail.elt, root = ws();
+    if (!root || !root.contains(el)) return;
+    var sent = new Map();
+    [el, document.getElementById('q'), document.getElementById('filter')].forEach(function (f) { if (f && 'value' in f) sent.set(f, f.value); });
+    if (el.tagName === 'FORM') Array.prototype.forEach.call(el.elements, function (f) { if (f.name) sent.set(f, f.value); });
+    asked.set(el, sent);
+  });
+  // "How it is sold" decides whether the pack size can be typed: the next Tab should find it ready.
+  document.body.addEventListener('change', function (e) {
+    var m = /^(o-.+)-kind$/.exec(e.target.id || ''), pack = m && document.getElementById(m[1] + '-pack');
+    if (pack) pack.disabled = e.target.value !== 'pack';
+  });
+
+  function rowOf(el) {
+    var tr = el && el.closest && el.closest('#' + WS + ' tr.item, #' + WS + ' tr.detail');
+    return tr && tr.matches('tr.detail') ? tr.previousElementSibling : tr;
+  }
+  function showing(root) { return ['view', 'filter', 'q'].map(function (n) { return attr(root.querySelector('#mat-state [name=' + n + ']'), 'value') || (n === 'filter' ? given(root.querySelector('#filter')) : ''); }).join('\n'); }
+
+  document.body.addEventListener('htmx:beforeSwap', function (e) {
+    var root = ws();
+    if (!root || e.detail.target !== root || !e.detail.shouldSwap) return;
+    e.detail.shouldSwap = false;
+    var nu = new DOMParser().parseFromString(e.detail.serverResponse, 'text/html').getElementById(WS);
+    if (!nu) { failed({detail: {elt: e.detail.requestConfig.elt}}); return; }  // signed out, most likely
+    var by = e.detail.requestConfig.elt, sent = asked.get(by) || new Map(), main = root.querySelector('#items-view, #sup-view');
+    var tab = nu.querySelector('#items-view, #sup-view');
+    if (main && tab && main.id !== tab.id && busy(main)) { later = by.id; return; }  // typing went on: save first
+
+    var row = rowOf(document.activeElement) || rowOf(by), top = row && row.getBoundingClientRect().top;
+    var box = root.closest('.content'), at = box && box.scrollTop, was = showing(root);
+    var same = was === showing(nu);
+    // At the end of the page a shorter list would pull everything down: keep the height until the view changes.
+    if (same) root.style.minHeight = root.offsetHeight + 'px'; else root.style.minHeight = '';
+
+    // A field sent and not touched since takes the server's word; a form that was taken is emptied.
+    var err = nu.querySelector('#status.err');
+    var done = Array.from(sent.keys()).filter(function (f) { return f.value === sent.get(f) && !(by.tagName === 'FORM' && err); });
+    var again = Array.from(sent.keys()).filter(function (f) { return f === by && f.value !== sent.get(f); })[0], typed = again && again.value;
+    var focus = attr(nu, 'data-focus'); nu.removeAttribute('data-focus');
+    patch(root, nu);
+    done.forEach(function (f) { if (f.isConnected && changed(f)) f.value = given(f); });
+    if (again && again.isConnected && again.value !== typed) again.value = typed;
+    root.querySelectorAll('.unsaved').forEach(function (f) { if (!changed(f)) f.classList.remove('unsaved'); });
+
+    if (box && same) {
+      if (box.scrollTop !== at) box.scrollTop = at;
+      if (row && row.isConnected) { var by2 = row.getBoundingClientRect().top - top; if (by2) box.scrollTop += by2; }
+    }
+    // The cursor goes to a new option's first field, unless it is already in another field.
+    var to = focus && document.getElementById(focus), now = document.activeElement;
+    if (to && !(now && now !== document.body && now.matches('input, select, textarea'))) to.focus({preventScroll: true});
+    if (later && !busy(root)) { var t = document.getElementById(later); later = null; if (t) setTimeout(function () { t.click(); }, 0); }
+  });
+})();
+</script>{% endraw %}

@@ -229,6 +229,30 @@ async def test_editor_adds_and_removes_options_and_bulk_prices(client, session):
     assert oid not in left and bulk[0] not in left and len(left) == 544
 
 
+async def test_options_and_bulk_prices_keep_their_order_while_the_item_is_open(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+
+    def rows(html: str) -> list[str]:
+        return re.findall(r'data-opt="([a-z0-9]+)"', html)
+
+    html = await _post(client, {"act": "addopt", "code": "LUM-01"})
+    line = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+    bulks = []
+    for _ in range(2):
+        html = await _post(client, {"act": "addbulk", "id": line}, _state(html))
+        bulks.append(re.search(r'data-focus="o-([a-z0-9]{20})-bulkQty"', html).group(1))
+    was = rows(html)
+    assert was[-3:] == [line, *bulks], "new ones go last, in the order they were added"
+    # a lower quantity on the second, and the cheapest price of all on the new line: nothing trades places
+    for oid, f, v in ((bulks[0], "bulkQty", "50"), (bulks[1], "bulkQty", "10"), (line, "price", "0.01")):
+        html = await _post(client, {"act": "opt", "id": oid, "f": f, "value": v}, _state(html))
+        assert rows(html) == was
+    # opened afresh, they are sorted
+    html = await _get(client, toggle="LUM-01")
+    assert rows(html) != was and rows(html).index(bulks[1]) < rows(html).index(bulks[0])
+
+
 async def test_editor_edits_items_site_stock_suppliers_and_adds_items(client, session):
     await _loaded(session)
     await _user(client, session, editor=True)
@@ -389,6 +413,72 @@ async def test_a_refused_reader_holds_nothing(client, session):
     await _user(client, session, editor=False)
     html = await _post(client, {"act": "addopt", "code": "LUM-01"}, {"filter": "none", "q": ""})
     assert "LUM-01" not in _listed(html) and json.loads(_state(html)["held"])["codes"] == []
+
+
+async def test_a_pasted_link_picks_its_supplier_when_none_is_chosen(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    uline = next(i for i, d in (await _docs(session, "suppliers")).items() if d["name"] == "ULINE")
+
+    async def paste(link: str, **first: str) -> dict:
+        html = await _post(client, {"act": "addopt", "code": "LUM-01"})
+        oid = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+        for f, v in {**first, "sku": link}.items():
+            html = await _post(client, {"act": "opt", "id": oid, "f": f, "value": v}, _state(html))
+        doc = (await _docs(session, "options"))[oid]
+        chosen = re.search(rf'id="o-{oid}-supplier".*?</select>', html, re.S).group(0)
+        assert (f'value="{doc["supplier"]}" selected' in chosen) == bool(doc["supplier"])
+        return doc
+
+    d = await paste("https://www.homedepot.com/p/2x6/123")
+    assert d["supplier"] == "hd" and d["sku"] == "https://www.homedepot.com/p/2x6/123"
+    assert (await paste("www.uline.com/Product/S-1", price="4", notes="x"))["supplier"] == uline
+    assert (await paste("https://homedepot.com/p/1", supplier=uline))["supplier"] == uline  # chosen: left alone
+    for no in ("https://nothomedepot.com/p", "https://homedepot.com.evil.com/p", "https://www.mcmaster.com/91251A", "GV0388"):
+        assert (await paste(no))["supplier"] == ""  # McMaster is known but not on the list
+    assert len(await _docs(session, "suppliers")) == 5
+    # the supplier cleared again, then the link saved once more
+    oid = next(i for i, o in (await _docs(session, "options")).items() if o.get("sku") == d["sku"] and o["createdAt"] == d["createdAt"])
+    await _post(client, {"act": "opt", "id": oid, "f": "supplier", "value": ""})
+    await _post(client, {"act": "opt", "id": oid, "f": "price", "value": "3"})
+    assert (await _docs(session, "options"))[oid]["supplier"] == ""
+
+
+async def test_supplier_websites(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+
+    def shown(html: str, sid: str) -> str:
+        return re.search(rf'id="s-{sid}-website"[^>]* value="([^"]*)"', html).group(1)
+
+    sup = {"view": "sup"}
+    html = await _get(client, **sup)
+    assert shown(html, "hd") == "homedepot.com" and "cfmfloors.com" in html and "supplyhouse.com" in html
+    # another field saved does not fix the known website in place
+    await _post(client, {"act": "sup", "id": "hd", "f": "rank", "value": "1"}, sup)
+    assert "website" not in (await _docs(session, "suppliers"))["hd"]
+
+    options = await _docs(session, "options")
+    html = await _post(client, {"act": "sup", "id": "hd", "f": "website", "value": "https://www.HomeDepot.com/p/1, hdsupply.com"}, sup)
+    assert shown(html, "hd") == "homedepot.com, hdsupply.com"
+    assert await _docs(session, "options") == options, "options already there are left alone"
+    html = await _post(client, {"act": "sup", "id": "hd", "f": "website", "value": "home depot"}, sup)
+    assert "home is not a website." in html and shown(html, "hd") == "homedepot.com, hdsupply.com"
+    other = next(i for i, d in (await _docs(session, "suppliers")).items() if d["name"] == "Undecided")
+    html = await _post(client, {"act": "sup", "id": other, "f": "website", "value": "hdsupply.com"}, sup)
+    assert "HD already has hdsupply.com." in html and shown(html, other) == ""
+
+    # blank is an answer too
+    html = await _post(client, {"act": "sup", "id": "hd", "f": "website", "value": ""}, sup)
+    assert shown(html, "hd") == "" and (await _docs(session, "suppliers"))["hd"]["website"] == ""
+
+    html = await _post(client, {"act": "addsup", "ns_name": "Yard", "ns_website": "<b>"}, sup)
+    assert "&lt;b&gt; is not a website." in html and len(await _docs(session, "suppliers")) == 5
+    await _post(client, {"act": "addsup", "ns_name": "Yard", "ns_website": "http://www.yard.com/"}, sup)
+    await _post(client, {"act": "addsup", "ns_name": "McMaster-Carr"}, sup)
+    docs = {d["name"]: d for d in (await _docs(session, "suppliers")).values()}
+    assert docs["Yard"]["website"] == "yard.com" and "website" not in docs["McMaster-Carr"]
+    assert 'value="mcmaster.com"' in await _get(client, **sup)
 
 
 async def test_csv_has_a_row_per_item(client, session):
