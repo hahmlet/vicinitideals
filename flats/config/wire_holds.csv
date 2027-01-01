@@ -233,3 +233,23 @@ tlid,group,why,read
 1S2E04DA  -10000,close_call,"The pole at the back corner stands about 9 to 10 ft from the building's corner. 9.5 ft is needed. About 4 ft toward the street clears it",2026-12-31
 1S2E10DA  -04000,seen,"A pole with two crossarms stands on the east lot line about 5 to 7 ft from the building, its wires running south beside it; drawn 32 ft off. 9.5 ft is needed",2026-12-31
 1S2E01BD  -05100,seen,"A power pole stands on the west lot line by the building's front corner, and its wires run north about 4 to 8 ft from the building. 9.5 ft is needed",2026-12-31
+1N2E26BC  -12500,close_call,"Back-yard wires run just inside the back lot line, the nearest about 7.5 to 8.5 ft from the building; drawn 23 ft off. 9.5 ft is needed. About 2 ft toward the street clears them",2026-12-31
+1N2E26BC  -12600,seen,"Back-yard wires run about 6 to 8 ft from the building; drawn 21 ft off. About 4 ft toward the street clears them",2026-12-31
+1N2E26BC  -12700,seen,"A pole with a crossarm stands about 10 to 11 ft south, its nearest wire about 6 to 7.5 ft from the building; drawn 19 ft off. About 4 ft toward the street clears it",2026-12-31
+1N2E26BC  -12900,seen,"Back-yard wires run about 5 to 7 ft from the building; drawn 18 ft off. About 5 ft toward the street clears them",2026-12-31
+1N2E26BC  -13000,seen,"Back-yard wires run about 4.5 to 7 ft from the building; drawn 17 ft off. About 5 ft toward the street clears them",2026-12-31
+1N2E28DA  -01500,high_voltage_unsure,"three readings of the photos put the nearest high-voltage wire about 7, 11 and 15 ft from the building. The safety code asks about 9 ft",2026-12-31
+1N2E35BA  -07100,seen,"Overhead wires run about 2 to 4 ft from the building; the main line is drawn 24 ft off",2026-12-31
+1N2E35BA  -07300,seen,"Overhead wires run about 2 to 4 ft from the building, and the main line's pole stands about 4.5 ft away; drawn 24 ft off",2026-12-31
+1N2E35BA  -03400,seen,"A pole stands at the back corner about 7 ft from the building, its wires running on about 3 to 5 ft off; drawn 15 ft off",2026-12-31
+1N2E35BB  -03800,seen,"A pole stands about 8 ft away and its wires run within about 3 ft of the building's end; drawn 23 ft off",2026-12-31
+1N2E35BA  -04200,close_call,"Overhead wires run about 1 to 3 ft from the building on the back line. No main line is mapped there, and the photos do not show whether they are main or low-voltage",2026-12-31
+1N2E35BA  -08700,close_call,"Overhead wires run about 4 to 5 ft from the building on the back line. No main line is mapped there, and the photos do not show whether they are main or low-voltage",2026-12-31
+1N2E35BA  -09400,close_call,"Overhead wires run about 8 to 9 ft from the building on the back line. No main line is mapped there, and the photos do not show whether they are main or low-voltage",2026-12-31
+1N2E35BB  -05300,close_call,"Overhead wires from a 40 ft pole run about 4 to 6 ft from the building. No main line is mapped there, and the photos do not show whether they are main or low-voltage",2026-12-31
+1N2E35BB  -05400,close_call,"Overhead wires run about 2 to 3 ft from the building on the back line. No main line is mapped there, and the photos do not show whether they are main or low-voltage",2026-12-31
+1N2E35BB  -06000,close_call,"Overhead wires run about 8 to 9 ft from the building on the back line. No main line is mapped there, and the photos do not show whether they are main or low-voltage",2026-12-31
+1S1E13AC  -06800,close_call,"Overhead wires run about 5 to 9 ft from the building's east end, on the back line where the two lots south are held. The photos do not show whether they are main or low-voltage. About 5 ft toward the street clears them",2026-12-31
+1N2E34BA  -09400,close_call,"Overhead wires run about 7 ft west of the building on the back line where main wires are held further south. Where the main line ends is not shown",2026-12-31
+1N2E34BA  -09500,close_call,"Overhead wires run about 7 ft west of the building on the back line where main wires are held further south. Where the main line ends is not shown",2026-12-31
+1N2E34BA  -09600,close_call,"Overhead wires run about 5 to 7 ft west of the building on the back line where main wires are held further south. Where the main line ends is not shown",2026-12-31
