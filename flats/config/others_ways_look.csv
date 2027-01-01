@@ -2254,3 +2254,5 @@ tlid,neighbour,contact_ft,signal,status,seen,note
 22E08AD05500,22E08AD07500,0.0,no way is mapped to it,clear,2026-12-31,"the plan's reader looked: no way of the neighbour's under our plan"
 22E08AD05500,22E08AD07600,0.0,no way is mapped to it,clear,2026-12-31,"the plan's reader looked: no way of the neighbour's under our plan"
 22E08AD05500,22E08AD07700,0.0,no way is mapped to it,clear,2026-12-31,"the plan's reader looked: no way of the neighbour's under our plan"
+1S2E01BC  -09200,1S2E02AD  -13201,0.0,no way is mapped to it,clear,2027-01-01,"four photos: the house, trees and sheds fill this lot, no track from the street to the lot behind"
+1S2E09DD  -08200,1S2E09DD  -08300,0.0,no way is mapped to it,clear,2027-01-01,held by name in reader_holds.yaml: a worn track runs up its east side to the lot behind

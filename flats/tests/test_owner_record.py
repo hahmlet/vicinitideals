@@ -354,9 +354,11 @@ GREEN = {"design": "d1", "triage": "green", "if_signed": "green", "colour": "gre
 
 def _assign(tmp_path: Path, lots: list[dict[str, Any]], measured: list[dict[str, Any]], institutional: Path | None = None) -> tuple[Any, Any]:
     bridge, normalized = tmp_path / "bridge", tmp_path / "normalized"
+    # A zone with the fast split into for-sale lots: a GREEN in a zone nobody has read is held (FOLLOWUPS 614).
+    splits = {"layer_id": "or/washington/beaverton", "zone": "RMB"}
     bridge.mkdir()
     normalized.mkdir()
-    pd.DataFrame([{**{c: None for c in az.ROW_COLUMNS}, **GREEN, **r} for r in measured]).to_parquet(bridge / "lots.parquet", index=False)
+    pd.DataFrame([{**{c: None for c in az.ROW_COLUMNS}, **splits, **GREEN, **r} for r in measured]).to_parquet(bridge / "lots.parquet", index=False)
     (bridge / "meta.json").write_text("{}", encoding="utf-8")
     base = {"county": W, "jurisdiction": "or/a", "zone": "R5", "zone_raw": "R5", "area_sqft": 5000.0, "gate": None, "site_address": "1 MAIN ST"}
     pd.DataFrame([{**base, **WORTH, "BLDGSQFT": 0.0, "PROP_CODE": "100", **r} for r in lots]).to_parquet(normalized / "lots.parquet", index=False)

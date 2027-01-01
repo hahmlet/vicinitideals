@@ -92,6 +92,7 @@ def test_a_green_found_by_lowering_the_floor_is_not_hidden_by_a_yellow_of_theirs
     monkeypatch.setattr(q.moved_line, "checked", lambda s, *a, **k: s)
     monkeypatch.setattr(q, "strip_turns_checked", lambda s, *a, **k: s)
     monkeypatch.setattr(q.door_plans, "tried", lambda s, *a: s)
+    monkeypatch.setattr(q.drive_parking, "checked", lambda s, *a, **k: s)
     monkeypatch.setattr(q, "home_doors_checked", lambda s: s)
     monkeypatch.setattr(q, "lines_known_checked", lambda s: s)
     monkeypatch.setattr(q.street_paved, "checked", lambda s, edges: s)

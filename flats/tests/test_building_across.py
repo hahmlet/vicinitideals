@@ -65,8 +65,9 @@ def test_every_pair_in_the_file_was_read_and_a_held_one_is_held_by_name() -> Non
     home = across.one_home(pairs)
     # The side lot of 4775 SE Stark St, and the house's own lot.
     assert home["1N2E31CD  -15000"] == ("1N2E31CD  -15100",) and home["1N2E31CD  -15100"] == ("1N2E31CD  -15000",)
-    # A lot under one home may be held for the building of a third lot, never for the home.
-    assert set(home) & set(reader_holds.load()) <= set(_listed())
+    # A lot under one home may be held for the building of a third lot, or for the track to the lot
+    # behind it (9901 SE Boise St), never for the home.
+    assert set(home) & set(reader_holds.load()) <= set(_listed()) | {"1S2E09DD  -08200"}
 
 
 def test_the_neighbours_garage_over_the_line_holds_and_the_lots_own_is_a_note() -> None:

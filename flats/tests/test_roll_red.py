@@ -399,10 +399,14 @@ def test_assign_holds_a_measured_zero_lot_yellow_and_leaves_red_and_unmeasured_a
 # --- the reading step and assign -------------------------------------------------
 
 
+#: A zone with the fast split into for-sale lots: a GREEN in a zone nobody has read is held (FOLLOWUPS 614).
+SPLITS = {"layer_id": "or/washington/beaverton", "zone": "RMB"}
+
+
 def _bridge(tmp_path: Path, rows: list[dict[str, Any]], meta: dict[str, Any]) -> Path:
     bridge = tmp_path / "bridge"
     bridge.mkdir()
-    pd.DataFrame([{**{c: None for c in az.ROW_COLUMNS}, **r} for r in rows]).to_parquet(bridge / "lots.parquet", index=False)
+    pd.DataFrame([{**{c: None for c in az.ROW_COLUMNS}, **SPLITS, **r} for r in rows]).to_parquet(bridge / "lots.parquet", index=False)
     (bridge / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     return bridge
 

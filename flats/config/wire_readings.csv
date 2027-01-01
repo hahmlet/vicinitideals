@@ -83,3 +83,114 @@ tlid,address,x,y,found,by,read
 1S2E15AB  -00400,11510 SE HOLGATE BLVD,7677932.1,671203.5,The recorded poles are too near; the real poles along Holgate are 14 ft or more (west) and 17 to 18 ft (east) from the front wall.,wires reader (Read-45W),2026-12-31
 1N2E22BC  -08100,4646 NE 102ND AVE,7675131.0,695872.6,"Read on the building as it stands live: no wire over the open paving, only signal and sign posts; the real pole line is across the street, about 32 ft away.",wires reader (Read-45W),2026-12-31
 1S2E09DC  -04900,9211 SE HOLGATE BLVD,7671825.7,671600.9,Read on the building as it stands live: the real pole feet are 14.5 and 14.8 ft from the building.,wires reader (Read-45W),2026-12-31
+1S1E01BA  -14400,2950 SE STARK ST,7654914.8,682610.2,"The high-voltage pole stands at the kerb by the street corner, about 16 ft off, and the wires run on the street side.",wires reader (Wire-5),2027-01-01
+1S2E08DD  -05700,8033-8035 SE HOLGATE BLVD,7668592.7,671751.2,"The high-voltage line runs along the west side, 17 ft or more off, and the street wires are on the far side of Holgate.",wires reader (Wire-5),2027-01-01
+1S3E06CB  -00200,1640 SE 162ND AVE,7690407.3,678945.5,The tall pole stands at the kerb about 19 ft off and carries its wires over the street.,wires reader (Wire-5),2027-01-01
+1S125BB01201,8315 SW 80TH AVE,7622438.2,661874.1,"The high-voltage and main wires run along 80th Avenue, 25 ft or more away.",wires reader (Wire-5),2027-01-01
+1S1E02AC  -05300,1636 SE TAYLOR ST,7651327.9,681146.2,The street pole is about 27 ft off and its wires stay 16 ft or more away.,wires reader (Wire-5),2027-01-01
+1S2E02DD  -06500,13945-13953 SE DIVISION ST,7684267.8,676450.7,"The true pole is at the kerb about 14 ft off, and its arm ends 11 to 12 ft away.",wires reader (Wire-5),2027-01-01
+1S2E20BD  -11700,6911 SE FLAVEL ST,7665478.3,663957.4,The pole mapped inside the building is a free-standing lamp or flag pole by the church sign; the street wires are 16 ft or more away.,wires reader (Wire-5),2027-01-01
+1S2E02BC  -06100,12507 SE MARKET ST,7680611.8,679250.6,"The wires run over the street, about 13 ft off.",wires reader (Wire-5),2027-01-01
+1N1W12BA  -02200,7106 N LEAVITT AVE,7624940.9,708559.3,The true pole is about 22 ft off and the line passes 12 ft or more away.,wires reader (Wire-5),2027-01-01
+1S2E08BD  -04400,3003 SE 71ST AVE,7666268.4,675450.0,"The wires run over the street, about 18 ft off.",wires reader (Wire-5),2027-01-01
+1S2E03AC  -06400,1313 SE 115TH AVE,7677858.2,680052.2,"The wires run over the street, about 17 ft off.",wires reader (Wire-5),2027-01-01
+1N2E31DC  -17000,47 SE 53RD AVE UNIT #A,7661588.2,683541.5,"The wires run over the street, 13 to 17 ft off.",wires reader (Wire-5),2027-01-01
+1S213DA03712,5395 SW 188TH AVE,7594051.9,670262.3,"No pole, wire or shadow near the building in any photo; the street line is 19 ft or more away.",wires reader (Wire-5),2027-01-01
+1S1E21BC  -07601,7510 SW 25TH AVE,7637203.8,665325.0,"The wires run on the street side of the lot line, about 18 ft off.",wires reader (Wire-5),2027-01-01
+1S2E19AC  -17400,7100 SE 52ND AVE,7660958.1,665151.2,The pole is about 11.5 ft off and its shadow shows no crossarm.,wires reader (Wire-5),2027-01-01
+1S1E23BD  -06100,1407 SE LAMBERT ST UNIT #A,7650108.6,664343.7,The wires are about 22 ft off.,wires reader (Wire-5),2027-01-01
+1S2E01AB  -13800,625 SE 157TH AVE UNIT #A,7689012.6,681324.2,"The pole stands on the north lot line, about 16 ft off.",wires reader (Wire-5),2027-01-01
+1S124CA01300,7245 SW 76TH AVE,7623520.0,664681.0,The wires are about 23 ft off.,wires reader (Wire-5),2027-01-01
+22E07BA05300,5343 SE EL CENTRO WAY,7660552.5,644639.3,No pole or wire seen near the building; the street line is about 19 ft off.,wires reader (Wire-5),2027-01-01
+1N127DA02300,2630 NW ROBINIA LN,7616180.0,690824.5,A short pole stands at the south lot line about 17 ft off and no wire goes on from it.,wires reader (Wire-5),2027-01-01
+1S1E01CC  -05500,2703-2723 SE DIVISION ST,7653886.9,677474.7,"The wires run over the street, about 16 ft off.",wires reader (Wire-5),2027-01-01
+1S1E11AB  -15600,2822-2840 SE 17TH AVE,7651341.4,676514.0,Only a street-light pole at the kerb; no main wire near the building.,wires reader (Wire-5),2027-01-01
+1S2E11AC  -06900,3530 SE 136TH AVE,7683333.9,673733.4,The street pole stands on the far side of 136th Avenue; no main wire near the building.,wires reader (Wire-5),2027-01-01
+1S2E08DC  -08400,7447 SE HOLGATE BLVD,7667179.3,671788.3,"The wires run over the street, 14 to 17 ft off.",wires reader (Wire-5),2027-01-01
+1S110BA11202,11645 SW LYNNRIDGE AVE,7613387.5,677769.8,The wires are about 26 ft off.,wires reader (Wire-5),2027-01-01
+1S2E18BC  -13000,5445 SE 46TH AVE,7659506.9,669246.7,The wires are about 19 ft off.,wires reader (Wire-5),2027-01-01
+1S2E14BC  -06600,5326 SE 122ND AVE,7679582.5,669155.6,The wires are about 24 ft off.,wires reader (Wire-5),2027-01-01
+1S2E21AB  -07900,6832 SE 92ND AVE,7671586.5,665278.3,"The true pole stands at the kerb about 19 ft off, so its wires stay about 15 ft away.",wires reader (Wire-5),2027-01-01
+1S2E02CA  -01500,13137 SE MILL ST,7682390.4,678713.4,"The true pole stands by the kerb about 18 ft off, so its wires stay about 13 ft away.",wires reader (Wire-5),2027-01-01
+1N1E08CB  -13400,7816 N HODGE AVE,7633665.2,706360.6,"The true pole stands at the kerb about 15.5 ft off, so its nearest wire is about 11 ft away.",wires reader (Wire-5),2027-01-01
+1S113CA02600,7875 SW NORTHVALE WAY,7623045.1,669526.4,No pole or street wire near the building in any photo; only a house service wire crosses the back yard.,wires reader (Wire-5),2027-01-01
+1S2E02BC  -06200,12521 SE MARKET ST,7680686.8,679249.8,"The wires run over the street, about 14 ft off.",wires reader (Wire-5),2027-01-01
+1S2E11AB  -04200,2909 SE 136TH AVE,7683213.2,675262.6,Two street poles stand 26 to 28 ft off; only house service wires cross the lot.,wires reader (Wire-5),2027-01-01
+1S2E02CA  -01400,13135 SE MILL ST,7682296.5,678717.0,"The wires run over the street, 14 to 18 ft off; trees hide the line itself.",wires reader (Wire-5),2027-01-01
+1S2E04DC  -00100,9626 SE LINCOLN ST,7673115.0,677984.8,No pole or wire within about 40 ft in any photo.,wires reader (Wire-5),2027-01-01
+1S2E09CA  -07800,8826-8838 SE LAFAYETTE ST,7670928.3,673833.0,"The wires run over the street, about 18 ft off.",wires reader (Wire-5),2027-01-01
+1S1E30CA  -03100,9843 SW 57TH AVE,7628411.3,659596.9,The wires are about 30 ft off.,wires reader (Wire-5),2027-01-01
+1N2E32CB  -04000,335 NE 65TH AVE,7664617.9,684588.7,Only a street-side pole about 25 ft off; no main wire near the building.,wires reader (Wire-5),2027-01-01
+1S2E11BA  -08100,2611 SE 130TH AVE,7681649.6,676128.7,"The true pole stands at the kerb about 14 ft off and its wires run away from the lot, to the north-east.",wires reader (Wire-5),2027-01-01
+1S2E20CC  -07500,8327 SE 65TH AVE,7664203.8,662023.8,"The true pole stands at the kerb about 16 ft off, so its nearest wire is about 12 ft away.",wires reader (Wire-5),2027-01-01
+1S2E12CA  -04800,3755 SE 150TH AVE,7687026.7,672960.3,No pole or wire near the building; the nearest main wire is about 38 ft south.,wires reader (Wire-5),2027-01-01
+1S3E07CB  -12300,3718 SE 162ND AVE,7690265.0,673241.5,No pole or wire near the building in any photo.,wires reader (Wire-5),2027-01-01
+1S1E02AC  -07000,1137 SE 20TH AVE,7652130.1,680993.9,The street wires stay about 14 ft or more off; the mapped poles really stand across the corner.,wires reader (Wire-5),2027-01-01
+1S2E18BC  -19300,4208-4212 SE STEELE ST,7658636.2,669875.2,No pole or wire near the building in any photo; trees on the street side.,wires reader (Wire-5),2027-01-01
+1S1E12DA  -04500,3933 SE FRANCIS ST,7658046.2,673673.8,"The true pole stands at the kerb about 23 ft off, so its wires stay about 18 ft away.",wires reader (Wire-5),2027-01-01
+1N1W12AA  -09000,7550 N MOHAWK AVE UNIT #A,7626851.2,709165.4,The street line passes 24 ft or more from the building.,wires reader (Wire-5),2027-01-01
+1S2E06BA  -14900,1000 SE 49TH AVE,7660746.0,681253.9,No pole or wire near the building in any photo.,wires reader (Wire-5),2027-01-01
+1S2E19AD  -01100,7274 SE 60TH AVE,7662954.2,664516.2,The street wires run 14 ft or more off in front of the hedge line.,wires reader (Wire-5),2027-01-01
+1S1E30BD  -04900,5831 SW TAYLORS FERRY RD,7628190.9,659921.5,"The street wires run over the front edge of the lot, 13 ft or more off.",wires reader (Wire-5),2027-01-01
+1S2E09AB  -00200,9726 SE CLINTON ST,7673202.2,676097.5,"The true pole stands at the street corner about 16 to 18 ft off on both sides, so its wires stay about 12 ft away.",wires reader (Wire-5),2027-01-01
+1S1E24DA  -21000,3675 SE CRYSTAL SPRINGS BLVD,7657113.4,662872.5,"The true pole stands by the kerb about 16.5 ft off, so its wires stay about 12 ft away.",wires reader (Wire-5),2027-01-01
+1S1E30DD  -01300,4728 SW LURADEL ST,7630911.5,658235.3,The pole inside the building is a private driveway lamp that goes with the site; the street wires are 15 ft or more off.,wires reader (Wire-5),2027-01-01
+1S1E30BD  -05400,5715 SW TAYLORS FERRY RD,7628506.7,659936.7,"The wires run over the street edge, 17 to 20 ft off.",wires reader (Wire-5),2027-01-01
+1N232BA02600,1955 NE BARBERRY DR,7571218.3,690035.8,The pole inside the building is a private car-park lamp that goes with the site; no wire seen near it.,wires reader (Wire-5),2027-01-01
+21E12BD01800,15209 SE EAST AVE,7654491.0,643830.6,"The true pole stands just north of the lot, about 13 ft off; only a service wire to the present building crosses the spot.",wires reader (Wire-5),2027-01-01
+1S2E17DB  -04700,7628 SE REEDWAY ST,7667532.8,668551.9,The street wires run about 19 ft off.,wires reader (Wire-5),2027-01-01
+1N1W12AD  -13704,7115 N BUCHANAN AVE,7627281.5,707404.6,No pole stands where one is mapped; the street wire is about 18 ft off.,wires reader (Wire-5),2027-01-01
+1S113CB02400,8302 SW HOMEWOOD ST,7622021.2,669694.6,The street wires run about 24 to 28 ft off.,wires reader (Wire-5),2027-01-01
+1S2E09DD  -05301,SE HOLGATE BLVD,7673863.1,671475.1,The true pole line is on the far side of Holgate; no pole or wire on this side.,wires reader (Wire-5),2027-01-01
+1S2E06CD  -08000,4725 SE DIVISION ST,7660308.5,677453.4,The pole stands across the street; the wires over the near kerb are about 14 ft off.,wires reader (Wire-5),2027-01-01
+1S2E02DA  -10100,13950 SE MILL ST,7684343.6,678517.9,"The wires run along the east lot line, 14 ft or more off once the photo lean is taken out.",wires reader (Wire-5),2027-01-01
+1S2E07DC  -04700,5530 SE BOISE ST,7662261.1,672569.7,The true pole stands by the street about 27 ft off.,wires reader (Wire-5),2027-01-01
+1S2E20CA  -14700,7935 SE 68TH AVE,7665063.2,662889.5,"The true pole stands at the kerb about 16 ft off, so its wires stay about 12 ft away.",wires reader (Wire-5),2027-01-01
+1S2E10CA  -02200,10843 SE BUSH ST,7676179.6,673266.5,No pole stands where one is mapped; the nearest main wire is about 31 ft off.,wires reader (Wire-5),2027-01-01
+1S2E17AA  -10400,4829 SE 82ND AVE,7668964.7,670679.6,The pole inside the building is the shop's own sign pole and goes with the site; no main wire near.,wires reader (Wire-5),2027-01-01
+1S2E17AD  -09000,7720 SE FOSTER RD,7667738.4,669616.9,"The true pole stands at the kerb about 18.5 ft off, so its nearest wire is about 14 ft away.",wires reader (Wire-5),2027-01-01
+1S124CA01401,7265 SW 76TH AVE,7623518.0,664601.5,"The wires run over the street, 18 ft or more off; trees hide part of the line.",wires reader (Wire-5),2027-01-01
+1S2E10DA  -07900,3603 SE 119TH AVE,7678885.5,673578.3,"The true pole stands by the kerb about 16 to 17 ft off, so its wires stay about 12 ft away.",wires reader (Wire-5),2027-01-01
+1S2E02BA  -00100,13110-13144 SE STARK ST,7682435.8,681802.8,The pole beside the building is a private car-park lamp that goes with the site; the street pole is about 17 ft off and its wires about 12 ft.,wires reader (Wire-5),2027-01-01
+1S2E02BA  -00200,13110 WI/ SE STARK ST,7682275.2,681805.5,The pole inside the building is a private car-park lamp that goes with the site; the street pole is about 17 ft off and its wires about 12 ft.,wires reader (Wire-5),2027-01-01
+1S124CA01301,7235 SW 76TH AVE,7623522.0,664740.6,"The true pole stands about 21 ft off, so its wires stay about 17 ft away.",wires reader (Wire-5),2027-01-01
+1N2E27DD  -00500,12040 NE SAN RAFAEL ST,7679710.0,688469.9,No pole stands where one is mapped and no wire is near.,wires reader (Wire-5),2027-01-01
+1S1E17BA  -09200,3612 SW SEYMOUR ST,7634335.4,672113.9,No pole or wire near the building in any photo.,wires reader (Wire-5),2027-01-01
+1N1E36BD  -07400,3021 NE GLISAN ST,7655214.2,685320.3,The true pole stands at the kerb 20 ft or more off.,wires reader (Wire-5),2027-01-01
+1S1E01DC  -12900,3440 SE SHERMAN ST,7656355.5,677738.9,"The pole and wires run along the street edge, about 19 ft in front of the building.",wires reader (Wire-5),2027-01-01
+1N2E26CC  -06800,1700 NE 126TH AVE,7681265.9,687696.6,No pole or wire can be seen where the 30 ft pole is mapped and no main wire runs near; read as a small service pole.,wires reader (Wire-5),2027-01-01
+1S2E09DD  -05400,4406 SE 100TH AVE,7673712.1,671482.9,"The pole line stands at the kerb of Holgate, 13 ft or more in front of the building; the large cross-bar poles are across the street.",wires reader (Wire-5),2027-01-01
+1S2E18AC  -14600,5101 SE MITCHELL ST,7661148.0,670281.2,"The true pole stands near the kerb about 18 ft off, not at the building corner, so its wires stay about 14 ft away.",wires reader (Wire-5),2027-01-01
+1S2E02CB  -13400,12603 SE LINCOLN ST,7680787.7,678028.0,No pole or main wire near; the wires cross the street well south of the building.,wires reader (Wire-5),2027-01-01
+1S2E20BC  -10700,7335 SE 64TH AVE,7664117.0,664417.0,"The true pole stands about 14 ft off by the road edge, so its nearest wire is about 11 ft away.",wires reader (Wire-5),2027-01-01
+1S2E20BD  -12600,7303-7317 SE 70TH AVE,7665619.5,664496.0,No pole stands where one is mapped; the real pole line is across 70th Ave.,wires reader (Wire-5),2027-01-01
+1S2E09BC  -12500,3330 SE 82ND AVE,7669214.5,674535.1,The true pole stands on the sidewalk about 14.4 ft off and its cross-bar brings the nearest wire to about 10.5 ft.,wires reader (Wire-5),2027-01-01
+1N1E33AB  -09500,1953 NW OVERTON ST,7640469.9,687742.9,The pole stands at the kerb about 17 to 18 ft off and its wires run away across the street.,wires reader (Wire-5),2027-01-01
+1N1E28CC  -06000,1830 NW 23RD PL,7638536.5,689164.0,"The true pole stands by the kerb about 14 to 17 ft off, so the nearest wire stays about 11 ft away.",wires reader (Wire-5),2027-01-01
+1S2E08DC  -14100,4121 SE 74TH AVE,7666928.3,672659.2,"The true pole stands at the kerb about 19 ft off, so its wires stay about 15 ft away.",wires reader (Wire-5),2027-01-01
+1S2E02DA  -10600,1644 SE 138TH AVE,7683833.5,679056.0,No pole or wire near the building in any photo.,wires reader (Wire-5),2027-01-01
+1N2E36BD  -04500,720 NE 150TH PL,7687439.5,685117.6,No main wire near; the only pole is a street lamp at the kerb.,wires reader (Wire-5),2027-01-01
+1S2E09CD  -06000,4225 SE 90TH AVE,7671135.1,672070.3,"The true pole stands at the kerb about 15 ft off, so its nearest wire is about 11 ft away.",wires reader (Wire-5),2027-01-01
+1S2E07DB  -01000,5523 SE LAFAYETTE ST,7662205.7,674340.8,"The true pole stands at the kerb about 18.5 ft off, so its wires stay about 14 ft away.",wires reader (Wire-5),2027-01-01
+1S2E04CB  -01200,8723 SE STEPHENS ST,7670595.8,678701.1,"The true pole stands at the kerb about 18 ft off, so its wires stay about 14 ft away.",wires reader (Wire-5),2027-01-01
+1S2E10AA  -05100,2915 SE 119TH AVE,7678801.0,675349.3,"The true pole stands by the road edge about 15 ft off, so its nearest wire is about 11.5 ft away.",wires reader (Wire-5),2027-01-01
+1S2E20BC  -10600,7309 SE 64TH AVE,7664092.1,664533.2,The true wires run about 11 to 15 ft in front of the building.,wires reader (Wire-5),2027-01-01
+1S2E20BC  -00400,7137 SE 67TH AVE UNIT #A,7664855.3,665036.9,"The true pole stands on the grass strip about 15 ft off, not inside the building, so its nearest wire is about 11.5 ft away.",wires reader (Wire-5),2027-01-01
+1N1E09CD  -02400,2843 N TERRY ST,7639741.4,705229.4,"The true pole stands at the street edge about 20 ft off, so its wires stay about 16 ft away.",wires reader (Wire-5),2027-01-01
+1S1E29DB  -09700,10220 SW 35TH AVE,7634406.2,658344.6,"No pole stands in the yard where mapped; the true pole is at the road edge across the front of the lot, over 30 ft off.",wires reader (Wire-5),2027-01-01
+1S2E02AB  -03900,808 SE 136TH AVE,7683476.9,681036.9,"No pole and no main wire are seen near the building, only thin house wires in the yards.",wires reader (Wire-5),2027-01-01
+1S2E10DA  -05800,11727 SE BUSH ST,7678453.9,673085.2,"The true pole stands by the street about 19 ft south of the building, so its wires stay about 15 ft away.",wires reader (Wire-5),2027-01-01
+1S2E11DB  -07500,13331 SE BUSH ST,7682695.1,673306.5,The mapped pole is not inside the building; the true small pole stands on the east lot line about 16 ft off.,wires reader (Wire-5),2027-01-01
+1N1E08CA  -08700,8265 N FISKE AVE,7634643.8,706734.8,No pole or wire near the building; the pole line is about 27 ft off.,wires reader (Wire-5),2027-01-01
+1S1E19BB  -01400,6905 SW 60TH AVE,7627863.8,667097.7,"The true pole stands at the road edge about 32 ft off, well east of the mapped line.",wires reader (Wire-5),2027-01-01
+1S2E20BA  -17200,6841 SE 69TH AVE,7665366.7,665462.6,"The true pole stands at the kerb about 16.5 ft off, so its nearest wire is about 12.5 ft away.",wires reader (Wire-5),2027-01-01
+1S2E02DB  -08100,13323 SE MILL ST,7682763.3,678706.3,"The tall poles stand across Mill St, and even the kerb on this side is about 20 ft off.",wires reader (Wire-5),2027-01-01
+1S2E20BD  -04600,7011 SE 68TH AVE,7665109.8,665206.8,"The true pole stands at the kerb about 16 ft off, not inside the building, so its nearest wire is about 12 ft away.",wires reader (Wire-5),2027-01-01
+1N1E07DA  -14800,7305 N PORTSMOUTH AVE,7632254.9,705610.1,"The true pole stands by the street about 16.5 ft off, not inside the building, so its nearest wire is about 12.5 ft away.",wires reader (Wire-5),2027-01-01
+1N1W01BB  -01500,10226 N JAMES ST,7624222.4,713913.5,No pole stands where one is mapped and no wire crosses the front yard.,wires reader (Wire-5),2027-01-01
+1S2E17CC  -14000,6325 SE 67TH AVE,7664830.2,666889.4,"The true pole stands beside the sidewalk about 15 ft off, so its nearest wire is about 11 ft away.",wires reader (Wire-5),2027-01-01
+1S2E17CB  -08500,6233 SE RAMONA ST,7663865.1,668509.3,"The next pole west stands in the kerb strip about 5 ft farther out than the mapped line, which puts the wires about 15 ft off; trees hide the wires at the lot.",wires reader (Wire-5),2027-01-01
+1S2E17BB  -16200,6404 SE SCHILLER ST,7664467.5,671092.3,"The true pole stands about 50 ft east of the building, and its wires pass about 14 ft north of it.",wires reader (Wire-5),2027-01-01
+1S2E18DD  -09200,6419 SE 60TH AVE,7662839.2,666698.7,"The true pole stands in the road edge about 22 ft off, so its wires stay about 17 ft away.",wires reader (Wire-5),2027-01-01
+1S2E01DA  -06600,1715 SE 160TH AVE,7689748.5,678710.2,No pole stands where one is mapped; the nearest pole is a street lamp across 160th Ave.,wires reader (Wire-5),2027-01-01
+11E26AB04700,1830 SE EXETER DR,7650092.1,660136.3,"The pole stands on the lane over 60 ft from the building, outside the lot and with room for a car to pass.",wires reader (Wire-5),2027-01-01

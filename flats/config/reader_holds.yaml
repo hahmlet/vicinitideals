@@ -158,6 +158,7 @@ lots:
   "1S2E10AB  -03700": {item: 562, why: "the car park and the way in of the new apartments next door, whose paving runs about 7 ft over the line; a recorded easement settles it"}
   "1N1E22DB  -14000": {item: 562, why: "the plan shows no drive from the alley to its parking, so the way in was never checked"}
   "1S117BB02501": {item: 562, why: "a worn track down its west side is the only way seen to the lot behind (1S117BB02500, no street), and the drawn parking covers it"}
+  "1S2E09DD  -08200": {item: 562, why: "a worn track up its east side is the only way seen from the street to the lot behind (1S2E09DD  -08300), and the drawn drive and parking cover it"}
   "1S2E16BC  -08000": {item: 562, why: "this lot is a marked drive with fire-lane curbs into the apartments behind (1S2E16BC  -04500), and the plan closes it; whether they need it is not known"}
   "1S1E24AD  -11600": {item: 536, why: "Holy Family parish's office, beside its school's playground; whether the school uses the lot is not shown. A school's land is ruled out, so this must be known first"}
   # A neighbour's only way to a street runs on these, and nobody has measured it (rulings.yaml
