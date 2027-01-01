@@ -7,8 +7,6 @@ tlid,group,why,read
 1N1E13DC  -00600,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N1E14CC  -09400,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N1E14CD  -10900,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1N1E14DA  -21000,unread,A power pole is mapped about 3 feet from the building. Its wires have not been checked on photos yet,2026-12-31
-1N1E15AC  -09500,unread,"A high-voltage power line is mapped about 7 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1N1E15AD  -21400,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N1E15BB  -07500,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N1E16BA  -20900,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
@@ -16,14 +14,11 @@ tlid,group,why,read
 1N1E16BC  -10600,unread,"A high-voltage power line is mapped about 26 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1N1E16BD  -09600,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N1E16DB  -10200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1N1E16DD  -01200,unread,"A high-voltage power line is mapped about 25 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1N1E21AD  -08600,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1N1E25CB  -13600,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1N1E35AD  -03600,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N1W01AC  -07200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N1W01BD  -00600,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N1W01DA  -08000,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1N2E17CD  -00100,unread,A power pole is mapped about 7 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1N2E18CC  -08200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N2E18DC  -01100,unread,A power pole is mapped about 4 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1N2E19AC  -01800,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
@@ -40,18 +35,15 @@ tlid,group,why,read
 1N2E19BB  -09801,unread,"A back-yard power line or pole is mapped about 25 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E19BD  -09200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N2E19DD  -00701,unread,"A back-yard power line or pole is mapped about 43 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1N2E19DD  -09700,unread,"A high-voltage power line is mapped about 21 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1N2E20AD  -04700,unread,"A power line on the map follows a lot line about 5 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1N2E20AD  -17500,unread,"A back-yard power line or pole is mapped about 42 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E20AD  -18900,unread,"A back-yard power line or pole is mapped about 43 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E20BC  -12500,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N2E21AD  -06101,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N2E22AC  -03800,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1N2E22CA  -00500,unread,"A high-voltage power line is mapped about 15 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1N2E22DB  -02900,unread,"A back-yard power line or pole is mapped about 18 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E22DB  -05400,unread,"A back-yard power line or pole is mapped about 26 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E22DB  -05500,unread,"A back-yard power line or pole is mapped about 25 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1N2E25AD  -00700,unread,"A back-yard power line or pole is mapped about 16 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E26AB  -09200,unread,"A power line on the map follows a lot line about 9 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1N2E26AB  -10200,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1N2E26BA  -03800,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
@@ -81,14 +73,11 @@ tlid,group,why,read
 1N2E28CA  -00600,unread,"A back-yard power line or pole is mapped about 30 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E28CA  -00700,unread,"A back-yard power line or pole is mapped about 30 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E28CA  -00800,unread,"A back-yard power line or pole is mapped about 36 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1N2E31AA  -22800,unread,"A high-voltage power line is mapped about 6 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
-1N2E32DD  -05100,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1N2E33DC  -05300,unread,"A back-yard power line or pole is mapped about 41 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E33DC  -05700,unread,"A back-yard power line or pole is mapped about 18 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E33DC  -08200,unread,"A back-yard power line or pole is mapped about 27 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E34BA  -08700,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N2E34BC  -08300,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1N2E34BC  -08500,unread,"A back-yard power line or pole is mapped about 38 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E34BC  -08600,unread,"A back-yard power line or pole is mapped about 28 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N2E34BC  -09800,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1N2E34BD  -05500,unread,"A back-yard power line or pole is mapped about 23 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -111,13 +100,10 @@ tlid,group,why,read
 1S126DA02100,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S1E01AD  -07700,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S1E01BB  -03100,unread,"A back-yard power line or pole is mapped about 23 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S1E01CC  -14700,unread,A power pole is mapped about 8 feet from the building. Its wires have not been checked on photos yet,2026-12-31
-1S1E02AD  -10900,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S1E11BC  -09700,unread,"A high-voltage power line is mapped about 25 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1S1E13AB  -17400,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S1E14DC  -02200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S1E17CC  -07800,unread,"A back-yard power line or pole is mapped about 33 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S1E17CC  -08100,unread,"A back-yard power line or pole is mapped about 12 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S1E18DD  -04400,unread,"A back-yard power line or pole is mapped about 16 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S1E18DD  -04500,unread,"A back-yard power line or pole is mapped about 42 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S1E18DD  -04700,unread,"A back-yard power line or pole is mapped about 17 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -126,12 +112,9 @@ tlid,group,why,read
 1S1E18DD  -06800,unread,"A back-yard power line or pole is mapped about 42 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S1E18DD  -07400,unread,"A back-yard power line or pole is mapped about 30 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S1E18DD  -08800,unread,"A back-yard power line or pole is mapped about 38 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S1E19BD  -05402,unread,"A back-yard power line or pole is mapped about 40 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S1E21BC  -07500,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S1E23CD  -14100,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S1E30CC  -09200,unread,"A back-yard power line or pole is mapped about 44 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S205DB03300,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S206DA02302,unread,A power pole is mapped on or beside the building. Its wires have not been checked on photos yet,2026-12-31
 1S212BA00700,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S212DC07000,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E01AA  -00400,unread,"A back-yard power line or pole is mapped about 41 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -139,7 +122,6 @@ tlid,group,why,read
 1S2E01AA  -04200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E01BA  -06500,unread,"A back-yard power line or pole is mapped about 14 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E01BB  -04900,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
-1S2E01BB  -10500,unread,A power pole is mapped about 5 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1S2E01BB  -13100,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E01BC  -00800,unread,A power pole is mapped about 6 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1S2E01BC  -02100,unread,"A back-yard power line or pole is mapped about 13 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -153,7 +135,6 @@ tlid,group,why,read
 1S2E01CA  -02800,unread,"A back-yard power line or pole is mapped about 24 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E01CA  -02900,unread,"A back-yard power line or pole is mapped about 24 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E01CA  -03800,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S2E01CA  -08400,unread,"A back-yard power line or pole is mapped about 36 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E01CA  -10100,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E01CA  -11500,unread,"A back-yard power line or pole is mapped about 42 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E01CA  -11600,unread,"A back-yard power line or pole is mapped about 28 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -206,13 +187,11 @@ tlid,group,why,read
 1S2E02DC  -02900,unread,"A back-yard power line or pole is mapped about 10 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E02DC  -05600,unread,"A back-yard power line or pole is mapped about 35 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E03AA  -10400,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
-1S2E03AC  -03600,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E03AC  -03700,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E03AC  -06300,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E03AD  -07600,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E03BA  -01300,unread,"A back-yard power line or pole is mapped about 41 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E03BD  -08500,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
-1S2E03CA  -02600,unread,A power pole is mapped about 6 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1S2E03CA  -02900,unread,"A back-yard power line or pole is mapped about 35 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E03CA  -08100,unread,"A back-yard power line or pole is mapped about 26 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E03CB  -01300,unread,"A back-yard power line or pole is mapped about 15 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -220,26 +199,18 @@ tlid,group,why,read
 1S2E03CB  -04900,unread,"A back-yard power line or pole is mapped about 12 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E03DC  -05100,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1S2E03DC  -05200,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
-1S2E03DC  -05900,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1S2E03DC  -06000,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1S2E03DC  -06400,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1S2E03DC  -08000,unread,"A back-yard power line or pole is mapped about 27 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E03DC  -10400,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E03DC  -10700,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E03DD  -02100,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
-1S2E03DD  -08200,unread,A power pole is mapped about 3 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1S2E04AC  -07100,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E04AC  -07702,unread,"A back-yard power line or pole is mapped about 44 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E04CA  -08200,unread,"A back-yard power line or pole is mapped about 18 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E04CD  -02100,unread,"A back-yard power line or pole is mapped about 36 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E04DA  -02300,unread,"A back-yard power line or pole is mapped about 18 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E04DA  -02600,unread,"A back-yard power line or pole is mapped about 19 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E04DA  -03300,unread,"A back-yard power line or pole is mapped about 15 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E04DA  -04700,unread,"A back-yard power line or pole is mapped about 10 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E04DA  -05100,unread,"A back-yard power line or pole is mapped about 10 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E04DA  -05400,unread,"A back-yard power line or pole is mapped about 15 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E04DA  -05600,unread,"A power line on the map follows a lot line about 9 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
-1S2E04DA  -05800,unread,"A power line on the map follows a lot line about 9 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1S2E04DA  -06900,unread,"A back-yard power line or pole is mapped about 16 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E04DA  -08700,unread,"A back-yard power line or pole is mapped about 41 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E04DA  -09200,unread,"A back-yard power line or pole is mapped about 14 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -254,27 +225,19 @@ tlid,group,why,read
 1S2E04DD  -07900,unread,"A back-yard power line or pole is mapped about 41 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E05DA  -06900,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E05DB  -03600,unread,"A back-yard power line or pole is mapped about 29 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E05DB  -16600,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E05DC  -02702,unread,"A back-yard power line or pole is mapped about 17 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E06AA  -14200,unread,"A back-yard power line or pole is mapped about 41 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E06BB  -20200,unread,A power pole is mapped about 4 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1S2E06BC  -20900,unread,A power pole is mapped about 5 feet from the building. Its wires have not been checked on photos yet,2026-12-31
-1S2E06DD  -06900,unread,A power pole is mapped about 4 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1S2E07CA  -02400,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E07CB  -10500,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E07DB  -03300,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E08AC  -10600,unread,"A back-yard power line or pole is mapped about 14 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E08BA  -12600,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1S2E08BA  -12700,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
-1S2E08BA  -13000,unread,"A back-yard power line or pole is mapped about 40 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E08BB  -15300,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E08BC  -04900,unread,"A back-yard power line or pole is mapped about 37 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E08BD  -01400,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S2E08BD  -04200,unread,"A back-yard power line or pole is mapped about 42 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E08CC  -18200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E08DC  -13000,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S2E08DC  -17100,unread,A power pole is mapped about 7 feet from the building. Its wires have not been checked on photos yet,2026-12-31
-1S2E08DC  -18900,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E09BB  -01200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E09BD  -07500,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E09CB  -02400,unread,"A back-yard power line or pole is mapped about 39 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -287,7 +250,6 @@ tlid,group,why,read
 1S2E10AA  -08701,unread,"A back-yard power line or pole is mapped about 33 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E10AD  -00300,unread,"A back-yard power line or pole is mapped about 44 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E10BA  -05000,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S2E10BD  -05000,unread,"A back-yard power line or pole is mapped about 31 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E10BD  -07100,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E10CA  -02600,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E10CB  -02900,unread,"A power line on the map follows a lot line about 10 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
@@ -391,12 +353,10 @@ tlid,group,why,read
 1S2E12AB  -00700,unread,"A back-yard power line or pole is mapped about 22 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E12AD  -15900,unread,"A back-yard power line or pole is mapped about 42 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E12AD  -16101,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S2E12BA  -05300,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E12BA  -05700,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E12BC  -04700,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1S2E12CA  -05100,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E12CA  -08500,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S2E12CA  -08700,unread,"A power line on the map follows a lot line about 9 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1S2E12CA  -12900,unread,"A power line on the map follows a lot line about 9 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1S2E12DA  -04200,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1S2E12DB  -01900,unread,A power pole is mapped about 8 feet from the building. Its wires have not been checked on photos yet,2026-12-31
@@ -404,7 +364,6 @@ tlid,group,why,read
 1S2E12DB  -07500,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1S2E12DB  -08100,unread,"A power line on the map follows a lot line about 9 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1S2E14AB  -00600,unread,"A high-voltage power line is mapped about 21 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
-1S2E14BD  -03300,unread,"A back-yard power line or pole is mapped about 40 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E14BD  -03800,unread,"A back-yard power line or pole is mapped about 19 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E14CA  -02500,unread,"A back-yard power line or pole is mapped about 43 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E14CB  -03700,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
@@ -426,7 +385,6 @@ tlid,group,why,read
 1S2E17AB  -01400,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 1S2E17AD  -00300,unread,A power pole is mapped on or beside the building. Its wires have not been checked on photos yet,2026-12-31
 1S2E17BB  -17000,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S2E17BB  -21900,unread,"A high-voltage power line is mapped about 14 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1S2E17BD  -13200,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E17CC  -04800,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S2E17CC  -13300,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
@@ -457,7 +415,6 @@ tlid,group,why,read
 1S3E06BC  -02700,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S3E06BC  -03700,unread,"A power line on the map follows a lot line about 5 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1S3E06BC  -04100,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
-1S3E06BC  -07900,unread,"A high-voltage power line is mapped about 28 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1S3E06BC  -10200,unread,Power wires on the same line were found too near a building close by. They have not been checked at this lot on photos yet,2026-12-31
 1S3E06BC  -10300,unread,Power wires on the same line were found too near a building close by. They have not been checked at this lot on photos yet,2026-12-31
 1S3E06BC  -14500,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
@@ -471,7 +428,6 @@ tlid,group,why,read
 1S3E06BD  -05400,unread,"A back-yard power line or pole is mapped about 37 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S3E06BD  -05500,unread,"A back-yard power line or pole is mapped about 37 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S3E06BD  -05600,unread,"A back-yard power line or pole is mapped about 22 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S3E06BD  -06700,unread,"A back-yard power line or pole is mapped about 11 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S3E06BD  -07700,unread,"A power line on the map follows a lot line about 5 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1S3E06BD  -09100,unread,A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet,2026-12-31
 1S3E06BD  -09800,unread,"A back-yard power line or pole is mapped about 43 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
@@ -526,4 +482,3 @@ tlid,group,why,read
 1S3E07CB  -12200,unread,A main power line on the map ends near the building and may run on past it. It has not been checked on photos yet,2026-12-31
 21E11AD00501,unread,"A high-voltage power line is mapped about 24 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 22E07BD07700,unread,"A back-yard power line or pole is mapped about 37 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-22E20DB13201,unread,A power pole is mapped on or beside the building. Its wires have not been checked on photos yet,2026-12-31
