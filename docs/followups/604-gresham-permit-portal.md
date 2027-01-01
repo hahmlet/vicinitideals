@@ -19,3 +19,5 @@ Steph 2026-12-30: mass download attachments from permits like https://greshamor-
 Counted parked cars, three projects: Arts Plaza (six apartment buildings at night, 393 cars for 402 homes, 0.98 a home, five of the six in Portland; July 2021, Covid objection), 165th & Burnside (104 cars in 318 street spaces at 2 AM, 2022-02-03), West Powell (2 cars in 120 street spaces on a weekday night). 3rd Street Apartments only uses a national average. Useful to 549.
 
 **Offered to Steph 12-30:** the other 115 design reviews (1,741 files, about 7 GB, 7 to 8 hours, 38 of them void). Pick: no, since the housing ones held only three counts.
+
+**12-31, the other 115:** 1,736 of 1,741 files arrived; 98 purged, 1,638 kept and indexed. One new parked-car count: La Plaza Esperanza, 312 SE 165th (SE 165th, Ankeny to Stark, 33 spaces: 85 percent full at 7 AM and 8 PM on 2021-09-16; no overnight count, during Covid). A weak check for 549 at best.
