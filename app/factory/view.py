@@ -13,7 +13,9 @@ from __future__ import annotations
 import json
 from functools import cmp_to_key
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from app.factory.domains import domains_of
 from app.factory.materials import (
@@ -39,6 +41,7 @@ from app.factory.materials import (
     truthy,
     whole,
 )
+from app.factory.store import new_doc_id
 
 _FILTER_KEYS = {k for k, _ in FILTERS}
 
@@ -54,6 +57,8 @@ class State:
     order: dict[str, list[str]] = field(default_factory=dict)
     #: Items edited under this view, filter and search: they stay listed until one of the three changes.
     held: list[str] = field(default_factory=list)
+    #: Items whose feedback box is open.
+    notes: list[str] = field(default_factory=list)
 
     @classmethod
     def read(cls, params: Any) -> State:
@@ -74,6 +79,7 @@ class State:
             q=str(params.get("q") or "")[:200],
             open=list(dict.fromkeys(opened)),
             order=order,
+            notes=list(dict.fromkeys(str(c) for c in loads(params.get("notes"), list))),
         )
         held = loads(params.get("held"), dict)
         if held.get("for") == state._shows() and isinstance(held.get("codes"), list):
@@ -111,8 +117,62 @@ class State:
         return {
             "open": json.dumps(self.open),
             "order": json.dumps(self.order),
+            "notes": json.dumps(self.notes),
             "held": json.dumps({"for": self._shows(), "codes": self.held}),
         }
+
+
+def _day(at: Any) -> str:
+    """A kept UTC time as the day it was where Steph is."""
+    try:
+        t = datetime.fromisoformat(str(at).replace("Z", "+00:00")).astimezone(ZoneInfo("America/Los_Angeles"))
+    except ValueError:
+        return ""
+    return f"{t.day} {t:%b %Y}"
+
+
+def _notes(book: Book, code: Any, state: State) -> dict:
+    """An item's feedback: whether any is unread, and its notes, newest first, when the box is open."""
+    mine = [d for d in book.notes if d.get("code") == code]
+    out: dict[str, Any] = {"unread": any(not d.get("readAt") for d in mine), "open": code in state.notes, "list": []}
+    if out["open"]:
+        out["id"] = new_doc_id()
+        for d in sorted(mine, key=lambda d: str(d.get("createdAt") or ""), reverse=True):
+            text = str(d.get("text") or "")
+            short = " ".join(text.split())
+            out["list"].append({
+                "day": _day(d.get("createdAt")),
+                "text": text,
+                "short": short[:140].rstrip() + "…" if len(short) > 140 else "",
+                "reply": str(d.get("reply") or ""),
+            })
+    return out
+
+
+def shown_now(book: Book, code: str, state: State) -> dict[str, Any] | None:
+    """What an item's row says at this moment, for a note about it; None when there is no such item."""
+    items = book.all_items()
+    it = next((i for i in items if i.get("code") == code), None)
+    if it is None:
+        it = next((i for i in book.dormant if i.get("code") == code), None)
+        if it is None:
+            return None
+        return {"n": it.get("n"), "item": js_str(it.get("item") or code), "shown": {"dormant": True, "left": js_str(it.get("left") or "")}}
+    row = _item_row(book, it, book.choose(items).get(code), state)
+    shown: dict[str, Any] = {
+        "need": row["need"],
+        "buy": f"{row['buy']['sup']}, {row['buy']['how']}" if row["buy"] else "",
+        "cost": row["cost"],
+    }
+    if row["detail"]:
+        shown["options"] = [
+            {"id": r["id"], "bulk": True, "qty": r["qty"], "price": r["price"], "status": r["status"][1], "notes": r["notes"]}
+            if r["bulk"] else
+            {"id": r["id"], "supplier": book.sup_name(r["supplier"]), "kind": js_str(r["kind"]), "chosen": r["best"]}
+            | {k: r[k] for k in ("pack", "price", "per", "cost", "sku", "notes")}
+            for r in row["detail"]["rows"]
+        ]
+    return {"n": it.get("n"), "item": row["item"], "shown": shown}
 
 
 def _chip_stage(stage: Any) -> str | None:
@@ -275,6 +335,7 @@ def _item_row(book: Book, it: dict, x: Choice | None, state: State) -> dict:
         "n_opts": n,
         "open": is_open,
         "detail": _detail(book, it, x, state) if is_open else None,
+        "fb": _notes(book, code, state),
     }
 
 
@@ -404,6 +465,7 @@ def workspace(book: Book, state: State, *, can_write: bool) -> dict[str, Any]:
                 "cat": js_str(it.get("cat") or ""),
                 "left": js_str(it.get("left") or ""),
                 "saved": len(book.opts_for(it.get("code"))),
+                "fb": _notes(book, it.get("code"), state),
             }
             for it in book.shown_dormant(q)
         ]

@@ -11,7 +11,7 @@
 // its turn: htmx drops the request of an element that has gone, and the ones behind it stop.
 (function () {
   'use strict';
-  var WS = 'mat-ws', asked = new WeakMap(), waiting = new Map(), later = null;
+  var WS = 'mat-ws', asked = new WeakMap(), waiting = new Map(), drafts = new Map(), later = null;
   function ws() { return document.getElementById(WS); }
   function attr(el, n) { return el.getAttribute(n); }
   function saves(el) { return el.matches('[hx-post]') && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName); }
@@ -23,10 +23,16 @@
     return on.length ? on[on.length - 1].value : el.options.length ? el.options[0].value : '';
   }
   function changed(el) { return el.value !== given(el); }
-  function busy(node) {
+  function unsaved(node) {
     return Array.prototype.some.call(node.querySelectorAll('input, select, textarea, button, form'), function (el) {
       return waiting.has(el) || (saves(el) && changed(el));
     });
+  }
+
+  // A feedback note being typed keeps its row; one left unsent is kept in drafts and its row may go.
+  function busy(node) {
+    var on = document.activeElement;
+    return unsaved(node) || !!(on && on.dataset && on.dataset.draft && on.value && node.contains(on));
   }
 
   // --- comparing and changing in place ---
@@ -59,14 +65,19 @@
   function kids(n) { return Array.prototype.filter.call(n.childNodes, real); }
   function alike(a, b) { return a.nodeType === b.nodeType && a.nodeName === b.nodeName && key(a) === key(b); }
 
+  // The open parts under an item's row: its feedback box and its buying options.
+  function parts(row) {
+    var out = [];
+    for (var n = row.nextElementSibling; n && n.matches('tr.note, tr.detail'); n = n.nextElementSibling) out.push(n);
+    return out;
+  }
   // Take away what the reply no longer has; a row being worked on stays. True when something stayed.
   function drop(node) {
     if (node.nodeType !== 1 || !busy(node)) { node.remove(); return false; }
-    if (node.matches('tr.detail, tr.item')) return true;
+    if (node.matches('tr.detail, tr.note, tr.item')) return true;
     Array.prototype.slice.call(node.querySelectorAll('tr.item')).forEach(function (row) {
-      var d = row.nextElementSibling; d = d && d.matches('tr.detail') ? d : null;
-      if (busy(row) || (d && busy(d))) return;
-      row.remove(); if (d) d.remove();
+      var all = [row].concat(parts(row));
+      if (!all.some(busy)) all.forEach(function (n) { n.remove(); });
     });
     return true;
   }
@@ -75,8 +86,7 @@
     want.forEach(function (n) { if (key(n)) names[key(n)] = true; });
     old = kids(el).filter(function (n) {
       if (!key(n) || names[key(n)]) return true;
-      var d = n.nodeType === 1 && n.matches('tr.item') ? n.nextElementSibling : null;
-      if (d && d.matches('tr.detail') && busy(d)) return false;       // its open part is being worked on
+      if (n.nodeType === 1 && n.matches('tr.item') && parts(n).some(busy)) return false;  // worked on below it
       drop(n); return false;
     });
     want.forEach(function (n) {
@@ -98,6 +108,7 @@
   function patch(el, nu) {
     if (el.nodeType !== 1) { if (el.data !== nu.data) el.data = nu.data; return; }
     if (el.isEqualNode(nu)) return;
+    if (el.name === 'nid') return;                                    // this box's own note id, kept until it is sent
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) { field(el, nu); return; }
     attrs(el, nu);
     children(el, nu);
@@ -130,6 +141,7 @@
     var el = e.type === 'submit' ? e.target : e.target.closest('button[hx-get], button[hx-post]');
     if (!el || !ws().contains(el)) return;
     if (waiting.has(el)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (el.dataset.cancel) drafts.delete(el.dataset.cancel);
     again();
     wait(el);
   }
@@ -139,7 +151,19 @@
   document.body.addEventListener('htmx:afterRequest', function (e) { if (waiting.has(e.detail.elt)) answered(e.detail.elt); });
   window.addEventListener('beforeunload', function (e) {
     var open = Array.from(waiting.keys()).some(function (el) { return el.hasAttribute('hx-post'); });
-    if (open || Array.prototype.some.call(ws().querySelectorAll('[hx-post]'), function (el) { return saves(el) && changed(el); })) { e.preventDefault(); e.returnValue = ''; }
+    if (open || drafts.size || Array.prototype.some.call(ws().querySelectorAll('[hx-post]'), function (el) { return saves(el) && changed(el); })) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // Feedback: what is typed is kept while its box is closed or off the page.
+  document.body.addEventListener('input', function (e) {
+    var code = e.target.dataset && e.target.dataset.draft;
+    if (code) { if (e.target.value) drafts.set(code, e.target.value); else drafts.delete(code); }
+  });
+  document.body.addEventListener('keydown', function (e) {
+    var code = e.target.dataset && e.target.dataset.draft;
+    if (!code) return;
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.target.form.requestSubmit(); }
+    if (e.key === 'Escape') { e.preventDefault(); var b = document.getElementById('fb-' + code); b.focus({preventScroll: true}); b.click(); }
   });
 
   // What each request sends, so its reply can tell a field left alone from one typed in again.
@@ -160,8 +184,9 @@
   document.body.addEventListener('change', function (e) { if (/^o-.+-kind$/.test(e.target.id || '')) packs(e.target); });
 
   function rowOf(el) {
-    var tr = el && el.closest && el.closest('#' + WS + ' tr.item, #' + WS + ' tr.detail');
-    return tr && tr.matches('tr.detail') ? tr.previousElementSibling : tr;
+    var tr = el && el.closest && el.closest('#' + WS + ' :is(tr.item, tr.note, tr.detail)');
+    while (tr && !tr.matches('tr.item')) tr = tr.previousElementSibling;
+    return tr;
   }
   function showing(root) { return ['view', 'filter', 'q'].map(function (n) { return attr(root.querySelector('#mat-state [name=' + n + ']'), 'value') || (n === 'filter' ? given(root.querySelector('#filter')) : ''); }).join('\n'); }
 
@@ -175,7 +200,7 @@
     var mine = waiting.get(by); waiting.delete(by);                    // this is its answer
     if (mine > 1) waiting.set(by, mine);
     var tab = nu.querySelector('#items-view, #sup-view');
-    if (main && tab && main.id !== tab.id && busy(main)) { later = by.id; return; }  // typing went on: save first
+    if (main && tab && main.id !== tab.id && unsaved(main)) { later = by.id; return; }  // typing went on: save first
 
     var row = rowOf(document.activeElement) || rowOf(by), top = row && row.getBoundingClientRect().top;
     var box = root.closest('.content'), at = box && box.scrollTop, was = showing(root);
@@ -188,7 +213,12 @@
     var done = Array.from(sent.keys()).filter(function (f) { return f.value === sent.get(f) && !(by.tagName === 'FORM' && err); });
     var typing = Array.from(sent.keys()).filter(function (f) { return f === by && f.value !== sent.get(f); })[0], typed = typing && typing.value;
     var focus = attr(nu, 'data-focus'), failed2 = root.querySelector('.unsaved'); nu.removeAttribute('data-focus');
+    if (by.matches('form.fbform') && !err) {
+      var box2 = by.elements.text;
+      if (drafts.get(box2.dataset.draft) === sent.get(box2)) { drafts.delete(box2.dataset.draft); box2.value = ''; }
+    }
     patch(root, nu);
+    root.querySelectorAll('textarea[data-draft]').forEach(function (t) { if (!t.value && drafts.has(t.dataset.draft)) t.value = drafts.get(t.dataset.draft); });
     done.forEach(function (f) { if (f.isConnected && changed(f)) f.value = given(f); });
     if (typing && typing.isConnected && typing.value !== typed) typing.value = typed;
     root.querySelectorAll('select[id$="-kind"]').forEach(function (k) { if (changed(k)) packs(k); });
@@ -202,7 +232,7 @@
     // The cursor goes to a new option's first field, unless it is already in another field.
     var to = focus && document.getElementById(focus), now = document.activeElement;
     if (to && !(now && now !== document.body && now.matches('input, select, textarea'))) to.focus({preventScroll: true});
-    if (later && !busy(root)) { var t = document.getElementById(later); later = null; if (t) setTimeout(function () { t.click(); }, 0); }
+    if (later && !unsaved(main || root)) { var t = document.getElementById(later); later = null; if (t) setTimeout(function () { t.click(); }, 0); }
   });
 })();
 </script>{% endraw %}

@@ -439,3 +439,76 @@ def test_a_value_typed_after_a_double_remove_is_there_after_a_reload(editor: Pag
     expect(page.locator(f"tr[data-opt='{oid}']")).to_have_count(0)
     expect(site).to_have_value("6")
     saved_site(page, code)
+
+
+def test_feedback_on_an_item_from_its_button(editor: Page) -> None:
+    page = editor
+    page.set_viewport_size({"width": 1440, "height": 1000})
+    with page.expect_response(lambda r: "filter=none" in r.url):
+        page.select_option("#filter", "none")
+    quiet(page)
+    code = open_items(page, "middle")
+    row = page.locator(f"tr.item[data-code='{code}']")
+    button = row.get_by_role("button", name="Feedback on ")
+    box = button.bounding_box()
+    assert box["width"] >= 32 and box["height"] >= 32
+    page.evaluate(RECORD, code)
+    note = page.locator(f"[id='fb-{code}-text']")
+
+    button.click()
+    expect(note).to_be_focused()
+    assert note.bounding_box()["y"] < page.locator(f"tr.item[data-code='{code}'] ~ tr.detail").first.bounding_box()["y"]
+    # Esc closes and keeps the words; Cancel drops them
+    page.keyboard.type("half a thought", delay=10)
+    page.keyboard.press("Escape")
+    expect(note).to_have_count(0)
+    quiet(page)
+    button.click()
+    expect(note).to_have_value("half a thought")
+    quiet(page)
+    row.locator("xpath=following-sibling::tr[1]").get_by_role("button", name="Cancel").click()
+    expect(note).to_have_count(0)
+    quiet(page)
+    button.click()
+    expect(note).to_be_focused()
+    expect(note).to_have_value("")
+    quiet(page)
+
+    # an edit to the same item, and another filter and back, leave the draft as it is
+    words = "Is this <b>the right</b> size?\n" + "More. " * 30
+    page.keyboard.insert_text(words)
+    site = page.locator(f"[id='ss-{code}']")
+    site.fill("3")
+    page.keyboard.press("Tab")
+    quiet(page)
+    expect(note).to_have_value(words)
+    site.fill("")
+    page.keyboard.press("Tab")
+    quiet(page)
+    rec = page.evaluate("() => { rec.on = false; return rec; }")
+    assert {k: hi - lo for k, (lo, hi) in rec["seen"].items() if round(hi - lo, 2)} == {}
+    for flt in ("factory", "none"):
+        with page.expect_response(lambda r, f=flt: f"filter={f}" in r.url):
+            page.select_option("#filter", flt)
+        quiet(page)
+    expect(note).to_have_value(words)
+
+    assert page.evaluate("() => !window.dispatchEvent(new Event('beforeunload', {cancelable: true}))"), "an unsent note asks before leaving"
+
+    # Ctrl+Enter sends, twice is once
+    sent = []
+    page.on("request", lambda r: sent.append(r) if r.method == "POST" else None)
+    note.click()
+    page.keyboard.press("Control+Enter")
+    page.keyboard.press("Control+Enter")
+    expect(page.locator("#status")).to_have_text("Sent.")
+    expect(note).to_have_count(0)
+    expect(button.locator(".dot")).to_have_count(1)
+    quiet(page)
+    assert len(sent) == 1
+    button.click()
+    said = page.locator("ul.fblist li").first
+    expect(said.locator("summary")).to_contain_text("Is this <b>the right</b> size?")
+    expect(note).to_have_value("")
+    page.keyboard.press("Escape")
+    expect(note).to_have_count(0)

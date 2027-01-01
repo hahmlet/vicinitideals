@@ -3,6 +3,24 @@
     every request carries #mat-state (view, filter, search, open items and their option order, edited items). -#}
 {%- set ro = "" if can_write else "disabled" -%}
 {%- macro vals(d) -%}{{ d|tojson }}{%- endmacro -%}
+{%- macro fb_button(code, item, fb) -%}
+<button type="button" class="fb" id="fb-{{ code }}" aria-label="Feedback on {{ item }}" aria-expanded="{{ 'true' if fb.open else 'false' }}" title="{{ 'Feedback: a note nobody has read yet' if fb.unread else 'Feedback' }}"
+  hx-get="{{ urls.ws }}" hx-vals='{{ vals({"note": code}) }}'><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg>{% if fb.unread %}<span class="dot"></span>{% endif %}</button>
+{%- endmacro -%}
+{%- macro fb_row(code, item, fb, span) -%}
+<tr class="note" data-k="note {{ code }}"><td colspan="{{ span }}">
+  <form class="fbform" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "note", "code": code}) }}'>
+    <input type="hidden" name="nid" value="{{ fb.id }}">
+    <textarea id="fb-{{ code }}-text" name="text" rows="3" maxlength="4000" data-draft="{{ code }}" aria-label="Your feedback on {{ item }}"></textarea>
+    <div><button type="submit" class="btn btn-sm btn-primary">Send</button> <button type="button" class="btn btn-sm btn-ghost" data-cancel="{{ code }}" hx-get="{{ urls.ws }}" hx-vals='{{ vals({"note": code}) }}'>Cancel</button></div>
+  </form>
+  {%- if fb.list %}<ul class="fblist">
+    {%- for n in fb.list %}
+    <li><span class="soft">{{ n.day }}</span> <div>{% if n.short %}<details><summary>{{ n.short }}</summary><p class="said">{{ n.text }}</p></details>{% else %}<p class="said">{{ n.text }}</p>{% endif %}{% if n.reply %}<p class="said reply">{{ n.reply }}</p>{% endif %}</div></li>
+    {%- endfor %}
+  </ul>{% endif %}
+</td></tr>
+{%- endmacro -%}
 <div id="mat-ws" class="mat" hx-target="#mat-ws" hx-swap="outerHTML" hx-include="#mat-state" hx-sync="#mat-ws:queue all" hx-request='{"timeout": 60000}'
      {% if focus %}data-focus="{{ focus }}"{% endif %} data-can-write="{{ 'yes' if can_write else 'no' }}">
 
@@ -46,6 +64,7 @@
   <input type="hidden" name="open" value="{{ state_json.open }}">
   <input type="hidden" name="order" value="{{ state_json.order }}">
   <input type="hidden" name="held" value="{{ state_json.held }}">
+  <input type="hidden" name="notes" value="{{ state_json.notes }}">
   <button type="button" class="tab {{ 'active' if state.view == 'items' }}" id="tab-items" aria-selected="{{ 'true' if state.view == 'items' else 'false' }}"
           hx-get="{{ urls.ws }}" hx-vals='{{ vals({"view": "items"}) }}'>Items</button>
   <button type="button" class="tab {{ 'active' if state.view == 'sup' }}" id="tab-sup" aria-selected="{{ 'true' if state.view == 'sup' else 'false' }}"
@@ -65,18 +84,19 @@
 {%- if dormant is defined %}
   <section class="mat-cat" data-k="dormant"><div class="mat-cathead"><h3>Not needed now</h3><b class="mono">{{ dormant|length }}</b></div>
     <p class="soft" style="font-size:15px;margin:4px 0 8px">No layout needs these today, so they are not ordered or counted in the totals. Each keeps its number and everything saved for it, and returns to its list by itself if a layout needs it again.</p>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Item</th><th>Was in</th><th>Why it left</th><th class="num">Saved</th></tr></thead><tbody>
+    <div class="table-wrap"><table class="data-table"><thead><tr>{% if can_write %}<th class="fbc" aria-label="Feedback"></th>{% endif %}<th>#</th><th>Item</th><th>Was in</th><th>Why it left</th><th class="num">Saved</th></tr></thead><tbody>
     {%- for it in dormant %}
-      <tr class="item"><td class="n">{{ it.n }}</td><td class="what"><b>{{ it.item }}</b><small>{{ it.spec }}</small><small class="mono">{{ it.code }}</small></td><td>{{ it.cat }}</td><td>{{ it.left }}</td><td class="num">{{ it.saved }} saved option{{ '' if it.saved == 1 else 's' }}</td></tr>
+      <tr class="item" data-code="{{ it.code }}" data-k="item {{ it.code }}">{% if can_write %}<td class="fbc">{{ fb_button(it.code, it.item, it.fb) }}</td>{% endif %}<td class="n">{{ it.n }}</td><td class="what"><b>{{ it.item }}</b><small>{{ it.spec }}</small><small class="mono">{{ it.code }}</small></td><td>{{ it.cat }}</td><td>{{ it.left }}</td><td class="num">{{ it.saved }} saved option{{ '' if it.saved == 1 else 's' }}</td></tr>
+      {%- if it.fb.open and can_write %}{{ fb_row(it.code, it.item, it.fb, 6) }}{% endif %}
     {%- endfor %}
     </tbody></table></div></section>
   {%- if not dormant %}<p class="empty">No items match.</p>{% endif %}
 {%- else %}
   {%- for g in groups %}
   <section class="mat-cat" data-k="cat {{ g.cat }}"><div class="mat-cathead"><h3>{{ g.cat }}</h3><b class="mono">{{ g.sub }}</b></div>
-    <div class="table-wrap"><table class="data-table items"><colgroup><col style="width:46px"><col><col style="width:112px"><col style="width:140px"><col style="width:140px"><col style="width:112px"><col style="width:142px"><col style="width:126px"></colgroup><thead><tr><th>#</th><th>Item</th><th>Used</th><th class="num">Need, this order</th><th>Buy</th><th class="num">Cost</th><th class="num" title="Kept on the site container's shelf for a breakage or an accidental cut, per site (4 homes), in the item's single unit">Site stock</th><th></th></tr></thead><tbody>
+    <div class="table-wrap"><table class="data-table items"><colgroup>{% if can_write %}<col style="width:44px">{% endif %}<col style="width:46px"><col><col style="width:112px"><col style="width:140px"><col style="width:140px"><col style="width:112px"><col style="width:142px"><col style="width:126px"></colgroup><thead><tr>{% if can_write %}<th class="fbc" aria-label="Feedback"></th>{% endif %}<th>#</th><th>Item</th><th>Used</th><th class="num">Need, this order</th><th>Buy</th><th class="num">Cost</th><th class="num" title="Kept on the site container's shelf for a breakage or an accidental cut, per site (4 homes), in the item's single unit">Site stock</th><th></th></tr></thead><tbody>
     {%- for r in g.rows %}
-      <tr class="item" data-code="{{ r.code }}" data-k="item {{ r.code }}"><td class="n">{{ r.n }}</td>
+      <tr class="item" data-code="{{ r.code }}" data-k="item {{ r.code }}">{% if can_write %}<td class="fbc">{{ fb_button(r.code, r.item, r.fb) }}</td>{% endif %}<td class="n">{{ r.n }}</td>
         <td class="what"><b>{{ r.item }}</b><small>{{ r.spec }}</small><small class="mono">{{ r.code }}</small></td>
         <td><span class="chip">{{ r.where }}</span>{% if r.stage %}<span class="chip">{{ r.stage }}</span>{% endif %}</td>
         <td class="num">{{ r.need }}</td>
@@ -94,8 +114,9 @@
               hx-get="{{ urls.ws }}" hx-vals='{{ vals({"toggle": r.code}) }}'>{{ r.n_opts }} option{{ '' if r.n_opts == 1 else 's' }} {{ "▴" if r.open else "▾" }}</button>
           {%- if can_write %}<button type="button" class="toggle addbtn" aria-label="Add a buying option for {{ r.item }}"
               hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "addopt", "code": r.code}) }}'>+ Add option</button>{% endif %}</td></tr>
+      {%- if r.fb.open and can_write %}{{ fb_row(r.code, r.item, r.fb, 9) }}{% endif %}
       {%- if r.detail %}{% set d = r.detail %}{% set it = r.it %}
-      <tr class="detail" data-k="detail {{ r.code }}"><td colspan="8"><div class="detail-grid">
+      <tr class="detail" data-k="detail {{ r.code }}"><td colspan="{{ 9 if can_write else 8 }}"><div class="detail-grid">
         <div class="table-wrap"><table class="data-table opts"><colgroup><col style="width:126px"><col style="width:112px"><col style="width:136px"><col style="width:84px"><col style="width:118px"><col style="width:104px"><col><col style="width:110px"><col style="width:172px"></colgroup><thead><tr><th>Supplier</th><th>Sold as</th><th title="Pack, roll or sheet: how many {{ it.base }} in one (a 4x12 sheet is 48 sq ft)">Pack size ({{ it.base }})</th><th title="Price for one single, one pack, or one {{ it.base }}. A bulk price is the price of each once you buy at least that many">Price</th><th class="num">Per {{ it.base }}</th><th class="num">This order</th><th>Their item no. or link</th><th>Notes</th><th></th></tr></thead><tbody>
         {%- for o in d.rows %}
           {%- if not o.bulk %}
