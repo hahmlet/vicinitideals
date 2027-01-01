@@ -14144,16 +14144,26 @@
     it keeps its colour with a note, and its price per home counts both lots.
     ADDED 2026-12-31, coordinator: a garage or outbuilding standing on two lots of two
     owners counts as a building across the line; a garden shed does not.
+    ADDED 2026-12-31, coordinator (not Steph, who may overrule): where the building over
+    the line is plainly this lot's own (used only by this lot, no shared wall or shared use
+    with the lot next door), stands 3 to 5 ft over and goes with the teardown, the lot stays
+    GREEN with a note to survey before buying, because our plan stands inside the lot and
+    removing the building clears the line. Where the photos leave doubt whose it is, YELLOW.
   effect: >-
     Held by name in reader_holds.yaml as people read them off the aerial. It holds wherever
     our own building is drawn on the lot. scripts/flats_building_across.py finds new pairs
-    (one owner, 2 ft or more into both lots, by the building map), and a GREEN lot in one is
-    held YELLOW until a person has read it. 15 lots carry the one-home note, among them the
-    side lot of 4775 SE Stark St, $68,250 a home alone and about $548,000 with the house's lot.
-    FOLLOWUPS 632.
+    (one owner, 2 ft or more into both lots, by the building map; two owners, a building of
+    200 sq ft or more whose deepest point is 3 ft or more over), and a GREEN lot in one is
+    held YELLOW until a person has read it. Lane 669 read every pair on GREEN land on
+    2026-12-31: held at 3 ft or more over on the average of three photos, or where trees hide
+    it. This lot's own building 3 to 5 ft over is a note in reader_notes.csv (38 lots). 15
+    lots carry the one-home note, among them the side lot of 4775 SE Stark St, $68,250 a home alone and about $548,000 with the house's lot.
+    FOLLOWUPS 632, 669.
   source: coordinator call 2026-12-30 (lane rel42, FOLLOWUPS 632)
   encoded_in:
     - flats/config/reader_holds.yaml
+    - flats/config/across_holds.csv
+    - flats/config/reader_notes.csv
     - flats/config/building_across.csv
     - flats/ingest/building_across.py
 - id: 2026-12-30-portland-condominium-drive-is-a-driveway-coordinator-call
@@ -14888,3 +14898,28 @@
   encoded_in:
     - flats/config/fast_split.yaml
     - flats/ingest/fast_split.py
+- id: 2026-12-31-middle-housing-parcel-one-home-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    A lot was itself made by a middle housing land division (ORS 92.031), which gives each
+    home of a fourplex or cottage cluster its own lot. May four homes go on it?
+  ruling: >-
+    No. The state allows such a division only with exactly one dwelling on each resulting lot
+    (or/92/92.031.txt#L27). Where the place's own code says so too, a lot of a plat on record is
+    RED: Portland (33.253.040.A), unincorporated Washington County, Beaverton, Hillsboro, Forest
+    Grove, Gladstone and Wilsonville. Where only the state's words are held it is YELLOW. So is a
+    lot whose final plat the city has signed and the county does not show yet, and one on a
+    plat of 2022 or since that no record says the kind of. An ordinary partition or subdivision
+    limits nothing and holds nothing, and a division only approved changes nothing until its plat
+    is recorded. "Lots are legal" stands: it says the lot is a legal lot, not how many homes it holds.
+  effect: >-
+    Asked by name at the assign step from flats/config/middle_parcels.csv, no scan:
+    ONE_HOME_PARCEL (RED), MIDDLE_PARCEL_UNREAD (YELLOW). scripts/flats_middle_parcels.py finds
+    new ones before a release. FOLLOWUPS 670.
+  source: 'Coordinator call 2026-12-31 (FOLLOWUPS 670): a reader found 2643 SE 115th Ave GREEN on a lot of partition plat 2026-002'
+  encoded_in:
+    - flats/ingest/middle_parcels.py
+    - flats/config/middle_parcels.csv
+    - scripts/flats_middle_parcels.py

@@ -780,3 +780,58 @@ looked:
   - {county: multnomah, tlid: "1S2E02CC  -00300", kind: old_cars, saw: "2160 SE 126TH PL; city cases: 2001 8 to 9 vehicles stored and stripped for parts; 2003 to 2010 engine work, fluids leaking into the soil"}
   - {county: multnomah, tlid: "1S2E02CC  -00100", kind: old_cars, saw: "2130 SE 126TH PL; city cases: 2010 to 2012 car repair, engines taken out"}
   - {county: multnomah, tlid: "1S2E06BA  -08700", kind: cars_unclear, saw: "626 SE 46TH AVE; a company named Mikata Garage LLC registered here in 2019, and nothing says what it does; no city case"}
+  # rel45's new GREENs (FOLLOWUPS 660, 638): Check-45 and the plan readers, 2026-12-31.
+  - {county: multnomah, tlid: "1N2E27DA  -17100", kind: old_cars, saw: "12119 NE SAN RAFAEL ST; City cases 2024: major commercial vehicle repair on the lot, and car parts"}
+  - {county: multnomah, tlid: "1S2E14BD  -03800", kind: old_cars, saw: "12925 SE HAROLD ST; City case 2003: tow truck brings cars in, they are fixed and sold. Bus and cars in the drive in 2024"}
+  - {county: multnomah, tlid: "1S2E14DD  -07400", kind: old_cars, saw: "6415 SE 142ND AVE; City cases 2003 and 2007: three vehicles in pieces, a transmission out. Tidy now"}
+  - {county: multnomah, tlid: "1N2E22CC  -06600", kind: old_cars, saw: "3636 NE 102ND AVE; About ten city cases 2002 to 2008: car business, repair and cars for sale"}
+  - {county: multnomah, tlid: "1S2E01CA  -05500", kind: old_cars, saw: "1620 SE 148TH AVE; City case 2004: several vehicles sold from the lot"}
+  - {county: multnomah, tlid: "1S3E07BC  -16600", kind: old_cars, saw: "3202 SE 162ND AVE; City case 2006: cars sold from the lot with signs on them"}
+  - {county: multnomah, tlid: "1S2E10DC  -00800", kind: old_cars, saw: "4107 SE 116TH AVE; City case 2010: towing business, 2 or 3 tow trucks bringing cars in at night. Tidy now"}
+  - {county: multnomah, tlid: "1S3E07BC  -16400", kind: old_cars, saw: "3144 SE 162ND AVE; City cases 2006 and 2008: car repair, up to 6 vehicles, then heavy outdoor repair"}
+  - {county: multnomah, tlid: "1S2E02DA  -03700", kind: old_cars, saw: "14106 SE MILL ST; City cases 2010 and 2011 for a scrap metal business, 2026 for a car repair business"}
+  - {county: multnomah, tlid: "1S2E20BD  -17100", kind: old_cars, saw: "7313 SE 72ND AVE; City case 2022: many cars and a possible repair business. Side yard full of things in 2024 and 2025"}
+  - {county: multnomah, tlid: "1N2E34BD  -15100", kind: old_cars, saw: "620 NE 111TH AVE; City cases 2002: major car repair in the drive, car parts on the lawn"}
+  - {county: multnomah, tlid: "1S3E06CD  -05000", kind: old_cars, saw: "2401 SE 170TH AVE; City cases 2002 to 2024: wrecks fixed and sold, car engines in rows, about 15 disabled cars in 2016"}
+  - {county: multnomah, tlid: "1S2E15AC  -07101", kind: old_cars, saw: "5222 SE 113TH AVE; City case 2007: car repair service run from the garage. The large garage is still there"}
+  - {county: multnomah, tlid: "1S2E15BA  -03000", kind: old_cars, saw: "10854 SE SCHILLER ST; City case 2024: all free ground full of broken cars, repaired and sold from the drive"}
+  - {county: multnomah, tlid: "1S2E10DC  -09000", kind: old_cars, saw: "4321 SE 113TH AVE; City cases: metal scrapping 2013, car repair and sales 2016"}
+  - {county: multnomah, tlid: "1S2E03DD  -01100", kind: old_cars, saw: "12031 SE GRANT ST; City case 2005: repair business in the back yard and street"}
+  - {county: multnomah, tlid: "1S2E01BD  -10700", kind: old_cars, saw: "1400 SE 150TH AVE; City case 2022: car repair on the lot. Cars on the drive and a cluttered back yard in 2024 and 2025. Today only a note in car_cases.csv"}
+  - {county: multnomah, tlid: "1S2E11CA  -08200", kind: old_cars, saw: "3921 SE 130TH AVE; City cases 2011 and 2013: car detailing business with runoff and customers' cars. Tidy now; full car yards on two sides"}
+  - {county: multnomah, tlid: "1S2E02BB  -02500", kind: old_cars, saw: "12227 SE SALMON ST; City case 2006: wrecked cars worked on and kept in the front and back yards. Tidy now"}
+  - {county: multnomah, tlid: "1S2E12DB  -07400", kind: old_cars, saw: "15502 SE BUSH ST; City cases 2019 to 2022: car repair business, parts and hoist outdoors, disabled vehicles and metal scrap"}
+  - {county: multnomah, tlid: "1S2E10DC  -11500", kind: old_cars, saw: "4230 SE 114TH AVE; City case 2009: car repair business. Large shop building behind the house still there"}
+  - {county: multnomah, tlid: "1N2E19DD  -15000", kind: old_cars, saw: "6022 NE FAILING ST; City case 2007: many disabled vehicles. About 8 vehicles and piles in the front in 2024, 5 in 2025"}
+  - {county: multnomah, tlid: "1S2E09BC  -13501", kind: old_cars, saw: "8243 SE FRANKLIN ST; City case 2003: car repair in the back yard under a tent, cars in the yard. Sheds and covers fill the back today"}
+  - {county: multnomah, tlid: "1S2E10DC  -08300", kind: old_cars, saw: "4332 SE 112TH AVE; City cases 2010 and 2013: cars painted and repaired, parts over the front yard"}
+  - {county: multnomah, tlid: "1S3E07AC  -08700", kind: old_cars, saw: "17535 SE TIBBETTS ST; City case 2014: cars worked on in the back yard, 10 to 15 a day"}
+  - {county: multnomah, tlid: "1N2E22BD  -11400", kind: old_cars, saw: "4568 NE 109TH AVE; City cases 2002 to 2008: car parts, 10 vehicles in the yard, auction cars repaired at night"}
+  - {county: multnomah, tlid: "1S2E20DA  -08100", kind: old_cars, saw: "7825 SE CRYSTAL SPRINGS BLVD; City cases 2006 and 2009: two cars in pieces, one kept for parts. Tidy now"}
+  - {county: multnomah, tlid: "1S2E10AA  -04000", kind: old_cars, saw: "2707 SE 120TH AVE; City case 2015: car repair business, 14 vehicles on and around the lot"}
+  - {county: multnomah, tlid: "1S2E02AD  -08600", kind: old_cars, saw: "1438 SE 139TH AVE; City case 2016: at least 10 cars in the back yard. Trees hide the yard now"}
+  - {county: multnomah, tlid: "1N2E27DB  -01702", kind: old_cars, saw: "11643 NE SACRAMENTO ST; City cases 2017 and 2018: 12 vehicles in the yard for years. About 12 still stand there in 2024 and 2025"}
+  - {county: multnomah, tlid: "1S2E09CB  -00600", kind: old_cars, saw: "3626 SE 84TH AVE; City case 2016: car repair shop seven days a week. Covers and vehicles fill the north side in 2024"}
+  - {county: multnomah, tlid: "1S2E10CB  -04500", kind: old_cars, saw: "10430 SE BUSH ST; City cases 2016: scrap metal and used appliance business, yard full of scrap"}
+  - {county: multnomah, tlid: "1S2E20AC  -12200", kind: old_cars, saw: "7410 SE RURAL ST; City cases 2001: dismantled vehicles, car parts, fork lift"}
+  - {county: multnomah, tlid: "1N2E28CC  -11000", kind: old_cars, saw: "8227 NE HANCOCK ST; City cases 2015 and 2016: car parts and dead vehicles; 2004: three vehicles in pieces"}
+  - {county: multnomah, tlid: "1S3E07AC  -08600", kind: old_cars, saw: "17551 SE TIBBETTS ST; City case 2015: car repair and sales. About 8 vehicles and trailers on the lot in 2024 and 2025"}
+  - {county: multnomah, tlid: "1S2E10DB  -03100", kind: old_cars, saw: "11428 SE POWELL CT; City cases 2006 and 2009: tow business and car sales, many vehicles on the lawn"}
+  - {county: multnomah, tlid: "1S2E03AD  -06200", kind: old_cars, saw: "1425 SE 120TH AVE; City cases 2005, 2012, 2013: car and truck repair, car parts"}
+  - {county: multnomah, tlid: "1S2E10CC  -13000", kind: old_cars, saw: "4400 SE 102ND AVE; City case 2014: tire and oil business in the back"}
+  - {county: multnomah, tlid: "1S2E10DB  -03200", kind: old_cars, saw: "11414 SE POWELL CT; City case 2023: car detailing and tree businesses (filed under the lot behind, same address). About 9 vehicles on the lot in 2024 and 2025"}
+  - {county: multnomah, tlid: "1N2E27AB  -07600", kind: cars_unclear, saw: "3128 NE 111TH DR; A car company is registered here, 2025. A bus and several vehicles stand in the back yard in 2024 and 2025"}
+  - {county: multnomah, tlid: "1N2E33DC  -01800", kind: old_cars, saw: "300 SE 94TH AVE; City cases 2005 and 2006: forklift repair and rental, forklifts all over the yard. Large garage and vans still there"}
+  - {county: multnomah, tlid: "1S2E20BC  -01100", kind: old_cars, saw: "7005 SE 66TH AVE; City cases 2000 and 2001: car parts, tires, scrap metal, six disabled vehicles"}
+  - {county: multnomah, tlid: "1N2E26DB  -05600", kind: old_cars, saw: "2146 NE 134TH PL; City case 2010: many cars worked on for over a year. 4 vehicles in the drive now"}
+  - {county: multnomah, tlid: "1S2E20BD  -00100", kind: old_cars, saw: "7009 SE 72ND AVE; City cases 2014: motor homes taken apart in the back yard, many dead vehicles. Yard still full of things in 2024 and 2025"}
+  - {county: multnomah, tlid: "1S2E21BC  -07200", kind: old_cars, saw: "7203 SE 84TH AVE; City case 2014: garage business with 20 cars. Tidy now"}
+  - {county: multnomah, tlid: "1S2E04DA  -06800", kind: cars_unclear, saw: "9914 SE HARRISON ST UNIT #A; A towing company is registered here, 2024, and a city case of 2026 says a business runs from the house"}
+  - {county: multnomah, tlid: "1S2E20CC  -11600", kind: old_cars, saw: "8448 SE 64TH AVE; City case 2021: car repair and sales. Large garage behind the house"}
+  - {county: multnomah, tlid: "1N1E15AC  -03000", kind: old_cars, saw: "6918 N COMMERCIAL AVE; City case 2001: metal salvage business with staff and trucks. Tidy now"}
+  - {county: multnomah, tlid: "1S1E13AC  -12900", kind: old_cars, saw: "3516 SE INSLEY ST; City case 2002: car repair business in a home zone. 6 or 7 cars lined up on the drive in 2024 and 2025"}
+  - {county: multnomah, tlid: "1N2E34BA  -01900", kind: car_business, saw: "1307 NE 111TH AVE; City cases 2016: towing company storage yard; 2026: car repair and sales"}
+  - {county: multnomah, tlid: "1S2E02DD  -09200", kind: cars_unclear, saw: "2125 SE 139TH AVE; 7 to 8 vehicles and a motor home before and behind the house on both 2024 photos; a transport company registered here; no city case"}
+  - {county: multnomah, tlid: "1S2E10DC  -15500", kind: old_cars, saw: "4262 SE 116TH AVE; one city case of 2018 for a car repair shop here, closed; 2 or 3 tidy cars"}
+  - {county: multnomah, tlid: "1S2E03AD  -02800", kind: old_cars, saw: "11730 SE MAIN ST; city case 2003-104031: car repair on the lot, with a work tent; a garden now"}
+  - {county: multnomah, tlid: "1S2E20DA  -11400", kind: old_cars, saw: "7828 SE MALDEN ST; city case 2014-231762: vehicle repair for pay, with an engine hoist; trailers and stored goods over the yard on both 2024 photos"}

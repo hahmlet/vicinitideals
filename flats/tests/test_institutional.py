@@ -261,7 +261,7 @@ def test_assign_answers_institutional_land_red_measured_gated_or_not(tmp_path: P
         tmp_path,
         [
             {"TLID": "CAMPUS", "design": "d1", "triage": "green", "if_signed": "green", "colour": "green"},
-            {"TLID": "HOUSE", "design": "d1", "triage": "green", "if_signed": "green", "colour": "green"},
+            {"TLID": "HOUSE", "layer_id": "or/clackamas/oregon-city", "zone": "R-10", "design": "d1", "triage": "green", "if_signed": "green", "colour": "green"},
         ],
         {"institutional": str(reading)},
     )

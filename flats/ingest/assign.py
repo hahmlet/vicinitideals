@@ -59,6 +59,10 @@ for each lot it cannot colour, why:
 * a lot whose only way in is a **mapped alley no car can get through** is RED
   (:mod:`flats.ingest.blocked_alley`, ``ALLEY_BLOCKED``); one whose alley is only
   grass, or could not be seen, carries a note (``ALLEY_SURFACE``);
+* a lot **made by a middle housing land division** may hold one home, so it is RED
+  (:mod:`flats.ingest.middle_parcels`, FOLLOWUPS 670, ``ONE_HOME_PARCEL``); one whose plat is
+  signed but not on record, or that no record says the kind of, is held YELLOW
+  (``MIDDLE_PARCEL_UNREAD``);
 * a **Portland lot whose only street nobody's crews keep up**, by the city's own
   map, is held YELLOW (:mod:`flats.ingest.maintained_street`, FOLLOWUPS 608,
   ``STREET_NOT_MAINTAINED``), and so is one whose street that map does not answer
@@ -74,8 +78,8 @@ for each lot it cannot colour, why:
 * a GREEN lot with a street of its own whose drive as drawn opens onto **another plat's
   private road** is held YELLOW (:mod:`flats.ingest.plat_road`, FOLLOWUPS 619,
   ``ROAD_OF_ANOTHER_PLAT``);
-* a GREEN lot with a **building over the line** to a lot of the same owner is held YELLOW
-  until a person has looked (:mod:`flats.ingest.building_across`, FOLLOWUPS 632,
+* a GREEN lot with a **building over the line** to the lot next door is held YELLOW
+  until a person has looked (:mod:`flats.ingest.building_across`, FOLLOWUPS 632 and 669,
   ``BUILDING_ACROSS_UNREAD``); one home on two lots is a note;
 * a GREEN lot in a block where the **county's lot map looks shifted** is held YELLOW until its
   plan has been checked on the true ground (:mod:`flats.ingest.map_shift`, FOLLOWUPS 662,
@@ -1013,6 +1017,12 @@ def assign(
     say(f"alleys nobody has read: {len(alley_unread):,} GREEN lots on one, to look at before they go live"
         + (f" (the first: {', '.join(alley_unread[:20])})" if alley_unread else ""))
 
+    from flats.ingest import middle_parcels
+
+    both, one_home_red, parcel_held = middle_parcels.run(both, middle_parcels.load())
+    say(f"middle housing land divisions: {len(one_home_red):,} lots turned RED, the code allows one home on each; "
+        f"{len(parcel_held):,} held YELLOW until their plat is known")
+
     # Last: no row leaves GREEN, or without a word, whose hose nobody measured.
     both, hose_held, hose_green = hose_unread.held(both)
     say(f"fire hose: {len(hose_held):,} YELLOW lots say it was not measured; {len(hose_green):,} of them were GREEN")
@@ -1158,6 +1168,8 @@ def assign(
             "shop_lots": {k: v for k, v in shop_lots.items() if k != shops.RETAIL_LAND},
             "frontage_90_unsettled_lots": frontage_open,
             "blocked_alley_lots": alley_red,
+            "one_home_parcel_lots": one_home_red,
+            "middle_parcel_held_lots": parcel_held,
             "alley_noted_lots": alley_noted,
             "alley_unread_lots": alley_unread,
             "county_drive_lots": drive_notes,
@@ -1254,6 +1266,10 @@ def describe(meta: dict[str, Any]) -> list[str]:
             out.append(f"  - {reason} ({how}, shops and car businesses): {len(lots):,}")
     if a.get("blocked_alley_lots"):
         out.append(f"  - ALLEY_BLOCKED (RED, no car can get through the alley): {len(a['blocked_alley_lots']):,}")
+    if a.get("one_home_parcel_lots"):
+        out.append(f"  - ONE_HOME_PARCEL (RED, a middle housing land division made the lot and it may hold one home): {len(a['one_home_parcel_lots']):,}")
+    if a.get("middle_parcel_held_lots"):
+        out.append(f"  - MIDDLE_PARCEL_UNREAD (held YELLOW, a plat since 2022 that may allow one home a lot): {len(a['middle_parcel_held_lots']):,}")
     if (a.get("street_width_held_lots") or {}).get("red"):
         out.append(f"  - STREET_UNDER_20 (RED, the fire truck's only way in is surely under 20 ft): {len(a['street_width_held_lots']['red']):,}")
     if a.get("alley_noted_lots"):
@@ -1274,7 +1290,7 @@ def describe(meta: dict[str, Any]) -> list[str]:
     if a.get("plat_road_held_lots"):
         out.append(f"  - ROAD_OF_ANOTHER_PLAT (held YELLOW, the drive as drawn opens onto a private road made for other homes): {len(a['plat_road_held_lots']):,}")
     if a.get("building_across_held_lots"):
-        out.append(f"  - BUILDING_ACROSS_UNREAD (held YELLOW, a building over the line to a lot of the same owner, nobody has looked): {len(a['building_across_held_lots']):,}")
+        out.append(f"  - BUILDING_ACROSS_UNREAD (held YELLOW, a building over the line to the lot next door, nobody has looked): {len(a['building_across_held_lots']):,}")
     if a.get("map_shift_unread_lots"):
         out.append(f"  - MAP_SHIFT_UNREAD (held YELLOW, the county's map of the block looks shifted and nobody has looked): {len(a['map_shift_unread_lots']):,}")
     if a.get("one_home_two_lots"):

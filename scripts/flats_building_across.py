@@ -1,21 +1,27 @@
-"""Find GREEN lots with a building over the line to a lot of the same owner (FOLLOWUPS 632).
+"""Find GREEN lots with a building over the line to the lot next door (FOLLOWUPS 632, 669).
 
-Run on an assigned table before a release. Every GREEN lot on which a building outline
-reaches 2 ft or more into it and into the lot next door (40 sq ft of it, that far inside
-each line) is asked for its owner of record; a pair with one owner, or whose owner the
-region's public layer does not say, is added to ``flats/config/building_across.csv`` as
-``look``. :mod:`flats.ingest.building_across` holds a GREEN on such a pair YELLOW, so
-assign again after this. A person then reads the photo and sets the status: ``one_home``,
-``clear``, or ``held`` with a line in ``reader_holds.yaml``. A pair in the file is never
-asked again.
+Run on an assigned table before a release. A building outline over the line between a GREEN
+lot and the next is added to ``flats/config/building_across.csv`` as ``look`` when
+
+* **one owner** holds both lots, or the region's public layer does not say who does: it
+  reaches :data:`DEPTH_FT` or more into both, or :data:`OVER_FT` at its deepest point;
+* **two owners**: the outline is a garage or larger (:data:`SHED_SQFT`) and its deepest
+  point lies :data:`OVER_FT` or more over the line on both sides, as drawn or with the
+  city's outlines moved by :data:`NUDGE_FT` (they lie that far off as a whole), and with the
+  shift of the lot lines taken out where a person has read one
+  (``flats/config/map_shift_blocks.csv``, ``read``).
+
+:mod:`flats.ingest.building_across` holds a GREEN on such a pair YELLOW, so assign again
+after this. A person then reads the photo and sets the status: ``one_home``, ``clear``, or
+``held`` with a row in ``across_holds.csv``. A pair in the file is never asked again.
 
     python scripts/flats_building_across.py <assigned lots.parquet> <taxlots.geojson> \\
         <footprints.geojsonl.gz> [--out building_across.csv] [--seen 2026-12-30]
 
 Names are compared in memory and dropped: only the answer is written. An outline is a map,
-not a survey: under 2 ft the two maps merely disagree, and a wall on the line reads as
-crossing it. It cannot see a building newer than the map, nor one owner under two names
-and two mailing addresses.
+not a survey, and one outline often joins two buildings that meet at the line: most of what
+this names is nothing, and only a photo tells. It cannot see a building missing from the map
+(carports often are), nor one owner under two names and two mailing addresses.
 """
 
 from __future__ import annotations
@@ -27,6 +33,7 @@ import json
 import re
 import sys
 from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -35,11 +42,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from flats.ingest import building_across as across  # noqa: E402
+from flats.ingest import map_shift  # noqa: E402
 
 DEPTH_FT = 2.0
 #: How far inside the line is asked, deepest last; only the answer's rank is kept.
 STEPS_FT = (2, 3, 4, 5, 6, 8, 10, 15)
 INSIDE_SQFT = 40.0
+#: The deepest point of the building this far over the line, whoever owns the lots: of the crossings
+#: read under 632, none under 3 ft was a building over the line.
+OVER_FT = 3.0
+#: A smaller outline is a garden shed, which does not count between two owners.
+SHED_SQFT = 200.0
+#: A sliver of an outline smaller than this is two maps that disagree.
+SLIVER_SQFT = 6.0
+#: Multnomah's outlines from other sources than Metro's lie this far off its lot map as a whole.
+NUDGE_FT = (3.6, -2.1)
 #: Lots more than this apart share no line.
 TOUCH_FT = 2.0
 ASKED = "TLID,OWNER1,OWNERADDR,OWNERZIP"
@@ -64,14 +81,16 @@ def ground(line: str) -> Any:
     return make_valid(shape(got)) if got else None
 
 
-def outlines(path: str | Path) -> Iterator[Any]:
+def outlines(path: str | Path) -> Iterator[tuple[Any, bool]]:
+    """Each building outline, and whether it comes from Metro's own survey."""
     from shapely import make_valid
     from shapely.geometry import shape
 
     with gzip.open(path, "rt", encoding="utf-8") as src:
         for line in src:
             if line.strip():
-                yield make_valid(shape(json.loads(line)["g"]))
+                d = json.loads(line)
+                yield make_valid(shape(d["g"])), (d.get("p") or {}).get("SUBAREA", "METRO") == "METRO"
 
 
 def depth(building: Any, lot: Any) -> float:
@@ -84,22 +103,65 @@ def depth(building: Any, lot: Any) -> float:
     return got
 
 
-def crossings(green: Mapping[str, Any], lots: Mapping[str, Any], buildings: Iterable[Any]) -> dict[tuple[str, str], float]:
-    """``(green lot, lot next door)`` -> the lesser depth of the building that reaches furthest into both."""
+def over(building: Any, lot: Any, beside: Any) -> float:
+    """How far over the line of ``lot`` the building's deepest points stand, the lesser of the two
+    sides: into ``lot``, and out of it onto ``beside``. 0 for a sliver on either."""
+    import shapely
+
+    inside, out = building.intersection(lot), building.intersection(beside)
+    if inside.area < SLIVER_SQFT or out.area < SLIVER_SQFT:
+        return 0.0
+    here, there = (shapely.points(shapely.get_coordinates(shapely.segmentize(g, 2.0))) for g in (inside, out))
+    return round(float(min(shapely.distance(here, lot.boundary).max(), shapely.distance(there, lot).max())), 1)
+
+
+@dataclass(frozen=True)
+class Crossing:
+    """The deepest building over one line: ``one`` is asked where the two lots may have one
+    owner; ``two``, with sheds left out and a shifted lot map put right, whoever owns them."""
+
+    one: float = 0.0
+    two: float = 0.0
+
+    def asked(self, same: bool | None) -> float:
+        """The depth that makes this pair worth a look, given whether it has one owner; 0 where none does."""
+        return self.two if same is False else max(self.one, self.two)
+
+
+def crossings(
+    green: Mapping[str, Any], lots: Mapping[str, Any], buildings: Iterable[tuple[Any, bool]],
+    shifts: Mapping[str, tuple[float, float]] | None = None,
+) -> dict[tuple[str, str], Crossing]:
+    """``(green lot, lot next door)`` -> the building that reaches furthest over the line between them.
+    ``shifts``: how far the true lines of a lot lie (east, north) from the county's."""
+    import shapely
     from shapely.strtree import STRtree
 
     names = list(lots)
     tree = STRtree([lots[t] for t in names])
-    out: dict[tuple[str, str], float] = {}
-    for b in buildings:
-        under = [names[i] for i in tree.query(b, predicate="intersects")]
-        if len(under) < 2 or not any(t in green for t in under):
+    out: dict[tuple[str, str], Crossing] = {}
+    for b, surveyed in buildings:
+        # The moved outline can reach a lot the drawn one does not.
+        under = [names[i] for i in tree.query(shapely.box(*b.bounds).buffer(6.0), predicate="intersects")]
+        if len(under) < 2 or not (ours := [t for t in under if t in green]):
             continue
         deep = {t: d for t in under if (d := depth(b, lots[t]))}
-        for t in deep:
-            for u in deep if t in green else ():
-                if u != t and lots[t].distance(lots[u]) <= TOUCH_FT:
-                    out[t, u] = max(out.get((t, u), 0.0), min(deep[t], deep[u]))
+        for t in ours:
+            east, north = (shifts or {}).get(t, (0.0, 0.0))
+            # As drawn and as nudged: the nudge is right of the map as a whole, not of each building.
+            moves = [(x - east, y - north) for x, y in ((0.0, 0.0), *([NUDGE_FT] if " -" in t and not surveyed else []))]
+            true = [shapely.transform(b, lambda c, m=m: c + m) for m in moves] if b.area >= SHED_SQFT else []
+            for u in under:
+                if u == t or lots[t].distance(lots[u]) > TOUCH_FT:
+                    continue
+                one = min(deep.get(t, 0.0), deep.get(u, 0.0))
+                if (drawn := over(b, lots[t], lots[u])) >= OVER_FT:
+                    one = max(one, drawn)
+                two = max((over(x, lots[t], lots[u]) for x in true), default=0.0)
+                two = two if two >= OVER_FT else 0.0
+                if one or two:
+                    was = out.get((t, u), Crossing())
+                    out[t, u] = Crossing(max(was.one, one), max(was.two, two))
     return out
 
 
@@ -154,8 +216,8 @@ def main(argv: list[str] | None = None) -> int:
     green = {t: g for t, line in features(a.taxlots) if t in green_ids and (g := ground(line)) is not None}
     print(f"{len(green_ids):,} GREEN lots, {len(green):,} on the tax map", flush=True)
     tree = STRtree(list(green.values()))
-    near = [b for b in outlines(a.footprints) if len(tree.query(b, predicate="intersects"))]
-    on = STRtree(near)
+    near = [(b, metro) for b, metro in outlines(a.footprints) if len(tree.query(b, predicate="dwithin", distance=6.0))]
+    on = STRtree([b for b, _ in near])
     lots = dict(green)
     for t, line in features(a.taxlots):
         # The first corner settles most lots without reading the rest of the line.
@@ -165,22 +227,20 @@ def main(argv: list[str] | None = None) -> int:
         from shapely import box
 
         if len(tree.query(box(x - 1500, y - 1500, x + 1500, y + 1500))) and (g := ground(line)) is not None:
-            if len(on.query(g, predicate="intersects")):
+            if len(on.query(g, predicate="dwithin", distance=6.0)):
                 lots[t] = g
-    found = crossings(green, lots, near)
+    shifts = {b.tlid: (b.east_ft, b.north_ft) for b in map_shift.load_blocks() if b.status == map_shift.READ}
+    found = crossings(green, lots, near, shifts)
     known = across.load(a.out) if a.out.exists() else ()
     done = {(p.tlid, p.neighbour) for p in known}
     new = {k: d for k, d in found.items() if k not in done}
     who = owners(t for k in new for t in k)
     said = {k: same_owner(who.get(k[0]), who.get(k[1])) for k in new}
-    add = [
-        across.Pair(*k, d, across.LOOK, a.seen, "" if said[k] else "the owner of one of the two is not on record")
-        for k, d in new.items() if said[k] is not False
-    ]
+    words = {True: "", False: across.TWO_OWNERS, None: "the owner of one of the two is not on record"}
+    add = [across.Pair(*k, d, across.LOOK, a.seen, words[said[k]]) for k, c in new.items() if (d := c.asked(said[k]))]
     write(a.out, (*known, *add))
-    print(f"{len(found):,} pairs under one building, {len(found) - len(new):,} in the file already, "
-          f"{sum(v is False for v in said.values()):,} of two owners; {len(add):,} added to look at: "
-          f"{', '.join(sorted({p.tlid for p in add})) or 'none'}")
+    print(f"{len(found):,} pairs under one building, {len(found) - len(new):,} in the file already; {len(add):,} added to look at, "
+          f"{sum(p.note == across.TWO_OWNERS for p in add):,} of them of two owners: {', '.join(sorted({p.tlid for p in add})) or 'none'}")
     return 0
 
 

@@ -53,8 +53,18 @@ held:
     kind: unsure
     why: "the record beside the lot gives Iron Mountain Blvd 20 feet, but trees hide its edges there in photos, and the way out to the main road looks 18 feet wide. A fire truck needs 20 feet"
     read: 2026-12-31
-# None. A lot let through here is asked nothing: read the stretch and put it in the table first.
-passed: {}
+  "1S206D000900":
+    kind: unsure
+    why: "SE 8th Ave is under 20 feet wide here. Another street about 26 feet wide meets it at the lot's corner, but a gate or fence across its end could not be ruled out. A fire truck needs 20 feet"
+    read: 2026-12-31
+# A lot let through here is asked nothing: read the stretch and put it in the table first.
+passed:
+  "12E34CD00104":
+    why: "SE Vernazza Ln in front of the lot is paved about 27 feet wide and joins SE 112th Ave; only the lane behind is narrow. Two photos, read 2026-12-31"
+  "12E34CD00106":
+    why: "SE Vernazza Ln in front of the lot is paved about 27 feet wide and joins SE 112th Ave; only the lane behind is narrow. Two photos, read 2026-12-31"
+  "12E34CD00107":
+    why: "SE Vernazza Ln in front of the lot is paved about 27 feet wide and joins SE 112th Ave; only the lane behind is narrow. Two photos, read 2026-12-31"
 # Lots whose street turns narrow or unsure at one side of the lot, read on photos: the truck comes by
 # the clear side. Each stretch counts for itself, so a building the hose reaches only from the
 # narrow part is still held.
