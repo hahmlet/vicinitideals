@@ -100,6 +100,9 @@ class Layer:
     or_moved_ft: tuple[float, float] | None = None
     #: How far off it a building that has to move is stood, feet.
     clear_ft: float | None = None
+    #: How far from a side, rear or alley lot line a wire may be drawn and still
+    #: be taken to stand on it as well (:func:`flats.geom.pole_lines.lot_lines_beside`).
+    lot_line_ft: float | None = None
 
     @property
     def datasets(self) -> tuple[str, ...]:
@@ -192,6 +195,8 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
             raise ValueError(f"utility_ground.yaml {key}: paving {v['paving']!r} is neither {APPROVAL} nor {NOTE}")
         if (v["kind"] == WIRE) != bool(v.get("poles")) or bool(v.get("poles")) != (float(v.get("snap_ft") or 0) > 0):
             raise ValueError(f"utility_ground.yaml {key}: a {WIRE} layer, and only one, names its poles and a snap_ft")
+        if v.get("lot_line_ft") is not None and (v["kind"] != WIRE or float(v["lot_line_ft"]) <= 0):
+            raise ValueError(f"utility_ground.yaml {key}: lot_line_ft is a {WIRE} layer's, and a distance")
         drops = {str(f): frozenset(str(x).upper() for x in vals) for f, vals in (v.get("exclude") or {}).items()}
         wider = v.get("wider")
         out.append(Layer(
@@ -207,6 +212,7 @@ def parse(doc: Mapping[str, Any], sewer_drops: Mapping[str, Mapping[str, frozens
             terms=tuple(_term(str(key), t) for t in v.get("terms") or ()),
             poles=tuple(str(x) for x in v.get("poles") or ()), snap_ft=float(v.get("snap_ft") or 0.0),
             also=tuple(str(x) for x in v.get("also") or ()),
+            lot_line_ft=None if v.get("lot_line_ft") is None else float(v["lot_line_ft"]),
             clear_ft=None if v.get("clear_ft") is None else float(v["clear_ft"]),
             or_moved_ft=(float(v["or_moved_ft"][0]), float(v["or_moved_ft"][1])) if v.get("or_moved_ft") else None,
         ))

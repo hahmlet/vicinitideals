@@ -20,7 +20,7 @@ from flats.geom import dedication
 from flats.geom import utility_ground as ug
 from flats.geom import utility_maps as um
 from flats.geom import wire_readings
-from flats.geom.pole_lines import pole_to_pole
+from flats.geom.pole_lines import lot_lines_beside, pole_to_pole, straight_runs
 from flats.ingest import clear_of_utility as cu
 from flats.ingest.quadfit import lot_from_row, shown_drawing
 from flats.score.flags import Colour, registry
@@ -62,6 +62,30 @@ def test_two_poles_at_one_place_are_one_and_a_span_is_drawn_once() -> None:
     assert all((106, 9) not in g.coords for g in got)
 
 
+def _sides(x0, y0, x1, y1, kinds="FSRS"):
+    ring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    return [[*a, *b, k] for a, b, k in zip(ring, [*ring[1:], ring[0]], kinds)]
+
+
+def test_a_back_yard_line_is_taken_to_stand_on_the_lot_line_it_follows() -> None:
+    lot = _sides(0, 0, 60, 100)
+    (got,) = lot_lines_beside(lot, [LineString([(-200, 130), (200, 134)])])  # drawn 32 ft behind
+    assert {c[1] for c in got.coords} == {100}
+    for line in (
+        [(-200, 140), (200, 140)],  # too far to be its own
+        [(30, 90), (30, 300)],  # across it
+        [(-200, -20), (200, -20)], [(-200, 15), (200, 15)],  # the street's own, outside and inside the lot
+        [(55, 110), (400, 110)],  # past its corner
+    ):
+        assert lot_lines_beside(lot, [LineString(line)]) == []
+
+
+def test_lines_that_meet_and_go_one_way_are_one_run() -> None:
+    a, b, turn, away = ([(0, 0), (100, 0)], [(101, 1), (200, 5)], [(200, 5), (200, 90)], [(300, 5), (400, 5)])
+    runs = straight_runs([LineString(x) for x in (a, b, turn, away)])
+    assert runs[0] == runs[1] and len(set(runs)) == 3 and straight_runs([]) == []
+
+
 # --- the maps ----------------------------------------------------------------
 
 
@@ -86,9 +110,9 @@ def snap(tmp_path: Path, monkeypatch) -> Path:
     return tmp_path
 
 
-def _reading(snap: Path, monkeypatch, layers, *box, tlid="T") -> ug.Reading | None:
+def _reading(snap: Path, monkeypatch, layers, *box, tlid="T", edges=None) -> ug.Reading | None:
     monkeypatch.setattr(ug, "load_layers", lambda: layers)
-    row = {"TLID": tlid, "lot_wkb": shapely.to_wkb(shapely.box(*box))}
+    row = {"TLID": tlid, "lot_wkb": shapely.to_wkb(shapely.box(*box)), **({} if edges is None else {"edges_json": json.dumps(edges)})}
     ug.with_utility([row], snap)
     return ug.reading_of(row)
 
@@ -115,6 +139,25 @@ def test_a_line_whose_place_is_not_settled_stands_in_both(snap: Path, monkeypatc
     assert not one.stands_on(plan) and both.stands_on(plan)
 
 
+def test_a_line_behind_the_lot_stands_on_its_lot_line_too(snap: Path, monkeypatch) -> None:
+    """16235 SE Brooklyn St: drawn 33 ft off the building, really 6 to 7."""
+    box = (0, 40, 300, 140)  # its near side 28 ft from the nearest drawn wire
+    plan = {"building": shapely.geometry.mapping(shapely.box(0, 47, 80, 72))["coordinates"][0]}
+    layers = _layers(clear_ft=11.5, lot_line_ft=35)
+    got = _reading(snap, monkeypatch, layers, *box, edges=_sides(*box, "RSFS"))
+    assert got is not None and len(got.parts) == 1 and got.parts[0].kind == "wire" and got.parts[0].clear_ft == 11.5
+    ((_, words),) = got.stands_on(plan)
+    assert words == f"{LINE}, taken to stand on the lot line it follows, is 7.0 ft from the drawn building, which keeps 9.5 ft off it"
+    # Parking may stand there, a building 9.5 ft off is left alone, and a reader's finding beats it.
+    assert not got.stands_on({"building": shapely.geometry.mapping(shapely.box(0, 50, 80, 75))["coordinates"][0], "court": plan["building"]})
+    monkeypatch.setattr(wire_readings, "load", lambda: {"T": (40.0, 59.5)})
+    assert not _reading(snap, monkeypatch, layers, *box, edges=_sides(*box, "RSFS")).stands_on(plan)
+    # The street's own line, a lot with no edges read, and a layer that does not ask.
+    assert _reading(snap, monkeypatch, layers, *box, edges=_sides(*box, "FSRS")) is None
+    assert _reading(snap, monkeypatch, layers, *box) is None
+    assert _reading(snap, monkeypatch, _layers(clear_ft=11.5), *box, edges=_sides(*box, "RSFS")) is None
+
+
 def test_another_datasets_lines_are_read_with_it(snap: Path, monkeypatch) -> None:
     assert _reading(snap, monkeypatch, _layers(), 0, 890, 300, 990) is None
     assert _reading(snap, monkeypatch, _layers(also=["high"]), 0, 890, 300, 990) is not None
@@ -131,6 +174,8 @@ def test_a_snapshot_without_the_poles_is_refused(snap: Path) -> None:
 def test_a_wire_layer_and_only_one_names_its_poles() -> None:
     with pytest.raises(ValueError, match="names its poles"):
         um.parse({"layers": {"x": {"kind": "wire", "what": "w", "off_ft": 9.5, "basis": "b"}}}, {})
+    with pytest.raises(ValueError, match="lot_line_ft"):
+        um.parse({"layers": {"x": {"kind": "power", "what": "w", "off_ft": 9.5, "basis": "b", "lot_line_ft": 35}}}, {})
     with pytest.raises(ValueError, match="names its poles"):
         um.parse({"layers": {"x": {"kind": "power", "what": "w", "off_ft": 9.5, "basis": "b", "poles": ["p"], "snap_ft": 9}}}, {})
 
@@ -142,7 +187,7 @@ def test_both_utilities_lines_are_read_and_say_where_they_lie() -> None:
     assert set(wires) == {"util_wires_pge", "util_wires_pacificorp"}
     held = load_pipeline().datasets
     for layer in wires.values():
-        assert (layer.off_ft, layer.clear_ft) == (9.5, 11.5) and set(layer.datasets) <= set(held)
+        assert (layer.off_ft, layer.clear_ft, layer.lot_line_ft) == (9.5, 11.5, 35.0) and set(layer.datasets) <= set(held)
     assert wires["util_wires_pacificorp"].or_moved_ft == (3.5, 0.0)
     assert held["util_wires_pacificorp"].shift_ft == held["util_poles_pacificorp"].shift_ft == (0.0, -2.1)
 

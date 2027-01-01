@@ -288,6 +288,12 @@ layers:
     # A building that has to move is stood 7.5 ft off the farthest the readers saw
     # a wire hang from its poles' line, 4 ft: their own test of a plan moved clear.
     clear_ft: 11.5
+    # Back-yard poles stand on the lot line, and the map draws their wires up to 35 ft
+    # off it (16235 SE Brooklyn St: 33 ft off, really on it). So a line drawn within this
+    # of a side, rear or alley lot line, and going its way, is read as standing on it too:
+    # of 238 lots read on photos 2026-12-31 that caught 24 of the 40 too near their
+    # wires, and 9 that were clear (those are in wire_readings.csv).
+    lot_line_ft: 35
     poles: &poles [util_poles_pge, util_power_pge_structures, util_poles_pacificorp]
     snap_ft: 15
     also: [util_power_pge]
@@ -300,6 +306,7 @@ layers:
     what: a Pacific Power main power line
     off_ft: 9.5
     clear_ft: 11.5
+    lot_line_ft: 35
     poles: *poles
     snap_ft: 15
     also: [util_power_pacificorp]

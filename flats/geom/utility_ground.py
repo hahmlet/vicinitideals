@@ -22,6 +22,7 @@ import shapely
 import yaml
 
 from flats.geom import sewer, wire_readings
+from flats.geom.pole_lines import lot_lines_beside
 from flats.geom.utility_maps import (
     APPROVAL,
     HOLD,
@@ -316,6 +317,7 @@ def with_utility(
         lambda run: _near(
             [shapely.from_wkb(bytes(r["lot_wkb"])) for r in run], layers, maps, pipes,
             [layer_id_of(r) for r in run] if pipes is not None else None,
+            [json.loads(r.get("edges_json") or "[]") for r in run],
         ),
         label="pipes and power lines",
         log=log,
@@ -337,8 +339,9 @@ def with_utility(
 def _near(
     lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any],
     pipes: PipeMaps | None = None, layer_ids: list[str | None] | None = None,
+    edges: list[Any] | None = None,
 ) -> list[tuple[list[dict[str, Any]], tuple[str, ...]]]:
-    parts = _parts(lots, layers, maps)
+    parts = _parts(lots, layers, maps, edges)
     if pipes is None or layer_ids is None:
         return [(p, ()) for p in parts]
     near: list[dict[str, bool]] = [{} for _ in lots]
@@ -352,7 +355,9 @@ def _near(
     return [(p, pipes.missing(layer_ids[i], near[i])) for i, p in enumerate(parts)]
 
 
-def _parts(lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any]) -> list[list[dict[str, Any]]]:
+def _parts(
+    lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any], edges: list[Any] | None = None
+) -> list[list[dict[str, Any]]]:
     out: list[list[dict[str, Any]]] = [[] for _ in lots]
     for layer in layers:
         held = maps.get(layer.key)
@@ -383,7 +388,29 @@ def _parts(lots: list[Any], layers: tuple[Layer, ...], maps: Mapping[str, Any]) 
                 **({} if layer.clear_ft is None else {"clear": layer.clear_ft}),
                 "wkb": shapely.to_wkb(part, hex=True),
             })
+        if layer.lot_line_ft is not None and edges is not None:
+            for i, own in enumerate(_on_lot_lines(layer, held, lots, edges)):
+                out[i] += own
     return out
+
+
+def _on_lot_lines(layer: Layer, held: Any, lots: list[Any], edges: list[Any]) -> list[list[dict[str, Any]]]:
+    """Each lot's side, rear and alley lines a wire of ``layer`` follows, the wire taken
+    to stand on them: back-yard poles do, and the map draws them up to 35 ft off."""
+    assert layer.lot_line_ft is not None
+    near: list[list[Any]] = [[] for _ in lots]
+    for i, j in zip(*(x.tolist() for x in held.tree.query(lots, predicate="dwithin", distance=layer.lot_line_ft))):
+        near[i].append(held.tree.geometries[j])
+    return [
+        [
+            {
+                "kind": layer.kind, "what": f"{layer.what}, taken to stand on the lot line it follows,", "off": layer.off_ft,
+                **({} if layer.clear_ft is None else {"clear": layer.clear_ft}), "wkb": shapely.to_wkb(side, hex=True),
+            }
+            for side in (lot_lines_beside(own, lines, layer.lot_line_ft) if lines else ())
+        ]
+        for own, lines in zip(edges, near, strict=True)
+    ]
 
 
 def reading_of(row: Mapping[str, Any]) -> Reading | None:

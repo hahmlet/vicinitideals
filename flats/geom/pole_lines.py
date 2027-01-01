@@ -79,7 +79,7 @@ def _same_way(one: float, other: float) -> bool:
     return min(off, 180.0 - off) <= LOT_LINE_DEG
 
 
-def lines_followed(edges: Sequence[Sequence[Any]], lines: Sequence[Any]) -> list[tuple[Any, set[int]]]:
+def lines_followed(edges: Sequence[Sequence[Any]], lines: Sequence[Any], far_ft: float = LOT_LINE_FT) -> list[tuple[Any, set[int]]]:
     """The side, rear and alley lot lines a mapped power line follows, each as a LineString with the
     places in ``lines`` of those that follow it.
 
@@ -101,7 +101,7 @@ def lines_followed(edges: Sequence[Sequence[Any]], lines: Sequence[Any]) -> list
                 for i, (side, _) in enumerate(sides):
                     if not _same_way(way, _way(*side.coords)):
                         continue
-                    beside = span.intersection(side.buffer(LOT_LINE_FT, cap_style="flat"))
+                    beside = span.intersection(side.buffer(far_ft, cap_style="flat"))
                     if beside.length >= min(BESIDE_FT, side.length / 2.0):
                         near.append((side.distance(beside.interpolate(0.5, normalized=True)), i))
                 if near and sides[i := min(near)[1]][1] != "F":
@@ -109,9 +109,9 @@ def lines_followed(edges: Sequence[Sequence[Any]], lines: Sequence[Any]) -> list
     return [(sides[i][0], out[i]) for i in sorted(out)]
 
 
-def lot_lines_beside(edges: Sequence[Sequence[Any]], lines: Sequence[Any]) -> list[Any]:
+def lot_lines_beside(edges: Sequence[Sequence[Any]], lines: Sequence[Any], far_ft: float = LOT_LINE_FT) -> list[Any]:
     """The lot lines of :func:`lines_followed` alone."""
-    return [side for side, _ in lines_followed(edges, lines)]
+    return [side for side, _ in lines_followed(edges, lines, far_ft)]
 
 
 def straight_runs(lines: Sequence[Any]) -> list[int]:
