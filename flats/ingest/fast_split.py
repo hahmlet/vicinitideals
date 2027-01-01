@@ -11,9 +11,10 @@ by one with their land, so a lot where the fast split cannot be had is never GRE
 slower, ordinary land division does not change that.
 
 ``flats/config/fast_split.yaml`` holds each place's zones: the residential ones this check
-leaves alone, the business ones whose own code gives the split, and the ones without it.
-Portland rests on Steph's ruling; every other place on a coordinator call that carries it
-over, and the two are named apart.
+leaves alone, the business ones whose own code gives the split, the ones without it, and the
+residential ones where the code rules it out or does not show it. Portland rests on Steph's
+ruling; every other place on a coordinator call that carries it over (:data:`CALL` for
+business land, :data:`HOMES_CALL` for residential), and the three are named apart.
 
 **What it does.** At the assign step, no scan. A lot in a zone without the split is held
 YELLOW (:data:`REASON`), GREEN or YELLOW as it stood; a RED is left alone. So is a lot partly
@@ -43,9 +44,21 @@ REASON, FLAG = "FAST_SPLIT_UNAVAILABLE", "FAST-SPLIT-UNAVAILABLE"
 #: Steph's ruling, and the coordinator call that carries it outside Portland.
 RULING = "2026-12-31-no-fast-split-is-condo-yellow"
 CALL = "2026-12-31-no-fast-split-outside-portland-yellow-coordinator-call"
+#: The same outside Portland, on residential land whose code rules the split out or is unclear.
+HOMES_CALL = "2026-12-31-no-fast-split-homes-zones-yellow-coordinator-call"
 
 CONDOS = "The homes could be sold as condos, not one by one with their land"
 SPLIT = "The fast split into four for-sale lots"
+
+
+@dataclass(frozen=True)
+class Other:
+    """A residential zone without the split, or whose code does not show it."""
+
+    #: True where the text rules it out; False where the city's code does not show it.
+    sure: bool
+    cite: str
+    why: str
 
 
 @dataclass(frozen=True)
@@ -60,12 +73,13 @@ class Place:
     #: The day it stops, as the page says it; "" where the code says so already.
     day: str = ""
     ruling: str = CALL
+    other: Mapping[str, Other] = field(default_factory=dict)
 
     def fails(self, zone: str) -> bool | None:
-        """Whether ``zone`` is without the fast split; None where nobody has read it."""
+        """Whether ``zone`` is without the fast split, or not shown to have it; None where nobody has read it."""
         if zone in self.homes or zone in self.open:
             return False
-        return True if zone in self.held else None
+        return True if zone in self.held or zone in self.other else None
 
 
 @dataclass(frozen=True)
@@ -85,6 +99,14 @@ def load_rules(path: Path = CONFIG) -> dict[str, Place]:
     out: dict[str, Place] = {}
     for layer, p in raw["places"].items():
         zones = {k: [str(z) for z in p.get(k) or ()] for k in ("homes", "open", "held")}
+        other: dict[str, Other] = {}
+        for group in p.get("other") or ():
+            own = {**{k: p.get(k) for k in ("text", "quote", "why")}, **group}
+            if group.get("has") not in ("no", "unclear") or not all(own.get(k) for k in ("text", "quote", "why")):
+                raise ValueError(f"{path.name}: {layer}: {group.get('zones')}: needs `has` (no or unclear) and the line that says so")
+            cite = "; ".join(str(own[k]) for k in ("text", "law") if own.get(k))
+            zones.setdefault("other", []).extend(str(z) for z in group["zones"])
+            other.update({str(z): Other(group["has"] == "no", cite, str(own["why"])) for z in group["zones"]})
         every = [z for zs in zones.values() for z in zs]
         if twice := sorted({z for z in every if every.count(z) > 1}):
             raise ValueError(f"{path.name}: {layer}: named twice: {', '.join(twice)}")
@@ -96,13 +118,19 @@ def load_rules(path: Path = CONFIG) -> dict[str, Place]:
         out[str(layer)] = Place(
             str(p["name"]), *(frozenset(zones[k]) for k in ("homes", "open", "held")),
             text=str(p.get("text") or ""), why=str(p.get("why") or ""), day=str(p.get("from") or ""),
-            ruling=str(p.get("ruling") or CALL),
+            ruling=str(p.get("ruling") or CALL), other=other,
         )
     return out
 
 
-def _said(place: Place, where: str) -> str:
-    """The flag's words for ground without the split; ``where`` names the zone."""
+def _said(place: Place, zone: str, where: str) -> str:
+    """The flag's words for ground in ``zone``, which fails; ``where`` says how much of the lot."""
+    if at := place.other.get(zone):
+        if at.sure:
+            return f"{SPLIT} isn't available here: {at.why}, and {where}. {CONDOS} ({at.cite}; {HOMES_CALL})"
+        return (f"The city's code does not show that the fast split into four for-sale lots is available here: {at.why}, "
+                f"and {where}. Unless the city says it is, the homes could only be sold as condos, not one by one with "
+                f"their land ({at.cite}; {HOMES_CALL})")
     when = f" from {place.day}" if place.day else ""
     return f"{SPLIT} isn't available here{when}: {place.why}, and {where}. {CONDOS} ({place.text}; {place.ruling})"
 
@@ -139,7 +167,7 @@ def run(frame: Any, rules: Mapping[str, Place], pieces: Pieces | None = None) ->
         place = rules.get(layer)
         fails = place.fails(zone) if place is not None else None
         if fails:
-            holds[t] = _said(place, f"this lot is zoned {zone}")
+            holds[t] = _said(place, zone, f"this lot is zoned {zone}")
             by_zone[f"{layer}/{zone}"] = by_zone.get(f"{layer}/{zone}", 0) + 1
         elif fails is None:
             if green:
@@ -158,7 +186,7 @@ def run(frame: Any, rules: Mapping[str, Place], pieces: Pieces | None = None) ->
         known = {z: ft for z, ft in out.items() if place.fails(z)}
         if known:
             z = max(known, key=lambda k: (known[k], k))
-            holds[t] = _said(place, f"about {known[z]:,.0f} sq ft of this lot is zoned {z}")
+            holds[t] = _said(place, z, f"about {known[z]:,.0f} sq ft of this lot is zoned {z}")
             partly.add(t)
             by_zone[f"{place.name}: {zone} partly {z}"] = by_zone.get(f"{place.name}: {zone} partly {z}", 0) + 1
         elif out and green:

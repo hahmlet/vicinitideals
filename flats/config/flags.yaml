@@ -6490,7 +6490,7 @@ types:
     raised_from: [MAP_SHIFT_UNREAD]
   # FOLLOWUPS 614: raised by flats.ingest.fast_split at assign, on every lot that is not RED.
   FAST-SPLIT-UNAVAILABLE:
-    description: "The fast split into four for-sale lots (the state's middle housing land division) isn't available on this land, so the homes could be sold as condos but not one by one with their land. Steph 2026-12-31 for Portland (rulings.yaml 2026-12-31-no-fast-split-is-condo-yellow); a coordinator call elsewhere (2026-12-31-no-fast-split-outside-portland-yellow-coordinator-call)"
+    description: "The fast split into four for-sale lots (the state's middle housing land division) isn't available on this land, or the city's code doesn't show that it is, so the homes could be sold as condos but not one by one with their land. Steph 2026-12-31 for Portland (rulings.yaml 2026-12-31-no-fast-split-is-condo-yellow); coordinator calls elsewhere (2026-12-31-no-fast-split-outside-portland-yellow-coordinator-call for business land, 2026-12-31-no-fast-split-homes-zones-yellow-coordinator-call for residential)"
     kind: categorical
     risk: possible
     severity: 8

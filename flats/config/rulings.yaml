@@ -14854,8 +14854,30 @@
     Flag FAST-SPLIT-UNAVAILABLE at the assign step, no scan. Zones read and held: Gladstone,
     Estacada, Forest Grove, Cornelius, Hillsboro and Beaverton, listed in fast_split.yaml. In
     every other place a GREEN outside the residential zones is held as unread. Residential
-    land that may miss the split for another reason is not held: nobody has ruled on it.
-    FOLLOWUPS 614.
+    land is 2026-12-31-no-fast-split-homes-zones-yellow-coordinator-call. FOLLOWUPS 614.
+  source: coordinator call 2026-12-31 (lane split-614, FOLLOWUPS 614)
+  encoded_in:
+    - flats/config/fast_split.yaml
+    - flats/ingest/fast_split.py
+- id: 2026-12-31-no-fast-split-homes-zones-yellow-coordinator-call
+  kind: ruling
+  date: 2026-12-31
+  scope: {}
+  question: >-
+    Outside Portland, some apartment and house zones may not have the fast split into four
+    for-sale lots either: the city's code leaves the zone out, or the city is one where state
+    law requires only duplexes. Is a fourplex there YELLOW too?
+  ruling: >-
+    COORDINATOR CALL 2026-12-31, not a Steph ruling; Steph may overrule. Yes, where the code
+    rules the split out, and also where the city's code does not show that it is available. It
+    carries Steph's Portland ruling of the same day (2026-12-31-no-fast-split-is-condo-yellow).
+  effect: >-
+    Flag FAST-SPLIT-UNAVAILABLE at the assign step, no scan; the words say which of the two it
+    is. Ruled out: Hillsboro MR-2, MR-3, SCR-HD and UC-RM; Troutdale HDR; Estacada R-3; Sandy's
+    residential zones. Not shown: Forest Grove RH (leans available); Cornelius A-2 and MHP;
+    Gladstone MR; Beaverton MR; the other residential zones of Estacada, and those of Canby,
+    Molalla, Johnson City and Rivergrove, where state law does not require the split for four
+    homes (or/hb.2138.2025.txt#L68-L77). Each line is in fast_split.yaml. FOLLOWUPS 614.
   source: coordinator call 2026-12-31 (lane split-614, FOLLOWUPS 614)
   encoded_in:
     - flats/config/fast_split.yaml
