@@ -178,6 +178,38 @@ def test_fast_typing_on_a_slow_server_loses_nothing_and_moves_nothing(editor: Pa
     assert shown == WANT
 
 
+@pytest.mark.parametrize("leave", ["tab", "click"])
+def test_a_pasted_home_depot_link_picks_the_supplier_and_moves_nothing(editor: Page, leave: str) -> None:
+    page = editor
+    page.set_viewport_size({"width": 1440, "height": 1000})
+    page.click("#tab-sup")
+    expect(page.locator("#sup-view")).to_be_visible()
+    site = page.locator("input[id$='-website']").evaluate_all("els => els.filter(e => e.value.split(', ').includes('homedepot.com')).map(e => e.id)")
+    if not site:
+        pytest.skip("no supplier has homedepot.com on this instance")
+    page.click("#tab-items")
+    quiet(page)
+    code = open_items(page, "middle")
+    detail = page.locator(f"tr.item[data-code='{code}'] + tr.detail")
+    detail.get_by_role("button", name="Add a buying option").click()
+    expect(page.locator("select[id$='-supplier']:focus")).to_have_count(1)
+    oid = page.evaluate("document.activeElement.id").split("-")[1]
+    quiet(page)
+    page.evaluate(RECORD, code)
+    page.locator(f"#o-{oid}-sku").click()
+    page.keyboard.insert_text("https://www.homedepot.com/p/some-part/100012345")  # as a paste does
+    if leave == "tab":
+        page.keyboard.press("Tab")
+    else:
+        page.locator(f"#o-{oid}-price").click()
+    expect(page.locator(f"#o-{oid}-supplier")).to_have_value(site[0].split("-")[1])
+    quiet(page)
+    rec = page.evaluate("() => { rec.on = false; return rec; }")
+    assert {k: hi - lo for k, (lo, hi) in rec["seen"].items() if round(hi - lo, 2)} == {}
+    page.locator(f"tr[data-opt='{oid}']").get_by_role("button", name="Remove").click()
+    expect(page.locator(f"tr[data-opt='{oid}']")).to_have_count(0)
+
+
 def test_a_filter_chosen_while_typing_waits_for_the_typing(editor: Page) -> None:
     """A reply that would take the row away leaves it while its field is being filled in."""
     page = editor

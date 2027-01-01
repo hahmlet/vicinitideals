@@ -42,6 +42,7 @@ from app.api.deps import DBSession
 from app.api.routers.ui_helpers import _base_ctx, _get_counts, _get_user, templates
 from app.factory import store
 from app.factory.access import is_editor
+from app.factory.domains import read_website, supplier_for, taken_by
 from app.factory.materials import (
     DAYS,
     MODES,
@@ -61,7 +62,7 @@ READ_ONLY = "You can view this page but not change it."
 SAVES = "Changes save when you leave a field."
 _OPT_FIELDS = {"supplier", "kind", "pack", "price", "sku", "notes", "bulkQty"}
 _OPT_NUMBERS = {"pack", "price", "bulkQty"}
-_SUP_FIELDS = {"name", "rank", "day", "win", "notes"}
+_SUP_FIELDS = {"name", "website", "rank", "day", "win", "notes"}
 _ITEM_FIELDS = {"where", "stage", "stops", "extras", "route"}
 
 
@@ -179,6 +180,17 @@ def _edited_item(book: Book, form: Any) -> str | None:
     return code if any(it.get("code") == code for it in book.all_items()) else None
 
 
+def _website(text: str, suppliers: list[dict], but: str | None = None) -> tuple[str, str]:
+    """A Website field as it is kept (domains only), and why it is refused ("" when it is not)."""
+    domains, bad = read_website(text)
+    if bad is not None:
+        return "", f"{bad[:80]} is not a website."
+    taken = taken_by(domains, suppliers, but)
+    if taken:
+        return "", f"{taken[1].get('name') or 'Another supplier'} already has {taken[0]}."
+    return ", ".join(domains), ""
+
+
 def _stamp(body: dict) -> dict:
     body["updatedAt"] = store.now_iso()
     return body
@@ -243,6 +255,8 @@ async def _apply(
         o[f] = v
         if f == "kind" and v != "pack":
             o["pack"] = 1
+        if f == "sku" and o.get("kind") != "bulk" and not o.get("supplier"):
+            o["supplier"] = supplier_for(value, book.suppliers) or ""
         await store.put_doc(session, key, "options", oid, _stamp(_body(o)))
         return "", False, ""
     if act == "sup":
@@ -253,6 +267,10 @@ async def _apply(
         if f == "rank":
             r = number_or_none(value)
             s[f] = None if r is None or not math.isfinite(r) else r
+        elif f == "website":
+            s[f], why = _website(value, book.suppliers, but=sid)
+            if why:
+                return why, True, ""
         elif f == "day":
             s[f] = value if value in DAYS else ""
         else:
@@ -314,6 +332,9 @@ async def _apply(
         name = str(form.get("ns_name") or "").strip()
         if not name:
             return "Fill in the supplier's name.", True, ""
+        website, why = _website(str(form.get("ns_website") or ""), book.suppliers)
+        if why:
+            return why, True, ""
         rank = number_or_none(str(form.get("ns_rank") or "").strip())
         day = str(form.get("ns_day") or "").strip()
         body = {
@@ -323,6 +344,8 @@ async def _apply(
             "win": str(form.get("ns_win") or "").strip(),
             "notes": "",
         }
+        if website:  # left blank, a known supplier starts with its own
+            body["website"] = website
         await store.put_doc(session, key, "suppliers", store.new_doc_id(), _stamp(body))
         return "Supplier added.", False, ""
     if act == "additem":

@@ -152,9 +152,10 @@
 </main>
 {%- else %}
 <section id="sup-view">
-  <div class="table-wrap"><table class="data-table" style="min-width:760px"><thead><tr><th>Supplier</th><th title="1 is most preferred; blank means not on the preferred list">Preferred rank</th><th>Delivery day</th><th title="Deliveries arrive in a 4 hour window from this time">Window starts</th><th>Notes</th><th class="num">Items offered</th><th class="num">In this order</th><th></th></tr></thead><tbody id="sup-body">
+  <div class="table-wrap"><table class="data-table sups"><colgroup><col><col style="width:190px"><col style="width:128px"><col style="width:114px"><col style="width:138px"><col><col style="width:116px"><col style="width:116px"><col style="width:92px"></colgroup><thead><tr><th>Supplier</th><th title="A link pasted on a buying option with no supplier picks the supplier by its website. Several: separate with commas">Website</th><th title="1 is most preferred; blank means not on the preferred list">Preferred rank</th><th>Delivery day</th><th title="Deliveries arrive in a 4 hour window from this time">Window starts</th><th>Notes</th><th class="num">Items offered</th><th class="num">In this order</th><th></th></tr></thead><tbody id="sup-body">
   {%- for s in sup.rows %}
     <tr data-sup="{{ s.id }}" data-k="sup {{ s.id }}"><td><input id="s-{{ s.id }}-name" name="value" value="{{ s.name }}" {{ ro }} aria-label="Name" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "name"}) }}'></td>
+      <td><input id="s-{{ s.id }}-website" name="value" value="{{ s.website }}" {{ ro }} aria-label="Website" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "website"}) }}'></td>
       <td><input id="s-{{ s.id }}-rank" type="number" min="1" step="1" style="width:80px" name="value" value="{{ s.rank }}" {{ ro }} aria-label="Preferred rank" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "rank"}) }}'></td>
       <td><select id="s-{{ s.id }}-day" name="value" {{ ro }} aria-label="Delivery day" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "day"}) }}'><option value="">—</option>{% for d in days %}<option {{ 'selected' if d == s.day }}>{{ d }}</option>{% endfor %}</select></td>
       <td><input id="s-{{ s.id }}-win" type="time" name="value" value="{{ s.win }}" {{ ro }} aria-label="Window starts" hx-post="{{ urls.ws }}" hx-trigger="change" hx-vals='{{ vals({"act": "sup", "id": s.id, "f": "win"}) }}'></td>
@@ -163,14 +164,15 @@
       <td>{% if can_write %}<button type="button" class="btn btn-sm btn-ghost" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "delsup", "id": s.id}) }}'>Remove</button>{% endif %}</td></tr>
   {%- endfor %}
   {%- if sup.none %}
-    <tr><td><i>No supplier</i></td><td colspan="4" class="soft">Options not yet tied to a supplier</td><td class="num">{{ sup.none.offered }}</td><td class="num">{{ sup.none.in_order }}</td><td></td></tr>
+    <tr><td><i>No supplier</i></td><td colspan="5" class="soft">Options not yet tied to a supplier</td><td class="num">{{ sup.none.offered }}</td><td class="num">{{ sup.none.in_order }}</td><td></td></tr>
   {%- endif %}
   {%- if not sup.rows and not sup.none %}
-    <tr><td colspan="8" class="empty">No suppliers yet. Add the first one below.</td></tr>
+    <tr><td colspan="9" class="empty">No suppliers yet. Add the first one below.</td></tr>
   {%- endif %}
   </tbody></table></div>
   <form class="add" id="sup-add" style="margin-top:12px" hx-post="{{ urls.ws }}" hx-vals='{{ vals({"act": "addsup"}) }}'>
     <label for="ns-name">New supplier<input id="ns-name" name="ns_name" required placeholder="name"></label>
+    <label for="ns-website">Website<input id="ns-website" name="ns_website"></label>
     <label for="ns-rank">Preferred rank<input id="ns-rank" name="ns_rank" type="number" min="1" step="1" style="width:90px"></label>
     <label for="ns-day">Delivery day<select id="ns-day" name="ns_day"><option value="">—</option>{% for d in days %}<option>{{ d }}</option>{% endfor %}</select></label>
     <label for="ns-win">Window starts<input id="ns-win" name="ns_win" type="time" value="07:00"></label>

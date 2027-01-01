@@ -15,6 +15,7 @@ from functools import cmp_to_key
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.factory.domains import domains_of
 from app.factory.materials import (
     DAYS,
     EXTRAS,
@@ -347,6 +348,7 @@ def _suppliers(book: Book, by_sup: dict[str, float]) -> dict:
         {
             "id": s.get("id"),
             "name": js_str(s.get("name")),
+            "website": ", ".join(domains_of(s)),
             "rank": js_str(s.get("rank")),
             "day": s.get("day"),
             "win": js_str(s.get("win")),

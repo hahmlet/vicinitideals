@@ -53,6 +53,9 @@
 .mat .toggle.addbtn { margin-top: 4px; color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .mat tr.detail > td { background: var(--surface-alt); padding: 12px; }
 .mat .detail-grid { display: grid; gap: 14px; }
+.mat > * { min-width: 0; }
+.mat table.sups { table-layout: fixed; min-width: 1140px; }
+.mat .sups td > input:not([type=number]) { width: 100%; }
 .mat table.opts { min-width: 1146px; table-layout: fixed; }
 .mat .opts td.num { white-space: normal; }
 .mat .opts tr.bulkrow td { height: 82px; }
