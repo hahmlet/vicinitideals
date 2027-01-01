@@ -44,6 +44,16 @@ NAME = {
 }
 
 
+OFF = {k: v["not_asked"] for k, v in READ.items() if "not_asked" in v}
+
+
+@pytest.fixture(autouse=True)
+def every_place_on(monkeypatch):
+    """What was read of a place switched off is held to the text all the same."""
+    for place in OFF:
+        monkeypatch.delitem(READ[place], "not_asked")
+
+
 def _again(here, design, step_deg=2.0):
     return q.screen_lot(here, [design], rules=RULES, policy=slack.load_policy(), relief=relief.load_policy(), step_deg=step_deg)[0]
 
@@ -166,6 +176,13 @@ def test_a_zone_or_a_place_not_read_is_offered_none():
     rules = _rules("or/clackamas/_unincorporated", "R7")
     assert not list(courts.asked(POD, dataclasses.replace(rules, zone="MR1"), 100.0))
     assert not list(courts.asked(POD, dataclasses.replace(rules, jurisdiction="or/clackamas/gladstone"), 100.0))
+
+
+def test_a_place_switched_off_is_offered_none(monkeypatch):
+    rules = _rules("or/washington/beaverton", "RMC")
+    assert set(OFF) == {"or/washington/beaverton"} and list(courts.asked(POD, rules, 100.0))
+    monkeypatch.setitem(READ["or/washington/beaverton"], "not_asked", OFF["or/washington/beaverton"])
+    assert courts.read_for(rules) is None and not list(courts.asked(POD, rules, 100.0))
 
 
 # --- which lots are asked ---------------------------------------------------------

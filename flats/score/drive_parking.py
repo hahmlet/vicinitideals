@@ -141,9 +141,10 @@ def places() -> dict[str, dict[str, Any]]:
 
 
 def read_for(rules: "ZoneResolution") -> dict[str, Any] | None:
-    """The place's answer for this zone, or None where nobody read it."""
+    """The place's answer for this zone, or None where nobody read it or the
+    place is switched off."""
     place = places().get(rules.jurisdiction)
-    if place is None or ("zones" in place and rules.zone not in place["zones"]):
+    if place is None or "not_asked" in place or ("zones" in place and rules.zone not in place["zones"]):
         return None
     return place
 

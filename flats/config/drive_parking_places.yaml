@@ -7,6 +7,7 @@
 # (flats/config/end_door.yaml) or is not known to, so no lot there could open;
 # not Gladstone, whose figure for a parallel space is a drawing not held.
 #
+# not_asked  why a place that was read is not asked for them all the same.
 # kinds   which of the two the place's text lets stand there.
 # walk    whether the 3 ft strip with one raised walk is offered too, or the
 #         zones it is. No where the code asks planting between the parking and
@@ -54,6 +55,11 @@ places:
     # (210.21.I.3); a home's drive is not one (rulings.yaml
     # 2026-11-28-beaverton-parking-lot-driveway), and the row stands past it all
     # the same.
+    not_asked: >-
+      2026-12-31: of 27 lots tried, the widest among them, none came out GREEN.
+      The steps at the back doors may not stand in the 5 ft side yard, so a lot
+      needs about 84 ft where nearly all are 80, and each took the screen most
+      of a minute
     zones: [RMA, RMB, RMC, CM-RM]
     kinds: [end, along]
     walk: true
