@@ -485,6 +485,66 @@
     true,
     true
    ]
+  },
+  {
+   "court": {
+    "kind": "end",
+    "gap_ft": 5.0,
+    "strip_ft": 38.0,
+    "deep_ft": 80.0,
+    "long_ft": 80.0,
+    "drive_ft": 12.0,
+    "stall_ft": 9.5,
+    "stall_deep_ft": 18.0,
+    "turn_ft": 32.0,
+    "near": true
+   },
+   "usable": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "court": {
+    "kind": "end",
+    "gap_ft": 4.5,
+    "strip_ft": 38.0,
+    "deep_ft": 80.0,
+    "long_ft": 80.0,
+    "drive_ft": 12.0,
+    "stall_ft": 9.5,
+    "stall_deep_ft": 18.0,
+    "turn_ft": 32.0,
+    "near": true
+   },
+   "usable": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "court": {
+    "kind": "end",
+    "gap_ft": 3.0,
+    "strip_ft": 38.0,
+    "deep_ft": 80.0,
+    "long_ft": 80.0,
+    "drive_ft": 12.0,
+    "stall_ft": 9.5,
+    "stall_deep_ft": 18.0,
+    "turn_ft": 32.0,
+    "near": true
+   },
+   "usable": [
+    true,
+    true,
+    true,
+    true
+   ]
   }
  ]
 }

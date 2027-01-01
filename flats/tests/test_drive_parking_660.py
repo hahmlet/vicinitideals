@@ -76,7 +76,7 @@ def test_every_held_court_is_one_the_car_was_searched_on():
     not the paving, so each is the searched one slid sideways."""
     sizes: dict[tuple, list] = {}
     for c in courts.held():
-        sizes.setdefault((c.kind, c.strip_ft, c.stall_ft, c.stall_deep_ft, c.start_ft), []).append(c)
+        sizes.setdefault((c.kind, c.strip_ft, c.stall_ft, c.stall_deep_ft, c.start_ft, c.near), []).append(c)
     assert {k[0] for k in sizes} == set(courts.KINDS)
     for first, *rest in sizes.values():
         assert [first.gap_ft, *(c.gap_ft for c in rest)] == [g for g, _ in courts.STRIPS]

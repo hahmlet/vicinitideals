@@ -4,8 +4,7 @@
 # answers for any other plan. A place not named is not offered either: not
 # Milwaukie, Fairview, Wilsonville, Sherwood, Hillsboro, Tigard, Wood Village or
 # Canby, whose entrance rules one front door on the street end does not meet
-# (flats/config/end_door.yaml) or is not known to, so no lot there could open;
-# not Gladstone, whose figure for a parallel space is a drawing not held.
+# (flats/config/end_door.yaml) or is not known to, so no lot there could open.
 #
 # not_asked  why a place that was read is not asked for them all the same.
 # kinds   which of the two the place's text lets stand there.
@@ -21,6 +20,9 @@
 # cap_on_front  true where the code's cap on how wide parking may be counts only
 #         what stands between the building and the street, or in the front yard.
 #         Elsewhere a cap counts all the paving, behind the building too.
+# end_drive  building: the drive to the cars across the back runs beside the
+#         building, not down the far lot line, where the code keeps a curb cut
+#         well off that line.
 # row_from_street_ft  how far from the street the first parked car stands.
 #
 # Yards, planted strips, widths at the street and every other standard are the
@@ -106,6 +108,16 @@ places:
       Oregon City OCMC 17.52.030.D parking standard table, 0 degrees;
       17.16.060.D caps parking in the front yard alone
     quote: or/clackamas/oregon-city/17.zoning.txt#L5418-L5426,L15117-L15122
+  or/clackamas/gladstone:
+    # The stalls square to their aisle alone: Table 2 prints no parallel space
+    # and Figure 1, as the code is published, is titles with no drawing. A curb
+    # cut stands 5 ft and its wing off the side line (PWDS 5.0070(D)(5)).
+    zones: [R7.2, R5]
+    kinds: [end]
+    end_drive: building
+    walk: true
+    cite: Gladstone GMC 17.48.040(2)(e) and (f), Standard Parking Dimensions in Feet, 90 degrees
+    quote: or/clackamas/gladstone/17.48/17.48.040.txt#L5,L49,L55,L91
   or/clackamas/west-linn:
     # No parallel figure in 46.150: the standard space's 9 by 18 is owed.
     zones: [R-10, R-7, R-5, R-4.5, R-3, R-2.1]

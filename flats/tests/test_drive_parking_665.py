@@ -39,6 +39,7 @@ NAME = {
     "or/washington/cornelius": "cornelius",
     "or/clackamas/oregon-city": "oregon_city",
     "or/clackamas/west-linn": "west_linn",
+    "or/clackamas/gladstone": "gladstone",
     "or/clackamas/_unincorporated": "clackamas_unincorporated",
     "or/multnomah/troutdale": "troutdale",
 }
@@ -188,6 +189,26 @@ def test_ground_to_turn_on_behind_the_building_counts_in_the_share_of_the_street
             assert c.paving().bounds[2] - c.paving().bounds[0] <= frontage / 2
 
 
+@pytest.mark.parametrize("zone", ["R7.2", "R5"])
+def test_gladstones_drive_to_the_cars_across_the_back_runs_beside_the_building(zone):
+    """PWDS 5.0070(D)(5) holds a curb cut 5 ft and its wing off the side line
+    (GREEN needs 11 ft), so the drive stands at the building's side of the strip
+    and owes that line nothing more. No figure is printed for a parallel space,
+    so the cars in line are not offered (17.48.040(2)(f), Figure 1)."""
+    place = "or/clackamas/gladstone"
+    got, rules = _asked(place, zone), _rules(place, zone)
+    assert [(d.parking.building_gap_ft, c.kind, c.near) for d, c in got] == [(g, dc.END, True) for g, _ in courts.STRIPS]
+    assert courts.edge_ft(rules, dc.END) == 0.0
+    for design, court in got:
+        lane = court.drawn()[1].bounds
+        assert lane[0] == court.gap_ft and lane[2] == court.gap_ft + court.drive_ft and lane[1] == 0.0
+        assert court.across_ft - lane[2] + 5.0 >= 11.0
+        assert court.approach().bounds[0] == court.gap_ft
+        assert court.stall_ft >= 9.5 and court.stall_deep_ft >= 18 and court.turn_ft >= 24
+        assert paper.side_courts(design, rules, frontage_ft=100.0)[0].band_ft == court.across_ft
+    assert not any(c.near for p in READ if p != place for z in READ[p]["zones"][:1] for _, c in _asked(p, z))
+
+
 def test_a_cap_on_the_front_alone_counts_the_strip_beside_the_building():
     for place, zone in (("or/clackamas/oregon-city", "R-8"), ("or/clackamas/_unincorporated", "R7")):
         assert READ[place]["cap_on_front"] and dc.ALONG in {c.kind for _, c in _asked(place, zone, 80.0)}
@@ -206,7 +227,7 @@ def test_oregon_city_r2_keeps_the_planted_strip_outside_the_paving():
 def test_a_zone_or_a_place_not_read_is_offered_none():
     rules = _rules("or/clackamas/_unincorporated", "R7")
     assert not list(courts.asked(POD, dataclasses.replace(rules, zone="MR1"), 100.0))
-    assert not list(courts.asked(POD, dataclasses.replace(rules, jurisdiction="or/clackamas/gladstone"), 100.0))
+    assert not list(courts.asked(POD, dataclasses.replace(rules, jurisdiction="or/clackamas/milwaukie"), 100.0))
 
 
 def test_a_place_switched_off_is_offered_none(monkeypatch):
