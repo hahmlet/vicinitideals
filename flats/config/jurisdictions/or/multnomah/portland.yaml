@@ -6635,8 +6635,8 @@ code:
     end: "Filters"
     allow_thin: true
   # Title 11, Trees: what guards a Heritage Tree, and how much of a tree's roots
-  # a plan may cover. Read for the lots held or noted by name in reader_holds.yaml
-  # and reader_notes.csv (FOLLOWUPS 671); no rule of the screen rests on them.
+  # a plan may cover. Read for the lots noted by name in
+  # reader_notes.csv (FOLLOWUPS 671); no rule of the screen rests on them.
   - id: "11.20.060"
     url: https://www.portland.gov/code/11/20/060
     title: "11.20.060 Heritage Trees"

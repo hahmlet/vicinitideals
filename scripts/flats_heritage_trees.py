@@ -6,7 +6,7 @@ nothing new closer than half of that, and less than a quarter of the ground cove
 C.1.a). This reads the city's public tree map and a finished run's answers, and prints each GREEN with a
 trunk, a half zone or a quarter of a zone under the building, the car park, the drive or the drive's
 last stretch over the strip by the street. It changes no colour: a person reads each lot on a photo and
-types it in ``flats/config/reader_holds.yaml`` or ``reader_notes.csv``. Run it on every new release::
+types it in ``flats/config/reader_notes.csv``. Run it on every new release::
 
     python scripts/flats_heritage_trees.py --answers <run>/lots.parquet [--trees trees.json] [--all]
 

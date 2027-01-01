@@ -65,11 +65,11 @@ def test_the_worst_comes_first_and_a_lot_with_no_drawing_is_passed_over() -> Non
     assert [(h["tlid"], h["how"]) for h in got] == [("A", "trunk"), ("B", "half")]
 
 
-def test_the_lots_read_are_held_or_noted_and_not_asked_about_again() -> None:
+def test_the_lots_read_are_noted_never_held_and_not_asked_about_again() -> None:
+    """No tree limit holds a lot anywhere: rulings.yaml 2026-11-01-trees-ignored-entered-per-lot."""
     from flats.ingest import reader_holds, reader_notes
 
-    held = {t for t, why in reader_holds.load().items() if "FOLLOWUPS 671" in why}
     noted = {t for t, why in reader_notes.load().items() if "FOLLOWUPS 671" in why}
-    assert {"1S1E23DB  -17200", "1S1E01AC  -21800", "1N1E16BD  -10100", "1S2E06AD  -03200", "1S116DA04500"} <= held
-    assert len(held) == 15 and len(noted) == 14 and not held & noted
-    assert held | noted | {"1S1E13AD  -12700"} <= trees.read_already()
+    assert {"1S1E23DB  -17200", "1S1E01AC  -21800", "1N1E16BD  -10100", "1S116DA04500", "1S1E13AD  -12700"} <= noted
+    assert len(noted) == 30 and noted <= trees.read_already()
+    assert not [t for t, why in reader_holds.load().items() if "FOLLOWUPS 671" in why]
