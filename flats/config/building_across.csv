@@ -902,7 +902,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N2E25DD  -06800,1N2E25DD  -06900,3.1,clear,2026-12-31,two owners
 1N2E26AD  -01800,1N2E26AD  -01900,6.8,clear,2026-12-31,two owners; read under 632
 1N2E26AD  -01900,1N2E26AD  -01800,6.8,clear,2026-12-31,two owners; read under 632
-1N2E26BC  -10500,1N2E26BC  -10600,3.1,clear,2026-12-31,two owners
+1N2E26BC  -10500,1N2E26BC  -10600,3.1,held,2026-12-31,two owners; held by a plan reader
 1N2E26BC  -10600,1N2E26BC  -10500,3.1,clear,2026-12-31,two owners
 1N2E26BC  -12700,1N2E26BC  -12800,3.4,clear,2026-12-31,two owners
 1N2E26BC  -12800,1N2E26BC  -12700,3.4,clear,2026-12-31,two owners
@@ -1202,7 +1202,7 @@ tlid,neighbour,depth_ft,status,seen,note
 1N2E35AB  -03500,1N2E35AB  -03600,3.2,clear,2026-12-31,two owners; read under 632
 1N2E35AB  -03600,1N2E35AB  -03500,3.2,clear,2026-12-31,two owners; read under 632
 1N2E35BA  -05000,1N2E35BA  -05100,4.8,clear,2026-12-31,two owners; read under 632
-1N2E35BB  -03100,1N2E35BB  -03200,3.1,clear,2026-12-31,two owners
+1N2E35BB  -03100,1N2E35BB  -03200,3.1,held,2026-12-31,two owners; held by a plan reader
 1N2E35BB  -03200,1N2E35BB  -03100,3.1,clear,2026-12-31,two owners
 1N2E35BC  -01800,1N2E35BC  -01700,3,clear,2026-12-31,two owners; read under 632
 1N2E35CD  -03300,1N2E35CD  -03401,6.1,clear,2026-12-31,two owners
@@ -1375,8 +1375,8 @@ tlid,neighbour,depth_ft,status,seen,note
 1S1E13AA  -00200,1S1E13AA  -00100,3.5,clear,2026-12-31,two owners
 1S1E13AB  -07300,1S1E13AB  -06600,4.8,clear,2026-12-31,two owners
 1S1E13AC  -04100,1S1E13AC  -04000,3.4,clear,2026-12-31,two owners
-1S1E13AC  -12900,1S1E13AC  -13000,15.1,clear,2026-12-31,two owners
-1S1E13AC  -13000,1S1E13AC  -12900,15.1,clear,2026-12-31,two owners
+1S1E13AC  -12900,1S1E13AC  -13000,15.1,held,2026-12-31,two owners; held by a plan reader
+1S1E13AC  -13000,1S1E13AC  -12900,15.1,held,2026-12-31,two owners; held by a plan reader
 1S1E13AC  -13100,1S1E13AC  -13200,3.5,clear,2026-12-31,two owners
 1S1E13AC  -13700,1S1E13AC  -13600,4.8,clear,2026-12-31,two owners
 1S1E13DD  -13100,1S1E13DD  -12601,3.4,clear,2026-12-31,two owners
@@ -1861,8 +1861,8 @@ tlid,neighbour,depth_ft,status,seen,note
 1S2E11BB  -00100,1S2E11BB  -00400,46.1,clear,2026-12-31,two owners; read under 632
 1S2E11BC  -02200,1S2E11BC  -02100,6.6,clear,2026-12-31,two owners
 1S2E11BC  -02200,1S2E11BC  -02300,6.6,clear,2026-12-31,two owners
-1S2E11CA  -04200,1S2E11CA  -04300,4.1,clear,2026-12-31,two owners
-1S2E11CA  -07400,1S2E11CA  -07300,28.7,clear,2026-12-31,two owners
+1S2E11CA  -04200,1S2E11CA  -04300,4.1,held,2026-12-31,two owners; held by a plan reader
+1S2E11CA  -07400,1S2E11CA  -07300,28.7,held,2026-12-31,two owners; held by a plan reader
 1S2E11CB  -00300,1S2E11CB  -01600,15,held,2026-12-30,
 1S2E11CC  -09400,1S2E11CC  -09300,4.5,clear,2026-12-31,two owners
 1S2E11DB  -00600,1S2E11AC  -06400,3.4,clear,2026-12-31,two owners
