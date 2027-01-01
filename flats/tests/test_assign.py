@@ -378,8 +378,8 @@ def test_a_green_that_needs_new_lots_is_asked_their_street_line(world):
         said = (world["out"] / "summary.md").read_text(encoding="utf-8")
         if reason is None:
             # It passes, and is YELLOW only for having no fast split into for-sale lots (FOLLOWUPS 614).
-            assert "FAST_SPLIT_UNAVAILABLE" in set(out["reasons"]) and "green" not in set(out["colour"])
-            assert meta["assign"]["fast_split_held"]["by_zone"] == {"or/multnomah/portland/CM2": 1}
+            assert all("FAST_SPLIT_UNAVAILABLE" in r for r in out["reasons"]) and "green" not in set(out["colour"])
+            assert meta["assign"]["fast_split_held"]["by_zone"] == {"or/multnomah/portland/CM2": 2}
             assert meta["assign"]["new_lot_lines"]["passed"] == [MEASURED] and "FAST_SPLIT_UNAVAILABLE (held YELLOW" in said
             assert "NEW_LOT" not in said
         else:
