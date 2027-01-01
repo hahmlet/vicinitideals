@@ -12,6 +12,10 @@ The utilities' maps lie up to 30 ft off the real poles, so the screen's own test
 * ``back``: the building is within 10 ft of a side or rear lot line, and a pole or main line that is not
   a street's is mapped within 45 ft. Back-yard poles stand on the lot line whatever the map says: the
   only test that finds all the wrong ones of release 45;
+* ``lot_line``: a mapped line follows a side, rear or alley lot line within 35 ft of it, and that lot
+  line is under 9.5 ft from the building: 24 of 33 such buildings were too near the real wires;
+* ``same_line``: the building is within 10 ft of a lot line whose wires, on the same straight run,
+  were found too near another lot (``wire_holds.csv``);
 * ``court``: a recorded power pole inside the drawn parking ground.
 
 It lists lots to READ and decides nothing. House service wires are on no public map. Street lights
@@ -28,7 +32,8 @@ middle of the building that was read. ``--read``: lists with the columns tlid, x
 again when the building has moved over 1 ft. A row whose ``kind`` is ``court`` answers ``court`` and
 nothing else, and only such a row does. ``look.csv`` keeps both, told apart by its column ``read``.
 ``--hold`` writes the lots not read and not GREEN on the same plan in the live folder: the assign step
-holds them YELLOW until someone has looked (``flats/config/reader_holds.yaml``). A lot in the
+holds them YELLOW until someone has looked (``flats/config/reader_holds.yaml``). A lot that IS GREEN in
+the live folder is held too where ``lot_line`` or ``same_line`` is among its reasons. A lot in the
 ``wire_holds.csv`` beside that file is left out: a person has held it already.
 """
 
@@ -41,12 +46,17 @@ import datetime
 import json
 import math
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 PGE = "https://services6.arcgis.com/eqsXlDArbs19VWhn/arcgis/rest/services/Public_Data/FeatureServer/"
 PAC = "https://services1.arcgis.com/ePo6UhbBpZFy1wO2/arcgis/rest/services/Transmission_and_Distribution_Public/FeatureServer/"
@@ -73,6 +83,10 @@ SAME_SPOT_FT = 1.0
 #: ``back``: how near the lot line the building stands, how far the pole or wire is mapped, and how far
 #: from every street's centre line a pole and a wire stand that are not the street's own.
 EDGE_FT, BACK_FT, OFF_STREET_POLE_FT, OFF_STREET_WIRE_FT = 10.0, 45.0, 50.0, 40.0
+#: The reasons that hold a lot GREEN today as well, and the groups of ``wire_holds.csv`` that say
+#: nothing of a main line on the lot line.
+HOLDS_LIVE = ("same_line", "lot_line")
+NOT_A_RUN = ("pole_in_cars", "high_voltage", "high_voltage_unsure", "easement", "map_only")
 #: What a reader writes of who has looked for wires.
 SPEAKS = re.compile(r"wire|power line|overhead|voltage|\bpoles?\b", re.I)
 
@@ -277,6 +291,38 @@ def back_yard(wires: dict[str, Any], buildings: dict[str, Any], edges: dict[str,
     return out
 
 
+def on_lot_line(wires: dict[str, Any], buildings: dict[str, Any], edges: dict[str, Any], held: dict[str, Any]) -> tuple[dict[str, float], dict[str, float]]:
+    """Feet from each building to the nearest lot line a mapped line follows: under 9.5 ft, and up to
+    10 ft where the same line was found too near one of ``held`` (lot, and its building or None)."""
+    import shapely
+    from shapely.geometry import LineString
+
+    from flats.geom.pole_lines import LOT_LINE_FT, lines_followed, straight_runs
+
+    lines = [LineString(two) for key in ("pge_pri", "pac_dist", "pge_ohtr", "pac_tr") for x in _parts(wires[key]) for two in zip(x.coords, x.coords[1:]) if two[0] != two[1]]
+    tree, run = shapely.STRtree(lines), straight_runs(lines)
+
+    def followed(tlid: str) -> list[tuple[Any, set[int]]]:
+        own = [e for e in edges.get(tlid) or () if e[:2] != e[2:4]]
+        if not own:
+            return []
+        at = tree.query(shapely.union_all([LineString([e[:2], e[2:4]]) for e in own]), predicate="dwithin", distance=LOT_LINE_FT).tolist()
+        return [(side, {run[at[i]] for i in on}) for side, on in lines_followed(own, [lines[i] for i in at])]
+
+    bad: set[int] = set()
+    for tlid, b in held.items():
+        for side, on in followed(tlid):
+            bad |= on if b is None or side.distance(b) <= EDGE_FT else set()
+    near, same = {}, {}
+    for tlid, b in buildings.items():
+        sides = [(side.distance(b), on) for side, on in followed(tlid)]
+        if (ft := min((ft for ft, _ in sides), default=MAIN_FT)) < MAIN_FT:
+            near[tlid] = round(ft, 1)
+        if (ft := min((ft for ft, on in sides if on & bad), default=EDGE_FT + 1.0)) <= EDGE_FT:
+            same[tlid] = round(ft, 1)
+    return near, same
+
+
 def in_court(wires: dict[str, Any], courts: dict[str, Any]) -> dict[str, float]:
     """How deep the deepest recorded power pole stands inside the drawn parking ground, feet."""
     import shapely
@@ -343,6 +389,8 @@ def rows(assign: Path, said: list[Path], out: Path) -> int:
 
 #: What the lot page says of a lot not read yet, by what was found first.
 UNREAD = (
+    ("same_line", "Power wires on the same line were found too near a building close by. They have not been checked at this lot on photos yet"),
+    ("lot_line", "A power line on the map follows a lot line about {lot_line:.0f} feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet"),
     ("court", "A power pole is mapped inside the parking ground. Whether it stands there has not been checked on photos yet"),
     ("high", "A high-voltage power line is mapped about {high:.0f} feet from the building, and the map can be 15 feet off. It has not been checked on photos yet"),
     ("main", "A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet"),
@@ -382,13 +430,19 @@ def main(argv: list[str] | None = None) -> int:
     shown = {t: b for t, (b, _) in lots.items() if b is not None}
     wires = json.loads(args.wires.read_text(encoding="utf-8"))
     got = look(wires, shown)
-    for kind, found in (("back", back_yard(wires, shown, *_ground(args.lots, args.streets, set(shown)))), ("court", in_court(wires, {t: lots[t][1]["court"] for t in shown}))):
+    live = {t: b for t, (b, _) in greens(args.live).items()} if args.live else {}
+    # A lot a person has held already is not "nobody looked".
+    by_hand = args.hold.with_name("wire_holds.csv") if args.hold else None
+    known = {r["tlid"].rstrip(): r["group"] for r in _rows(by_hand)} if by_hand and by_hand.exists() else {}
+    edges, streets = _ground(args.lots, args.streets, set(shown) | set(known))
+    wrong = {t: shown.get(t, live.get(t)) for t in edges if known.get(t.rstrip(), NOT_A_RUN[0]) not in NOT_A_RUN}
+    near, same = on_lot_line(wires, shown, edges, wrong)
+    for kind, found in (("same_line", same), ("lot_line", near), ("back", back_yard(wires, shown, edges, streets)), ("court", in_court(wires, {t: lots[t][1]["court"] for t in shown}))):
         for t in shown:
             got[t][kind] = found.get(t)
             got[t]["hits"] += [kind] if t in found else []
-    live = {t: b for t, (b, _) in greens(args.live).items()} if args.live else {}
     seen, seen_court = read_lots(args.read), read_lots(args.read, "court")
-    feet = ("drawn", "on_poles", "pole", "end", "run", "high", "back", "court")
+    feet = ("drawn", "on_poles", "pole", "end", "run", "high", "back", "lot_line", "same_line", "court")
     counts: collections.Counter[str] = collections.Counter()
     held = []
     with args.out.open("w", encoding="utf-8", newline="") as dst:
@@ -403,16 +457,13 @@ def main(argv: list[str] | None = None) -> int:
             counts[("live " if is_live else "new ") + ("NOT READ: " + "+".join(left) if left else "read")] += 1
             to.writerow([t, lots[t][1]["jurisdiction"], lots[t][1]["zone"], "+".join(r["hits"]), "" if left else "yes", "yes" if is_live else "",
                          *(r[k] if r[k] is not None else "" for k in feet), round(b.centroid.x, 1), round(b.centroid.y, 1)])
-            if left and not is_live:
+            if left and (not is_live or set(left) & set(HOLDS_LIVE)):
                 held.append([t, "unread", next(why for hit, why in UNREAD if hit in left).format(**{k: r[k] or 0.0 for k in feet}).replace("about 0 feet from", "on or beside"), f"{datetime.date.today()}"])
     if args.hold:
-        # A lot a person has held already is not "nobody looked".
-        by_hand = args.hold.with_name("wire_holds.csv")
-        known = {r["tlid"].rstrip() for r in _rows(by_hand)} if by_hand.exists() else set()
         held = [r for r in held if r[0].rstrip() not in known]
         with args.hold.open("w", encoding="utf-8", newline="") as dst:
             csv.writer(dst, lineterminator="\n").writerows([["tlid", "group", "why", "read"], *sorted(held)])
-    print(len(lots), "GREEN,", len(blind), "with no drawn building", blind[:5], len(held), "new and not read")
+    print(len(lots), "GREEN,", len(blind), "with no drawn building", blind[:5], len(held), "held, not read")
     for what, n in sorted(counts.items()):
         print(f"{n:6} {what}")
     return 0
@@ -426,7 +477,7 @@ def _ground(lots: Path, streets: Path, want: set[str]) -> tuple[dict[str, Any], 
     edges = {}
     for run in pq.ParquetFile(lots).iter_batches(40000, columns=["TLID", "edges_json"], use_threads=False):
         for r in run.to_pylist():
-            if r["TLID"] in want:
+            if r["TLID"] in want or r["TLID"].rstrip() in want:
                 edges[r["TLID"]] = json.loads(r["edges_json"]) if isinstance(r["edges_json"], str) else r["edges_json"]
     table = pq.read_table(streets, columns=["wkb", "alley"], use_threads=False).to_pylist()
     return edges, list(shapely.from_wkb([r["wkb"] for r in table if not r["alley"]]))

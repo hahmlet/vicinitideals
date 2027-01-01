@@ -67,6 +67,37 @@ def test_a_back_yard_line_is_read_however_far_the_map_is_off() -> None:
     assert wl.back_yard(wires, {"A": HOME}, {"A": [[-5, 40, 85, 40, "R"]]}, street) == {}
 
 
+def _row_of_yards(line, *, lots=3, deep=6):
+    """Lots side by side, 100 ft each, the street south, one line of wires behind: each building, and the edges."""
+    homes, edges = {}, {}
+    for i, t in enumerate("ABCDEFGH"[:lots]):
+        x = 100 * i
+        homes[t] = box(x + 10, 0, x + 90, 25)
+        edges[t] = [[x, -40, x + 100, -40, "F"], [x + 100, -40, x + 100, 25 + deep, "S"], [x + 100, 25 + deep, x, 25 + deep, "R"], [x, 25 + deep, x, -40, "S"]]
+    return _wires(main=line), homes, edges
+
+
+def test_wires_that_follow_the_lot_line_are_taken_to_stand_on_it() -> None:
+    """16235 SE Brooklyn: drawn 33 ft off the building, really 6 to 7."""
+    wires, homes, edges = _row_of_yards([[(-50, 58), (400, 58)]])
+    assert wl.on_lot_line(wires, homes, edges, {}) == ({"A": 6.0, "B": 6.0, "C": 6.0}, {})
+    # 9.5 ft off the lot line, or a line that crosses it, or the street's own: no.
+    for line, deep in (([(-50, 58), (400, 58)], 9.5), ([(50, 20), (50, 300)], 6), ([(-50, -20), (400, -20)], 6)):
+        wires, homes, edges = _row_of_yards([line], deep=deep, lots=1)
+        assert wl.on_lot_line(wires, homes, edges, {}) == ({}, {})
+
+
+def test_one_lot_held_holds_the_rest_of_its_line() -> None:
+    joined = [[(-50, 58), (150, 58)], [(150, 59), (400, 60)]]
+    wires, homes, edges = _row_of_yards(joined, deep=9.8)
+    assert wl.on_lot_line(wires, homes, edges, {"A": homes["A"]}) == ({}, {"A": 9.8, "B": 9.8, "C": 9.8})
+    # A building far from its lot line was not held for these wires; a line that turns or stops is another.
+    assert wl.on_lot_line(wires, homes, edges, {"A": box(10, -30, 90, -5)})[1] == {}
+    for other in ([(150, 58), (150, 300)], [(215, 58), (400, 58)]):
+        wires, homes, edges = _row_of_yards([[(-50, 58), (95, 58)], other], deep=9.8)
+        assert set(wl.on_lot_line(wires, homes, edges, {"A": homes["A"]})[1]) == {"A"}
+
+
 def test_a_pole_in_the_parking_ground_says_how_deep() -> None:
     assert wl.in_court(_wires(poles=[(10, 40), (14, 50)]), {"A": box(0, 30, 50, 90), "B": box(200, 0, 210, 10)}) == {"A": 14.0}
     assert wl._court({"court": [[[0, 0], [10, 0], [10, 10], [0, 10]]]}).area == wl._court({"court": [[0, 0], [10, 0], [10, 10], [0, 10]]}).area == 100
@@ -101,7 +132,25 @@ def test_only_new_lots_nobody_read_are_held(tmp_path: Path) -> None:
     assert set(rows) == {"NEW", "SILENT", "MOVED"} and {r["group"] for r in rows.values()} == {"unread"}
     seen = {r["tlid"]: r for r in csv.DictReader((tmp_path / "look.csv").open(encoding="utf-8"))}
     assert seen["READ"]["read"] == "yes" and seen["LIVE"]["live"] == "yes" and not seen["LIVE"]["read"] and "FAR" not in seen
-    assert seen["NEW"]["hits"] == "main+back"
+    assert seen["NEW"]["hits"] == "main+lot_line+back"
+
+
+def test_a_live_lot_is_held_where_its_line_was_found_wrong(tmp_path: Path) -> None:
+    pa, pq = pytest.importorskip("pyarrow"), pytest.importorskip("pyarrow.parquet")
+    wires, homes, edges = _row_of_yards([[(-50, 50), (400, 50)]], deep=9.8)
+    now = _folder(tmp_path / "now", homes)
+    files = {k: tmp_path / k for k in ("w.json", "s4.parquet", "s1.parquet", "read.csv", "wire_unread.csv", "look.csv")}
+    files["w.json"].write_text(json.dumps(wires), encoding="utf-8")
+    pq.write_table(pa.table({"TLID": list(edges), "edges_json": [json.dumps(e) for e in edges.values()]}), files["s4.parquet"])
+    pq.write_table(pa.table({"wkb": [shapely.to_wkb(LineString([(0, -900), (9000, -900)]))], "alley": [False]}), files["s1.parquet"])
+    at = homes["C"].centroid
+    files["read.csv"].write_text(f"tlid,x,y\nC,{at.x},{at.y}\n", encoding="utf-8")
+    for group, held in (("seen", ["B"]), ("pole_in_cars", [])):
+        (tmp_path / "wire_holds.csv").write_text(f"tlid,group,why,read\nA,{group},Wires,2026-12-31\n", encoding="utf-8")
+        assert wl.main(["look", str(files["w.json"]), "--assign", str(now), "--live", str(now), "--lots", str(files["s4.parquet"]), "--streets",
+                        str(files["s1.parquet"]), "--read", str(files["read.csv"]), "--out", str(files["look.csv"]), "--hold", str(files["wire_unread.csv"])]) == 0
+        rows = list(csv.DictReader(files["wire_unread.csv"].open(encoding="utf-8")))
+        assert [r["tlid"] for r in rows] == held and all("same line" in r["why"] for r in rows)
 
 
 def test_a_look_for_the_pole_in_the_parking_ground_is_its_own(tmp_path: Path) -> None:
