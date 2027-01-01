@@ -7,10 +7,11 @@
 // compared with the page and only what differs is changed, in place. Requests go one at a time
 // (hx-sync on #mat-ws), and each reads the page when its turn comes, so replies cannot overtake
 // each other. A field whose value is not the one last saved (its value attribute) is being worked
-// on: no reply touches it, and its row is not taken away.
+// on: no reply touches it, and its row is not taken away. Nor is anything whose request still waits
+// its turn: htmx drops the request of an element that has gone, and the ones behind it stop.
 (function () {
   'use strict';
-  var WS = 'mat-ws', asked = new WeakMap(), later = null;
+  var WS = 'mat-ws', asked = new WeakMap(), waiting = new Map(), later = null;
   function ws() { return document.getElementById(WS); }
   function attr(el, n) { return el.getAttribute(n); }
   function saves(el) { return el.matches('[hx-post]') && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName); }
@@ -23,7 +24,9 @@
   }
   function changed(el) { return el.value !== given(el); }
   function busy(node) {
-    return Array.prototype.some.call(node.querySelectorAll('input, select, textarea'), function (el) { return saves(el) && changed(el); });
+    return Array.prototype.some.call(node.querySelectorAll('input, select, textarea, button, form'), function (el) {
+      return waiting.has(el) || (saves(el) && changed(el));
+    });
   }
 
   // --- comparing and changing in place ---
@@ -101,6 +104,7 @@
   }
 
   // --- requests ---
+  var LOST = 'A change did not save. Check your connection and try again.';
   function say(text) {
     var s = document.getElementById('status'); if (!s) return;
     s.textContent = text; s.className = 'mat-status err say';
@@ -109,10 +113,34 @@
     var el = e.detail.elt;
     if (!el || !el.closest || !el.closest('#' + WS)) return;
     if (el.matches('input, select')) el.classList.add('unsaved');
-    say(attr(ws(), 'data-can-write') === 'yes' && el.hasAttribute('hx-post')
-      ? 'A change did not save. Check your connection and try again.' : 'The page did not answer. Check your connection and try again.');
+    say(el.hasAttribute('hx-post') ? LOST : 'The page did not answer. Check your connection and try again.');
   }
   ['htmx:sendError', 'htmx:responseError', 'htmx:timeout'].forEach(function (n) { document.body.addEventListener(n, failed); });
+
+  // What waits for its answer. A button or form pressed again before then is the same press.
+  function wait(el) { waiting.set(el, (waiting.get(el) || 0) + 1); }
+  function answered(el) { var n = waiting.get(el) - 1; if (n > 0) waiting.set(el, n); else waiting.delete(el); }
+  function again() {                                                  // fields that did not save, sent once more
+    ws().querySelectorAll('.unsaved').forEach(function (f) {
+      f.classList.remove('unsaved');
+      if (!waiting.has(f) && changed(f)) f.dispatchEvent(new Event('change', {bubbles: true}));
+    });
+  }
+  function press(e) {
+    var el = e.type === 'submit' ? e.target : e.target.closest('button[hx-get], button[hx-post]');
+    if (!el || !ws().contains(el)) return;
+    if (waiting.has(el)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    again();
+    wait(el);
+  }
+  document.addEventListener('click', press, true);
+  document.addEventListener('submit', press, true);
+  document.addEventListener('change', function (e) { if (saves(e.target) && ws().contains(e.target)) wait(e.target); }, true);
+  document.body.addEventListener('htmx:afterRequest', function (e) { if (waiting.has(e.detail.elt)) answered(e.detail.elt); });
+  window.addEventListener('beforeunload', function (e) {
+    var open = Array.from(waiting.keys()).some(function (el) { return el.hasAttribute('hx-post'); });
+    if (open || Array.prototype.some.call(ws().querySelectorAll('[hx-post]'), function (el) { return saves(el) && changed(el); })) { e.preventDefault(); e.returnValue = ''; }
+  });
 
   // What each request sends, so its reply can tell a field left alone from one typed in again.
   document.body.addEventListener('htmx:configRequest', function (e) {
@@ -122,12 +150,14 @@
     [el, document.getElementById('q'), document.getElementById('filter')].forEach(function (f) { if (f && 'value' in f) sent.set(f, f.value); });
     if (el.tagName === 'FORM') Array.prototype.forEach.call(el.elements, function (f) { if (f.name) sent.set(f, f.value); });
     asked.set(el, sent);
+    if (saves(el)) e.detail.parameters.value = el.value;              // also when it was switched off since
   });
   // "How it is sold" decides whether the pack size can be typed: the next Tab should find it ready.
-  document.body.addEventListener('change', function (e) {
-    var m = /^(o-.+)-kind$/.exec(e.target.id || ''), pack = m && document.getElementById(m[1] + '-pack');
-    if (pack) pack.disabled = e.target.value !== 'pack';
-  });
+  function packs(kind) {
+    var pack = document.getElementById(kind.id.replace(/-kind$/, '-pack'));
+    if (pack) pack.disabled = kind.disabled || kind.value !== 'pack';
+  }
+  document.body.addEventListener('change', function (e) { if (/^o-.+-kind$/.test(e.target.id || '')) packs(e.target); });
 
   function rowOf(el) {
     var tr = el && el.closest && el.closest('#' + WS + ' tr.item, #' + WS + ' tr.detail');
@@ -142,6 +172,8 @@
     var nu = new DOMParser().parseFromString(e.detail.serverResponse, 'text/html').getElementById(WS);
     if (!nu) { failed({detail: {elt: e.detail.requestConfig.elt}}); return; }  // signed out, most likely
     var by = e.detail.requestConfig.elt, sent = asked.get(by) || new Map(), main = root.querySelector('#items-view, #sup-view');
+    var mine = waiting.get(by); waiting.delete(by);                    // this is its answer
+    if (mine > 1) waiting.set(by, mine);
     var tab = nu.querySelector('#items-view, #sup-view');
     if (main && tab && main.id !== tab.id && busy(main)) { later = by.id; return; }  // typing went on: save first
 
@@ -154,12 +186,14 @@
     // A field sent and not touched since takes the server's word; a form that was taken is emptied.
     var err = nu.querySelector('#status.err');
     var done = Array.from(sent.keys()).filter(function (f) { return f.value === sent.get(f) && !(by.tagName === 'FORM' && err); });
-    var again = Array.from(sent.keys()).filter(function (f) { return f === by && f.value !== sent.get(f); })[0], typed = again && again.value;
-    var focus = attr(nu, 'data-focus'); nu.removeAttribute('data-focus');
+    var typing = Array.from(sent.keys()).filter(function (f) { return f === by && f.value !== sent.get(f); })[0], typed = typing && typing.value;
+    var focus = attr(nu, 'data-focus'), failed2 = root.querySelector('.unsaved'); nu.removeAttribute('data-focus');
     patch(root, nu);
     done.forEach(function (f) { if (f.isConnected && changed(f)) f.value = given(f); });
-    if (again && again.isConnected && again.value !== typed) again.value = typed;
+    if (typing && typing.isConnected && typing.value !== typed) typing.value = typed;
+    root.querySelectorAll('select[id$="-kind"]').forEach(function (k) { if (changed(k)) packs(k); });
     root.querySelectorAll('.unsaved').forEach(function (f) { if (!changed(f)) f.classList.remove('unsaved'); });
+    if (failed2 && root.querySelector('.unsaved')) say(LOST);
 
     if (box && same) {
       if (box.scrollTop !== at) box.scrollTop = at;
