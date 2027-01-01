@@ -39,6 +39,13 @@ STARTS_FT = 1.0
 #: A side line shorter than this says nothing about the way the lot runs.
 SIDE_FT = 20.0
 
+#: What a lot is RED for whichever plan stands on it: more parking is no help,
+#: and it is not screened again to find that out (Portland's are, as released).
+LOT_ALONE = frozenset({
+    "min_lot_area_sqft", "min_lot_width_ft", "min_average_lot_width_ft", "min_frontage_ft", "density_du_per_acre",
+    "use", "mapped_open_space", "historic_listed", "public_sewer_service",
+})
+
 _RANK = {flag_plan.Colour.green: 2, flag_plan.Colour.yellow: 1}
 
 
@@ -48,12 +55,14 @@ def _rank(s: Any) -> int:
 
 def asks(lot: Any, s: Any) -> bool:
     """Whether ``s`` is RED for want of room in a place read for these."""
+    checks = {b.check for b in s.signed.binds}
     return (
         s.signed.colour is flag_plan.Colour.red
         and s.design.parking.drive_court is None
         and s.rules is not None
         and drive_parking.read_for(s.rules) is not None
-        and any(b.check in ("fit_ft", "fit_across_ft") for b in s.signed.binds)
+        and not checks.isdisjoint(("fit_ft", "fit_across_ft"))
+        and (checks.isdisjoint(LOT_ALONE) or s.rules.jurisdiction == drive_parking.PORTLAND)
         and not lot.facts.corner
         and not lot.facts.landlocked
     )

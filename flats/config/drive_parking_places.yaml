@@ -92,7 +92,7 @@ places:
     cite: >-
       Oregon City OCMC 17.52.030.D parking standard table, 0 degrees;
       17.16.060.D caps parking in the front yard alone
-    quote: or/clackamas/oregon-city/17.zoning.txt#L15117-L15122,L5418-L5426
+    quote: or/clackamas/oregon-city/17.zoning.txt#L5418-L5426,L15117-L15122
   or/clackamas/west-linn:
     # No parallel figure in 46.150: the standard space's 9 by 18 is owed.
     zones: [R-10, R-7, R-5, R-4.5, R-3, R-2.1]

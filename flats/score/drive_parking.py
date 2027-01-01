@@ -59,6 +59,8 @@ class Yards(NamedTuple):
     #: The building's side yard, and what the paving keeps off the far line.
     side_ft: float = BESIDE_STRIP_FT - 25.0
     kept_ft: float = 0.0
+    #: What the code keeps clear behind the paving.
+    back_ft: float = 0.0
     #: Whether the court beside the building is tried here too, so that a lot
     #: wide enough for it is not asked.
     beside: bool = True
@@ -67,14 +69,15 @@ class Yards(NamedTuple):
 def yards(rules: "ZoneResolution") -> Yards:
     """The zone's own yards; Portland's the least of its zones', as every lot
     there was asked them (FOLLOWUPS 660)."""
-    from flats.score.paper import side_yard_court_overlap_ft
+    from flats.score.paper import behind_wall_ft, side_yard_court_overlap_ft
 
     if rules.jurisdiction == PORTLAND:
         return Yards()
     side = max(_number(rules, "setback_side_ft"), _number(rules, "setback_side_total_ft") / 2)
     return Yards(
         front_ft=_number(rules, "setback_front_ft"),
-        rear_ft=REAR_FT,
+        rear_ft=(rear := _number(rules, "setback_rear_ft")),
+        back_ft=behind_wall_ft(500.0, rear, rules) - 500.0,
         side_ft=side,
         kept_ft=side - side_yard_court_overlap_ft(rules, side) + edge_ft(rules),
         beside="parking_side_prohibited" in rules.exempted or rules.get("parking_side_prohibited") is False,
@@ -101,7 +104,7 @@ def worth(court: DriveCourt, width_ft: float | None, depth_ft: float | None = No
     ``frontage_ft`` stands in for a width the code gave nobody a reason to
     measure: a lot wider than its street line is still asked with the whole
     strip, and one no wider with the narrower ones too."""
-    needs = around.front_ft + max(court.long_ft, court.deep_ft + around.rear_ft)
+    needs = around.front_ft + max(court.long_ft + around.back_ft, court.deep_ft + around.rear_ft)
     if depth_ft is not None and depth_ft < needs - SHALLOW_FT:
         return False
     if width_ft is None:
