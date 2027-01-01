@@ -14923,3 +14923,45 @@
     - flats/ingest/middle_parcels.py
     - flats/config/middle_parcels.csv
     - scripts/flats_middle_parcels.py
+- id: 2027-01-01-turning-ground-is-parking-not-driveway-coordinator-call
+  kind: ruling
+  date: 2027-01-01
+  scope: {county: clackamas}
+  question: >-
+    Unincorporated Clackamas County keeps a driveway 2 ft, and Oregon City 5 ft, from the
+    property line. Where the cars stand along the drive, does that distance also hold for the
+    ground at its far end that they turn on?
+  ruling: >-
+    COORDINATOR CALL 2027-01-01, not a Steph ruling; Steph may overrule. No, in unincorporated
+    Clackamas County and in Oregon City, the only two places it speaks for. Each code counts
+    ground for parking and maneuvering as parking: the county's "parking area" (ZDO 202,
+    or/clackamas/_unincorporated/zdo.202.definitions.txt#L395), its driveway being what lies
+    between the road and that area (#L165); the city's "parking lot" (OCMC 17.04.915,
+    or/clackamas/oregon-city/17.zoning.txt#L2655-L2661). The drive lane is still measured
+    whole, the stricter answer. Oregon City does not define a driveway.
+  effect: >-
+    No change to the screen. flats/config/driveway_lot_line.yaml measures the lane alone. The
+    parking's own planted strip holds where a zone has one. FOLLOWUPS 672.
+  source: coordinator call 2027-01-01 (lane turn-672, FOLLOWUPS 672)
+  encoded_in: [flats/config/driveway_lot_line.yaml]
+- id: 2027-01-01-clackamas-140-no-yellow-for-parking-coordinator-call
+  kind: ruling
+  date: 2027-01-01
+  scope: {county: clackamas, city: _unincorporated}
+  question: >-
+    The county's Roadway Standards say "Construction shall not occur within two feet of
+    adjacent property lines unless approved by the County" (140.1.1(3),
+    or/clackamas/_unincorporated/roadway.140.txt#L45). Is a lot whose parking is paved nearer
+    than 2 ft to the line YELLOW for it?
+  ruling: >-
+    COORDINATOR CALL 2027-01-01, not a Steph ruling; Steph may overrule. No. The line is an item
+    in the list of what a Development Permit's road plan sheets must show (#L3, #L39), so it does
+    not bind parking on the lot. Entrance permits are sent to their own section (#L153-L155), and
+    a parking area is not on that permit's list of work on private property
+    (or/clackamas/_unincorporated/roadway.130.4.1.txt#L10-L22).
+  effect: >-
+    No colour moves. The lots that can neither slide nor be drawn again clear of 2 ft carry a
+    note in reader_notes.csv, item 672, at the assign step. The driveway's own 2 ft stands
+    (2026-12-23-clackamas-drive-2ft-whole-drive). FOLLOWUPS 672.
+  source: coordinator call 2027-01-01 (lane turn-672, FOLLOWUPS 672)
+  encoded_in: [flats/config/reader_notes.csv]
