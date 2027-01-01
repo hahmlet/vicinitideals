@@ -18,7 +18,8 @@ Routes:
   PUT /api/factory/plans/{design_key}/materials/notes       mark notes read, ``{"read": [ids]}`` (key only)
   PUT /api/factory/plans/{design_key}/materials/notes/{id}  one note: ``read`` true or false, ``reply`` (key only)
 
-The feedback notes sent from the page come with the other documents, under ``notes``.
+The feedback notes sent from the page come with the other documents, under ``notes``, to the key
+and the editor account only, as on the page.
 
 The Factory tab's running costs (pages-2), keyed by the Factory-Sim run config the inputs were
 built for (``default`` for the one in force) and dated on each publish:
@@ -39,8 +40,10 @@ from fastapi import APIRouter, Body, HTTPException, Query, Request
 
 from app.api.deps import DBSession
 from app.api.routers.ui_factory import _plan
+from app.api.routers.ui_helpers import _get_user
 from app.factory import costs as rc
 from app.factory import costs_store, store
+from app.factory.access import is_editor
 from app.factory.materials import MODES, Book, js_number
 
 router = APIRouter(prefix="/api/factory", tags=["factory"], include_in_schema=False)
@@ -94,9 +97,14 @@ async def read_list(session: DBSession, design_key: str) -> dict[str, Any]:
 
 
 @router.get("/plans/{design_key}/materials/db")
-async def read_db(session: DBSession, design_key: str) -> dict[str, Any]:
-    """Every document, ``{collection: {id: doc}}`` -- the old page database's own shape."""
+async def read_db(request: Request, session: DBSession, design_key: str) -> dict[str, Any]:
+    """Every document, ``{collection: {id: doc}}`` -- the old page database's own shape.
+
+    The notes, which name their sender, are left out for a signed-in account that is not the editor.
+    """
     docs = await store.get_docs(session, _key(design_key))
+    if getattr(request.state, "auth_via", None) != "api_key" and not is_editor(await _get_user(session, request)):
+        docs.pop("notes", None)
     return {"design_key": design_key, "read_at": datetime.now(timezone.utc).isoformat(), **docs}
 
 
