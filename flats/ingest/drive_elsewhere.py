@@ -184,8 +184,9 @@ class DriveTry:
     #: A court beside the building, its end open on the street with no lane, is
     #: stood elsewhere too, on the lot's other flank among the rest
     #: (:func:`court_reached`, :func:`mirrored`; FOLLOWUPS 657). The search for
-    #: a building off a main power line alone
-    #: (:mod:`flats.ingest.clear_of_utility`): the others leave such a plan be.
+    #: a building off a main power line (:mod:`flats.ingest.clear_of_utility`)
+    #: and the last one for a plan YELLOW on its spot
+    #: (:mod:`flats.ingest.mirror_last`) alone: the others leave such a plan be.
     beside: bool = False
 
 
@@ -817,7 +818,7 @@ NEARBY = Search("drive_nearby", _may_nearby, _ways_nearby, passes)
 
 #: The searches for a plan held on its drive's spot: this module's two and
 #: :data:`flats.ingest.all_holds.SEARCH`.
-OWN_ROOM = frozenset({KEY, "all_holds", NEARBY.key})
+OWN_ROOM = frozenset({KEY, "all_holds", NEARBY.key, "mirror_last"})
 
 
 __all__ = [

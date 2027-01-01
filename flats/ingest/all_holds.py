@@ -459,18 +459,26 @@ def spot_checked(
     if drive_elsewhere.stands(s, lot, by) and every(s, lot) and take(s):
         return s
 
+    # A court beside the building, open straight on the street, only where asked
+    # (:mod:`flats.ingest.mirror_last`).
+    reached = drive_elsewhere.court_reached(s, lot, by)
+    way_in = reached or court_spot.alley_way_in(s)
+
     def stood(keep: Callable[[Any, dict[str, Any]], bool], on: Any = fitter, plan: Any = s) -> Any | None:
         return stood_elsewhere(
             plan, lot, on, terrain, keep, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
-            roads=roads, side_fed=True, across=True, way_in=court_spot.alley_way_in(s), take=take,
+            roads=roads, side_fed=True, across=True, way_in=way_in, take=take,
             verify_max=VERIFY_MAX, swept_max=SWEPT_MAX,
         )
 
     moved = stood(lambda at, drawn: True)
     if moved is None and not spent(s.lot):
-        other = drive_elsewhere.mirrored(s, fitter)
+        other = drive_elsewhere.mirrored(s, fitter, beside=reached is not None)
         if other is not None:
             moved = stood(lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn), other)
+            if moved is None and reached is not None and (about := drive_elsewhere.turned_about(s, other)) is not None:
+                moved = stood(lambda at, drawn: drive_elsewhere.clear_of_side(s, lot, drawn), other, about)
+                moved = moved and dataclasses.replace(moved, fit=s.fit)
     if moved is None and not spent(s.lot):
         slim = narrow_court(s)
         if slim is not None:

@@ -264,7 +264,7 @@ from flats.geom.flag_lot import observed_flag_lot, shape_record
 from flats.geom import sewer
 from flats.geom import utility_ground
 from flats.ingest import door_transit
-from flats.ingest import drive_parking
+from flats.ingest import drive_parking, mirror_last
 from flats.ingest import foundation_cap
 from flats.ingest import frontage_neighbours
 from flats.foundation import settings as foundation_settings
@@ -23829,6 +23829,17 @@ def _row_answers(row: dict[str, Any], windows: Any, lines: Mapping[str, Any]) ->
         (one,) = read_with(functools.partial(run, rules=rules))(known_plan._afresh(marked, Work()), [design])
         return last(one)
 
+    def spot_try() -> drive_elsewhere.DriveTry:
+        land, roads, how = _WORKER.get("terrain"), _WORKER.get("roads"), {k: _WORKER[k] for k in ("policy", "relief")}
+        level = mirror_last.level(land)
+        return drive_elsewhere.DriveTry(
+            missed=drive_spot_missed, ranks=street_line_ranks, doors=_doors_clear, routed=drive_needs_route, own_room=True,
+            sight=lambda s, at: drive_sight_holds(s, at, roads),
+            every=lambda s, at: _spot_holds_clear(s, at, **how),
+            quick=lambda s: all_holds.spot_clear(s) and level(s),
+            end=lambda s, at: all_holds.end_clear(_end_read(s, at, roads, **how)),
+        )
+
     answers = []
     # And a lot that reads worse than a past release's plan did is all of
     # that once more where that plan stood (FOLLOWUPS 526).
@@ -23879,6 +23890,12 @@ def _row_answers(row: dict[str, Any], windows: Any, lines: Mapping[str, Any]) ->
             # line along it (FOLLOWUPS 660).
             s = drive_parking.checked(
                 s, lot, design, again=lambda here, asked: with_all(known_plan._afresh(here, Work()), asked)
+            )
+            # And one YELLOW on where its plan stands alone, its parking beside the
+            # building and open on the street, is stood where every check
+            # passes, the other way round too (FOLLOWUPS 658).
+            s = mirror_last.checked(
+                s, known_plan._afresh(lot, Work()), by=spot_try(), again=lambda here, asked: on_its_own(here, asked, here.searches.work)
             )
             # And one GREEN whose plan has too little window for its place is
             # stood where it has enough, if it is GREEN there (FOLLOWUPS 598).
