@@ -229,6 +229,30 @@ async def test_editor_adds_and_removes_options_and_bulk_prices(client, session):
     assert oid not in left and bulk[0] not in left and len(left) == 544
 
 
+async def test_options_and_bulk_prices_keep_their_order_while_the_item_is_open(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+
+    def rows(html: str) -> list[str]:
+        return re.findall(r'data-opt="([a-z0-9]+)"', html)
+
+    html = await _post(client, {"act": "addopt", "code": "LUM-01"})
+    line = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+    bulks = []
+    for _ in range(2):
+        html = await _post(client, {"act": "addbulk", "id": line}, _state(html))
+        bulks.append(re.search(r'data-focus="o-([a-z0-9]{20})-bulkQty"', html).group(1))
+    was = rows(html)
+    assert was[-3:] == [line, *bulks], "new ones go last, in the order they were added"
+    # a lower quantity on the second, and the cheapest price of all on the new line: nothing trades places
+    for oid, f, v in ((bulks[0], "bulkQty", "50"), (bulks[1], "bulkQty", "10"), (line, "price", "0.01")):
+        html = await _post(client, {"act": "opt", "id": oid, "f": f, "value": v}, _state(html))
+        assert rows(html) == was
+    # opened afresh, they are sorted
+    html = await _get(client, toggle="LUM-01")
+    assert rows(html) != was and rows(html).index(bulks[1]) < rows(html).index(bulks[0])
+
+
 async def test_editor_edits_items_site_stock_suppliers_and_adds_items(client, session):
     await _loaded(session)
     await _user(client, session, editor=True)

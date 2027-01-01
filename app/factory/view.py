@@ -94,6 +94,11 @@ class State:
             self.open.append(code)
         self.order[code] = [o.get("id") for o in book.sort_opts(book.opts_for(code))]
 
+    def added(self, code: str, oid: str) -> None:
+        """A new option or bulk price goes last and stays there while its item is open."""
+        if code in self.order:
+            self.order[code].append(oid)
+
     def toggle(self, book: Book, code: str) -> None:
         if code in self.open:
             self.open.remove(code)
@@ -192,7 +197,7 @@ def _detail(book: Book, it: dict, x: Choice | None, state: State) -> dict:
             v = js_number(b.get("bulkQty"))
             return v if truthy(v) else float("inf")
 
-        return sorted(kids, key=lambda b: (qty(b), js_str(b.get("createdAt") or "")))
+        return sorted(kids, key=lambda b: (pos(b), qty(b), js_str(b.get("createdAt") or "")))
 
     rows: list[dict] = []
     for o in os_:

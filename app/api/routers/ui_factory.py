@@ -16,7 +16,9 @@ account (``settings.factory_editor_email``) may change anything; every other
 signed-in account sees the page read-only.
 
 HTMX: the workspace (``#mat-ws``) is one server-rendered partial. Viewing
-changes (tab, filter, search, opening an item) are GETs; edits are POSTs. The
+changes (tab, filter, search, opening an item) are GETs; edits are POSTs. They
+go one at a time, in order, and the page's script (``_materials_js.html``)
+puts only what changed in place, so nothing moves and no typing is lost. The
 view state the old page held in memory (which items are open and their
 options' order) rides in a small hidden form and comes back with every swap. So
 do the items edited under the current filter and search, which stay listed until
@@ -93,7 +95,7 @@ def _ws_response(
     ctx = workspace(book, state, can_write=can_write)
     ctx.update(
         urls=_urls(design_key), status=status or (SAVES if can_write else READ_ONLY),
-        status_err=err, focus=focus,
+        status_err=err, status_say=bool(status), focus=focus,
     )
     return templates.TemplateResponse(request, "factory/_materials_ws.html", ctx)
 
@@ -285,6 +287,7 @@ async def _apply(
             state.open_item(book, code)
         oid = store.new_doc_id()
         await store.put_doc(session, key, "options", oid, new_option(it, store.now_iso()))
+        state.added(code, oid)
         return "Option added. Fill in the supplier and price.", False, f"o-{oid}-supplier"
     if act == "addbulk":
         line = next((o for o in book.options if o.get("id") == form.get("id")), None)
@@ -292,6 +295,7 @@ async def _apply(
             return "", False, ""
         oid = store.new_doc_id()
         await store.put_doc(session, key, "options", oid, new_bulk(line, store.now_iso()))
+        state.added(line.get("code"), oid)
         return "Bulk price added. Fill in how many and the price.", False, f"o-{oid}-bulkQty"
     if act == "delopt":
         oid = form.get("id")

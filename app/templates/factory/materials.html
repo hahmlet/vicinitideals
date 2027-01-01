@@ -6,8 +6,9 @@
 /* Materials view (Factory-Sim, DECISIONS O-pages): a working ledger. Order settings and totals on top,
    then items by category; each item opens to its purchase options. */
 .mat { display: grid; gap: 16px; }
-/* the workspace is swapped whole: without this the browser follows its old bottom edge and the page jumps to the end */
-.mat { overflow-anchor: none; }
+/* Nothing may move while data is entered: the script keeps what is being worked on in place, so the browser's own
+   scroll anchoring is off; columns have set widths, and text that changes has its room kept. */
+.mat { overflow-anchor: none; align-content: start; }
 .mat .soft { color: var(--text-muted); }
 .mat .mono, .mat .num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
 .mat .num { text-align: right; white-space: nowrap; }
@@ -22,8 +23,11 @@
 .mat-stats .stat-card { padding: 12px 14px; }
 .mat-stats .stat-value { font-size: 24px; font-variant-numeric: tabular-nums; }
 .mat-stats .stat-card.over .stat-value { color: var(--warning); }
-.mat-status { min-height: 1.4em; font-size: 15px; color: var(--text-muted); }
-.mat-status.err { color: var(--danger); }
+.mat-statusline { height: 1.5em; font-size: 15px; }
+.mat-status { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mat-status.say { position: fixed; right: 20px; bottom: 16px; z-index: 50; max-width: 420px; white-space: normal; padding: 8px 14px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.mat-status.err { color: var(--danger); border-color: var(--danger); }
+.mat #box-stats .stat-sub { min-height: 4lh; }
 .mat-nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
 .mat-nav .tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -10px; cursor: pointer; font: inherit; }
 .mat-nav .grow { flex: 1; }
@@ -32,6 +36,10 @@
 .mat-cathead h3 { margin: 0; font-size: 17px; text-transform: capitalize; }
 .mat .table-wrap { overflow-x: auto; }
 .mat table.data-table { min-width: 860px; }
+.mat table.items { table-layout: fixed; min-width: 1000px; }
+.mat table.items > tbody > tr.item > td.num { white-space: normal; }
+.mat td.buy .sup { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mat td.buy small { display: block; min-height: 2lh; }
 .mat .data-table td { padding: 6px 10px; vertical-align: top; }
 .mat .data-table th { padding: 6px 10px; }
 .mat td.n { color: var(--text-muted); width: 40px; font-family: ui-monospace, monospace; }
@@ -39,12 +47,15 @@
 .mat td.what small { color: var(--text-muted); display: block; max-width: 90ch; }
 .mat .chip { display: inline-block; font-size: 13px; padding: 1px 6px; border-radius: 10px; background: var(--accent-light); color: var(--text); margin: 1px 3px 1px 0; white-space: nowrap; }
 .mat .chip.warn { background: var(--warning-light); color: var(--warning); }
+.mat .unsaved { border-color: var(--danger); background: var(--danger-light, var(--surface)); }
 .mat input.needs { border-color: var(--warning); background: var(--warning-light); }
 .mat .toggle { background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 2px 8px; font-size: 14px; white-space: nowrap; display: block; width: 100%; text-align: left; cursor: pointer; }
 .mat .toggle.addbtn { margin-top: 4px; color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .mat tr.detail > td { background: var(--surface-alt); padding: 12px; }
 .mat .detail-grid { display: grid; gap: 14px; }
-.mat table.opts { min-width: 760px; }
+.mat table.opts { min-width: 1146px; table-layout: fixed; }
+.mat .opts td.num { white-space: normal; }
+.mat .opts tr.bulkrow td { height: 82px; }
 .mat .opts td, .mat .opts th { padding: 4px 6px; }
 .mat .opts tr.best td { background: var(--success-light); }
 .mat .opts input, .mat .opts select { width: 100%; min-width: 70px; }
@@ -61,7 +72,7 @@
 .mat .add { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
 .mat .add label { display: grid; gap: 2px; font-size: 14px; color: var(--text-muted); }
 .mat td.site { white-space: nowrap; } .mat td.site input { width: 78px; text-align: right; }
-.mat td.site small { display: block; color: var(--text-muted); font-size: 13px; max-width: 24ch; white-space: normal; margin-left: auto; }
+.mat td.site small { display: block; color: var(--text-muted); font-size: 13px; max-width: 24ch; white-space: normal; margin-left: auto; min-height: 3lh; }
 .mat td.site input.mine { border-color: var(--accent); font-weight: 600; }
 .mat h2.sec { font-size: 17px; margin: 0; }
 .mat .data-table td { font-size: 15px; }
@@ -93,41 +104,6 @@
   </div>
 </div>
 {% if ws %}
-<script>
-// Keep the cursor where it is across swaps of the workspace (Tab moves to the next cell, typing is
-// not lost), and put it in the field a new option or bulk price asks for. The item being worked on
-// stays where it is on the screen: opening it can re-wrap the rows above.
-(function () {
-  var saved = null, spot = null;
-  function rowOf(el) {
-    var tr = el && el.closest && el.closest('#mat-ws tr.item, #mat-ws tr.detail');
-    return tr && tr.classList.contains('detail') ? tr.previousElementSibling : tr;
-  }
-  document.body.addEventListener('htmx:beforeSwap', function (e) {
-    if (!e.detail.target || e.detail.target.id !== 'mat-ws') return;
-    var el = document.activeElement, cfg = e.detail.requestConfig; saved = null;
-    var row = rowOf(el) || rowOf(cfg && cfg.elt);
-    spot = row && row.dataset.code ? {code: row.dataset.code, top: row.getBoundingClientRect().top} : null;
-    if (!el || !el.id || el === document.body) return;
-    saved = {id: el.id};
-    if (el.tagName === 'INPUT') { saved.value = el.value; try { saved.a = el.selectionStart; saved.b = el.selectionEnd; } catch (_) {} }
-  });
-  document.body.addEventListener('htmx:afterSwap', function () {
-    var s = spot; spot = null; if (!s) return;
-    var row = document.querySelector('#mat-ws tr.item[data-code="' + CSS.escape(s.code) + '"]');
-    var box = row && row.closest('.content');
-    if (box) box.scrollTop += row.getBoundingClientRect().top - s.top;
-  });
-  document.body.addEventListener('htmx:afterSettle', function () {
-    var ws = document.getElementById('mat-ws'); if (!ws) return;
-    var want = ws.getAttribute('data-focus');
-    if (want) { var p = document.getElementById(want); ws.removeAttribute('data-focus'); if (p) { p.focus(); saved = null; return; } }
-    var s = saved; saved = null; if (!s) return;
-    var el = document.getElementById(s.id); if (!el || el === document.activeElement) return;
-    if (s.value !== undefined) el.value = s.value;
-    el.focus(); if (s.a != null) { try { el.setSelectionRange(s.a, s.b); } catch (_) {} }
-  });
-})();
-</script>
+{% include "factory/_materials_js.html" %}
 {% endif %}
 {% endblock %}
