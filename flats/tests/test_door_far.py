@@ -243,7 +243,10 @@ def _corner(s, rules, kinds=("street", "street"), quotes=True):
     )
 
 
-def test_w02_is_no_longer_held_on_the_doors(corpus) -> None:  # noqa: F811
+def test_w02_is_no_longer_held_on_the_doors(corpus, monkeypatch) -> None:  # noqa: F811
+    # The county's text until 2026-12-31: any street serves. Its 2027 text names
+    # the nearest (flats/config/door_nearest.yaml), so the day is fixed here.
+    monkeypatch.setenv("FLATS_LAW_ON", "2026-12-31")
     s, policy = _green_plan(corpus, shapely.box(0, 0, 1, 1))
     w02 = _corner(s, corpus.resolve("or/clackamas/_unincorporated", "R10"))
     # The searches' own reading is unchanged: they still want a nearer spot.
@@ -254,6 +257,17 @@ def test_w02_is_no_longer_held_on_the_doors(corpus) -> None:  # noqa: F811
     assert entrance_drawn_checked(w02, policy=policy, relief=None).facts.entrance_drawn_turned
     again = dataclasses.replace(w02, lot=far_doors.allowed(w02.lot))
     assert entrance_drawn_checked(again, policy=policy, relief=None) is again
+
+
+def test_w02_is_held_again_under_the_2027_text(corpus, monkeypatch) -> None:  # noqa: F811
+    monkeypatch.setenv("FLATS_LAW_ON", "2027-01-01")
+    s, policy = _green_plan(corpus, shapely.box(0, 0, 1, 1))
+    w02 = _corner(s, corpus.resolve("or/clackamas/_unincorporated", "R10"))
+    assert drawn_door_turned(w02) and not drawn_doors_far(w02)
+    again = dataclasses.replace(w02, lot=far_doors.allowed(w02.lot))
+    out = entrance_drawn_checked(again, policy=policy, relief=None)
+    assert out.facts.entrance_drawn_turned
+    assert out.screening.triage not in (Triage.green, Triage.red)
 
 
 def test_the_hold_stays_where_the_code_names_the_street(corpus) -> None:  # noqa: F811
