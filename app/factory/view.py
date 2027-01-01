@@ -51,6 +51,8 @@ class State:
     q: str = ""
     open: list[str] = field(default_factory=list)
     order: dict[str, list[str]] = field(default_factory=dict)
+    #: Items edited under this view, filter and search: they stay listed until one of the three changes.
+    held: list[str] = field(default_factory=list)
 
     @classmethod
     def read(cls, params: Any) -> State:
@@ -65,13 +67,26 @@ class State:
         flt = params.get("filter") or "all"
         opened = [str(c) for c in loads(params.get("open"), list)]
         order = {str(k): [str(i) for i in v] for k, v in loads(params.get("order"), dict).items() if isinstance(v, list)}
-        return cls(
+        state = cls(
             view=view if view in ("items", "sup") else "items",
             filter=flt if flt in _FILTER_KEYS else "all",
             q=str(params.get("q") or "")[:200],
             open=list(dict.fromkeys(opened)),
             order=order,
         )
+        held = loads(params.get("held"), dict)
+        if held.get("for") == state._shows() and isinstance(held.get("codes"), list):
+            state.held = list(dict.fromkeys(str(c) for c in held["codes"]))
+        return state
+
+    def _shows(self) -> list[str]:
+        """What the held items were held under; the browser sends the new filter with the old hold."""
+        return [self.view, self.filter, self.q]
+
+    def hold(self, code: str) -> None:
+        """Keep an edited item listed, so its row cannot vanish under the person typing in it."""
+        if code not in self.held:
+            self.held.append(code)
 
     def open_item(self, book: Book, code: str) -> None:
         """openItem: open it and fix its options' order for as long as it stays open."""
@@ -87,7 +102,11 @@ class State:
             self.open_item(book, code)
 
     def dumps(self) -> dict[str, str]:
-        return {"open": json.dumps(self.open), "order": json.dumps(self.order)}
+        return {
+            "open": json.dumps(self.open),
+            "order": json.dumps(self.order),
+            "held": json.dumps({"for": self._shows(), "codes": self.held}),
+        }
 
 
 def _chip_stage(stage: Any) -> str | None:
@@ -383,7 +402,7 @@ def workspace(book: Book, state: State, *, can_write: bool) -> dict[str, Any]:
         ]
         return ctx
     groups = []
-    for cat, its in book.shown(items, state.filter, q).items():
+    for cat, its in book.shown(items, state.filter, q, keep=state.held).items():
         sub = 0.0
         for it in its:
             sub = sub + (pick[it.get("code")].cost.cost if it.get("code") in pick else 0)

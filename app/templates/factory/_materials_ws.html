@@ -1,5 +1,5 @@
 {#- The Materials workspace: one HTMX partial, swapped whole. Viewing changes GET urls.ws, edits POST it;
-    every request carries #mat-state (view, filter, search, open items and their option order). -#}
+    every request carries #mat-state (view, filter, search, open items and their option order, edited items). -#}
 {%- set ro = "" if can_write else "disabled" -%}
 {%- macro vals(d) -%}{{ d|tojson }}{%- endmacro -%}
 <div id="mat-ws" class="mat" hx-target="#mat-ws" hx-swap="outerHTML" hx-include="#mat-state"
@@ -44,6 +44,7 @@
   <input type="hidden" name="view" value="{{ state.view }}">
   <input type="hidden" name="open" value="{{ state_json.open }}">
   <input type="hidden" name="order" value="{{ state_json.order }}">
+  <input type="hidden" name="held" value="{{ state_json.held }}">
   <button type="button" class="tab {{ 'active' if state.view == 'items' }}" id="tab-items" aria-selected="{{ 'true' if state.view == 'items' else 'false' }}"
           hx-get="{{ urls.ws }}" hx-vals='{{ vals({"view": "items"}) }}'>Items</button>
   <button type="button" class="tab {{ 'active' if state.view == 'sup' }}" id="tab-sup" aria-selected="{{ 'true' if state.view == 'sup' else 'false' }}"
