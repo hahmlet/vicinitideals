@@ -2293,7 +2293,7 @@ defaults:
   # sharper of the two. A rear court is a single graded plane roughly 40 by
   # 60 feet, and five percent across it is a fall of three feet; a hillside
   # lot in West Linn can pass every dimension in this file and still need the
-  # court benched into the slope before a stall can sit on it.
+  # court benched before a stall sits on it (held: config/parking_grade.yaml, 667).
   # (or/clackamas/west-linn/46/46.150.txt#L53-L58,L62-L63, or/clackamas/west-linn/48/48.030.txt#L30-L34)
   #
   # NOT ENCODED: the horizontal clearance beside a one-way drive, 48.030(E)(2)

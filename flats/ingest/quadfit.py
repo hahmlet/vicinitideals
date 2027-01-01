@@ -288,6 +288,7 @@ from flats.ingest import (
     cap_layouts,
     cap_waits,
     climb,
+    court_grade,
     court_mouth,
     court_spot,
     door_end,
@@ -13217,6 +13218,8 @@ def _finished(
         final = [alley_apron.checked(s, lot) for s in final]
         final = [climb.checked(s, lot, terrain, roads, tried=looked.none_gentler) for s in final]
         final = [ground_close.noted(s, lot, terrain, roads) for s in final]
+        # The parking's own ground against the slope a few places cap it at (FOLLOWUPS 667).
+        final = [court_grade.checked(s, lot, terrain) for s in final]
     return [stream_checked(side_share_checked(court_mouth_checked(s, lot), lot), lot) for s in final]
 
 

@@ -728,7 +728,7 @@ readings:
     outcome: nothing_here
     note: >-
       new-cards (2026-12-04): Roadway Standards 320.1 parking-area slopes; parking and adjacent
-      aisle grade 5% is held by the screen's 5% green line on building and court ground; the 10%
+      aisle grade 5% is held by flats/config/parking_grade.yaml (FOLLOWUPS 667); the 10%
       unadjacent-aisle grade is advisory "should" and unmeasured for the driveway
       (or/clackamas/_unincorporated/roadway.320.txt#L6-L8; slope.yaml#L39-L41).
     fingerprint: 1b9891b459500d7d

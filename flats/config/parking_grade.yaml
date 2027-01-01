@@ -1,0 +1,21 @@
+# How steep a place lets a finished parking area be (FOLLOWUPS 667; flats/ingest/court_grade.py).
+#
+# The limit is on the FINISHED ground, so ground steeper than it is graded flatter,
+# not lost. Every stored code was searched 2026-12-31 for a slope limit on stalls,
+# parking areas or maneuvering: these three print one. A place not listed prints none.
+# A driveway's own grade is flats/config/climb.yaml's.
+places:
+  # "The finished grade of a parking lot is not to exceed 5% slope." A quadplex's
+  # parking is under Section 413 (430-84 lists it) and no exception is made for it.
+  or/washington/_unincorporated:
+    max_pct: 5
+    quote: "or/washington/_unincorporated/413/413-4.txt#L20"
+    quote_also: "or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L14-L19"
+  # "Parking spaces shall have less than a five percent grade."
+  or/clackamas/west-linn:
+    max_pct: 5
+    quote: "or/clackamas/west-linn/46/46.150.txt#L62"
+  # "should not exceed +/-5%": advice in the county's Roadway Standards, held as a limit.
+  or/clackamas/_unincorporated:
+    max_pct: 5
+    quote: "or/clackamas/_unincorporated/roadway.320.txt#L6"
