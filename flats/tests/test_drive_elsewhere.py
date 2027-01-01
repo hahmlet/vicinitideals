@@ -461,9 +461,9 @@ def test_the_last_look_takes_only_an_answer_that_passes(corpus, policies, monkey
 def test_only_the_searches_for_a_held_drive_look_at_the_narrower_stretch(corpus, policies, monkeypatch) -> None:  # noqa: F811
     """FOLLOWUPS 624: a plan another search finds (its steps, its square drive)
     stands where it stood before."""
-    from flats.ingest import all_holds
+    from flats.ingest import all_holds, mirror_last
 
-    assert {de.KEY, de.NEARBY.key, all_holds.SEARCH.key} == de.OWN_ROOM
+    assert {de.KEY, de.NEARBY.key, all_holds.SEARCH.key, mirror_last.KEY} == de.OWN_ROOM
     held, good = _plan(corpus, policies, lane_x=10, at=AT), _plan(corpus, policies, lane_x=70, at=AT)
     monkeypatch.setattr(de, "_streets", lambda *a: ())
     asked = []

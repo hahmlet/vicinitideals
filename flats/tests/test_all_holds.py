@@ -264,7 +264,7 @@ def test_a_spot_is_asked_for_every_hold_at_once(corpus, policies, monkeypatch) -
 
     how = dict(rules=None, policy=None, relief=None, step_deg=5.0, roads=None)
     lot = de.asked(s.lot, _by())
-    monkeypatch.setattr(de, "mirrored", lambda s, fitter: None)
+    monkeypatch.setattr(de, "mirrored", lambda s, fitter, **k: None)
     monkeypatch.setattr(wall_openings, "stood_elsewhere", search([drive_only, court_only, good]))
     got = all_holds.spot_checked(s, lot, object(), None, **how)
     assert asked == [False, False, True]
