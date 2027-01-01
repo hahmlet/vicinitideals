@@ -61,7 +61,6 @@ tlid,item,note,read
 1S2E09CB  -00600,669,"The old building stands about 3 and a half ft over the neighbour's line; survey before buying",2026-12-31
 1S2E10AA  -04400,669,"The old building stands about 3 ft over the neighbour's line; survey before buying",2026-12-31
 1S2E10AB  -01900,669,"The old building stands about 3 ft over the neighbour's line; survey before buying",2026-12-31
-1S2E11AD  -07800,669,"The old building stands about 2.4 ft over the neighbour's line; survey before buying",2026-12-31
 1S2E16AD  -02300,669,"The old building stands 3.5 to 6 ft over the neighbour's line; survey before buying",2026-12-31
 21E12AC05200,669,"The old building stands 3.5 to 4.5 ft over the neighbour's line; survey before buying",2026-12-31
 1N1E10DC  -01600,660,"Something stands at or near the place where our drive meets the street, such as a tree, a pole or a neighbour's drive. The drive may have to shift a few feet, or a street tree may need a city permit",2026-12-31
@@ -111,3 +110,21 @@ tlid,item,note,read
 1S3E07CB  -04200,660,"Something stands at or near the place where our drive meets the street, such as a tree, a pole or a neighbour's drive. The drive may have to shift a few feet, or a street tree may need a city permit",2026-12-31
 22E17BD00300,632,"The county map looks drawn about 8 to 10 feet too far east here: both fences stand that far west of its lines. Between the fences the plan fits. Survey before buying",2026-12-31
 1S2E01DA  -14800,632,"The county map looks drawn about 3 feet too far east here: both fences stand that far west of its lines. Between the fences the plan fits with about half a foot to spare. Survey before buying",2026-12-31
+1S1E23CD  -14100,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1N2E36AD  -07900,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1S2E01AA  -04200,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1S2E15AB  -09700,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1S2E07DB  -03300,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1N1E07DA  -03300,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1S3E07AB  -11800,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1S2E11CC  -08800,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1N1E07BA  -13000,637,A light pole stands in the ground our cars would use. It belongs to the old car park and goes with it,2027-01-01
+1S2E09BD  -07500,637,A small service pole stands in the ground our cars would use. It carries only the old buildings' wires and goes with them,2027-01-01
+1S1E14DC  -02200,637,"A power pole stands at the edge of the parking as drawn. The parking strip is 92 ft long, so the row of cars can move about 9 to 18 ft along to miss it",2027-01-01
+1S2E21CD  -00200,637,"A power pole may stand at the edge of the parking as drawn. The parking strip is 92 ft long, so the row of cars can move about 8 ft along to miss it",2027-01-01
+1S205DB03300,637,"A power pole may stand at the edge of the parking as drawn. The parking strip is 92 ft long, so the row of cars can move about 5 ft along to miss it",2027-01-01
+1S3E06DB  -08800,637,"A power pole may stand at the edge of the parking as drawn. The parking strip is 92 ft long, so the row of cars can move about 5 ft along to miss it",2027-01-01
+1S2E14DC  -00200,637,"A power pole may stand at the edge of the parking as drawn. The parking strip is 92 ft long, so the row of cars can move about 4 ft along to miss it",2027-01-01
+1S2E11AD  -07800,669,"The old building stands about 2.4 ft over the neighbour's line; survey before buying. A power pole may stand at the edge of the parking as drawn. The parking strip is 92 ft long, so the row of cars can move about 6 to 8 ft along to miss it",2027-01-01
+1S2E17BD  -13200,637,A power pole stands at the street in line with the west side of our new drive. Moving the drive about 5 ft east clears it,2027-01-01
+1S2E02BC  -06400,637,A power pole stands at the street 3 to 5 ft east of our new drive. The drive must stay west of it,2027-01-01

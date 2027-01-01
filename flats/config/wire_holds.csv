@@ -275,3 +275,20 @@ tlid,group,why,read
 1S2E04DA  -05900,close_call,"the pole stands about 1 foot behind the back line, so the wires are 9.2 to 11 feet from the building. The building can stand 2 to 4 feet nearer the street, and that plan was not checked",2026-12-31
 1N2E21CC  -04300,high_voltage_unsure,"the high-voltage wires on the street are about 13 to 16 feet from the building by the map. The building can stand up to 9.5 feet further back, and that plan was not checked",2026-12-31
 1S2E01BB  -02800,close_call,"the building is clear of the wires only if it is moved about 3 feet east of where it is drawn",2026-12-31
+1S2E09DD  -00802,pole_in_cars,"A 45-foot power pole stands in the parking aisle, about 7 ft south of where it is mapped; its shadow is clear on two dates. The cars need that ground",2027-01-01
+1S3E06BD  -09100,pole_in_cars,"A power pole stands 0 to 4 ft inside the east edge, where the drive meets the parking. Moving the parking about 4 ft west, or mirroring it, clears it",2027-01-01
+1N2E18CC  -08200,pole_in_cars,"A power pole stands in the middle of the parking aisle, right behind the cars. No small shift clears it",2027-01-01
+1S3E06BD  -05100,pole_in_cars,A power pole stands about 2 ft inside the east edge of the parking aisle. Moving the parking about 3 ft west clears it,2027-01-01
+1S2E08CC  -18200,pole_in_cars,"A power pole stands at the alley edge in front of the middle parking spaces, 0 to 2 ft in. Every space is needed, so no small shift clears it",2027-01-01
+1N2E20BC  -12500,pole_in_cars,"A power pole stands in the middle of the parking, at the front of the spaces, and its wires run south over the place of our building too. No small shift clears it",2027-01-01
+1N2E27AD  -15600,pole_in_cars,A power pole stands about 2 to 3 ft inside the back corner of the last parking space. The row would have to move about 4 ft along,2027-01-01
+1S2E02DB  -03000,pole_in_cars,A power pole stands about 1 ft inside the east edge at the last parking space. Moving the row 2 to 3 ft along clears it,2027-01-01
+1S3E06CA  -01600,pole_in_cars,A power pole stands 3 to 5 ft inside the back corner of the last parking space; trees hide its foot. The row would have to move about 5 ft along,2027-01-01
+1N1E16BB  -18400,pole_in_cars,A power pole stands on the alley line at the corner of the last parking space. Moving the parking 2 to 3 ft south clears it,2027-01-01
+1S3E07BB  -03100,pole_in_cars,"A power pole is recorded in the row of parked cars, and fir trees hide the place in every photo. A look on site settles it",2027-01-01
+1N2E36DA  -02600,pole_in_cars,A pole with a white lamp shows inside the place of our building. If it is the old car park's light it goes with the car park; if it carries power lines the building cannot stand there. A look on site settles it,2027-01-01
+1S2E19DD  -03800,pole_in_cars,"A power pole stands near the south fence, 0 to 5 ft inside the edge of the parking aisle; trees hide its foot. A measure from the fence settles it",2027-01-01
+1S2E12CA  -05100,pole_in_cars,"A power pole is recorded on the south edge of the last parking space, and trees hide the place in every photo. A look on site settles it",2027-01-01
+1S2E08BD  -01400,pole_in_cars,"A power pole is recorded on the south edge of the last parking space, and trees hide the place in every photo. A look on site settles it",2027-01-01
+1S2E01CA  -03800,pole_in_cars,"A power pole is recorded on the back edge of the parking, trees hide the place, and wires show along that edge. A measure from the back line settles it",2027-01-01
+1S2E10CA  -02600,close_call,"A power pole stands on the west lot line, about 5 to 6 ft from the side of our building, and how near its wires come was not measured",2027-01-01
