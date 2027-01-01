@@ -154,6 +154,7 @@ def test_a_live_lot_is_held_where_its_line_was_found_wrong(tmp_path: Path) -> No
 
 
 def test_a_look_for_the_pole_in_the_parking_ground_is_its_own(tmp_path: Path) -> None:
+    assert "court" in wl.HOLDS_LIVE  # 13 of the first 22 read had a real or hidden pole there (2026-12-31)
     path = tmp_path / "r.csv"
     path.write_text("tlid,x,y,kind\nA,1,2,court\nB,3,4,\n", encoding="utf-8")
     assert wl.read_lots([path]) == {"B": [(3.0, 4.0)]} and wl.read_lots([path], "court") == {"A": [(1.0, 2.0)]}
