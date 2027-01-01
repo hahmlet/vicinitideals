@@ -1,11 +1,9 @@
 tlid,group,why,read
-1N1E07AB  -04500,unread,"A power line on the map follows a lot line about 9 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1N1E10DC  -01600,unread,"A power line on the map follows a lot line about 6 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1N1E13DA  -07700,unread,"A back-yard power line or pole is mapped about 16 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1N1E14DA  -21000,unread,A power pole is mapped about 3 feet from the building. Its wires have not been checked on photos yet,2026-12-31
 1N1E15AC  -09500,unread,"A high-voltage power line is mapped about 7 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1N1E16BC  -10600,unread,"A high-voltage power line is mapped about 26 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
-1N1E16CD  -12400,unread,"A power line on the map follows a lot line about 9 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
 1N1E16DD  -01200,unread,"A high-voltage power line is mapped about 25 feet from the building, and the map can be 15 feet off. It has not been checked on photos yet",2026-12-31
 1N1E25CB  -13600,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
 1N2E17CD  -00100,unread,A power pole is mapped about 7 feet from the building. Its wires have not been checked on photos yet,2026-12-31
@@ -194,7 +192,7 @@ tlid,group,why,read
 1S2E04DC  -00300,unread,"A back-yard power line or pole is mapped about 42 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E04DD  -05400,unread,Power wires on the same line were found too near a building close by. They have not been checked at this lot on photos yet,2026-12-31
 1S2E04DD  -06600,unread,"A back-yard power line or pole is mapped about 29 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
-1S2E04DD  -07000,unread,"A power line on the map follows a lot line about 5 feet from the building, and such wires mostly stand on the lot line. It has not been checked on photos yet",2026-12-31
+1S2E04DD  -07000,unread,Power wires on the same line were found too near a building close by. They have not been checked at this lot on photos yet,2026-12-31
 1S2E04DD  -07900,unread,"A back-yard power line or pole is mapped about 41 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E05DB  -03600,unread,"A back-yard power line or pole is mapped about 29 feet from the building, and the map can be 30 feet off. It has not been checked on photos yet",2026-12-31
 1S2E05DB  -16600,unread,A main power line may hang within 9.5 feet of the building. It has not been checked on photos yet,2026-12-31
