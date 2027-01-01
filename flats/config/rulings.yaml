@@ -14147,13 +14147,18 @@
   effect: >-
     Held by name in reader_holds.yaml as people read them off the aerial. It holds wherever
     our own building is drawn on the lot. scripts/flats_building_across.py finds new pairs
-    (one owner, 2 ft or more into both lots, by the building map), and a GREEN lot in one is
-    held YELLOW until a person has read it. 15 lots carry the one-home note, among them the
+    (one owner, 2 ft or more into both lots, by the building map; two owners, a building of
+    200 sq ft or more whose deepest point is 3 ft or more over), and a GREEN lot in one is
+    held YELLOW until a person has read it. Lane 669 read every pair on GREEN land on
+    2026-12-31: held at 3 ft or more over on the average of three photos, or where trees hide
+    it. This lot's own building 3 to 5 ft over is a group of its own (`own` in
+    across_holds.csv), to lift as one should "its owner can clear it" be enough. 15 lots carry the one-home note, among them the
     side lot of 4775 SE Stark St, $68,250 a home alone and about $548,000 with the house's lot.
-    FOLLOWUPS 632.
+    FOLLOWUPS 632, 669.
   source: coordinator call 2026-12-30 (lane rel42, FOLLOWUPS 632)
   encoded_in:
     - flats/config/reader_holds.yaml
+    - flats/config/across_holds.csv
     - flats/config/building_across.csv
     - flats/ingest/building_across.py
 - id: 2026-12-30-portland-condominium-drive-is-a-driveway-coordinator-call

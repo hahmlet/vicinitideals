@@ -35,10 +35,10 @@ Optional helper: `python -m app.scripts.check_promotion_gates --environment stag
 
 ## FLATS Gate (every release that changes FLATS colours)
 
-- [ ] **Buildings over two lots (FOLLOWUPS 632).** On 137, after the assign and before the bundle:
+- [ ] **Buildings over two lots (FOLLOWUPS 632, 669).** On 137, after the assign and before the bundle:
   1. `cp flats/config/building_across.csv <work>/building_across.csv`
-  2. `python scripts/flats_building_across.py <assign>/lots.parquet <raw>/taxlots.geojson /root/occ_build/footprints/footprints.geojsonl.gz --out <work>/building_across.csv` (about 5 minutes; it looks at every GREEN lot, and keeps the pairs already read)
-  3. Its last line names each new pair. Read each on the city's winter aerial with the lot lines drawn, and change `look` to `held` (and hold the lot by name in `flats/config/reader_holds.yaml`), `one_home` or `clear`, with a note
+  2. `python scripts/flats_building_across.py <assign>/lots.parquet <raw>/taxlots.geojson /root/occ_build/footprints/footprints.geojsonl.gz --out <work>/building_across.csv` (about 1 minute; it looks at every GREEN lot, whoever owns the lot next door, and keeps the pairs already read)
+  3. Its last line names each new pair. Read each on three photos with the lot lines drawn (the winter and two summer ones: a tall building leans, so one photo is never enough), and change `look` to `held` (3 ft or more over, or hidden by trees; give the lot a row in `flats/config/across_holds.csv`), `one_home` or `clear`, with a note
   4. Commit the file, then assign again. A pair left at `look` is safe: the lot stays YELLOW
 - [ ] **Shifted lot map (FOLLOWUPS 662).** On 137, after the assign and before the bundle:
   1. `cp flats/config/map_shift_blocks.csv <work>/map_shift_blocks.csv`

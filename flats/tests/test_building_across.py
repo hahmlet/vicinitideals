@@ -1,13 +1,16 @@
-"""A building over the line to a lot of the same owner: held until read; one home on two lots is a note (FOLLOWUPS 632)."""
+"""A building over the line to the lot next door: held until read; one home on two lots is a note (FOLLOWUPS 632, 669)."""
 
 from __future__ import annotations
 
+import csv
 import gzip
 import json
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import pytest
+import yaml
 from shapely.geometry import box
 
 from flats.ingest import building_across as across
@@ -37,16 +40,40 @@ def test_an_unread_pair_holds_a_green_and_one_home_on_two_lots_is_only_a_note() 
     assert list(got["colour"]) == ["yellow", "green", "green", "green", "red", "green"]
     assert across.UNREAD in got.at[0, "reasons"] and _codes(got, 0) == [across.UNREAD_FLAG]
     assert _codes(got, 1) == [across.TWO_LOTS_FLAG] and "(D)" in got.at[1, "flags"]
+    assert "appear to have one owner" in got.at[0, "flags"]
+    two, _, _ = across.run(frame, [across.Pair("A", "B", 4, across.LOOK, note=across.TWO_OWNERS)])
+    assert "appear to have two owners" in two.at[0, "flags"] and two.at[0, "colour"] == "yellow"
     assert got.at[1, "reasons"] == "RULE_UNVERIFIED" and [_codes(got, i) for i in (2, 3, 4, 5)] == [[]] * 4
 
 
+def _listed() -> dict[str, str]:
+    """Each lot of across_holds.csv and its group."""
+    said = yaml.safe_load(reader_holds.CONFIG.read_text(encoding="utf-8"))["lists"]["across_holds.csv"]
+    with reader_holds.CONFIG.with_name("across_holds.csv").open(encoding="utf-8", newline="") as src:
+        rows = {r["tlid"]: r["group"] for r in csv.DictReader(line for line in src if not line.startswith("#"))}
+    assert set(rows.values()) <= set(said["groups"])
+    return rows
+
+
 def test_every_pair_in_the_file_was_read_and_a_held_one_is_held_by_name() -> None:
-    pairs = across.load()
-    assert {p.tlid for p in pairs if p.status == across.HELD} <= set(reader_holds.load())
+    pairs, names = across.load(), set(reader_holds.load())
+    # A group of the list may be lifted as one; its lots still stand in the list.
+    names |= set(_listed())
+    assert not [p for p in pairs if p.status == across.LOOK]
+    over = {p.tlid for p in pairs if p.status == across.HELD}
+    assert over <= names and set(_listed()) <= over
     home = across.one_home(pairs)
     # The side lot of 4775 SE Stark St, and the house's own lot.
     assert home["1N2E31CD  -15000"] == ("1N2E31CD  -15100",) and home["1N2E31CD  -15100"] == ("1N2E31CD  -15000",)
-    assert not set(home) & set(reader_holds.load())
+    # A lot under one home may be held for the building of a third lot, never for the home.
+    assert set(home) & set(reader_holds.load()) <= set(_listed())
+
+
+def test_the_two_garages_over_the_line_of_two_owners_are_held() -> None:
+    """1343 SE 115th Ave (the neighbour's, 12 ft over) and 9824 SE Grant Ct (its own, 3.5 ft over), FOLLOWUPS 669."""
+    holds = reader_holds.load()
+    for tlid, group in (("1S2E03AC  -06300", "across"), ("1S2E04DD  -06600", "own")):
+        assert _listed()[tlid] == group and "FOLLOWUPS 669" in holds[tlid] and "another owner" in holds[tlid]
 
 
 def test_a_pair_twice_or_with_a_status_nobody_knows_is_refused(tmp_path: Path) -> None:
@@ -60,9 +87,34 @@ def test_a_pair_twice_or_with_a_status_nobody_knows_is_refused(tmp_path: Path) -
 def test_a_wall_two_feet_over_is_a_crossing_and_a_map_that_disagrees_by_one_is_not() -> None:
     lots = {"A": box(0, 0, 50, 100), "B": box(50, 0, 100, 100), "FAR": box(150, 0, 200, 100)}
     green = {"A": lots["A"]}
-    assert finder.crossings(green, lots, [box(20, 20, 54, 60)]) == {("A", "B"): 3.0}
-    assert finder.crossings(green, lots, [box(20, 20, 51, 60)]) == {}
-    assert finder.crossings({"FAR": lots["FAR"]}, lots, [box(20, 20, 54, 60)]) == {}
+    def asked(b: Any, green: dict[str, Any] = green, same: bool | None = True) -> dict[tuple[str, str], float]:
+        return {k: d for k, c in finder.crossings(green, lots, [(b, True)]).items() if (d := c.asked(same))}
+
+    assert asked(box(20, 20, 54, 60)) == asked(box(20, 20, 54, 60), same=None) == {("A", "B"): 4.0}
+    # 40 sq ft still stand 2 ft inside: enough for one owner, and short of 3 ft for two.
+    assert asked(box(20, 20, 52.5, 120)) == {} and asked(box(20, 0, 52.9, 99)) == {("A", "B"): 2.0}
+    assert asked(box(20, 0, 52.9, 99), same=False) == {}
+    assert asked(box(20, 20, 51, 60)) == {} and asked(box(20, 20, 54, 60), {"FAR": lots["FAR"]}) == {}
+
+
+def test_between_two_owners_a_small_garage_counts_and_a_shed_does_not() -> None:
+    lots = {"1S2E04DD  -1": box(0, 0, 50, 100), "1S2E04DD  -2": box(50, 0, 100, 100)}
+    pair = tuple(lots)
+
+    def two(b: Any, surveyed: bool = True, **kw: Any) -> float:
+        return finder.crossings({pair[0]: lots[pair[0]]}, lots, [(b, surveyed)], **kw).get(pair, finder.Crossing()).asked(False)
+
+    # A garage of 11 by 20 ft, 3.2 ft over: under the 40 sq ft rule nothing stands 2 ft inside.
+    garage = box(42.2, 20, 53.2, 40)
+    assert two(garage) == 3.2
+    assert two(box(46, 20, 54, 40)) == 0.0  # a shed of 160 sq ft
+    # The city's outlines lie off as a whole; either reading is enough to ask a person.
+    west = box(33.2, 20, 53.2, 40)
+    assert two(west, surveyed=False) == 6.8
+    east = box(46.8, 20, 66.8, 40)  # 3.2 ft over as drawn, clear once nudged east
+    assert two(east, surveyed=False) == 3.2
+    # Where a person read the block's shift, the lot lines are put right first.
+    assert two(garage, shifts={pair[0]: (3.0, 0.0)}) == 0.0 and two(garage, shifts={pair[0]: (-3.0, 0.0)}) == 4.8
 
 
 def test_one_owner_is_told_by_name_or_by_mailing_address() -> None:
@@ -73,7 +125,7 @@ def test_one_owner_is_told_by_name_or_by_mailing_address() -> None:
     assert finder.same_owner(a, None) is None and finder.same_owner(a, {"OWNER1": None}) is None
 
 
-def test_the_finder_adds_only_new_pairs_of_one_owner_and_writes_no_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_finder_adds_only_new_pairs_and_writes_no_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def feature(t: str, x: float) -> str:
         ring = [[x, 0.0], [x + 50, 0.0], [x + 50, 100.0], [x, 100.0], [x, 0.0]]
         return json.dumps({"type": "Feature", "properties": {"TLID": t}, "geometry": {"type": "Polygon", "coordinates": [ring]}},
@@ -92,4 +144,5 @@ def test_the_finder_adds_only_new_pairs_of_one_owner_and_writes_no_name(tmp_path
     assert finder.main([str(table), str(maps), str(prints), "--out", str(out), "--seen", "2026-12-30"]) == 0
     text = out.read_text(encoding="utf-8")
     assert text.startswith("# kept\n") and "SMITH" not in text
-    assert [(p.tlid, p.neighbour, p.status) for p in across.load(out)] == [("A", "B", "look"), ("E", "F", "clear")]
+    assert [(p.tlid, p.neighbour, p.status) for p in across.load(out)] == [("A", "B", "look"), ("C", "D", "look"), ("E", "F", "clear")]
+    assert [p.note for p in across.load(out)] == ["", across.TWO_OWNERS, "read"]
