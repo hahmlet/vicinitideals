@@ -6,6 +6,8 @@
 /* Materials view (Factory-Sim, DECISIONS O-pages): a working ledger. Order settings and totals on top,
    then items by category; each item opens to its purchase options. */
 .mat { display: grid; gap: 16px; }
+/* the workspace is swapped whole: without this the browser follows its old bottom edge and the page jumps to the end */
+.mat { overflow-anchor: none; }
 .mat .soft { color: var(--text-muted); }
 .mat .mono, .mat .num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
 .mat .num { text-align: right; white-space: nowrap; }
@@ -93,15 +95,28 @@
 {% if ws %}
 <script>
 // Keep the cursor where it is across swaps of the workspace (Tab moves to the next cell, typing is
-// not lost), and put it in the field a new option or bulk price asks for.
+// not lost), and put it in the field a new option or bulk price asks for. The item being worked on
+// stays where it is on the screen: opening it can re-wrap the rows above.
 (function () {
-  var saved = null;
+  var saved = null, spot = null;
+  function rowOf(el) {
+    var tr = el && el.closest && el.closest('#mat-ws tr.item, #mat-ws tr.detail');
+    return tr && tr.classList.contains('detail') ? tr.previousElementSibling : tr;
+  }
   document.body.addEventListener('htmx:beforeSwap', function (e) {
     if (!e.detail.target || e.detail.target.id !== 'mat-ws') return;
-    var el = document.activeElement; saved = null;
+    var el = document.activeElement, cfg = e.detail.requestConfig; saved = null;
+    var row = rowOf(el) || rowOf(cfg && cfg.elt);
+    spot = row && row.dataset.code ? {code: row.dataset.code, top: row.getBoundingClientRect().top} : null;
     if (!el || !el.id || el === document.body) return;
     saved = {id: el.id};
     if (el.tagName === 'INPUT') { saved.value = el.value; try { saved.a = el.selectionStart; saved.b = el.selectionEnd; } catch (_) {} }
+  });
+  document.body.addEventListener('htmx:afterSwap', function () {
+    var s = spot; spot = null; if (!s) return;
+    var row = document.querySelector('#mat-ws tr.item[data-code="' + CSS.escape(s.code) + '"]');
+    var box = row && row.closest('.content');
+    if (box) box.scrollTop += row.getBoundingClientRect().top - s.top;
   });
   document.body.addEventListener('htmx:afterSettle', function () {
     var ws = document.getElementById('mat-ws'); if (!ws) return;

@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Collection
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
@@ -585,25 +586,32 @@ class Book:
         )
 
     # filters (renderItems / renderDormant)
-    def shown(self, items: list[dict], flt: str, q: str) -> dict[str, list[dict]]:
-        """The items a filter and search show, grouped by category in first-seen order."""
-        groups: dict[str, list[dict]] = {}
-        for it in items:
+    def shown(self, items: list[dict], flt: str, q: str, keep: Collection[str] = ()) -> dict[str, list[dict]]:
+        """The items a filter and search show, grouped by category in first-seen order.
+
+        Items whose code is in ``keep`` are shown whatever the filter and search say.
+        """
+        def fits(it: dict) -> bool:
             code = it.get("code")
             if flt == "none" and self.opts_for(code):
-                continue
+                return False
             if flt == "nosup" and any(o.get("kind") != "bulk" and truthy(o.get("supplier")) for o in self.opts_for(code)):
-                continue
+                return False
             if flt in ("factory", "site", "both") and it.get("where") != flt:
-                continue
+                return False
             if flt == "sitestock" and not self.site_line(code):
-                continue
+                return False
             if q and not (
                 js_str(it.get("n")) == q
                 or q in (_concat(it, "item") + " " + _concat(it, "code") + " " + _concat(it, "spec")).lower()
             ):
-                continue
-            groups.setdefault(js_str(it.get("cat")) if it.get("cat") is not None else "undefined", []).append(it)
+                return False
+            return True
+
+        groups: dict[str, list[dict]] = {}
+        for it in items:
+            if it.get("code") in keep or fits(it):
+                groups.setdefault(js_str(it.get("cat")) if it.get("cat") is not None else "undefined", []).append(it)
         return groups
 
     def shown_dormant(self, q: str) -> list[dict]:

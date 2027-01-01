@@ -55,7 +55,7 @@ async def _loaded(session: AsyncSession) -> None:
 def _state(html: str) -> dict[str, str]:
     """The hidden view state a swap hands back (open items, their option order)."""
     out = {}
-    for name in ("view", "open", "order"):
+    for name in ("view", "open", "order", "held"):
         m = re.search(rf'name="{name}" value="([^"]*)"', html)
         out[name] = m.group(1).replace("&#34;", '"').replace("&quot;", '"') if m else ""
     return out
@@ -263,6 +263,132 @@ async def test_editor_edits_items_site_stock_suppliers_and_adds_items(client, se
     book = await _book(session)
     added = next(i for i in book.all_items() if i["code"] == f"custom/{cid}")
     assert added["qtyPod"] == 12 and book.need(added) == 12
+
+
+def _listed(html: str) -> list[str]:
+    return re.findall(r'<tr class="item" data-code="([^"]*)"', html)
+
+
+async def _get(client: AsyncClient, **params: str) -> str:
+    r = await client.get(URL + "/ws", params=params, headers=HX)
+    assert r.status_code == 200
+    return r.text
+
+
+async def test_an_item_stays_listed_in_its_place_while_its_first_option_is_filled_in(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    none = {"filter": "none", "q": ""}
+    html = await _get(client, **none)
+    before = _listed(html)
+    priced = re.search(r'id="s-priced">([^<]*)<', html).group(1)
+    first, second = before[3], before[5]
+
+    html = await _post(client, {"act": "addopt", "code": first}, {**none, **_state(html)})
+    assert _listed(html) == before, "the item keeps its place in the list"
+    oid = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+    assert f'id="o-{oid}-supplier"' in html, "the field that takes the cursor is on the page"
+    assert re.search(r'id="s-priced">([^<]*)<', html).group(1) == priced, "no price yet, so not counted"
+
+    for f, v in (("supplier", "hd"), ("price", "12.5"), ("sku", "https://example.com/part")):
+        html = await _post(client, {"act": "opt", "id": oid, "f": f, "value": v}, {**none, **_state(html)})
+        assert _listed(html) == before and f'id="o-{oid}-{f}"' in html
+    assert re.search(r'id="s-priced">([^<]*)<', html).group(1) == "213 / 288"
+    assert 'href="https://example.com/part"' in html
+
+    # a second item held beside it, and the first one closed: both stay until the filter changes
+    html = await _post(client, {"act": "addopt", "code": second}, {**none, **_state(html)})
+    assert _listed(html) == before and json.loads(_state(html)["open"]) == [first, second]
+    html = await _get(client, **{**none, **_state(html), "toggle": first})
+    assert _listed(html) == before and json.loads(_state(html)["open"]) == [second]
+
+    # the CSV never followed the filter: every item, the new option in its row
+    lines = (await client.get(URL + ".csv")).text.split("\n")
+    assert len(lines) == 289 and "12.5" in next(x for x in lines if f'"{first}"' in x)
+
+    # another filter and back: the filter tells the truth again
+    html = await _get(client, **{**none, **_state(html), "filter": "all"})
+    assert len(_listed(html)) == 288
+    html = await _get(client, **{**none, **_state(html)})
+    assert _listed(html) == [c for c in before if c not in (first, second)]
+
+
+async def test_what_ends_a_hold(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    none = {"filter": "none", "q": ""}
+    html = await _get(client, **none)
+    before = _listed(html)
+    code = before[0]
+    held = {**none, **_state(await _post(client, {"act": "addopt", "code": code}, {**none, **_state(html)}))}
+    gone = [c for c in before if c != code]
+    assert code in _listed(await _get(client, **held))
+    # a search, or the other tab and back
+    html = await _get(client, **{**held, "q": "a"})
+    assert code not in _listed(html)
+    html = await _get(client, **{**held, **_state(html), "q": ""})
+    assert _listed(html) == gone
+    html = await _get(client, **{**held, "view": "sup"})
+    html = await _get(client, **{**held, **_state(html), "view": "items"})
+    assert _listed(html) == gone
+    # a hold that does not read is no hold
+    for bad in ("", "x", "[]", "{}", '{"for": ["items", "none", ""], "codes": 7}'):
+        assert _listed(await _get(client, **{**held, "held": bad})) == gone
+    html = await _get(client, **{**held, "held": '{"for": ["items", "none", ""], "codes": ["nosuch", 7, null]}'})
+    assert _listed(html) == gone
+
+
+async def test_removing_the_new_option_leaves_the_item_listed(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    none = {"filter": "none", "q": ""}
+    html = await _get(client, **none)
+    before = _listed(html)
+    html = await _post(client, {"act": "addopt", "code": before[1]}, {**none, **_state(html)})
+    oid = re.search(r'data-focus="o-([a-z0-9]{20})-supplier"', html).group(1)
+    html = await _post(client, {"act": "delopt", "id": oid}, {**none, **_state(html)})
+    assert _listed(html) == before and "No buying options yet" in html
+    assert _listed(await _get(client, **none)) == before
+
+
+async def test_every_edit_holds_its_item_and_opening_one_does_not(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=True)
+    # "Used in": changing what the filter filters on
+    flt = {"filter": "factory", "q": ""}
+    before = _listed(await _get(client, **flt))
+    html = await _post(client, {"act": "item", "code": before[2], "f": "where", "value": "site"}, flt)
+    assert _listed(html) == before
+    assert before[2] not in _listed(await _get(client, **flt))
+    # the supplier, under "No supplier yet"
+    await _post(client, {"act": "addopt", "code": before[0]})
+    docs = await _docs(session, "options")
+    for oid, d in docs.items():
+        if d["code"] == before[0] and d.get("supplier"):
+            await store.put_doc(session, KEY, "options", oid, {**d, "supplier": ""})
+    await session.commit()
+    flt = {"filter": "nosup", "q": ""}
+    html = await _get(client, **{**flt, "toggle": before[0]})
+    was = _listed(html)
+    assert before[0] in was
+    st = {**flt, **_state(html)}
+    oid = next(i for i, d in docs.items() if d["code"] == before[0] and d["kind"] != "bulk")
+    html = await _post(client, {"act": "opt", "id": oid, "f": "supplier", "value": "hd"}, st)
+    assert _listed(html) == was
+    # the same change made elsewhere: an item that is only open follows the filter
+    assert before[0] not in _listed(await _get(client, **st))
+    # site stock and a bulk price hold too
+    site = next(iter(_bundle()["list"]["site"]["lines"]))
+    for act in ({"act": "site", "code": site, "value": "3"}, {"act": "addbulk", "id": oid}):
+        want = site if act["act"] == "site" else before[0]
+        assert json.loads(_state(await _post(client, act))["held"])["codes"] == [want]
+
+
+async def test_a_refused_reader_holds_nothing(client, session):
+    await _loaded(session)
+    await _user(client, session, editor=False)
+    html = await _post(client, {"act": "addopt", "code": "LUM-01"}, {"filter": "none", "q": ""})
+    assert "LUM-01" not in _listed(html) and json.loads(_state(html)["held"])["codes"] == []
 
 
 async def test_csv_has_a_row_per_item(client, session):

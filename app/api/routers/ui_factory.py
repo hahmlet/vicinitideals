@@ -18,7 +18,9 @@ signed-in account sees the page read-only.
 HTMX: the workspace (``#mat-ws``) is one server-rendered partial. Viewing
 changes (tab, filter, search, opening an item) are GETs; edits are POSTs. The
 view state the old page held in memory (which items are open and their
-options' order) rides in a small hidden form and comes back with every swap.
+options' order) rides in a small hidden form and comes back with every swap. So
+do the items edited under the current filter and search, which stay listed until
+the filter, the search or the tab changes.
 
 Routes: /flats/plans/{design_key}/materials, /flats/plans/{design_key}/materials/ws
 (GET view, POST edit), /flats/plans/{design_key}/materials.csv
@@ -147,6 +149,9 @@ async def materials_edit(request: Request, session: DBSession, design_key: str) 
     form = await request.form()
     state = State.read(form)
     can_write = is_editor(user)
+    code = _edited_item(book, form) if can_write else None
+    if code is not None:
+        state.hold(code)
     try:
         status, err, focus = await _apply(session, design_key, book, state, form, can_write)
         await session.commit()
@@ -160,6 +165,16 @@ async def materials_edit(request: Request, session: DBSession, design_key: str) 
     return _ws_response(
         request, design_key, book, state, can_write=can_write, status=status, err=err, focus=focus
     )
+
+
+def _edited_item(book: Book, form: Any) -> str | None:
+    """The item an edit belongs to: named outright, or the one its buying option is for."""
+    act, code = form.get("act"), None
+    if act in ("item", "site", "addopt"):
+        code = form.get("code")
+    elif act in ("opt", "addbulk", "delopt"):
+        code = next((o.get("code") for o in book.options if o.get("id") == form.get("id")), None)
+    return code if any(it.get("code") == code for it in book.all_items()) else None
 
 
 def _stamp(body: dict) -> dict:
