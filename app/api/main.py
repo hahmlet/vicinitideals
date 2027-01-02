@@ -169,11 +169,15 @@ def _has_valid_api_key(request: Request) -> bool:
     return hmac.compare_digest(presented.encode(), expected.encode())
 
 
-#: All that the Factory key opens: reading a plan's list and documents, and
-#: marking or answering the feedback notes. Publishing takes the full key.
+#: All that the Factory key opens: the Materials page of a plan, to read and to
+#: change as the editor does, and that page's list, documents and notes under
+#: /api/factory (Steph 2027-01-01). Nothing else on the site.
 _FACTORY_KEY_OPENS = {
-    "GET": re.compile(r"/api/factory/plans/[^/]+/materials/(list|db)"),
-    "PUT": re.compile(r"/api/factory/plans/[^/]+/materials/notes(/[^/]+)?"),
+    "GET": re.compile(
+        r"/api/factory/plans/[^/]+/materials/(list|db|order)|/flats/plans/[^/]+/materials(/ws|\.csv)?"
+    ),
+    "POST": re.compile(r"/flats/plans/[^/]+/materials/ws"),
+    "PUT": re.compile(r"/api/factory/plans/[^/]+/materials/(list|notes(/[^/]+)?)"),
 }
 
 
@@ -427,11 +431,12 @@ def create_app() -> FastAPI:
 
         # API-key callers (MCP transport, the MCP server's internal client,
         # scripts, smoke checks) have no session cookie. The key only opens
-        # /api/ and /mcp; UI pages still require a session.
+        # /api/ and /mcp; UI pages still require a session. The Factory key
+        # opens the few paths it names, the Materials page among them.
         if (is_api or path.startswith("/mcp")) and _has_valid_api_key(request):
             request.state.auth_via = "api_key"
             return await call_next(request)
-        if is_api and _has_factory_key(request):
+        if _has_factory_key(request):
             request.state.auth_via = "factory_key"
             return await call_next(request)
 

@@ -12,8 +12,9 @@ container's totals, and the CSV.
 The plan's list is published by Factory-Sim through ``/api/factory`` and is
 keyed by the full design key, version included: a plan with nothing published
 shows nothing to adjust, and a new version starts empty. Only the editor
-account (``settings.factory_editor_email``) may change anything; every other
-signed-in account sees the page read-only.
+account (``settings.factory_editor_email``) and the Factory agent's key
+(``settings.factory_api_key``) may change anything; every other signed-in
+account sees the page read-only.
 
 HTMX: the workspace (``#mat-ws``) is one server-rendered partial. Viewing
 changes (tab, filter, search, opening an item) are GETs; edits are POSTs. They
@@ -89,6 +90,11 @@ def _plan(design_key: str) -> dict[str, Any] | None:
     return {"key": d.key, "label": d.label, "status": d.status.value}
 
 
+def _may_edit(request: Request, user: Any) -> bool:
+    """The editor's own account, or the Factory agent's key (app.api.main)."""
+    return getattr(request.state, "auth_via", None) == "factory_key" or is_editor(user)
+
+
 def _urls(design_key: str) -> dict[str, str]:
     base = f"/flats/plans/{design_key}/materials"
     return {"page": base, "ws": base + "/ws", "csv": base + ".csv", "plan": f"/flats/plans/{design_key}"}
@@ -112,7 +118,7 @@ async def materials_page(request: Request, session: DBSession, design_key: str) 
     dedup_count, conflicts_count = await _get_counts(session)
     plan = _plan(design_key)
     lst = await store.get_list(session, design_key) if plan else None
-    can_write = is_editor(user)
+    can_write = _may_edit(request, user)
     ctx: dict[str, Any] = {
         **_base_ctx(user, dedup_count, "flats_plans", conflicts_count=conflicts_count),
         "plan": plan,
@@ -144,7 +150,7 @@ async def materials_view(request: Request, session: DBSession, design_key: str) 
     toggle = params.get("toggle")
     if toggle and any(it.get("code") == toggle for it in book.all_items()):
         state.toggle(book, toggle)
-    can_write, note, focus = is_editor(user), params.get("note"), ""
+    can_write, note, focus = _may_edit(request, user), params.get("note"), ""
     if note in state.notes:
         state.notes.remove(note)
     elif note and can_write and any(it.get("code") == note for it in [*book.all_items(), *book.dormant]):
@@ -163,7 +169,7 @@ async def materials_edit(request: Request, session: DBSession, design_key: str) 
         return HTMLResponse("", status_code=404)
     form = await request.form()
     state = State.read(form)
-    can_write = is_editor(user)
+    can_write = _may_edit(request, user)
     code = _edited_item(book, form) if can_write else None
     if code is not None:
         state.hold(code)
@@ -261,7 +267,7 @@ async def _apply(
         nid = hashlib.sha256(f"{sent}\n{code}\n{text}".encode()).hexdigest()[:20]
         await store.add_doc(session, key, "notes", nid, {
             "code": code, "design_key": key, **now, "text": text, "filter": state.filter, "q": state.q,
-            "by": user.email, "createdAt": at, "updatedAt": at, "readAt": None, "reply": "", "repliedAt": None,
+            "by": user.email if user else "Factory agent", "createdAt": at, "updatedAt": at, "readAt": None, "reply": "", "repliedAt": None,
         })
         if code in state.notes:
             state.notes.remove(code)

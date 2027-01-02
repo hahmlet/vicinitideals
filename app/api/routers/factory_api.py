@@ -7,7 +7,8 @@ suppliers, settings, per-item edits, added items) are changed only on the
 Materials page, by the editor account; here they are read, as the dated copy an
 agent takes when asked to re-run (DECISIONS O-pages: never a live stream).
 
-The Factory key (``FACTORY_API_KEY``) opens only the list, the documents and the notes calls below.
+The Factory key (``FACTORY_API_KEY``) opens the materials calls below and the Materials page itself
+(app.api.routers.ui_factory), to read and to change, and nothing else.
 
 Kept out of the OpenAPI schema, so the site's MCP server does not turn the
 publish route into a tool.
@@ -54,8 +55,8 @@ router = APIRouter(prefix="/api/factory", tags=["factory"], include_in_schema=Fa
 #: A reply is a line or two under the note, not a report.
 REPLY_MAX = 1000
 
-#: Who reads and answers the notes with a key: the full key, or the Factory key (app.api.main).
-_NOTE_KEYS = ("api_key", "factory_key")
+#: Who publishes a list and reads and answers the notes: the full key, or the Factory key (app.api.main).
+_KEYS = ("api_key", "factory_key")
 
 
 def _key(design_key: str) -> str:
@@ -68,7 +69,7 @@ def _key(design_key: str) -> str:
 async def publish_list(
     request: Request, session: DBSession, design_key: str, payload: dict[str, Any] = Body(...)
 ) -> dict[str, Any]:
-    if getattr(request.state, "auth_via", None) != "api_key":
+    if getattr(request.state, "auth_via", None) not in _KEYS:
         raise HTTPException(status_code=403, detail="publishing a list takes the API key")
     _key(design_key)
     if _plan(design_key) is None:
@@ -108,13 +109,13 @@ async def read_db(request: Request, session: DBSession, design_key: str) -> dict
     The notes, which name their sender, are left out for a signed-in account that is not the editor.
     """
     docs = await store.get_docs(session, _key(design_key))
-    if getattr(request.state, "auth_via", None) not in _NOTE_KEYS and not is_editor(await _get_user(session, request)):
+    if getattr(request.state, "auth_via", None) not in _KEYS and not is_editor(await _get_user(session, request)):
         docs.pop("notes", None)
     return {"design_key": design_key, "read_at": datetime.now(timezone.utc).isoformat(), **docs}
 
 
 def _key_only(request: Request) -> None:
-    if getattr(request.state, "auth_via", None) not in _NOTE_KEYS:
+    if getattr(request.state, "auth_via", None) not in _KEYS:
         raise HTTPException(status_code=403, detail="answering notes takes the API key")
 
 

@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     # API security
     # -------------------------------------------------------------------------
     vicinitideals_api_key: str = "changeme-generate-with-openssl-rand-hex-32"
-    # Opens only a plan's materials list, documents and feedback notes, for the
+    # Opens only the plans' Materials pages, to read and change them, for the
     # Factory agent (app.api.main._has_factory_key). Empty turns it off.
     factory_api_key: str = ""
     secret_key: str = "changeme-generate-with-openssl-rand-hex-32"

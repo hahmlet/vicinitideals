@@ -638,7 +638,7 @@ async def test_notes_are_read_by_the_editor_and_the_key_only(client, session, ap
     assert len((await client.get(db, headers={"X-API-Key": api_key})).json()["notes"]) == 1
 
 
-async def test_the_factory_key_opens_the_list_documents_and_notes_only(client, session, monkeypatch):
+async def test_the_factory_key_reads_and_changes_the_materials_page_only(client, session, monkeypatch):
     key = "f" * 40
     monkeypatch.setattr(settings, "factory_api_key", key)
     await _loaded(session)
@@ -648,23 +648,41 @@ async def test_the_factory_key_opens_the_list_documents_and_notes_only(client, s
     client.headers["X-API-Key"] = key
     base = f"/api/factory/plans/{KEY}/materials"
     assert len((await client.get(base + "/list")).json()["items"]) == 288
+    assert (await client.get(base + "/order")).status_code == 200
     (nid,) = (await client.get(base + "/db")).json()["notes"]
     assert (await client.put(base + "/notes", json={"read": [nid]})).status_code == 200
     assert (await client.put(f"{base}/notes/{nid}", json={"reply": "done"})).json()["reply"] == "done"
 
+    # the page, and its edits, as the editor has them
+    page = await client.get(URL)
+    assert page.status_code == 200 and 'data-can-write="yes"' in page.text
+    assert (await client.get(URL + ".csv")).status_code == 200
+    before = await _docs(session, "options")
+    await _post(client, {"act": "addopt", "code": "LUM-01"})
+    (oid,) = set(await _docs(session, "options")) - set(before)
+    await _post(client, {"act": "opt", "id": oid, "f": "price", "value": "12.5"})
+    assert (await _docs(session, "options"))[oid]["price"] == 12.5
+    await _post(client, {"act": "delopt", "id": oid})
+    assert await _docs(session, "options") == before
+    await _note(client, "LUM-02", "from the agent")
+    assert "Factory agent" in {d["by"] for d in (await _docs(session, "notes")).values()}
+    assert (await client.put(base + "/list", json={**_bundle()["list"], "source": "agent"})).status_code == 200
+    assert await _docs(session, "options") == before
+
     shut = [
-        ("PUT", base + "/list"), ("DELETE", f"{base}/notes/{nid}"), ("POST", base + "/db"), ("GET", base + "/order"),
-        ("GET", base + "/db/../../../costs"), ("GET", "/api/factory/costs"), ("PUT", "/api/factory/costs/default"),
-        ("GET", "/api/projects"), ("GET", "/api/users"), ("GET", "/api/flats/lookup?q=1"), ("GET", "/mcp"),
+        ("DELETE", f"{base}/notes/{nid}"), ("POST", base + "/db"), ("GET", base + "/db/../../../costs"),
+        ("GET", "/api/factory/costs"), ("PUT", "/api/factory/costs/default"), ("GET", "/api/projects"),
+        ("GET", "/api/users"), ("GET", "/api/flats/lookup?q=1"), ("GET", "/mcp"), ("GET", "/flats/plans"),
+        ("GET", f"/flats/plans/{KEY}"), ("GET", "/flats/lots"), ("GET", "/deals"), ("GET", "/settings"),
+        ("POST", URL), ("DELETE", URL + "/ws"), ("GET", URL + "/ws/../../../../settings"),
     ]
     for method, path in shut:
-        r = await client.request(method, path, json=_bundle()["list"] if method == "PUT" else None)
+        r = await client.request(method, path, json={} if method == "PUT" else None, follow_redirects=False)
         assert r.status_code in (303, 401, 403), (method, path, r.status_code)  # 303: to the sign-in page
-    page = await client.get(URL, follow_redirects=False)
-    assert page.status_code == 303 and "/login" in page.headers["location"]
 
     for bad in ("g" * 40, key[:-1], ""):
         assert (await client.get(base + "/list", headers={"X-API-Key": bad})).status_code == 401
+        assert (await client.post(URL + "/ws", data={}, headers={"X-API-Key": bad})).status_code == 303
     for off in ("", "short"):  # no key, or one too short to be one, opens nothing
         monkeypatch.setattr(settings, "factory_api_key", off)
         assert (await client.get(base + "/list", headers={"X-API-Key": off})).status_code == 401
