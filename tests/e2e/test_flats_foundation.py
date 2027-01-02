@@ -76,7 +76,11 @@ def test_a_green_lot_shows_its_foundation_beside_its_colour(logged_in_page: Page
     assert [m["method"] for m in f["methods"]] == [
         methods.nth(i).get_attribute("data-foundation-method") for i in range(methods.count())
     ]
+    assert any(m["usable"] for m in f["methods"])
     for m in f["methods"]:
+        if not m["usable"]:  # too many steps, say: no price, and the reason in words
+            assert m["cost_low"] is None and m["cost_high"] is None and m["not_used_words"]
+            continue
         assert isinstance(m["cost_low"], str) and isinstance(m["cost_high"], str)
         assert Decimal(m["cost_low"]) <= Decimal(m["cost_high"])
     assert f["old_buildings"]["in_total"] is False
