@@ -1,22 +1,20 @@
 # Steph: start here
 
-Kept short by the agent. Last updated 2026-12-31. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
+Kept short by the agent. Last updated 2027-01-01. Phone copy (update it with this file): https://claude.ai/artifact/Ftvnnaq1vdX7fGVAXJySeq. Older items: [HUMAN_TODO.md](HUMAN_TODO.md).
 
 ## Where things stand
 
-- **Live now (December 31, third release):** 13,469 green lots, 32,016 yellow, 542,330 red. It also moved 486 lots from red to yellow.
-- **Third release today:** 178 lots turned green, 27 of them at $100,000 a home or less, all read one by one. 279 greens turned yellow, 39 of them at $100,000 or less, mostly power lines (144) and lots that need a building version not designed yet (70). 113 yellow lots turned red because their street is under 20 ft wide.
-- **Second release today:** 162 lots turned green, 31 of them at $100,000 a home or less, all read one by one. 1,010 greens turned yellow, 114 of them at $100,000 or less: streets too narrow for a fire truck or not measurable (518), power lines (115), ground that may need cleaning up or retail land (110), a building or drive over the lot line (95), care homes and shops (95), a neighbour driving across the lot (39), and others (38).
-- **First release today:** 412 lots turned green and 562 greens turned yellow or red.
-- **Best-priced lots:** all 175 greens at $100,000 a home or less on empty or teardown ground were read one by one. 136 are right, 30 are right but unlikely to be for sale.
-- **Prices:** recent sales now count, and parking lots show the county value when it is higher. About 1,200 greens are at $100,000 a home or less. Every one has been read. About 90% were right; the doubtful ones are yellow now.
-- **Next release, being checked now:** about 90 lots should come back to green where we were too careful. About 100 more should turn green with a side door plus five windows in the far end wall, which the factory says it can build. The new parking layouts you approved should add 1,000 to 1,500 greens in Portland (250 to 375 at $100,000 a home or less), and a fix for parking beside the building 200 to 250. Each new green is read before it counts.
-- **The release after that:** the same parking layouts on Portland corner lots, 800 to 1,000 likely greens, about 125 at $100,000 a home or less. Other cities are being looked at now.
+- **Development is paused** since January 1, at your word, because the week's usage was nearly gone. Say go when you want it to start again.
+- **Live now (January 1):** 14,279 green lots, 34,002 yellow, 539,534 red. 1,586 greens are at $100,000 a home or less by county value.
+- **This release:** 1,548 lots turned green, 368 of them at $100,000 a home or less, nearly all from the new parking layouts you approved. Every one was read. 738 lots stopped being green, 70 at $100,000 or less: Portland shop land with no fast split into homes for sale (353), power lines (162), care homes (76), a building across the lot line (73), old car ground (50), and others (24).
+- **Ask before you offer on these.** They show green, but a power line may be too close: 5231 SE 68th, 5606 SE Reedway, 12611 SE Harold, 1031 NE 81st, 7657 SE Lambert, 1730 SE 117th, 30 NE 151st, 12727 SE Sherman, 5705-5709 SE Duke, 4395 SW 165th, 2615-2619 SE 125th, 10831 NE Siskiyou, 7132 N Polk, 139 NE 160th. About 250 more greens near power lines are still unchecked; all cost over $100,000 a home.
+- **Prices:** recent sales now count, and parking lots show the county value when it is higher.
+- **Next release, read and waiting:** the same parking layouts on Portland corner lots and in the smaller cities and county areas. About 850 to 900 more greens, nearly all over $100,000 a home. It needs its final check and release once development starts again.
 - **New rules on January 1:** the state law change opens no new lots for us. City and county codes adopted this fall are read, except one from Oregon City (see below).
 
 ## Waiting on your answer
 
-Nothing right now.
+- **Protected trees.** On 15 greens a tree that Portland or Beaverton protects by name stands in the plan or too close to it, such as 3329 SE Madison, where the trunk is in the building. In November you said to ignore trees, because no map showed them; these are mapped one by one. Should those lots turn yellow? I recommend yes. Until you answer they stay green with a note.
 
 ## For you to do, when you like
 
@@ -24,7 +22,7 @@ Nothing right now.
   - **One call first:** numbers 1, 2, 6 and 8 share one owner's mailing address, which holds about 50 empty parcels in Portland.
   - 1: just south of 4506 SE 105th Ave, $39,000. Mown grass. Buy with number 2.
   - 2: 4526 SE 105th Ave, $52,500. Mown grass.
-  - 3: 14109 SE Foster Rd, $47,000. Fenced grass corner. The driveway would use SE 141st, which the city doesn't maintain.
+  - 3: off the list. 14109 SE Foster Rd turned yellow January 1: a power line is too close.
   - 4: corner just east of 6871 SE Austin Dr, Hillsboro, $56,000. Big level corner with a large oak to check.
   - 5: just south of 6726 SE 134th Ave, $52,500. Grass and firs. Survey it first: 6 ft to spare.
   - 6: 4414 NE Going St, $65,000. Close-in, grass and trees.
@@ -33,7 +31,7 @@ Nothing right now.
   - 9: 4832 SE 60th Ave, $67,000. The house is already gone.
   - 10: 11870 SE Pardee St, $60,000. Cleared; the owner once planned seven homes.
   - Next in line: 4570 SW 173rd Ave (Beaverton area), SE Schroeder Ave between 13711 and 13755 (Milwaukie area), 5537 NE Going St, just east of 14106 SE Foster Rd, just east of 13210 SE Claybourne St, 9227 SE Harold St.
-  - Off the old list: 12419 SE Steele St (the neighbour's house may stand over the line), 12333 SE Schiller St (the city wants about nine homes there), and 10325 SE 36th Ave (now yellow, the street may be too narrow).
+  - Off the old list: 12419 SE Steele St (the neighbour's house may stand over the line), 12333 SE Schiller St (the city wants about nine homes there), and 10325 SE 36th Ave (now yellow, the street may be too narrow). Yellow since January 1: just west of 12327 SE Foster Rd, 17146 SE Mill St, 4813-4817 SE Knapp St, 14705 SE Main St, 4435 SW 175th Ave, 5735 NE Alberta St, just north of 537 SE 130th Ave, 12322 NE Russell St, 1821 SE 139th Ave and 12226 NE Holladay Pl.
 - **One Oregon City document:** the council adopted new geologic hazard rules (file LEG 26-04) this fall. Its meeting packet site doesn't allow automated reading, so I need a person to download it. It should be in a City Commission packet from November or early December. Put the PDF in the Files for Agent folder. 236 greens are in Oregon City.
 - **Gresham permit list:** a request for every permit since 2005 (address, type, dates, units) is drafted for you to send through https://greshamoregon.justfoia.com/publicportal/home/newrequest. The first 30 minutes of the city's time are free, and the draft asks for a price first.
 - **State approval of the plans.** You want this with or without Oregon Homes, so the building can go anywhere in the state.
@@ -42,11 +40,17 @@ Nothing right now.
   - The first thing to settle is which of two state routes fits, because walls left open for inspection on site may rule out the factory-building route. You or your architect or engineer can ask plans.prefab@dcbs.oregon.gov.
 - **Oregon Homes (state rule from January 1).** Ask a land-use lawyer, someone who permits fourplexes in Portland or Gresham, and a factory builder or architect with state-approved plans. It changes no colours until you say so. Details: [558](followups/558-oregon-homes-path.md).
 
+## Decided 2027-01-01
+
+- New materials list with the Mitsubishi heat pump: published.
+- The Factory agent has its own key. It opens only the materials list and your feedback notes.
+- Development paused after this release.
+
 ## Decided 2026-12-31
 
 - New parking layouts for a building end-on to the street: four cars in line along the driveway, or four side by side across its back end. Both approved.
 - A raised walk on the back-door side: green, with the same note as the front doors.
-- Portland commercial land, where the fast split into four for-sale lots ends January 1: treated as condo, so yellow with a flag. About 360 greens, 11 of them at $100,000 a home or less, turn yellow in the next release.
+- Portland commercial land, where the fast split into four for-sale lots ends January 1: treated as condo, so yellow with a flag. 353 greens turned yellow.
 - Care homes, shelters and retirement communities: yellow.
 - Streets we are confident are under 20 ft wide: red, because we aren't putting in sprinklers. Close calls: yellow.
 - Gresham stays parked. I won't bring it up again until you do.
